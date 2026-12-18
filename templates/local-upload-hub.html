@@ -592,6 +592,12 @@
             }
         }
 
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = String(text);
+            return div.innerHTML;
+        }
+
         function showUploadComplete(result) {
             const card = document.querySelector('.upload-progress-card');
 
@@ -606,11 +612,23 @@
                 scheduleHtml = `<p class="complete-schedule">Scheduled: <strong>${madridTime}</strong> (Madrid)</p>`;
             }
 
+            let warningsHtml = '';
+            if (result.warnings && result.warnings.length) {
+                warningsHtml = `
+                <div style="background:#fff3cd;color:#664d03;border:1px solid #ffe69c;border-radius:8px;padding:10px 14px;margin:12px 0;text-align:left;">
+                    <strong>Uploaded, but check:</strong>
+                    <ul style="margin:6px 0 0 18px;padding:0;">
+                        ${result.warnings.map(w => `<li>${escapeHtml(w)}</li>`).join('')}
+                    </ul>
+                </div>`;
+            }
+
             card.innerHTML = `
                 <div class="complete-icon">&#10003;</div>
                 <h2 class="upload-complete-title">Upload Complete!</h2>
                 <p class="upload-complete-video">${result.title}</p>
                 ${scheduleHtml}
+                ${warningsHtml}
                 <div class="upload-complete-id">${result.video_id}</div>
                 <div class="upload-complete-actions">
                     <a href="https://studio.youtube.com/video/${result.video_id}/edit" target="_blank" class="btn-yt-studio">YouTube Studio</a>
@@ -624,7 +642,7 @@
             card.innerHTML = `
                 <div class="complete-icon error-icon">!</div>
                 <h2 style="color: #dc3545;">Upload Failed</h2>
-                <p class="upload-status-text">${errorMsg}</p>
+                <p class="upload-status-text">${escapeHtml(errorMsg)}</p>
                 <a href="/local-upload-hub" class="btn-primary-hub" style="display: inline-block; margin-top: 16px;">Try Again</a>
             `;
         }
