@@ -24,11 +24,26 @@
         </div>
         <div class="">
           <div class="ml-embedded" data-form="CBdaEf"></div>
+          <!-- Shown while MailerLite is not loaded (no consent yet in the EEA, UK and Switzerland). -->
+          <div id="mailerlite-consent-fallback" style="display: none; margin: 20px auto; max-width: 560px;">
+            <p>{{ _("The subscription form is provided by MailerLite, which may store cookies on your device.") }}</p>
+            <button type="button" class="btn btn-primary" onclick="loadMailerLite()">{{ _("Show subscription form") }}</button>
+          </div>
         </div>
       </div>
     </div>
 		<br />
 	</main>
 	{% include 'elements/footer-reduced.html' %}
+	<script>
+		(function() {
+			var fallback = document.getElementById('mailerlite-consent-fallback');
+			document.addEventListener('mailerlite:loaded', function() { fallback.style.display = 'none'; });
+			// Give the consent check a moment so visitors who already consented never see the button.
+			setTimeout(function() {
+				if (!window.isMailerLiteLoaded || !window.isMailerLiteLoaded()) fallback.style.display = 'block';
+			}, 1500);
+		})();
+	</script>
   </body>
 </html>

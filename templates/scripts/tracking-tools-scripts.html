@@ -25,18 +25,6 @@
 <script async src="https://fundingchoicesmessages.google.com/i/pub-2946344276077058?ers=1"></script>
 <script>(function() {function signalGooglefcPresent() {if (!window.frames['googlefcPresent']) {if (document.body) {const iframe = document.createElement('iframe'); iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px;'; iframe.style.display = 'none'; iframe.name = 'googlefcPresent'; document.body.appendChild(iframe);} else {setTimeout(signalGooglefcPresent, 0);}}}signalGooglefcPresent();})();</script>
 
-<!-- Hotjar Tracking Code for www.madboulder.org -->
-<script defer>
-  (function(h,o,t,j,a,r){
-	  h.hj=h.hj||function(){(h.hj.q=h.hj.q||[]).push(arguments)};
-	  h._hjSettings={hjid:2249945,hjsv:6};
-	  a=o.getElementsByTagName('head')[0];
-	  r=o.createElement('script');r.async=1;
-	  r.src=t+h._hjSettings.hjid+j+h._hjSettings.hjsv;
-	  a.appendChild(r);
-  })(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');
-</script>
-
 <!-- Google Tag Manager -->
 <script async>
 	(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -46,13 +34,58 @@
 	})(window,document,'script','dataLayer','GTM-TGVNMN4');
 </script> <!-- End Google Tag Manager -->
 
-<!-- MailerLite Universal -->
-<script defer>
-    (function(w,d,e,u,f,l,n){w[f]=w[f]||function(){(w[f].q=w[f].q||[])
-    .push(arguments);},l=d.createElement(e),l.async=1,l.src=u,
-    n=d.getElementsByTagName(e)[0],n.parentNode.insertBefore(l,n);})
-    (window,document,'script','https://assets.mailerlite.com/js/universal.js','ml');
-    ml('account', '469787');
+<!-- MailerLite Universal (newsletter forms).
+     Where GDPR applies (EEA, UK and Switzerland, as the Google CMP decides) it loads only after
+     consent to store or access information on the device (IAB TCF purpose 1). Elsewhere it loads
+     as soon as the CMP reports that GDPR does not apply. loadMailerLite() is also called when a
+     visitor clicks "Show subscription form" on /subscribe. -->
+<script>
+	(function() {
+		var loaded = false;
+		window.loadMailerLite = function() {
+			if (loaded) return;
+			loaded = true;
+			(function(w,d,e,u,f,l,n){w[f]=w[f]||function(){(w[f].q=w[f].q||[])
+			.push(arguments);},l=d.createElement(e),l.async=1,l.src=u,
+			n=d.getElementsByTagName(e)[0],n.parentNode.insertBefore(l,n);})
+			(window,document,'script','https://assets.mailerlite.com/js/universal.js','ml');
+			ml('account', '469787');
+			document.dispatchEvent(new Event('mailerlite:loaded'));
+		};
+		window.isMailerLiteLoaded = function() { return loaded; };
+
+		function onTcData(tcData, success) {
+			if (!success || !tcData) return;
+			if (tcData.gdprApplies === false) {
+				window.loadMailerLite();
+				return;
+			}
+			var ready = tcData.eventStatus === 'tcloaded' || tcData.eventStatus === 'useractioncomplete';
+			if (ready && tcData.purpose && tcData.purpose.consents && tcData.purpose.consents[1]) {
+				window.loadMailerLite();
+			}
+		}
+
+		window.googlefc = window.googlefc || {};
+		window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+		window.googlefc.callbackQueue.push({'CONSENT_DATA_READY': function() {
+			if (typeof window.__tcfapi === 'function') {
+				window.__tcfapi('addEventListener', 2.2, onTcData);
+			}
+		}});
+
+		// If the CMP never loads (blocked or failed), there is no way to know whether GDPR
+		// applies. Keep MailerLite off for browsers on a European time zone and load it
+		// for everyone else, as before.
+		window.addEventListener('load', function() {
+			setTimeout(function() {
+				if (loaded || typeof window.__tcfapi === 'function') return;
+				var tz = '';
+				try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+				if (!/^(Europe|Atlantic)\//.test(tz)) window.loadMailerLite();
+			}, 5000);
+		});
+	})();
 </script>
 <!-- End MailerLite Universal -->
 	
