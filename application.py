@@ -751,7 +751,7 @@ def process_upload_youtube_from_local():
                         upload_tasks[upload_id]['progress'] = percent
 
                     with open(video_path, 'rb') as video_file:
-                        response, publish_time, error = channel_uploader.process_channel_upload(
+                        response, publish_time, error, warnings = channel_uploader.process_channel_upload(
                             title=title,
                             description=description,
                             tags=tags,
@@ -764,7 +764,7 @@ def process_upload_youtube_from_local():
 
                         if error:
                             upload_tasks[upload_id]['status'] = 'error'
-                            upload_tasks[upload_id]['error'] = 'Upload failed'
+                            upload_tasks[upload_id]['error'] = error
                             return
 
                     upload_tasks[upload_id]['phase'] = 'playlists_done'
@@ -789,7 +789,8 @@ def process_upload_youtube_from_local():
                         'video_id': response['id'],
                         'title': title,
                         'publish_time_utc': publish_time_utc,
-                        'publish_time_utc_iso': publish_time_utc_iso
+                        'publish_time_utc_iso': publish_time_utc_iso,
+                        'warnings': warnings
                     }
 
                 except Exception as e:
@@ -849,7 +850,7 @@ def process_upload_youtube_from_drive():
         video_stream = utils.drive.getVideoStream(file_id)
         print("video stream from Drive ready")
         
-        response, publish_time, error = channel_uploader.process_channel_upload(
+        response, publish_time, error, _warnings = channel_uploader.process_channel_upload(
             title=title,
             description=description,
             tags=tags,

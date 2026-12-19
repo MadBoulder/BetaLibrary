@@ -21,6 +21,8 @@ MAX_ITEMS_API_QUERY = 50
 CLIENT_SECRET_FILE = 'madboulder_channel.json'
 API_NAME = 'youtube'
 API_VERSION = 'v3'
+UPLOAD_CHUNK_SIZE = 16 * 1024 * 1024  # must be a multiple of 256 KB
+UPLOAD_CHUNK_RETRIES = 5
 SCOPES = [
     'https://www.googleapis.com/auth/youtube.upload',
     'https://www.googleapis.com/auth/youtube.force-ssl',
@@ -199,15 +201,17 @@ def uploadVideo(video_stream, title, description, tags, privacy_status, publish_
             print(body)
 
         # Call the API's videos.insert method
+        # Small chunks: a dropped connection only re-sends one chunk, and progress updates more often
         insert_request = youtubeOauth.videos().insert(
             part=','.join(body.keys()),
             body=body,
-            media_body=MediaIoBaseUpload(video_stream, 'video/*', resumable=True)
+            media_body=MediaIoBaseUpload(video_stream, 'video/*', chunksize=UPLOAD_CHUNK_SIZE, resumable=True)
         )
 
         response = None
         while response is None:
-            status, response = insert_request.next_chunk()
+            # Retries the current chunk on connection errors and 5xx/429 with exponential backoff
+            status, response = insert_request.next_chunk(num_retries=UPLOAD_CHUNK_RETRIES)
             if status:
                 progress = int(status.progress() * 100)
                 print(f"Uploaded {progress}%")

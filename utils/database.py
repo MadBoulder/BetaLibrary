@@ -1,11 +1,38 @@
 import firebase_admin
+import firebase_admin.exceptions
 from firebase_admin import credentials
 from firebase_admin import db, auth
+import google.auth.exceptions
+import requests
+import functools
 import threading
+import time
 from datetime import date
 import datetime
 import json
 import sys
+
+
+# Errors caused by a pooled HTTP connection that Google closed while idle
+# (e.g. during a long video upload). Retrying opens a fresh connection.
+_CONNECTION_ERRORS = (
+    google.auth.exceptions.TransportError,       # access token refresh
+    firebase_admin.exceptions.UnavailableError,  # Realtime Database request
+    requests.exceptions.ConnectionError,
+)
+
+
+def _retry_on_connection_error(func):
+    """Retry once when the connection drops. Only for idempotent operations."""
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        try:
+            return func(*args, **kwargs)
+        except _CONNECTION_ERRORS as e:
+            print(f"{func.__name__}: connection error ({e}), retrying once")
+            time.sleep(1)
+            return func(*args, **kwargs)
+    return wrapper
 
 
 def estimate_data_size(data):
@@ -31,6 +58,7 @@ def init():
             }) 
 
 
+@_retry_on_connection_error
 def getValue(refPath, shallow=False):
     init()
     value = db.reference(refPath).get(shallow=shallow)
@@ -40,6 +68,7 @@ def getValue(refPath, shallow=False):
     return value
 
 
+@_retry_on_connection_error
 def getChildsValue(refPath, problem_ids):
     init()
 
@@ -52,6 +81,7 @@ def getChildsValue(refPath, problem_ids):
     return values
 
 
+@_retry_on_connection_error
 def getValueByField(referencePath, fieldName, fieldValue):
     init()
 
@@ -68,6 +98,7 @@ def getValueByField(referencePath, fieldName, fieldValue):
     return dataList
 
 
+@_retry_on_connection_error
 def checkExists(refPath):
     init()
     
@@ -77,6 +108,7 @@ def checkExists(refPath):
     return snapshot is not None
 
 
+@_retry_on_connection_error
 def getKeys(refPath):
     init()
     value = db.reference(refPath).get(shallow=True)
@@ -86,12 +118,14 @@ def getKeys(refPath):
     return value
 
 
+@_retry_on_connection_error
 def setValue(refPath, value):
     """ Set value for a specific path, overwriting existing data """
     init()
     db.reference(refPath).set(value)
 
 
+@_retry_on_connection_error
 def updateValue(refPath, value):
     """ Update value for a specific path, without overwriting existing data """
     init()
@@ -114,11 +148,13 @@ def delete(refPath):
     return db.reference(refPath).delete()
 
 
+@_retry_on_connection_error
 def getDate(refPath):
     init()
     return db.reference(f'{refPath}/date').get()
 
 
+@_retry_on_connection_error
 def updateDate(refPath):
     init()
     db.reference(refPath).update({'date': datetime.datetime.now().isoformat()})
@@ -145,6 +181,7 @@ def getUserMetadata(uid):
     return user_record.user_metadata
 
 
+@_retry_on_connection_error
 def getUserDetails(uid):
     init()
     user_details_ref = db.reference(f'users/{uid}')
