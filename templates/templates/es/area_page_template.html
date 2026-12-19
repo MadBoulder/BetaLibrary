@@ -2,6 +2,7 @@
 <html lang="es">
   <head>
 	{% raw %}
+	{% set content_group = 'zone' %}
 	{% include 'scripts/tracking-tools-scripts.html' %}
 	{% include 'elements/head-resources.html' %}
 	{% include 'scripts/cookie-scripts.html' %}
@@ -302,7 +303,7 @@
 						  <div class="pl-5 mb-3" style="display: flex; flex-wrap: wrap; justify-content: space-around;">
 							{% for guide in guides_list %}
 							  <div class="mr-2">
-								<a id="guide_link" class="text-bold" style="text-decoration: none; color: black;" href="{{ guide["link"] }}" target="_blank">
+								<a id="guide_link" class="text-bold" style="text-decoration: none; color: black;" data-guide-click data-guide-name="{{ guide['name'] }}" href="{{ guide["link"] }}" target="_blank">
 								  <div class="card-body" style="background:none;box-shadow: none;">
 									<div class="card-body-image-container">
 									  <div class="card-body-image-container-container">
@@ -462,7 +463,7 @@
 					<h2 class="mb-mb-4">Guías de escalada de {{ name }}</h2>
 					<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-4);">
 						{% for guide in guides_list %}
-						<a href="{{ guide['link'] }}" target="_blank" rel="noopener" style="text-decoration: none; color: inherit;">
+						<a data-guide-click data-guide-name="{{ guide['name'] }}" href="{{ guide['link'] }}" target="_blank" rel="noopener" style="text-decoration: none; color: inherit;">
 							<div class="mb-card" style="height: 100%; transition: transform 150ms ease, box-shadow 150ms ease;">
 								<div style="padding-top: 130%; position: relative; overflow: hidden; background: var(--color-bg-subtle, #f8f9fa);">
 									<img loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; padding: var(--space-2);" src="{{ guide['thumbnail'] }}" alt="{{ guide['name'] }}">
@@ -562,6 +563,36 @@
 				</script>
 			</div>
         </div>
+	<script>
+		// GA4 zone_filter_use: first use of each search box / sort header on the page (sent once per filter_type)
+		(function() {
+			var sent = {};
+			var zoneCode = {{ area_code|tojson }};
+			function track(type) {
+				if (sent[type] || typeof gtag !== 'function') return;
+				sent[type] = true;
+				gtag('event', 'zone_filter_use', { filter_type: type, zone_code: zoneCode });
+			}
+			function watchSearch(id, type) {
+				var box = document.getElementById(id);
+				if (!box) return;
+				var timer;
+				box.addEventListener('input', function() {
+					clearTimeout(timer);
+					if (box.value.trim().length < 2) return;
+					timer = setTimeout(function() { track(type); }, 1000);
+				});
+			}
+			watchSearch('search-problem', 'problem_search');
+			watchSearch('search-sector', 'sector_search');
+			[['problems-table', 'problem_sort'], ['sectors-table', 'sector_sort']].forEach(function(pair) {
+				var head = document.querySelector('#' + pair[0] + ' thead');
+				if (head) head.addEventListener('click', function(e) {
+					if (e.target.closest('th')) track(pair[1]);
+				});
+			});
+		})();
+	</script>
 	</main>
 	{% raw %}
 	{% include 'elements/footer.html' %}

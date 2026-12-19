@@ -25,6 +25,95 @@
 <script async src="https://fundingchoicesmessages.google.com/i/pub-2946344276077058?ers=1"></script>
 <script>(function() {function signalGooglefcPresent() {if (!window.frames['googlefcPresent']) {if (document.body) {const iframe = document.createElement('iframe'); iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px;'; iframe.style.display = 'none'; iframe.name = 'googlefcPresent'; document.body.appendChild(iframe);} else {setTimeout(signalGooglefcPresent, 0);}}}signalGooglefcPresent();})();</script>
 
+<!-- Measurement helpers (before GTM so the Google tag reads them on the first page_view).
+     content_group: one value per page type, sent with every GA4 event of the page. A template sets the
+     Jinja variable content_group (set tag) before including this file; pages that do not (the generated
+     pages until the daily regeneration) get it from the URL path.
+     Values: home, zone, problem, sector, boulder, country, region, contributor, listing, tool, account, static.
+     Events sent from here (names in snake_case):
+       affiliate_click  click on a link to Amazon, 27crags or Climb-Europe (affiliate_provider, link_url, link_text)
+       guide_click      click on a guidebook card/button marked with data-guide-click (guide_name, affiliate_provider)
+       newsletter_signup  a MailerLite form (subscribe page, footer) reports a successful submission (method, form_id) -->
+<script>
+	(function() {
+		var group = {{ (content_group|default('', true))|tojson }};
+		if (!group) {
+			var path = location.pathname.replace(/^\/es(\/|$)/, '/').replace(/\.html$/, '').replace(/\/+$/, '') || '/';
+			var rules = [
+				[/^\/(home)?$/, 'home'],
+				[/^\/problems\//, 'problem'],
+				[/^\/sectors\/|^\/[^\/]+\/sector\//, 'sector'],
+				[/^\/boulders\//, 'boulder'],
+				[/^\/countries\//, 'country'],
+				[/^\/states\//, 'region'],
+				[/^\/contributors\//, 'contributor'],
+				[/^\/(bouldering-areas-list|guidebooks|latest-news-and-videos)$/, 'listing'],
+				[/^\/(maps\/|bouldering-areas-map$|map$|area-problem-finder$|random$|weather-|bouldercast$|comparador-|video-uploader|upload|area-editor$|add-area$|edit-area\/)/, 'tool'],
+				[/^\/(login|signup|logout|complete-profile|settings\/|dashboard|statistics)/, 'account'],
+				[/^\/(about-us|join-us|join_us|subscribe|subscription-confirmed|madboulder-[^\/]+)$/, 'static'],
+				[/^\/[^\/]+$/, 'zone']
+			];
+			for (var i = 0; i < rules.length; i++) {
+				if (rules[i][0].test(path)) { group = rules[i][1]; break; }
+			}
+		}
+		// The Google tag of the GTM container (G-YZTDSTKWNR) only sends gtag('event', ...) commands from
+		// the page, and only adds content_group to its hits, after the page declares it with 'config'.
+		// The container tag still sends the page_view (no second one is sent from here).
+		var gaConfig = {};
+		if (group) gaConfig['content_group'] = group;
+		gtag('config', 'G-YZTDSTKWNR', gaConfig);
+
+		var affiliates = [
+			[/(^|\.)amazon\.[a-z.]+$|^amzn\.to$|^a\.co$/, 'amazon'],
+			[/(^|\.)27crags\.com$/, '27crags'],
+			[/(^|\.)climb-europe\.com$/, 'climb_europe']
+		];
+		function affiliateProvider(host) {
+			for (var i = 0; i < affiliates.length; i++) {
+				if (affiliates[i][0].test(host)) return affiliates[i][1];
+			}
+			return '';
+		}
+		document.addEventListener('click', function(e) {
+			var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+			if (!a) return;
+			var host = '';
+			try { host = new URL(a.href, location.href).hostname.toLowerCase(); } catch (err) { return; }
+			var provider = affiliateProvider(host);
+			var text = (a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 100);
+			if (provider) {
+				gtag('event', 'affiliate_click', {
+					'affiliate_provider': provider,
+					'link_url': a.href,
+					'link_text': text
+				});
+			}
+			// data-guide-click marks guidebook links; #guides is the guidebooks tab of the zone pages
+			// generated before data-guide-click existed.
+			var guide = a.closest('[data-guide-click], #guides');
+			if (guide && host && host !== location.hostname) {
+				gtag('event', 'guide_click', {
+					'guide_name': a.getAttribute('data-guide-name') || (guide.getAttribute && guide.getAttribute('data-guide-name')) || text,
+					'affiliate_provider': provider || 'none',
+					'link_url': a.href
+				});
+			}
+		}, true);
+
+		// MailerLite embedded forms (/subscribe and the footer) live in an iframe and tell the page
+		// with postMessage "mlWebformSubmitSuccess-<form id>" when somebody subscribes.
+		window.addEventListener('message', function(e) {
+			var fromMailerLite = e.origin === window.location.origin || /^https:\/\/([a-z0-9-]+\.)*mailerlite\.com$/.test(e.origin);
+			if (!fromMailerLite || typeof e.data !== 'string' || !/^mlWebformSubmitSuccess-[A-Za-z0-9_]+$/.test(e.data)) return;
+			gtag('event', 'newsletter_signup', {
+				'method': 'mailerlite_form',
+				'form_id': e.data.split('-')[1]
+			});
+		});
+	})();
+</script>
+
 <!-- Google Tag Manager -->
 <script async>
 	(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
