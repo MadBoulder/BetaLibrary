@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
+	{% set content_group = 'account' %}
 	{% include 'scripts/tracking-tools-scripts.html' %}
     <title>Sign up to MadBoulder</title>
 	<meta name="description" content="description">
@@ -60,7 +61,9 @@
 			completeUserProfile(name, isContributor, wantsNewsletter)
 			.then(data => {
 				console.log('Profile completion successful:', data.message);
-				window.location.href = '/settings/profile';
+				// Only new Google accounts reach this page (email sign-ups complete their profile in /signup)
+				try { if (typeof gtag === 'function') gtag('event', 'sign_up', { method: 'google', is_contributor: !!isContributor }); } catch (e) {}
+				setTimeout(() => { window.location.href = '/settings/profile'; }, 300);
 			})
 			.catch(error => {
 				console.error("Error completing profile:", error);

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 	<head>
+		{% set content_group = 'account' %}
 		{% include 'scripts/tracking-tools-scripts.html' %}
 		<title>{{ _("MadBoulder Account - Settings") }}</title>
 		<meta name="description" content="description">
@@ -154,7 +155,10 @@
 				body: JSON.stringify({email: email})
 			})
 			.then(handleResponse)
-    		.then(() => alert('{{ _("You have successfully subscribed to the newsletter.") }}'))
+    		.then(() => {
+				if (typeof gtag === 'function') gtag('event', 'newsletter_signup', { method: 'account_settings' });
+				alert('{{ _("You have successfully subscribed to the newsletter.") }}');
+			})
 			.catch(handleError);
 		}
 

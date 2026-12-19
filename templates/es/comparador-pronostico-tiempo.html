@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
+	{% set content_group = 'tool' %}
 	{% include 'scripts/tracking-tools-scripts.html' %}
     <title>Comparador de Pronóstico del Tiempo para Bouldering de MadBoulder</title>
 	<meta name="description" content="Toma decisiones informadas para tu próxima aventura de escalada con el Comparador de Pronóstico del Tiempo de MadBoulder. Esta herramienta te permite comparar fácilmente el pronóstico del tiempo de múltiples zonas de boulder, asegurando que escoges el sitio perfecto con las mejores condiciones.">
@@ -182,6 +183,12 @@
 						const selectedValue = e.target.getAttribute('data-value');
 						const [latitude, longitude, name, zoneCode] = selectedValue.split(',');
 						createWeatherWidget(latitude, longitude, name, zoneCode);
+						if (typeof gtag === 'function') {
+							gtag('event', 'weather_compare_add_zone', {
+								zone_code: zoneCode,
+								zones_in_comparison: document.querySelectorAll('#weather-widget-container .weather-widget').length + 1
+							});
+						}
 						popup.style.display = 'none';
 						overlay.style.display = 'none';
 					}

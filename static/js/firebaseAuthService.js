@@ -1,5 +1,17 @@
 import { getAuth, createUserWithEmailAndPassword, sendPasswordResetEmail, GoogleAuthProvider, signInWithRedirect, signInWithPopup, getRedirectResult, signInWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js';
 
+// GA4 events (the page loads tracking-tools-scripts.html, which defines gtag). Never break the flow if analytics is blocked.
+const trackEvent = (name, params) => {
+    try {
+        if (typeof gtag === 'function') gtag('event', name, params);
+    } catch (e) { /* analytics must not break sign up */ }
+};
+
+// Give the browser a moment to send the event before leaving the page.
+const goTo = (url) => {
+    setTimeout(() => { window.location.href = url; }, 300);
+};
+
 export const completeUserProfile = (name, isContributor, wantsNewsletter) => {
     return fetch('/complete-profile-info', {
         method: 'POST',
@@ -11,6 +23,10 @@ export const completeUserProfile = (name, isContributor, wantsNewsletter) => {
             throw new Error('Failed to complete profile.');
         }
         return response.json();
+    })
+    .then(data => {
+        if (wantsNewsletter) trackEvent('newsletter_signup', { method: 'account_form' });
+        return data;
     })
     .catch(error => {
         console.error("Error completing profile:", error);
@@ -27,7 +43,8 @@ export const signupWithEmailPassword = (email, password, name, isContributor, wa
         .then(idToken => verifyTokenWithServer(idToken))
 		.then(() => completeUserProfile(name, isContributor, wantsNewsletter))
 		.then((data) => {
-			window.location.href = profileCompleteUrl;
+			trackEvent('sign_up', { method: 'email', is_contributor: !!isContributor });
+			goTo(profileCompleteUrl);
 		})
 		.catch((error) => {
 			throw error;
