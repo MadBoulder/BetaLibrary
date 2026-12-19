@@ -17,7 +17,6 @@ import utils.MadBoulderDatabase
 import utils.channel
 import utils.drive
 import dashboard
-import dashboard_videos
 import re
 from urllib.parse import unquote
 from slugify import slugify
@@ -161,20 +160,57 @@ def get_zone_data():
 def get_playlist_data():
     return utils.MadBoulderDatabase.getPlaylistsData()
 
+def login_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        print(f"login_required: Checking login for access to {f.__name__}")
+        if 'uid' not in session:
+            print("login_required: No user ID in session, redirecting to login")
+            session['nextUrl'] = request.url
+            return redirect(url_for('login'))
+        
+        print(f"login_required: User ID found in session")
+        return f(*args, **kwargs)
+    return decorated_function
+
+
+def admin_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        @login_required
+        def inner(*args, **kwargs):
+            print(f"admin_required: Checking admin privileges")
+            if not session.get('is_admin', False):
+                return jsonify({'error': 'Access denied. Admin privileges required.'}), 403
+                # For web pages maybe use a redirect:
+                # return redirect(url_for('some_route_name'))
+            return f(*args, **kwargs)
+        return inner(*args, **kwargs)
+    return decorated_function
+
+
 # Set language
 @app.route('/language/<language>')
 def set_language(language=None):
-    print("set_language")
-    session['language'] = language
+    if language in app.config['LANGUAGES']:
+        session['language'] = language
     referrer_url = request.referrer
-    print("referrer_url: " + referrer_url)
     if referrer_url:
         parsed_url = urlparse(referrer_url)
-        print("parsed_url.path: " + parsed_url.path)
-        path_without_language = parsed_url.path.replace('/es/', '/').replace('/en/', '/')
-        return redirect(path_without_language)
-    else:
-        return redirect('')
+        # Only follow referrers from this site, never an external URL
+        if parsed_url.netloc in ('', request.host):
+            path = parsed_url.path.replace('/es/', '/').replace('/en/', '/')
+            if path in ('/es', '/en'):
+                path = '/'
+            return redirect(safe_local_path(path))
+    return redirect('/')
+
+
+def safe_local_path(path, default='/'):
+    """Return path only if it is a same-site absolute path (not //host or /\\host)."""
+    if not path or not path.startswith('/') or path.startswith('//') or path.startswith('/\\'):
+        return default
+    return path
 
 #@babel.localeselector
 def get_locale():
@@ -368,11 +404,6 @@ def video_uploader():
     return render_template('video-uploader.html', user_data=user_data, climbers=sorted(climbers), areas=areas)
 
 
-@app.route('/video-uploader-test', methods=['GET', 'POST'])
-def video_uploader_test():
-    return render_template('video-uploader.html')
-
-
 @app.route('/upload-file', methods=['GET', 'POST'])
 def upload_file():
     print("upload_file")
@@ -541,6 +572,7 @@ def upload_completed():
 
 
 @app.route('/upload-hub')
+@admin_required
 def upload_hub():
     try:
         file_id = request.args.get('file_id')
@@ -599,6 +631,7 @@ def upload_hub():
     
 
 @app.route('/local-upload-hub')
+@admin_required
 def local_upload_hub():
     isAuthenticated = utils.channel.is_authenticated()
     if not isAuthenticated:
@@ -618,6 +651,7 @@ def local_upload_hub():
 
 
 @app.route('/compute-upload-metadata', methods=['POST'])
+@admin_required
 def compute_upload_metadata():
     try:
         data = request.get_json()
@@ -660,6 +694,7 @@ def compute_upload_metadata():
 
 
 @app.route('/test-schedule', methods=['GET'])
+@admin_required
 def test_schedule():
     """Test endpoint to check scheduling recommendation without uploading"""
     try:
@@ -695,12 +730,14 @@ def test_schedule():
 
 
 @app.route('/authenticate')
+@admin_required
 def authenticate():
     local=request.host.startswith('localhost') or request.host.startswith('127.0.0.1')
     return utils.channel.authenticate(local)    
 
 
 @app.route('/oauth2callback')
+@admin_required
 def oauth2callback():
     authorization_response=request.url
     utils.channel.oauth2callback(authorization_response)
@@ -709,6 +746,7 @@ def oauth2callback():
 
 
 @app.route('/process-upload-youtube-from-local', methods=['POST'])
+@admin_required
 def process_upload_youtube_from_local():
     try:
         # Get form data
@@ -809,6 +847,7 @@ def process_upload_youtube_from_local():
 
 
 @app.route('/upload-progress/<upload_id>')
+@admin_required
 def upload_progress(upload_id):
     task = upload_tasks.get(upload_id)
     if not task:
@@ -831,6 +870,7 @@ def upload_progress(upload_id):
     return jsonify(response)
 
 @app.route('/process-upload-youtube-from-drive', methods=['POST'])
+@admin_required
 def process_upload_youtube_from_drive():
     try:
         if not utils.channel.is_authenticated():
@@ -874,7 +914,10 @@ def process_upload_youtube_from_drive():
 def login():
     caller_url = request.args.get('caller_url', None)
     if caller_url:
-        session['nextUrl'] = caller_url
+        parsed_caller = urlparse(caller_url)
+        if parsed_caller.netloc in ('', request.host):
+            local_path = parsed_caller.path + ('?' + parsed_caller.query if parsed_caller.query else '')
+            session['nextUrl'] = safe_local_path(local_path, '/settings/profile')
     return render_template('login.html')
 
 
@@ -939,35 +982,6 @@ def register_new_subscriber(email):
         mailerlite.subscribers.create(email=email)
 
 
-def login_required(f):
-    @wraps(f)
-    def decorated_function(*args, **kwargs):
-        print(f"login_required: Checking login for access to {f.__name__}")
-        if 'uid' not in session:
-            print("login_required: No user ID in session, redirecting to login")
-            session['nextUrl'] = request.url
-            return redirect(url_for('login'))
-        
-        print(f"login_required: User ID found in session")
-        return f(*args, **kwargs)
-    return decorated_function
-
-
-def admin_required(f):
-    @wraps(f)
-    def decorated_function(*args, **kwargs):
-        @login_required
-        def inner(*args, **kwargs):
-            print(f"admin_required: Checking admin privileges")
-            if not session.get('is_admin', False):
-                return jsonify({'error': 'Access denied. Admin privileges required.'}), 403
-                # For web pages maybe use a redirect:
-                # return redirect(url_for('some_route_name'))
-            return f(*args, **kwargs)
-        return inner(*args, **kwargs)
-    return decorated_function
-
-    
 @app.route('/reset-next-url')
 def reset_next_url():
     session.pop('nextUrl', None)
@@ -1532,6 +1546,7 @@ def submit_area():
 
 
 @app.route('/fetch-altitude')
+@admin_required
 def fetch_altitude():
     latitude = request.args.get('latitude')
     longitude = request.args.get('longitude')
@@ -1626,6 +1641,7 @@ def get_countries():
 
 
 @app.route('/add-country', methods=['POST'])
+@admin_required
 def add_country():
     try:
         data = request.get_json()
@@ -1647,6 +1663,7 @@ def add_country():
 
 
 @app.route('/add-state', methods=['POST'])
+@admin_required
 def add_state():
     try:
         data = request.get_json()
@@ -1668,6 +1685,7 @@ def add_state():
         return jsonify({'status': 'error', 'message': 'Failed to add/update state'}), 500
     
 @app.route("/proxy/metadata")
+@admin_required
 def proxy_metadata():
     raw_url = request.args.get("url")
     if not raw_url:
@@ -1938,28 +1956,6 @@ def statistics():
     )
 
 
-@app.route('/video_statistics')
-@cache.cached(
-    timeout=_get_seconds_to_next_time(hour=11, minute=10, second=00),
-    key_prefix='mad_custom_statistics'
-)
-def custom_statistics():
-    layout = dashboard_videos.get_dashboard()
-    # grab the static resources
-    js_resources = INLINE.render_js()
-    css_resources = INLINE.render_css()
-    # render template
-    script, div = components(layout)
-    return render_template(
-        'dashboard_videos.html',
-        plot_script=script,
-        plot_div=div,
-        js_resources=js_resources,
-        css_resources=css_resources,
-        last_update=dashboard.get_last_dashboard_update()
-    )
-
-
 @app.route('/<string:page>')
 @app.route('/templates/zones/<string:page>.html')
 @app.route('/<string:page>.html')
@@ -2180,11 +2176,13 @@ def page_not_found(error):
 
 
 @app.route('/preview-video/<filename>')
+@admin_required
 def preview_video(filename):
     return send_from_directory(app.config['LOCAL_VIDEOS_FOLDER'], filename)
 
 
 @app.route('/list-local-videos')
+@admin_required
 def list_local_videos():
     try:
         videos_dir = Path(app.config['LOCAL_VIDEOS_FOLDER'])
