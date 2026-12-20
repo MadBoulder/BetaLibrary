@@ -96,10 +96,11 @@
 		});
 		if (this.more) {
 			this.more.addEventListener('click', function () {
+				// on failure load() shows the error text; the button stays, so it can be pressed again
 				self.load().then(function () {
 					self.shown += self.pageSize;
 					self.render(false);
-				});
+				}).catch(function () {});
 			});
 		}
 		// Controls are usable before the data arrives: fetch it as soon as somebody reaches for them.

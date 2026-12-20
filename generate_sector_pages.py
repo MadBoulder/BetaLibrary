@@ -34,9 +34,10 @@ def main():
         problems_zone = videoData.get(areaCode, {}) or {}
         sectors = utils.zone_helpers.getSectors(problems_zone) or []
         playlist = playlistsData.get(areaCode, {}) or {}
-        # the sector lists draw from the zone's JSON (the zone generator writes the same file)
+        # the sector lists filter the zone's JSON, which generate_pages.py writes (same rows and
+        # sector order, so the same content hash in the URL)
         zone_rows = utils.problem_list.build_rows(problems_zone.values())
-        problems_json_url = utils.problem_list.write_zone_json(areaCode, zone_rows, sorted(sectors))
+        _, problems_json_url = utils.problem_list.zone_json(areaCode, zone_rows, sorted(sectors))
         areaInfo = utils.zone_helpers.getStateAndCountryInfoFromData(areasData, countriesData, areaCode)
 
 
@@ -59,12 +60,14 @@ def main():
             if video_id and not video_thumbnail and image_video_id:
                 video_thumbnail = 'https://i.ytimg.com/vi/' + image_video_id + '/hqdefault.jpg'
             rows = utils.problem_list.build_rows(problems)
+            # every problem of the sector is in the HTML (links for search engines); the JSON only
+            # serves filtering and sorting
             problem_list = {
-                'rows': rows[:utils.problem_list.PAGE_SIZE],
+                'rows': rows,
                 'total': len(rows),
                 'bands': [(b, utils.problem_list.BAND_LABELS.get(b, '')) for b in utils.problem_list.bands_present(rows)],
                 'json_url': problems_json_url,
-                'page_size': utils.problem_list.PAGE_SIZE,
+                'page_size': max(len(rows), 1),
             }
             template = template_env.get_template(
                 'templates/templates/sector_page_template.html')

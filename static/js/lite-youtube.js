@@ -9,6 +9,9 @@
  *     <a class="lty-playbtn" href="https://www.youtube.com/watch?v=VIDEO_ID"><span class="lty-label">Play: Name</span></a>
  *   </lite-youtube>
  * Optional: params="start=10" for extra player parameters. Styles: static/css/lite-youtube.css.
+ * GA4: the player is created with enablejsapi=1 and handed to ytGa4.track() (static/js/yt-ga4.js,
+ * load it before this file), so video_start / video_progress / video_complete are measured as
+ * they were with the plain YouTube iframes.
  */
 (function () {
 	if (!window.customElements || customElements.get('lite-youtube')) return;
@@ -46,6 +49,8 @@
 			var params = new URLSearchParams(this.getAttribute('params') || '');
 			params.set('autoplay', '1');
 			params.set('playsinline', '1');
+			params.set('enablejsapi', '1');
+			params.set('origin', location.origin);
 			var src;
 			if (videoId) {
 				if (playlistId) params.set('list', playlistId);
@@ -62,6 +67,7 @@
 			iframe.src = src;
 			this.appendChild(iframe);
 			this.classList.add('lty-activated');
+			if (window.ytGa4) window.ytGa4.track(iframe, iframe.title);
 			iframe.focus();
 		}
 	}

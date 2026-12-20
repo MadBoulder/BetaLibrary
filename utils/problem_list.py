@@ -19,6 +19,7 @@ JSON_DIR = os.path.join('static', 'data', 'zone-problems')
 JSON_URL = '/static/data/zone-problems/'
 PAGE_SIZE = 30
 TOP_SIZE = 10
+UNKNOWN = 'Unknown'
 
 # Grade bands for the grade filter. A band is (key, label, lowest grade key).
 # Font grades use the number (6A-6C+ is the "6" band). V grades use V bands.
@@ -93,19 +94,24 @@ def build_rows(problems):
     for p in problems:
         key, band = grade_info(p)
         grade = str(p.get('grade_with_info') or p.get('grade') or '').strip()
+        name = p.get('name', '')
+        sector = p.get('sector', '')
         rows.append({
-            'name': p.get('name', ''),
+            # problems without a name are shown with their video title, as on the problem page
+            'name': (p.get('title') or name) if name == UNKNOWN else name,
             'slug': p.get('secure_slug', ''),
             'id': p.get('id', ''),
             # '' for ungraded problems: the page shows a translated "No grade"
             'grade': '' if grade.lower() in ('', 'unknown') else format_grade(grade),
             'grade_key': key,
             'band': band,
-            'sector': p.get('sector', ''),
-            'sector_code': slugify(p.get('sector', '')),
+            # '' when the sector is unknown: the list then shows no sector
+            'sector': '' if sector == UNKNOWN else sector,
+            'sector_code': slugify(sector),
             'views': views(p),
         })
-    rows.sort(key=lambda r: (-r['views'], r['name'].lower()))
+    # the slug breaks ties, so the order (and the JSON) is the same whatever the input order
+    rows.sort(key=lambda r: (-r['views'], r['name'].lower(), r['slug']))
     return rows
 
 
@@ -114,20 +120,26 @@ def bands_present(rows):
     return [b for b in BAND_ORDER if b in present]
 
 
-def write_zone_json(zone_code, rows, sectors):
-    """Write the zone's full list and return its URL (with a content hash for caching)."""
+def zone_json(zone_code, rows, sectors):
+    """The zone's full list as JSON text, and its URL (with a content hash for caching)."""
     sector_codes = [s[1] for s in sectors]
     sector_index = {code: i for i, code in enumerate(sector_codes)}
     bands = bands_present(rows)
     band_index = {b: i for i, b in enumerate(bands)}
     data = {
-        'sectors': [[s[0], s[1]] for s in sectors],
+        'sectors': [['' if s[0] == UNKNOWN else s[0], s[1]] for s in sectors],
         'bands': bands,
         # name, problem slug, grade, grade sort key, band, sector, views, YouTube id
         'p': [[r['name'], r['slug'], r['grade'], r['grade_key'], band_index[r['band']],
                sector_index.get(r['sector_code'], -1), r['views'], r['id']] for r in rows],
     }
     text = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
+    return text, JSON_URL + zone_code + '.json?v=' + hashlib.md5(text.encode('utf-8')).hexdigest()[:8]
+
+
+def write_zone_json(zone_code, rows, sectors):
+    """Write the zone's full list (only generate_pages.py does) and return its URL."""
+    text, url = zone_json(zone_code, rows, sectors)
     os.makedirs(JSON_DIR, exist_ok=True)
     path = os.path.join(JSON_DIR, zone_code + '.json')
     old = None
@@ -137,7 +149,7 @@ def write_zone_json(zone_code, rows, sectors):
     if old != text:
         with open(path, 'w', encoding='utf-8', newline='') as f:
             f.write(text)
-    return JSON_URL + zone_code + '.json?v=' + hashlib.md5(text.encode('utf-8')).hexdigest()[:8]
+    return url
 
 
 def guide_thumbnail(url):

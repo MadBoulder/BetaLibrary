@@ -19,10 +19,11 @@
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/weather-widget.css') }}" />
 
 	<!-- Zone page: problem list, practical header, lite YouTube players -->
-	<link rel="stylesheet" href="/static/css/zone-page.css?v=1" />
+	<link rel="stylesheet" href="/static/css/zone-page.css?v=2" />
 	<link rel="stylesheet" href="/static/css/lite-youtube.css?v=1" />
-	<script defer src="/static/js/zone-problems.js?v=1"></script>
-	<script defer src="/static/js/lite-youtube.js?v=1"></script>
+	<script defer src="/static/js/zone-problems.js?v=2"></script>
+	<script defer src="/static/js/yt-ga4.js"></script>
+	<script defer src="/static/js/lite-youtube.js?v=2"></script>
 	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
 	{% endraw %}
 	<link rel="canonical" href="https://www.madboulder.org/{{area_code}}">
@@ -316,7 +317,7 @@
 								<li>
 									<div style="min-width: 0;">
 										<a class="zone-top-name" href="/problems/{{ problem.slug }}">{{ problem.name }}</a>
-										<span class="zone-top-meta">{{ problem.sector }} · {{ problem.views|format_views }} {{ _("views") }}</span>
+										<span class="zone-top-meta">{{ problem.sector ~ ' · ' if problem.sector }}{{ problem.views|format_views }} {{ _("views") }}</span>
 									</div>
 									<span class="mb-badge mb-badge-grade">{{ problem.grade or _("No grade") }}</span>
 								</li>
@@ -334,6 +335,18 @@
 						</div>
 						{% endif %}
 					</section>
+
+					{#- Links to every sector page (and so to every problem, the list below only carries its first page) #}
+					{% if sectors %}
+					<section class="zone-panel zone-sector-links">
+						<h2 class="zone-panel-title">{{ _("Problems by sector") }}</h2>
+						<ul class="zone-chips">
+							{% for sector in sectors %}
+							<li><a href="/sectors/{{ area_code }}/{{ sector[1] }}">{{ _("No sector") if sector[0] == 'Unknown' else sector[0] }} <span class="zone-chip-count">{{ sector[2] }}</span></a></li>
+							{% endfor %}
+						</ul>
+					</section>
+					{% endif %}
 
 					<div class="row" style="margin-bottom: var(--space-5);">
 						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
@@ -421,7 +434,7 @@
 							<select id="zp-sector" data-zp-sector>
 								<option value="">{{ _("All sectors") }}</option>
 								{% for sector in sectors %}
-								<option value="{{ sector[1] }}">{{ sector[0] }} ({{ sector[2] }})</option>
+								<option value="{{ sector[1] }}">{{ _("No sector") if sector[0] == 'Unknown' else sector[0] }} ({{ sector[2] }})</option>
 								{% endfor %}
 							</select>
 							{% endif %}
@@ -469,7 +482,7 @@
 								{% for sector in sectors %}
 									<tr class="sector-row">
 										<td>
-											<a href="/sectors/{{area_code}}/{{sector[1]}}" class="table-row-name text-bold">{{ sector[0] }}</a>
+											<a href="/sectors/{{area_code}}/{{sector[1]}}" class="table-row-name text-bold">{{ _("No sector") if sector[0] == 'Unknown' else sector[0] }}</a>
 										</td>
 										<td class="text-center">{{ sector[2] }}</td>
 									</tr>
