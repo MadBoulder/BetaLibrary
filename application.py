@@ -7,7 +7,7 @@ import threading
 from flask import Flask, render_template, send_from_directory, request, abort, session, redirect, url_for, send_file, jsonify
 from flask_caching import Cache
 from flask_babel import Babel, _
-from urllib.parse import urlparse
+from urllib.parse import urlparse, quote
 from datetime import datetime, timedelta
 from utils.emailProvider import EmailProvider
 import utils.helpers
@@ -278,6 +278,53 @@ def inject_footer_sitemap():
         return dict(footer_sitemap={})
 
 
+# Legacy / alias URLs that duplicate a canonical page (or no longer exist) are
+# redirected with a 301 so search engines consolidate on the canonical URL.
+# Each entry: (regex on the request path, target path; {n} = n-th regex group).
+LEGACY_REDIRECTS = [
+    # home aliases
+    (r'^/home(?:\.html)?$', '/'),
+    (r'^/es/home(?:\.html)?$', '/es'),
+    # Spanish country/region pages: the real URL is /countries/es/<x> and /states/es/<x>
+    (r'^/es/countries/([^/]+)$', '/countries/es/{0}'),
+    (r'^/es/states/([^/]+)$', '/states/es/{0}'),
+    # weather comparator aliases (the old Spanish canonical had a typo: "prevision")
+    (r'^/es/comparador-prevision-tiempo$', '/es/comparador-pronostico-tiempo'),
+    (r'^/comparador-pronostico-tiempo$', '/es/comparador-pronostico-tiempo'),
+    (r'^/(?:bouldercast|weather-comparator)$', '/weather-forecast-comparator'),
+    # old sector URL
+    (r'^/([^/]+)/sector/([^/]+)$', '/sectors/{0}/{1}'),
+    # internal template paths and .html variants of canonical URLs
+    (r'^/templates/zones/es/([^/]+)\.html$', '/es/{0}'),
+    (r'^/templates/zones/([^/]+)\.html$', '/{0}'),
+    (r'^/templates/(sectors|boulders)/([^/]+)/([^/]+)\.html$', '/{0}/{1}/{2}'),
+    (r'^/(sectors|boulders|problems)/([^/]+)/([^/]+)\.html$', '/{0}/{1}/{2}'),
+    (r'^/templates/(countries|states)/es/([^/]+)\.html$', '/{0}/es/{1}'),
+    (r'^/templates/(countries|states|contributors)/([^/]+)\.html$', '/{0}/{1}'),
+    (r'^/es/([^/]+)\.html$', '/es/{0}'),
+    (r'^/([^/]+)\.html$', '/{0}'),
+]
+LEGACY_REDIRECTS = [(re.compile(pattern), target) for pattern, target in LEGACY_REDIRECTS]
+
+
+def permanent_redirect(path):
+    """301 to a same-site path, keeping the query string."""
+    query = request.query_string.decode('utf-8', 'ignore')
+    return redirect(path + ('?' + query if query else ''), code=301)
+
+
+@app.before_request
+def redirect_legacy_urls():
+    if request.method not in ('GET', 'HEAD'):
+        return None
+    for pattern, target in LEGACY_REDIRECTS:
+        match = pattern.match(request.path)
+        if match:
+            # quote the captured segments so they can never form //host or \\host
+            return permanent_redirect(target.format(*[quote(g, safe='') for g in match.groups()]))
+    return None
+
+
 # Load favicon
 @app.route('/favicon.ico')
 def favicon():
@@ -380,6 +427,13 @@ def video_uploader_not_working():
 
 
 @app.route('/upload', methods=['GET', 'POST'])
+def upload_alias():
+    if request.method == 'POST':
+        # 308 keeps the method and body of the POST
+        return redirect('/video-uploader', code=308)
+    return permanent_redirect('/video-uploader')
+
+
 @app.route('/video-uploader', methods=['GET', 'POST'])
 def video_uploader():
     user_uid = session.get('uid')
@@ -1897,6 +1951,10 @@ def render_about_us():
 @app.route('/join-us', methods=['GET', 'POST'])
 @app.route('/join_us', methods=['GET', 'POST'])
 def join_us():
+    # The form now lives in /about-us#join-us: GET is a permanent redirect,
+    # POST (form submission) is still handled here.
+    if request.method == 'GET':
+        return redirect('/about-us#join-us', code=301)
     if request.method == 'POST':
         try:
             mail.sendjoinUs(request.form['name'], 
@@ -1907,7 +1965,6 @@ def join_us():
         except Exception as e:
             print("An error occurred:", e)
             abort(404)
-    return render_template('join-us.html')
 
 
 @app.route('/madboulder-terms-of-use-and-conditions')
@@ -1933,8 +1990,15 @@ def subscription_confirmed():
     return render_template('subscription-confirmed.html')
     
 
-# Cache until
 @app.route('/statistics')
+def statistics_legacy():
+    return redirect('/about-us', code=301)
+
+
+# Internal channel statistics dashboard (admins only), not indexed.
+# Cache until
+@app.route('/admin/statistics')
+@admin_required
 @cache.cached(
     timeout=_get_seconds_to_next_time(hour=11, minute=10, second=00),
     key_prefix='mad_statistics'
@@ -2060,7 +2124,6 @@ def get_comments_for_problem(problem_id):
 @app.route('/sectors/<string:page>/<string:sector_name>')
 @app.route('/templates/sectors/<string:page>/<string:sector_name>.html')
 @app.route('/sectors/<string:page>/<string:sector_name>.html')
-@app.route('/<string:page>/sector/<string:sector_name>') #deprecated
 def load_sector(page, sector_name):
     try:
         return render_template(f'sectors/{slugify(page)}/{slugify(sector_name)}.html')
