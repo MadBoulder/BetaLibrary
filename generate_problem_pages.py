@@ -65,6 +65,8 @@ def main():
                 sector=problem[SECTOR_FIELD],
                 sector_code=problem[SECTOR_CODE_FIELD],
                 video_url=utils.channel.getEmbedUrl(problem['id']),
+                video_id=problem['id'],
+                upload_date=problem.get('date', ''),
                 areaInfo=areaInfo,
                 file_name=file_name,
                 coordinates=coordinates,

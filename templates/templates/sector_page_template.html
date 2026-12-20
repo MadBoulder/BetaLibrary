@@ -4,6 +4,38 @@
     <title>Sector {{ sector[0] }} at {{ zone_name }} | MadBoulder</title>
 	<meta name="description" content="Bouldering information and videos of sector {{ sector[0] }} at {{ zone_name }} | MadBoulder">
 	<link rel="canonical" href="https://www.madboulder.org/sectors/{{zone_code}}/{{sector_code}}">
+
+	{#- ---- Structured data and social metadata. Rendered when the page is generated. ---- #}
+	{%- set site_url = 'https://www.madboulder.org' %}
+	{%- set sector_url = site_url ~ '/sectors/' ~ zone_code ~ '/' ~ sector_code %}
+	{%- set social_title = 'Sector ' ~ sector[0] ~ ' at ' ~ zone_name ~ ' | MadBoulder' %}
+	{%- set social_desc = 'Bouldering information and videos of sector ' ~ sector[0] ~ ' at ' ~ zone_name ~ ' | MadBoulder' %}
+	<meta property="og:site_name" content="MadBoulder">
+	<meta property="og:type" content="website">
+	<meta property="og:title" content="{{ social_title|e }}">
+	<meta property="og:description" content="{{ social_desc|e }}">
+	<meta property="og:url" content="{{ sector_url }}">
+	<meta name="twitter:title" content="{{ social_title|e }}">
+	<meta name="twitter:description" content="{{ social_desc|e }}">
+	{%- if image_video_id %}
+	{%- set image_url = 'https://i.ytimg.com/vi/' ~ image_video_id ~ '/hqdefault.jpg' %}
+	<meta property="og:image" content="{{ image_url }}">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:image" content="{{ image_url }}">
+	{%- else %}
+	<meta name="twitter:card" content="summary">
+	{%- endif %}
+
+	{%- if areaInfo.zone_added and areaInfo.country_name %}
+	{%- set crumbs = [] %}
+	{%- set _ = crumbs.append({'@type': 'ListItem', 'position': crumbs|length + 1, 'name': areaInfo.country_name[0], 'item': site_url ~ '/countries/' ~ areaInfo.country_code}) %}
+	{%- if areaInfo.state_code and areaInfo.state_name %}
+	{%- set _ = crumbs.append({'@type': 'ListItem', 'position': crumbs|length + 1, 'name': areaInfo.state_name[0], 'item': site_url ~ '/states/' ~ areaInfo.state_code}) %}
+	{%- endif %}
+	{%- set _ = crumbs.append({'@type': 'ListItem', 'position': crumbs|length + 1, 'name': zone_name, 'item': site_url ~ '/' ~ zone_code}) %}
+	{%- set _ = crumbs.append({'@type': 'ListItem', 'position': crumbs|length + 1, 'name': sector[0], 'item': sector_url}) %}
+	<script type="application/ld+json">{{ {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': crumbs}|tojson }}</script>
+	{%- endif %}
 	{% raw %}
 	{% set content_group = 'sector' %}
 	{% include 'scripts/tracking-tools-scripts.html' %}
