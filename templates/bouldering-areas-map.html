@@ -1,29 +1,112 @@
 <!DOCTYPE html>
-<html>
+<html lang="{{ current_lang }}">
   <head>
 	{% set content_group = 'tool' %}
 	{% include 'scripts/tracking-tools-scripts.html' %}
     <title>{{ _("Explore bouldering places") }} | MadBoulder</title>
-	<meta name="description" content="Discover the best bouldering places in the world | MadBoulder">
+	<meta name="description" content="{{ _("Discover the best bouldering places in the world") }} | MadBoulder">
 	<link rel="canonical" href="https://www.madboulder.org/bouldering-areas-map">
 	{% include 'elements/head-resources.html' %}
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV" crossorigin="anonymous">
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/page-title.css', v='1') }}" />
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/areas-index.css', v='1') }}" />
 	{% include 'scripts/cookie-scripts.html' %}
   </head>
-  <body>
+  <body class="mb-map-page">
 	{% include 'elements/main-menu.html' %}
-	<link rel="stylesheet" href="{{ url_for('static', filename='css/page-title.css', v='1') }}" />
-	<main style="display: flex; flex-direction: column;">
+	{% set page_h1 = _("Bouldering areas map") %}
+	{% set lang_index = 1 if current_lang == 'es' else 0 %}
+	<main class="mb-map-main">
 		<div class="mb-map-titlebar">
-			{% set page_h1 = _("Bouldering areas map") %}<h1 class="mb-page-title">{{ page_h1 }}</h1>
-			<a href="/bouldering-areas-list"><i class="fas fa-list-ul" aria-hidden="true"></i> {{ _("List of Areas") }}</a>
+			<h1 class="mb-page-title">{{ page_h1 }}</h1>
+			{% set areas_view = 'map' %}{% include 'elements/areas-view-switch.html' %}
 		</div>
-		<div class="iframe-wrapper" style="flex: 1 1 auto; display: flex; align-items: stretch; min-height: 60vh;">
-			<iframe src="maps/world" frameborder="0" allowfullscreen title="{{ page_h1 }}" style="flex-grow: 1; width: 100%;"> </iframe>
+		<div class="mb-map-layout">
+			<div class="mb-map-panel" id="map-panel">
+				<div class="mb-map-toolbar">
+					<button type="button" class="mb-map-btn mb-map-btn-filters" id="map-filters-toggle" aria-expanded="false" aria-controls="map-sheet">
+						<i class="fas fa-sliders-h" aria-hidden="true"></i>{{ _("Filters") }}
+						<span class="mb-map-filter-count" id="map-filter-count" hidden></span>
+					</button>
+					<button type="button" class="mb-map-btn mb-map-btn-near" id="map-near-me">
+						<i class="fas fa-location-dot" aria-hidden="true"></i><span>{{ _("Near me") }}</span>
+					</button>
+				</div>
+				<div class="mb-map-sheet is-closed" id="map-sheet">
+					<form class="mb-map-filters" id="map-filters" action="/bouldering-areas-map" method="get">
+						<div class="mb-index-field">
+							<label for="map-country">{{ _("Country") }}</label>
+							<select id="map-country" name="country">
+								<option value="">{{ _("All countries") }}</option>
+							</select>
+						</div>
+						<div class="mb-index-field">
+							<label for="map-rock">{{ _("Rock type") }}</label>
+							<select id="map-rock" name="rock">
+								<option value="">{{ _("All rock types") }}</option>
+							</select>
+						</div>
+						<div class="mb-index-field">
+							<label for="map-min">{{ _("Problems") }}</label>
+							<select id="map-min" name="min">
+								<option value="0">{{ _("Any number") }}</option>
+								{% for n in [10, 25, 50, 100] %}
+								<option value="{{ n }}">{{ _("%(num)s or more", num=n) }}</option>
+								{% endfor %}
+							</select>
+						</div>
+					</form>
+					<div class="mb-map-summary">
+						<p class="mb-index-count" id="map-count" aria-live="polite"></p>
+						<button type="button" class="mb-index-reset" id="map-reset" hidden>
+							<i class="fas fa-undo" aria-hidden="true"></i> {{ _("Reset filters") }}
+						</button>
+					</div>
+				</div>
+				<p class="mb-map-status" id="map-status" role="status"></p>
+				<div class="mb-map-near mb-map-near-strip" id="map-near" hidden>
+					<h2>{{ _("Nearest areas") }}</h2>
+					<ol id="map-near-list"></ol>
+				</div>
+			</div>
+			<div id="areas-map" class="mb-map-canvas" role="region" aria-label="{{ page_h1 }}"></div>
 		</div>
 	</main>
 	<footer>
 		<div class="mb-map-footer">MadBoulder &copy; <span class="footer-year">2026</span></div>
-		<script>document.querySelector('.mb-map-footer .footer-year').textContent = new Date().getFullYear();</script>
 	</footer>
+	<script type="application/json" id="map-config">{{ {
+		'geojson': url_for('static', filename='data/areas.geojson'),
+		'lang': current_lang,
+		'linkPrefix': lang_prefix|default(''),
+		'langIndex': lang_index,
+		'rocks': {
+			'volc': _('Volcanic'), 'lime': _('Limestone'), 'gran': _('Granite'), 'sand': _('Sandstone'),
+			'cong': _('Conglomerate'), 'gnei': _('Gneiss'), 'igne': _('Igneous'), 'basa': _('Basalt'),
+			'slat': _('Slate'), 'schi': _('Schist'), 'quar': _('Quartzite'), 'iron': _('Iron Rock'),
+			'serp': _('Serpentine'), 'grit': _('Gritstone'), 'diab': _('Diabase')
+		},
+		'text': {
+			'areasOne': ngettext('%(num)d area', '%(num)d areas', 1)|replace('1', '{n}'),
+			'areasOther': ngettext('%(num)d area', '%(num)d areas', 2)|replace('2', '{n}'),
+			'problemsOne': ngettext('%(num)d problem', '%(num)d problems', 1)|replace('1', '{n}'),
+			'problemsOther': ngettext('%(num)d problem', '%(num)d problems', 2)|replace('2', '{n}'),
+			'viewArea': _('View area'),
+			'nearMe': _('Near me'),
+			'locating': _('Locating…'),
+			'you': _('Your location'),
+			'denied': _('Location access is blocked. Allow it in your browser settings to see the areas near you.'),
+			'unavailable': _('Your location could not be found. Try again in a moment.'),
+			'unsupported': _('This browser cannot share your location.'),
+			'unavailableAreas': _('The areas could not be loaded. Reload the page to try again.'),
+			'noAreas': _('No areas match these filters.'),
+			'satellite': _('Satellite'),
+			'mapLayer': _('Map')
+		}
+	}|tojson }}</script>
+	<script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+	<script defer src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr" crossorigin="anonymous"></script>
+	<script defer src="{{ url_for('static', filename='js/areas-map.js', v='1') }}"></script>
   </body>
 </html>

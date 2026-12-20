@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{% raw %}{{ current_lang }}{% endraw %}">
   <head>
     <title>{% raw %}{{ _("Explore bouldering zones") }}{% endraw %} | MadBoulder</title>
-	<meta name="description" content="Discover the best bouldering places in the world | MadBoulder">
+	<meta name="description" content="{% raw %}{{ _("Discover the best bouldering places in the world") }}{% endraw %} | MadBoulder">
 	<link rel="canonical" href="https://www.madboulder.org/bouldering-areas-list">
   {% raw %}
 	{% set content_group = 'listing' %}
@@ -10,44 +10,97 @@
 	{% include 'elements/head-resources.html' %}
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/zones.css') }}" />
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/page-title.css', v='1') }}" />
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/areas-index.css', v='1') }}" />
 	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
 	<script defer src="/static/js/ad-slot.js"></script>
+	<script defer src="{{ url_for('static', filename='js/areas-list.js', v='1') }}"></script>
 	{% include 'scripts/cookie-scripts.html' %}
-	<script src="/static/js/jquery.translate.js" ></script>
-	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
   {% endraw %}
-
   </head>
   <body>
     {% raw %}{% include 'elements/main-menu.html' %}{% endraw %}
     <main class="bouldering-areas-list">
       <div class="container" id="mainContainer">
+        <div class="mb-index-head">
+          <h1 class="mb-page-title">{% raw %}{{ _("Bouldering areas") }}{% endraw %}</h1>
+          {% raw %}{% set areas_view = 'list' %}{% include 'elements/areas-view-switch.html' %}{% endraw %}
+        </div>
+
         {% raw %}{% if session['is_admin'] %}{% endraw %}
           <a href="/add-area" class="mb-btn mb-btn-secondary mb-btn-sm mb-mb-3" style="display: inline-flex;">
             <i class="fas fa-plus"></i> Add New Area
           </a>
         {% raw %}{% endif %}{% endraw %}
 
-        {% raw %}
-        {% set show_video_filter = True %}
-        {% set show_country_filter = True %}
-        {% set show_altitude_filter = True %}
-        {% set show_rocktype_filter = True %}
-        {% include 'elements/search-sort-filter-box.html' %}{% endraw %}
+        <form class="mb-index-filters" id="areas-filters" role="search" action="/bouldering-areas-list" method="get">
+          <div class="mb-index-field mb-index-field-search">
+            <label class="visually-hidden" for="areas-search">{% raw %}{{ _("Search areas by name") }}{% endraw %}</label>
+            <i class="fas fa-search" aria-hidden="true"></i>
+            <input type="search" id="areas-search" name="q" autocomplete="off" placeholder="{% raw %}{{ _('Search areas by name') }}{% endraw %}">
+          </div>
+          <div class="mb-index-field">
+            <label for="areas-country">{% raw %}{{ _("Country") }}{% endraw %}</label>
+            <select id="areas-country" name="country">
+              <option value="">{% raw %}{{ _("All countries") }}{% endraw %}</option>
+              {% for country in countries %}
+              <option value="{{ country.code|e }}">{% raw %}{% if current_lang == 'es' %}{% endraw %}{{ country.name_es|e }}{% raw %}{% else %}{% endraw %}{{ country.name_en|e }}{% raw %}{% endif %}{% endraw %}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-index-field">
+            <label for="areas-rock">{% raw %}{{ _("Rock type") }}{% endraw %}</label>
+            <select id="areas-rock" name="rock">
+              <option value="">{% raw %}{{ _("All rock types") }}{% endraw %}</option>
+              {% for rock in rocks %}
+              <option value="{{ rock.code|e }}">{% raw %}{{ _({% endraw %}"{{ rock.name|e }}"{% raw %}) }}{% endraw %}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </form>
+
+        <div class="mb-index-status">
+          <p class="mb-index-count" id="areas-count" aria-live="polite">{% raw %}{{ ngettext('%(num)d area', '%(num)d areas', {% endraw %}{{ areas|length }}{% raw %}) }}{% endraw %}</p>
+          <button type="button" class="mb-index-reset" id="areas-reset" hidden>
+            <i class="fas fa-undo" aria-hidden="true"></i> {% raw %}{{ _("Reset filters") }}{% endraw %}
+          </button>
+          <div class="mb-index-sort">
+            <label for="areas-sort">{% raw %}{{ _("Sort by") }}{% endraw %}</label>
+            <select id="areas-sort" name="sort" form="areas-filters">
+              <option value="name">{% raw %}{{ _("Name") }}{% endraw %}</option>
+              <option value="problems">{% raw %}{{ _("Most problems") }}{% endraw %}</option>
+            </select>
+          </div>
+        </div>
 
 		<!-- Ad Banner -->
 		<div style="display: flex; justify-content: center; margin: var(--space-4, 16px) 0;">
 			<div class="horizontal-ad-container mb-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
 		</div>
 
-        {% import 'templates/elements/area-card-macro.html' as card %}
-        <div id="zones-list" class="mb-areas-grid">
-          {% for zone_code, zone in zones.items() %}
-            {{ card.render_card(zone, zone_code, playlists) }}
+        <p class="mb-index-empty" id="areas-empty" hidden>{% raw %}{{ _("No areas match these filters.") }}{% endraw %}</p>
+
+        <ul id="zones-list" class="mb-areas-grid mb-area-tiles">
+          {% for area in areas %}
+          <li class="mb-area-tile" data-name="{{ area.name|e }}" data-country="{{ area.country|e }}" data-rock="{{ area.rock|e }}" data-problems="{{ area.problems }}">
+            <a href="{% raw %}{{ lang_prefix }}{% endraw %}/{{ area.code|e }}" class="zone-card-link">
+              <div class="area-card">
+                <img class="area-card-img" src="{{ area.thumb_320|e }}" srcset="{{ area.thumb_320|e }} 320w, {{ area.thumb_480|e }} 480w" sizes="(max-width: 380px) calc(100vw - 32px), (max-width: 576px) 50vw, 320px" width="320" height="180" loading="lazy" decoding="async" alt="">
+                <div class="area-card-overlay">
+                  <h2 class="area-card-title">{{ area.name|e }}</h2>
+                  <div class="area-card-meta-row">
+                    <span class="area-card-videos"><i class="fas fa-play-circle" aria-hidden="true"></i> {% raw %}{{ ngettext('%(num)d problem', '%(num)d problems', {% endraw %}{{ area.problems }}{% raw %}) }}{% endraw %}</span>
+                    {% for country in countries if country.code == area.country %}<span class="area-card-alt">{% raw %}{% if current_lang == 'es' %}{% endraw %}{{ country.name_es|e }}{% raw %}{% else %}{% endraw %}{{ country.name_en|e }}{% raw %}{% endif %}{% endraw %}</span>{% endfor %}
+                  </div>
+                </div>
+              </div>
+            </a>
+          </li>
           {% endfor %}
-        </div>
+        </ul>
       </div>
     </main>
+    <script type="application/json" id="areas-i18n">{% raw %}{{ {'one': ngettext('%(num)d area', '%(num)d areas', 1)|replace('1', '{n}'), 'other': ngettext('%(num)d area', '%(num)d areas', 2)|replace('2', '{n}')}|tojson }}{% endraw %}</script>
     {% raw %}{% include 'elements/footer.html' %}{% endraw %}
   </body>
 </html>
