@@ -5,6 +5,10 @@ import html
 import utils.helpers
 import utils.zone_helpers
 import utils.MadBoulderDatabase
+import utils.problem_list
+from utils.grades import format_grade
+from babel.support import Translations
+from jinja2.ext import i18n as jinja_i18n
 from slugify import slugify
 from flask_babel import Babel, _
 
@@ -23,6 +27,16 @@ ROCK_TYPE_FIELD = 'rock_type'
 OVERVIEW_FIELD = 'overview'
 
 
+def N_(text):
+    return text
+
+
+# Rock type names as shown on the zone pages, marked for pybabel (translated with _() in the template)
+ROCK_TYPE_NAMES = [N_('Volcanic'), N_('Limestone'), N_('Granite'), N_('Sandstone'), N_('Conglomerate'),
+                   N_('Gneiss'), N_('Igneous'), N_('Basalt'), N_('Slate'), N_('Schist'), N_('Quartzite'),
+                   N_('Iron Rock'), N_('Serpentine'), N_('Gritstone'), N_('Diabase')]
+
+
 def main():
     """
     Generate html map templates for all the areas located inside the data folder
@@ -39,8 +53,10 @@ def main():
     generateFilterBoxElement(template_env)
     generateAreasListPage(template_env, areas, playlistsData)
 
-    templatePage = template_env.get_template('templates/templates/area_page_template.html')
-    templatePage_es = template_env.get_template('templates/templates/es/area_page_template.html')
+    # Zone pages: the texts are translated when the page is generated (the /es/ page must be
+    # in Spanish whatever locale Flask picks when it serves it). One environment per language.
+    templatePage = zonePageEnvironment(None).get_template('templates/templates/area_page_template.html')
+    templatePage_es = zonePageEnvironment('es').get_template('templates/templates/es/area_page_template.html')
 
     for areaCode, area in areas.items():
         print(f"Creating area page of {area[NAME_FIELD]}")
@@ -52,23 +68,33 @@ def main():
             {
                 "name": guide["name"],
                 "link": guide["link"][0] if isinstance(guide["link"], list) else guide["link"],
-                "thumbnail": guide["thumbnail"]
+                "thumbnail": utils.problem_list.guide_thumbnail(guide["thumbnail"])
             }
             for guide in area.get(GUIDES_FIELD, [])
             if guide.get(LINK_FIELD)
         ]
         guides = [guide for guide in guides if guide.get(LINK_FIELD)]
 
-        # problems
-        if areaCode in videoData:
-            problems_dict = videoData[areaCode]
-            problems_list = sorted(problems_dict.values(), key=lambda x: x['name'])
+        # problems (per zone: a zone without videos must not inherit the previous zone's)
+        problems_dict = videoData.get(areaCode, {}) or {}
+        problems_list = sorted(problems_dict.values(), key=lambda x: x['name'])
 
-        problems_list.sort(key= lambda x: x['name'])
-            
         # sectors
-        sectors = utils.zone_helpers.getSectors(problems_dict)
+        sectors = utils.zone_helpers.getSectors(problems_dict) or []
         sectors.sort(key= lambda x: x)
+
+        # problem list: first page in the HTML, the whole list in a JSON file per zone
+        problem_rows = utils.problem_list.build_rows(problems_list)
+        problems_json_url = utils.problem_list.write_zone_json(areaCode, problem_rows, sectors)
+        problem_list = {
+            'rows': problem_rows[:utils.problem_list.PAGE_SIZE],
+            'top': problem_rows[:utils.problem_list.TOP_SIZE],
+            'total': len(problem_rows),
+            'bands': [(b, utils.problem_list.BAND_LABELS.get(b, '')) for b in utils.problem_list.bands_present(problem_rows)],
+            'json_url': problems_json_url,
+            'page_size': utils.problem_list.PAGE_SIZE,
+        }
+        parkings = utils.problem_list.parking_links(area)
         
         #playlists
         # per zone: a zone without playlists must not inherit the previous zone's
@@ -81,10 +107,7 @@ def main():
         statistics = generateAreaStatistics(problems_list, playlists)
 
         #overview
-        overview_raw = area.get("overview", [""])[0]
-        overview = html.unescape(html.unescape(overview_raw))
-        paragraphs = overview.split("<br><br>")
-        overview = "".join(f"<p>{p.strip()}</p>" for p in paragraphs)
+        overview = overviewHtml(area.get("overview", [""])[0])
 
         
         output = templatePage.render(
@@ -104,7 +127,10 @@ def main():
             alt=int(area.get(ALTITUDE_FIELD,'0')),
             zone=area[NAME_FIELD],
             areaInfo=areaInfo,
-            stats_list=statistics
+            stats_list=statistics,
+            lang='en',
+            problem_list=problem_list,
+            parkings=parkings
         )
 
         with open('templates/zones/'+areaCode+'.html', 'w', encoding='utf-8') as template:
@@ -114,13 +140,14 @@ def main():
             {
                 "name": guide["name"],
                 "link": guide["link"][1] if isinstance(guide["link"], list) else guide["link"],
-                "thumbnail": guide["thumbnail"]
+                "thumbnail": utils.problem_list.guide_thumbnail(guide["thumbnail"])
             }
             for guide in area.get(GUIDES_FIELD, [])
             if guide.get(LINK_FIELD)
         ]
         guides_es = [guide for guide in guides_es if guide.get(LINK_FIELD)]
-        overview_es = area.get("overview", [""])[1]
+        overviews = area.get("overview", [""])
+        overview_es = overviewHtml(overviews[1] if len(overviews) > 1 else overviews[0])
 
         output = templatePage_es.render(
             problems=problems_list,
@@ -139,11 +166,31 @@ def main():
             alt=int(area.get(ALTITUDE_FIELD,'0')),
             zone=area[NAME_FIELD],
             areaInfo=areaInfo,
-            stats_list=statistics
+            stats_list=statistics,
+            lang='es',
+            problem_list=problem_list,
+            parkings=parkings
         )
 
         with open('templates/zones/es/'+areaCode+'.html', 'w', encoding='utf-8') as template_es:
             template_es.write(output)
+
+def overviewHtml(overview_raw):
+    """The stored overview is escaped HTML with <br><br> between paragraphs (same for EN and ES)."""
+    overview = html.unescape(html.unescape(overview_raw or ''))
+    paragraphs = [p.strip() for p in overview.split("<br><br>") if p.strip()]
+    return "".join(f"<p>{p}</p>" for p in paragraphs)
+
+
+def zonePageEnvironment(language):
+    """Jinja environment for the zone pages, with _() translating to language (None: English)."""
+    env = Environment(loader=FileSystemLoader(searchpath='.'), extensions=[jinja_i18n])
+    translations = Translations.load('translations', [language]) if language else Translations()
+    env.install_gettext_translations(translations, newstyle=True)
+    env.filters['format_grade'] = format_grade
+    env.filters['format_views'] = utils.helpers.format_views
+    return env
+
 
 def generateFilterBoxElement(template_env):
     country_data = utils.MadBoulderDatabase.getCountriesData()
