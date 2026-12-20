@@ -43,6 +43,10 @@ def main():
                 for sectorPlaylistCode, sectorPLaylist in playlist['sectors'].items():
                     if slugify(sector[1]) == sectorPlaylistCode:
                         video_id = sectorPLaylist['id']
+            # Video used as the social-preview image: the most viewed problem of the sector
+            image_video_id = ""
+            if problems:
+                image_video_id = max(problems, key=lambda x: int(x.get('viewCount', 0) or 0)).get('id', '')
             template = template_env.get_template(
                 'templates/templates/sector_page_template.html')
             output = template.render(
@@ -52,6 +56,7 @@ def main():
                 sector_code=slugify(sector[1]),
                 problems=problems,
                 video_id=video_id,
+                image_video_id=image_video_id,
                 areaInfo=areaInfo
             )
             if not os.path.exists(f'templates/sectors/{areaCode}'):

@@ -42,7 +42,6 @@ def main():
     templatePage = template_env.get_template('templates/templates/area_page_template.html')
     templatePage_es = template_env.get_template('templates/templates/es/area_page_template.html')
 
-    playlists = {}
     for areaCode, area in areas.items():
         print(f"Creating area page of {area[NAME_FIELD]}")
         
@@ -72,8 +71,8 @@ def main():
         sectors.sort(key= lambda x: x)
         
         #playlists
-        if areaCode in playlistsData:
-            playlists = playlistsData[areaCode]
+        # per zone: a zone without playlists must not inherit the previous zone's
+        playlists = playlistsData.get(areaCode, {})
 
         #country
         areaInfo = utils.zone_helpers.getStateAndCountryInfoFromData(areas, countriesData, areaCode)

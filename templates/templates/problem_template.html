@@ -18,6 +18,62 @@
 	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
 
 	<link rel="canonical" href="https://www.madboulder.org/problems/{{file_name}}">
+
+	{#- ---- Structured data and social metadata. Rendered when the page is generated. ----
+	   Every value that goes into an HTML attribute is escaped with |e; JSON-LD goes through |tojson,
+	   which escapes quotes and also <, >, & and ' so it is safe inside a <script> block. #}
+	{%- set site_url = 'https://www.madboulder.org' %}
+	{%- set problem_url = site_url ~ '/problems/' ~ file_name %}
+	{%- set pname = title if name == 'Unknown' else name %}
+	{%- set thumb_url = 'https://i.ytimg.com/vi/' ~ video_id ~ '/hqdefault.jpg' %}
+	{%- set where = [] %}
+	{%- if sector and sector != 'Unknown' %}{% set _ = where.append(sector) %}{% endif %}
+	{%- set _ = where.append(zone) %}
+	{%- if areaInfo.zone_added and areaInfo.country_name %}{% set _ = where.append(areaInfo.country_name[0]) %}{% endif %}
+	{%- set social_desc = 'Beta video of ' ~ pname ~ (' (' ~ grade ~ ')' if grade != 'Unknown' else '') ~ ', a boulder problem in ' ~ where|join(', ') ~ '.' ~ (' Climbed by ' ~ climber ~ '.' if climber != 'Unknown' else '') %}
+	{%- set social_title = pname ~ (' ' ~ grade if grade != 'Unknown' else '') ~ ' | ' ~ zone ~ ' | MadBoulder' %}
+
+	<meta property="og:site_name" content="MadBoulder">
+	<meta property="og:type" content="video.other">
+	<meta property="og:title" content="{{ social_title|e }}">
+	<meta property="og:description" content="{{ social_desc|e }}">
+	<meta property="og:url" content="{{ problem_url }}">
+	<meta property="og:image" content="{{ thumb_url }}">
+	<meta property="og:image:alt" content="{{ ('Video thumbnail: ' ~ title)|e }}">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:title" content="{{ social_title|e }}">
+	<meta name="twitter:description" content="{{ social_desc|e }}">
+	<meta name="twitter:image" content="{{ thumb_url }}">
+
+	{#- VideoObject: uploadDate is required by Google, so no VideoObject is generated without a date. #}
+	{%- if upload_date %}
+	{%- set video_ld = {
+		'@context': 'https://schema.org',
+		'@type': 'VideoObject',
+		'name': title,
+		'description': social_desc,
+		'thumbnailUrl': [thumb_url],
+		'uploadDate': upload_date,
+		'embedUrl': video_url,
+		'url': problem_url,
+		'publisher': {'@type': 'Organization', 'name': 'MadBoulder', 'url': site_url}
+	} %}
+	<script type="application/ld+json">{{ video_ld|tojson }}</script>
+	{%- endif %}
+
+	{%- if areaInfo.zone_added and areaInfo.country_name %}
+	{%- set crumbs = [] %}
+	{%- set _ = crumbs.append({'@type': 'ListItem', 'position': crumbs|length + 1, 'name': areaInfo.country_name[0], 'item': site_url ~ '/countries/' ~ areaInfo.country_code}) %}
+	{%- if areaInfo.state_code and areaInfo.state_name %}
+	{%- set _ = crumbs.append({'@type': 'ListItem', 'position': crumbs|length + 1, 'name': areaInfo.state_name[0], 'item': site_url ~ '/states/' ~ areaInfo.state_code}) %}
+	{%- endif %}
+	{%- set _ = crumbs.append({'@type': 'ListItem', 'position': crumbs|length + 1, 'name': zone, 'item': site_url ~ '/' ~ zone_code}) %}
+	{%- if sector and sector != 'Unknown' %}
+	{%- set _ = crumbs.append({'@type': 'ListItem', 'position': crumbs|length + 1, 'name': sector, 'item': site_url ~ '/sectors/' ~ zone_code ~ '/' ~ sector_code}) %}
+	{%- endif %}
+	{%- set _ = crumbs.append({'@type': 'ListItem', 'position': crumbs|length + 1, 'name': pname, 'item': problem_url}) %}
+	<script type="application/ld+json">{{ {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': crumbs}|tojson }}</script>
+	{%- endif %}
 	{% if coordinates %}
 		<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
 		<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>

@@ -27,6 +27,69 @@
 	<link rel="canonical" href="https://www.madboulder.org/{{area_code}}">
 	<link rel="alternate" hreflang="en" href="https://www.madboulder.org/{{area_code}}">
 	<link rel="alternate" hreflang="es" href="https://www.madboulder.org/es/{{area_code}}">
+	<link rel="alternate" hreflang="x-default" href="https://www.madboulder.org/{{area_code}}">
+
+	{#- ---- Structured data and social metadata. Rendered when the page is generated. ---- #}
+	{%- set site_url = 'https://www.madboulder.org' %}
+	{%- set zone_url = site_url ~ '/' ~ area_code %}
+	{%- set social_title = 'Bouldering in ' ~ name ~ ' | MadBoulder' %}
+	{%- set social_desc = 'Page about bouldering in ' ~ name ~ ' with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast' %}
+	<meta property="og:site_name" content="MadBoulder">
+	<meta property="og:type" content="website">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:locale:alternate" content="es_ES">
+	<meta property="og:title" content="{{ social_title|e }}">
+	<meta property="og:description" content="{{ social_desc|e }}">
+	<meta property="og:url" content="{{ zone_url }}">
+	<meta name="twitter:title" content="{{ social_title|e }}">
+	<meta name="twitter:description" content="{{ social_desc|e }}">
+	{%- set thumbs = playlists.thumbnails if playlists and playlists.thumbnails else {} %}
+	{%- set image_url = thumbs.maxres or thumbs.standard or thumbs.high %}
+	{%- if image_url %}
+	<meta property="og:image" content="{{ image_url|e }}">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:image" content="{{ image_url|e }}">
+	{%- else %}
+	<meta name="twitter:card" content="summary">
+	{%- endif %}
+
+	{%- if areaInfo.zone_added and areaInfo.country_name %}
+	{%- set country_label = areaInfo.country_name[0] %}
+	{%- set crumbs = [] %}
+	{%- set _ = crumbs.append({'@type': 'ListItem', 'position': crumbs|length + 1, 'name': country_label, 'item': site_url ~ '/countries/' ~ areaInfo.country_code}) %}
+	{%- if areaInfo.state_code and areaInfo.state_name %}
+	{%- set state_label = areaInfo.state_name[0] %}
+	{%- set _ = crumbs.append({'@type': 'ListItem', 'position': crumbs|length + 1, 'name': state_label, 'item': site_url ~ '/states/' ~ areaInfo.state_code}) %}
+	{%- endif %}
+	{%- set _ = crumbs.append({'@type': 'ListItem', 'position': crumbs|length + 1, 'name': name, 'item': zone_url}) %}
+	<script type="application/ld+json">{{ {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': crumbs}|tojson }}</script>
+	{%- endif %}
+
+	{#- Place: only real data (name, coordinates, elevation if known, country/state). #}
+	{%- if (lat|float != 0 or lng|float != 0) and -90 <= lat|float <= 90 and -180 <= lng|float <= 180 %}
+	{%- set geo = {'@type': 'GeoCoordinates', 'latitude': lat|float, 'longitude': lng|float} %}
+	{%- if alt and alt > 0 %}{% set _ = geo.update({'elevation': alt}) %}{% endif %}
+	{%- set place = {'@context': 'https://schema.org', '@type': 'Place', 'name': name, 'url': zone_url, 'geo': geo} %}
+	{%- if areaInfo.zone_added and areaInfo.country_name %}
+	{%- set contained = {'@type': 'Country', 'name': areaInfo.country_name[0]} %}
+	{%- if areaInfo.state_code and areaInfo.state_name %}
+	{%- set contained = {'@type': 'AdministrativeArea', 'name': areaInfo.state_name[0], 'containedInPlace': contained} %}
+	{%- endif %}
+	{%- set _ = place.update({'containedInPlace': contained}) %}
+	{%- endif %}
+	<script type="application/ld+json">{{ place|tojson }}</script>
+	{%- endif %}
+
+	{#- ItemList of the zone's named sectors (the "Unknown" bucket is not a real sector). #}
+	{%- set sector_items = [] %}
+	{%- for sector in sectors %}
+	{%- if sector[0] != 'Unknown' %}
+	{%- set _ = sector_items.append({'@type': 'ListItem', 'position': sector_items|length + 1, 'name': sector[0], 'url': site_url ~ '/sectors/' ~ area_code ~ '/' ~ sector[1]}) %}
+	{%- endif %}
+	{%- endfor %}
+	{%- if sector_items %}
+	<script type="application/ld+json">{{ {'@context': 'https://schema.org', '@type': 'ItemList', 'name': 'Sectors of ' ~ name, 'numberOfItems': sector_items|length, 'itemListElement': sector_items}|tojson }}</script>
+	{%- endif %}
 
 	<!-- Google Ads -->
 	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
