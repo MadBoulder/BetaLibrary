@@ -1,0 +1,212 @@
+/* Weekend conditions table: home (dark) and weather comparator (light).
+   One row per area, one cell per day: sky, max/min temperature, chance of
+   rain and a rating for bouldering (good / fair / poor, colour on the left). */
+
+.mb-wk {
+  --wk-fg: #1a1a1a;
+  --wk-muted: #6b7280;
+  --wk-cell: #f4f5f7;
+  --wk-good: #2f9e57;
+  --wk-fair: #d9a400;
+  --wk-poor: #d64541;
+  --wk-best: #ffc800;
+  border-collapse: separate;
+  border-spacing: 8px;
+  margin: 0 -8px;
+  width: calc(100% + 16px);
+  color: var(--wk-fg);
+  table-layout: fixed;
+}
+.mb-wk--dark {
+  --wk-fg: #fff;
+  --wk-muted: rgba(255, 255, 255, 0.6);
+  --wk-cell: rgba(255, 255, 255, 0.06);
+  --wk-good: #4cc777;
+  --wk-fair: #ffc800;
+  --wk-poor: #ff6b5e;
+}
+.mb-wk thead th {
+  padding: 0 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--wk-muted);
+  text-align: left;
+}
+.mb-wk thead th:first-child {
+  width: 22%;
+}
+.mb-wk tbody th {
+  padding: 0 8px 0 0;
+  font-weight: 700;
+  text-align: left;
+  vertical-align: middle;
+  overflow-wrap: break-word;
+}
+.mb-wk tbody th a {
+  color: var(--wk-fg);
+  text-decoration: none;
+}
+.mb-wk tbody th a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--wk-best);
+}
+
+.mb-wk-day {
+  position: relative;
+  padding: 10px 12px 10px 16px;
+  background: var(--wk-cell);
+  border-radius: 10px;
+  vertical-align: middle;
+  display: table-cell;
+}
+.mb-wk-day::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--wk-rating);
+}
+.mb-wk--good { --wk-rating: var(--wk-good); }
+.mb-wk--fair { --wk-rating: var(--wk-fair); }
+.mb-wk--poor { --wk-rating: var(--wk-poor); }
+.mb-wk--best {
+  box-shadow: inset 0 0 0 2px var(--wk-best);
+}
+
+.mb-wk-day > * {
+  vertical-align: middle;
+}
+.mb-wk-sky {
+  width: 1.25em;
+  margin-right: 6px;
+  color: var(--wk-muted);
+}
+.mb-wk-temp {
+  font-weight: 700;
+  font-size: 1.05rem;
+  margin-right: 12px;
+  white-space: nowrap;
+}
+.mb-wk-min {
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: var(--wk-muted);
+}
+.mb-wk-rain {
+  font-size: 0.88rem;
+  color: var(--wk-muted);
+  margin-right: 12px;
+  white-space: nowrap;
+}
+.mb-wk-rating {
+  float: right;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--wk-rating);
+  line-height: 1.6rem;
+}
+
+.mb-wk-best {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+.mb-wk-best i,
+.mb-wk-best svg {
+  color: var(--wk-best, #ffc800);
+}
+.mb-wk-legend {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: var(--wk-muted, #6b7280);
+}
+.mb-wk--dark + .mb-wk-legend,
+.home-weekend .mb-wk-legend {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+@media (max-width: 700px) {
+  .mb-wk { border-spacing: 6px; margin: 0 -6px; width: calc(100% + 12px); }
+  .mb-wk thead th:first-child { width: 34%; }
+  .mb-wk tbody th { font-size: 0.85rem; }
+  .mb-wk-day { padding: 8px 8px 8px 12px; }
+  .mb-wk-sky { display: none; }
+  .mb-wk-temp { display: block; margin: 0; font-size: 1rem; }
+  .mb-wk-rain { display: block; margin: 2px 0 0; font-size: 0.8rem; }
+  .mb-wk-rating { float: none; display: block; line-height: 1.4; margin-top: 2px; }
+}
+
+/* Weather comparator: weekend summary above the widgets */
+.wc-summary {
+  margin: 0 0 20px;
+  padding: 18px 20px 14px;
+  border: 1px solid #e5e7eb;
+  border-left: 4px solid #ffc800;
+  border-radius: 12px;
+  background: #fff;
+}
+.wc-summary-title {
+  margin: 0 0 8px;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.wc-summary-empty {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #6b7280;
+}
+.wc-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.wc-suggest-label {
+  font-size: 0.9rem;
+  color: #6b7280;
+}
+.wc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 999px;
+  background: #fff;
+  color: #1a1a1a;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.wc-chip:hover {
+  border-color: #ffc800;
+  background: rgba(255, 200, 0, 0.12);
+}
+.wc-chip:focus-visible {
+  outline: 2px solid #1a1a1a;
+  outline-offset: 2px;
+}
+.wc-summary .mb-wk-best {
+  margin-bottom: 4px;
+}
+.mb-wk-pending {
+  color: var(--wk-muted);
+  font-size: 0.85rem;
+}
+.mb-wk-pending::before {
+  display: none;
+}
+@media (max-width: 700px) {
+  .wc-summary { padding: 14px 12px 10px; }
+  .wc-summary-title { font-size: 1.05rem; }
+}
+/* Space for the summary before the script fills it, so the widgets below do not jump */
+.wc-summary:empty {
+  min-height: 150px;
+}

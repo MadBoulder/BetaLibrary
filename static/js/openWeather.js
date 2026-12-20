@@ -125,7 +125,10 @@ Licensed under the MIT license
 			url: apiURL,
 			dataType: 'json',
 			success: function(data) {
-				console.log("Weather API call successful. Response data:", data);
+				if (data && s.widgetId) {
+					// The weather comparator builds its weekend summary from this same response.
+					document.dispatchEvent(new CustomEvent('openweather:data', { detail: { widgetId: s.widgetId, data: data } }));
+				}
 				if(data) {
 					// adjust data to expected format
 					if (s.query.localeCompare('onecall') == 0) {
@@ -309,6 +312,9 @@ Licensed under the MIT license
 			error: function(jqXHR, textStatus, errorThrown) {
 				// Log any errors that occur during the API call
 				console.error("Weather API call failed. Error:", textStatus);
+				if (s.widgetId) {
+					document.dispatchEvent(new CustomEvent('openweather:error', { detail: { widgetId: s.widgetId } }));
+				}
 				s.error.call(this, {
 					error: textStatus
 				});
