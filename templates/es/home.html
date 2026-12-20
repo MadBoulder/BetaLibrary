@@ -18,7 +18,12 @@
 		<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
 		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 		<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}" />
-		<link rel="stylesheet" href="{{ url_for('static', filename='css/home-search.css', v='1') }}" />
+		<link rel="stylesheet" href="{{ url_for('static', filename='css/home-search.css', v='2') }}" />
+		{# Debajo del héroe a pantalla completa: se cargan sin bloquear el primer pintado #}
+		<link rel="stylesheet" href="{{ url_for('static', filename='css/home-feed.css', v='2') }}" media="print" onload="this.media='all'" />
+		<noscript>
+			<link rel="stylesheet" href="{{ url_for('static', filename='css/home-feed.css', v='2') }}" />
+		</noscript>
 
 		<script src="https://www.google.com/recaptcha/enterprise.js?render=6LcVBLIpAAAAAJZUryjl1eqk9x_QhBmOGoIpVSGa"></script>
 		{% include 'scripts/cookie-scripts.html' %}
@@ -51,14 +56,6 @@
 						<li><a href="/es/targasonne">Targasonne</a></li>
 						<li><a href="/es/fontainebleau">Fontainebleau</a></li>
 					</ul>
-					<div class="home-hero-actions">
-						<a class="home-btn home-btn-outline" href="/bouldering-areas-list">
-							<i class="fas fa-list-ul" aria-hidden="true"></i> Ver zonas
-						</a>
-						<a class="home-btn home-btn-outline" href="/bouldering-areas-map">
-							<i class="fas fa-map-marked-alt" aria-hidden="true"></i> Explorar mapa
-						</a>
-					</div>
 				</div>
 				<div class="home-hero-scroll">
 					<span>Scroll</span>
@@ -66,35 +63,29 @@
 				</div>
 			</header>
 
-			<!-- About — B1 Clean Elevated Cards -->
-			<section class="home-section home-about" id="about">
+			<!-- Explore: after the search, the map and the list are the most used ways in -->
+			<section class="home-explore" aria-labelledby="explore-title">
 				<div class="home-container">
-					<div class="home-section-header reveal">
-						<p class="home-section-eyebrow">El Proyecto</p>
-						<h2 class="home-section-title">Hecho por bloqueros,<br>para bloqueros</h2>
-						<span class="home-accent-line home-accent-line--center"></span>
-						<p class="home-section-subtitle" style="margin-top: 16px;">Vídeos de beta gratuitos, grabados y compartidos por la comunidad del boulder.</p>
+					<h2 class="visually-hidden" id="explore-title">Explora las zonas</h2>
+					<div class="home-explore-grid">
+						<a class="home-explore-card" href="/bouldering-areas-map">
+							<span class="home-explore-icon" aria-hidden="true"><i class="fas fa-map-marked-alt"></i></span>
+							<span class="home-explore-body">
+								<span class="home-explore-title">Mapa de zonas</span>
+								<span class="home-explore-text">Todas las zonas en un mapa del mundo. Acércate a donde vives o a tu próximo viaje.</span>
+								<span class="home-explore-go">Abrir el mapa <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+							</span>
+						</a>
+						<a class="home-explore-card" href="/bouldering-areas-list">
+							<span class="home-explore-icon" aria-hidden="true"><i class="fas fa-list-ul"></i></span>
+							<span class="home-explore-body">
+								<span class="home-explore-title">Todas las zonas</span>
+								<span class="home-explore-text">Más de {{ STAT_AREAS_ROUNDED }} zonas que puedes filtrar por país, tipo de roca y altitud.</span>
+								<span class="home-explore-go">Ver la lista <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+							</span>
+						</a>
 					</div>
-					<div class="home-about-grid">
-						<div class="home-about-card reveal reveal-delay-1">
-							<div class="home-about-card-icon"><i class="fas fa-map-marked-alt"></i></div>
-							<h3>Explora</h3>
-							<p>Descubre destinos de boulder en todo el mundo con topos detallados, vídeos e información de la comunidad.</p>
-							<div class="home-about-card-stat"><!-- STAT_AREAS -->356+ zonas</div>
-						</div>
-						<div class="home-about-card reveal reveal-delay-2">
-							<div class="home-about-card-icon"><i class="fas fa-play-circle"></i></div>
-							<h3>Aprende</h3>
-							<p>Mira vídeos beta de miles de problemas y mejora tu técnica con el conocimiento de la comunidad.</p>
-							<div class="home-about-card-stat"><!-- STAT_VIDEOS -->16318+ vídeos</div>
-						</div>
-						<div class="home-about-card reveal reveal-delay-3">
-							<div class="home-about-card-icon"><i class="fas fa-users"></i></div>
-							<h3>Conecta</h3>
-							<p>Únete a una comunidad de bloqueros que graban sus encadenes, comparten su beta y cuidan los bloques.</p>
-							<div class="home-about-card-stat"><!-- STAT_CONTRIBUTORS -->788+ colaboradores</div>
-						</div>
-					</div>
+					<p class="home-explore-more"><i class="fas fa-cloud-sun" aria-hidden="true"></i> ¿Preparando una salida? <a href="/es/comparador-pronostico-tiempo">Compara la previsión de tus zonas</a></p>
 				</div>
 			</section>
 
@@ -185,6 +176,52 @@
 					<p>Cada problema de MadBoulder tiene un único vídeo de beta. Si has encadenado un problema que aún no tiene vídeo, sube el tuyo y será su beta.</p>
 					<a class="home-btn home-btn-primary" href="/video-uploader">
 						<i class="fas fa-upload"></i> Subir beta
+					</a>
+				</div>
+			</section>
+
+			<!-- About — B1 Clean Elevated Cards -->
+			<section class="home-section home-about" id="about">
+				<div class="home-container">
+					<div class="home-section-header reveal">
+						<p class="home-section-eyebrow">El Proyecto</p>
+						<h2 class="home-section-title">Hecho por bloqueros,<br>para bloqueros</h2>
+						<span class="home-accent-line home-accent-line--center"></span>
+						<p class="home-section-subtitle" style="margin-top: 16px;">Vídeos de beta gratuitos, grabados y compartidos por la comunidad del boulder.</p>
+					</div>
+					<div class="home-about-grid">
+						<div class="home-about-card reveal reveal-delay-1">
+							<div class="home-about-card-icon"><i class="fas fa-map-marked-alt"></i></div>
+							<h3>Explora</h3>
+							<p>Descubre destinos de boulder en todo el mundo con topos detallados, vídeos e información de la comunidad.</p>
+							<div class="home-about-card-stat"><!-- STAT_AREAS -->356+ zonas</div>
+						</div>
+						<div class="home-about-card reveal reveal-delay-2">
+							<div class="home-about-card-icon"><i class="fas fa-play-circle"></i></div>
+							<h3>Aprende</h3>
+							<p>Mira vídeos beta de miles de problemas y mejora tu técnica con el conocimiento de la comunidad.</p>
+							<div class="home-about-card-stat"><!-- STAT_VIDEOS -->16318+ vídeos</div>
+						</div>
+						<div class="home-about-card reveal reveal-delay-3">
+							<div class="home-about-card-icon"><i class="fas fa-users"></i></div>
+							<h3>Conecta</h3>
+							<p>Únete a una comunidad de bloqueros que graban sus encadenes, comparten su beta y cuidan los bloques.</p>
+							<div class="home-about-card-stat"><!-- STAT_CONTRIBUTORS -->788+ colaboradores</div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- Newsletter: la misma página que el enlace del pie; /subscribe envía newsletter_signup -->
+			<section class="home-newsletter" aria-labelledby="newsletter-title">
+				<div class="home-container home-newsletter-inner">
+					<div class="home-newsletter-icon" aria-hidden="true"><i class="fas fa-envelope-open-text"></i></div>
+					<div class="home-newsletter-text">
+						<h2 id="newsletter-title">Novedades de boulder en tu correo</h2>
+						<p>De vez en cuando enviamos zonas nuevas, vídeos de beta e ideas para tus viajes de boulder. Es gratis y puedes darte de baja cuando quieras.</p>
+					</div>
+					<a class="home-btn home-btn-primary" href="/subscribe">
+						<i class="fas fa-envelope" aria-hidden="true"></i> Suscribirme
 					</a>
 				</div>
 			</section>

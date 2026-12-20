@@ -18,7 +18,12 @@
 		<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
 		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 		<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}" />
-		<link rel="stylesheet" href="{{ url_for('static', filename='css/home-search.css', v='1') }}" />
+		<link rel="stylesheet" href="{{ url_for('static', filename='css/home-search.css', v='2') }}" />
+		{# Below the full-screen hero: loaded without blocking the first paint #}
+		<link rel="stylesheet" href="{{ url_for('static', filename='css/home-feed.css', v='2') }}" media="print" onload="this.media='all'" />
+		<noscript>
+			<link rel="stylesheet" href="{{ url_for('static', filename='css/home-feed.css', v='2') }}" />
+		</noscript>
 		<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
 
 		<script src="https://www.google.com/recaptcha/enterprise.js?render=6LcVBLIpAAAAAJZUryjl1eqk9x_QhBmOGoIpVSGa"></script>
@@ -52,14 +57,6 @@
 						<li><a href="/magic-wood">Magic Wood</a></li>
 						<li><a href="/rocklands">Rocklands</a></li>
 					</ul>
-					<div class="home-hero-actions">
-						<a class="home-btn home-btn-outline" href="/bouldering-areas-list">
-							<i class="fas fa-list-ul" aria-hidden="true"></i> {{ _("Browse areas") }}
-						</a>
-						<a class="home-btn home-btn-outline" href="/bouldering-areas-map">
-							<i class="fas fa-map-marked-alt" aria-hidden="true"></i> {{ _("Explore map") }}
-						</a>
-					</div>
 				</div>
 				<div class="home-hero-scroll">
 					<span>{{ _("Scroll") }}</span>
@@ -67,46 +64,31 @@
 				</div>
 			</header>
 
-			<!-- About — B1 Clean Elevated Cards -->
-			<section class="home-section home-about" id="about">
+			<!-- Explore: after the search, the map and the list are the most used ways in -->
+			<section class="home-explore" aria-labelledby="explore-title">
 				<div class="home-container">
-					<div class="home-section-header reveal">
-						<p class="home-section-eyebrow">{{ _("The Project") }}</p>
-						<h2 class="home-section-title">{{ _("Built by boulderers,") }}<br>{{ _("for boulderers") }}</h2>
-						<span class="home-accent-line home-accent-line--center"></span>
-						<p class="home-section-subtitle" style="margin-top: 16px;">{{ _("Free beta videos, filmed and shared by the bouldering community.") }}</p>
+					<h2 class="visually-hidden" id="explore-title">{{ _("Explore the areas") }}</h2>
+					<div class="home-explore-grid">
+						<a class="home-explore-card" href="/bouldering-areas-map">
+							<span class="home-explore-icon" aria-hidden="true"><i class="fas fa-map-marked-alt"></i></span>
+							<span class="home-explore-body">
+								<span class="home-explore-title">{{ _("Bouldering map") }}</span>
+								<span class="home-explore-text">{{ _("Every area on a world map. Zoom in on where you live or on your next trip.") }}</span>
+								<span class="home-explore-go">{{ _("Open the map") }} <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+							</span>
+						</a>
+						<a class="home-explore-card" href="/bouldering-areas-list">
+							<span class="home-explore-icon" aria-hidden="true"><i class="fas fa-list-ul"></i></span>
+							<span class="home-explore-body">
+								<span class="home-explore-title">{{ _("All the areas") }}</span>
+								<span class="home-explore-text">{{ _("%(areas)s+ areas you can filter by country, rock type and altitude.", areas=STAT_AREAS_ROUNDED) }}</span>
+								<span class="home-explore-go">{{ _("See the list") }} <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+							</span>
+						</a>
 					</div>
-					<div class="home-about-grid">
-						<div class="home-about-card reveal reveal-delay-1">
-							<div class="home-about-card-icon"><i class="fas fa-map-marked-alt"></i></div>
-							<h3>{{ _("Explore") }}</h3>
-							<p>{{ _("Discover bouldering destinations worldwide with detailed topos, videos, and community insights.") }}</p>
-							<div class="home-about-card-stat"><!-- STAT_AREAS -->356+ {{ _("areas") }}</div>
-						</div>
-						<div class="home-about-card reveal reveal-delay-2">
-							<div class="home-about-card-icon"><i class="fas fa-play-circle"></i></div>
-							<h3>{{ _("Learn") }}</h3>
-							<p>{{ _("Watch beta videos for thousands of problems and improve your technique with the community's knowledge.") }}</p>
-							<div class="home-about-card-stat"><!-- STAT_VIDEOS -->16318+ {{ _("videos") }}</div>
-						</div>
-						<div class="home-about-card reveal reveal-delay-3">
-							<div class="home-about-card-icon"><i class="fas fa-users"></i></div>
-							<h3>{{ _("Connect") }}</h3>
-							<p>{{ _("Join a community of boulderers who film their sends, share their beta and look after the boulders.") }}</p>
-							<div class="home-about-card-stat"><!-- STAT_CONTRIBUTORS -->788+ {{ _("contributors") }}</div>
-						</div>
-					</div>
+					<p class="home-explore-more"><i class="fas fa-cloud-sun" aria-hidden="true"></i> {{ _("Planning a trip?") }} <a href="/weather-forecast-comparator">{{ _("Compare the weather forecast of your areas") }}</a></p>
 				</div>
 			</section>
-
-			<!-- Ad between sections -->
-			<div style="display: flex; justify-content: center; padding: 0 var(--space-4, 16px);">
-				<div style="max-width: 728px; width: 100%; text-align: center;">
-					<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
-					<script defer src="/static/js/ad-slot.js"></script>
-					<div class="horizontal-ad-container mb-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
-				</div>
-			</div>
 
 			<!-- Destinations -->
 			<section class="home-section home-destinations" id="enjoy-library">
@@ -115,7 +97,7 @@
 						<p class="home-section-eyebrow">{{ _("Destinations") }}</p>
 						<h2 class="home-section-title">{{ _("Explore Bouldering") }}<br>{{ _("Destinations") }}</h2>
 						<span class="home-accent-line home-accent-line--center"></span>
-						<p class="home-section-subtitle" style="margin-top: 16px;">{{ _("The best boulder climbing destinations worldwide, only one click away.") }}</p>
+						<p class="home-section-subtitle" style="margin-top: 16px;">{{ _("The best bouldering destinations worldwide, only one click away.") }}</p>
 					</div>
 					<div class="home-dest-grid">
 						<a class="home-dest-card reveal" href="/fontainebleau">
@@ -182,6 +164,15 @@
 				</div>
 			</section>
 
+			<!-- Ad between sections -->
+			<div style="display: flex; justify-content: center; padding: 0 var(--space-4, 16px);">
+				<div style="max-width: 728px; width: 100%; text-align: center;">
+					<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
+					<script defer src="/static/js/ad-slot.js"></script>
+					<div class="horizontal-ad-container mb-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
+				</div>
+			</div>
+
 			<!-- Upload -->
 			<section class="home-section home-upload" id="upload">
 				<div class="home-upload-bg">
@@ -195,6 +186,52 @@
 					<p>{{ _("Each problem on MadBoulder has one beta video. If you have sent a problem that has no video yet, upload yours and it becomes the beta for that problem.") }}</p>
 					<a class="home-btn home-btn-primary" href="/video-uploader">
 						<i class="fas fa-upload"></i> {{ _("Upload beta") }}
+					</a>
+				</div>
+			</section>
+
+			<!-- About — B1 Clean Elevated Cards -->
+			<section class="home-section home-about" id="about">
+				<div class="home-container">
+					<div class="home-section-header reveal">
+						<p class="home-section-eyebrow">{{ _("The Project") }}</p>
+						<h2 class="home-section-title">{{ _("Built by boulderers,") }}<br>{{ _("for boulderers") }}</h2>
+						<span class="home-accent-line home-accent-line--center"></span>
+						<p class="home-section-subtitle" style="margin-top: 16px;">{{ _("Free beta videos, filmed and shared by the bouldering community.") }}</p>
+					</div>
+					<div class="home-about-grid">
+						<div class="home-about-card reveal reveal-delay-1">
+							<div class="home-about-card-icon"><i class="fas fa-map-marked-alt"></i></div>
+							<h3>{{ _("Explore") }}</h3>
+							<p>{{ _("Discover bouldering destinations worldwide with detailed topos, videos, and community insights.") }}</p>
+							<div class="home-about-card-stat"><!-- STAT_AREAS -->356+ {{ _("areas") }}</div>
+						</div>
+						<div class="home-about-card reveal reveal-delay-2">
+							<div class="home-about-card-icon"><i class="fas fa-play-circle"></i></div>
+							<h3>{{ _("Learn") }}</h3>
+							<p>{{ _("Watch beta videos for thousands of problems and improve your technique with the community's knowledge.") }}</p>
+							<div class="home-about-card-stat"><!-- STAT_VIDEOS -->16318+ {{ _("videos") }}</div>
+						</div>
+						<div class="home-about-card reveal reveal-delay-3">
+							<div class="home-about-card-icon"><i class="fas fa-users"></i></div>
+							<h3>{{ _("Connect") }}</h3>
+							<p>{{ _("Join a community of boulderers who film their sends, share their beta and look after the boulders.") }}</p>
+							<div class="home-about-card-stat"><!-- STAT_CONTRIBUTORS -->788+ {{ _("contributors") }}</div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- Newsletter: same page as the footer link; /subscribe sends newsletter_signup -->
+			<section class="home-newsletter" aria-labelledby="newsletter-title">
+				<div class="home-container home-newsletter-inner">
+					<div class="home-newsletter-icon" aria-hidden="true"><i class="fas fa-envelope-open-text"></i></div>
+					<div class="home-newsletter-text">
+						<h2 id="newsletter-title">{{ _("Bouldering news in your inbox") }}</h2>
+						<p>{{ _("Now and then we email new areas, beta videos and trip ideas. Free, and you can unsubscribe at any time.") }}</p>
+					</div>
+					<a class="home-btn home-btn-primary" href="/subscribe">
+						<i class="fas fa-envelope" aria-hidden="true"></i> {{ _("Subscribe") }}
 					</a>
 				</div>
 			</section>

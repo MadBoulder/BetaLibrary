@@ -11,11 +11,13 @@
 	<link rel="alternate" hreflang="x-default" href="https://www.madboulder.org/weather-forecast-comparator">
 	{% include 'elements/head-resources.html' %}
 	{% include 'scripts/cookie-scripts.html' %}
-	<script async src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
-	<script src="{{url_for('static', filename='js/openWeather.js')}}"></script>
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/locale/es.min.js"></script>
+	<script src="{{ url_for('static', filename='js/openWeather.js', v='2') }}"></script>
 	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/weather-widget.css') }}" />
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/bouldercast.css') }}" />
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/weekend-conditions.css', v='1') }}" />
   </head>
   <body>
 	{% include 'elements/main-menu.html' %}
@@ -23,6 +25,7 @@
         <div>
 			<div class="container" id="mainContainer">
 				<h1 class="bouldercast-title" style="font-size:1.6rem;margin:0.5rem 0 0;">Comparador de Pronóstico del Tiempo para Boulder</h1>
+				<section id="weekend-summary" class="wc-summary" aria-live="polite"></section>
 				<div id="weather-widget-container">
 					<!-- Weather widgets will be loaded here -->
 				</div>
@@ -92,133 +95,27 @@
 			</div>
         </div>
 		<script>
-			async function createWeatherWidget(latitude, longitude, zoneName, zoneCode) {
-				var uniqueId = 'weather-widget-' + zoneCode + '-' + Date.now();
-				try {
-					const response = await fetch('/element/weather-widget');
-					let template = await response.text();
-
-					{% raw %}
-					let widgetHtml = template.replace(/{{ uniqueId }}/g, uniqueId);
-					widgetHtml = widgetHtml.replace(/{{ zone }}/g, zoneName);
-					widgetHtml = widgetHtml.replace(/{{ zone_code }}/g, zoneCode);
-					widgetHtml = widgetHtml.replace(/{{ lat }}/g, latitude);
-					widgetHtml = widgetHtml.replace(/{{ lng }}/g, longitude);
-					{% endraw %}
-
-					$('#weather-widget-container').append(widgetHtml);
-					var widget = document.getElementById(uniqueId)
-					var removeButton = document.createElement("button");
-					removeButton.setAttribute('class', 'remove-weather-widget-btn');
-					removeButton.innerHTML = '<i class="fas fa-times"></i>'
-
-					widget.appendChild(removeButton)
-
-				} catch (error) {
-					console.error('Failed to load weather widget template:', error);
+			window.MB_WEATHER = {
+				lang: 'es',
+				text: {
+					title: 'Pronóstico del fin de semana: {sat} y {sun}',
+					empty: 'Añade zonas de boulder para ver cuál tiene el mejor fin de semana.',
+					loading: 'Cargando…',
+					noForecast: 'Sin pronóstico',
+					best: 'Mejor opción: {area} el {day}',
+					rainChance: 'Probabilidad de lluvia',
+					good: 'Buenas',
+					fair: 'Regulares',
+					poor: 'Malas',
+					area: 'Zona',
+					legend: 'Temperatura máxima y mínima, probabilidad de lluvia y viento. La valoración tiene en cuenta la lluvia, el viento y la temperatura para hacer boulder.',
+					suggested: 'Zonas populares cerca de ti:',
+					add: 'Añadir {area}',
+					remove: 'Quitar {area}'
 				}
-				updateURLWithVisibleWidgets()
-			}
-
-			function updateURLWithVisibleWidgets() {
-				const zoneListItems = document.querySelectorAll('#zone-list > li');
-				const visibleZoneCodes = Array.from(zoneListItems).filter(item => {
-					const zoneCode = item.getAttribute('data-value').split(',')[3]; // Get zone code from data-value
-					return document.querySelector(`[data-zone-code="${zoneCode}"]`);
-				}).map(item => item.getAttribute('data-value').split(',')[3]); // Map to zone codes
-				console.log(visibleZoneCodes);
-				const newURL = `${location.pathname}?defaultZones=${visibleZoneCodes.join(',')}`;
-				console.log(newURL);
-				window.history.pushState({ path: newURL }, '', newURL);
-			}
-
-			document.addEventListener('DOMContentLoaded', function() {
-				var defaultZones = {{ default_zones | tojson | safe }};
-				const zoneListItems  = document.querySelectorAll('#zone-list > li');
-
-				zoneListItems.forEach(item  => {
-					const dataValue = item.getAttribute('data-value');
-        			const [latitude, longitude, name, zoneCode] = dataValue.split(',');
-					if (defaultZones.includes(zoneCode)) {
-						createWeatherWidget(latitude, longitude, name, zoneCode);
-					}
-				});
-			});
-
-			async function AddNewArea(){
-				const searchBox = document.getElementById('search-box');
-				searchBox.value = '';
-				const zoneList = document.getElementById('zone-list');
-				const lis = zoneList.getElementsByTagName('li');
-				for (let i = 0; i < lis.length; i++) {
-					lis[i].style.display = "";
-				}
-				
-				const popup = document.getElementById('zone-selector-popup');
-    			const overlay = document.getElementById('overlay');
-				popup.style.display = 'block';
-				overlay.style.display = 'block';
-
-				popup.scrollTop = 0;
-			}
-
-			$(document).ready(function() {
-				function getDefaultZonesFromURL() {
-					const urlParams = new URLSearchParams(window.location.search);
-					const defaultZones = urlParams.get('defaultZones');
-					return defaultZones ? defaultZones.split(',') : [];
-				}
-
-				$('#weather-widget-container').on('click', '.remove-weather-widget-btn', function() {
-					$(this).closest('.weather-widget').remove();
-					updateURLWithVisibleWidgets();
-				});
-
-				const popup = document.getElementById('zone-selector-popup');
-				const btn = document.getElementById('zone-selector-btn');
-    			const overlay = document.getElementById('overlay');
-				
-				btn.addEventListener('click', function() {
-					AddNewArea();
-				});
-
-				popup.addEventListener('click', function(e) {
-					if (e.target.tagName === 'LI') {
-						const selectedValue = e.target.getAttribute('data-value');
-						const [latitude, longitude, name, zoneCode] = selectedValue.split(',');
-						createWeatherWidget(latitude, longitude, name, zoneCode);
-						if (typeof gtag === 'function') {
-							gtag('event', 'weather_compare_add_zone', {
-								zone_code: zoneCode,
-								zones_in_comparison: document.querySelectorAll('#weather-widget-container .weather-widget').length + 1
-							});
-						}
-						popup.style.display = 'none';
-						overlay.style.display = 'none';
-					}
-				});
-				
-				overlay.addEventListener('click', function() {
-					popup.style.display = 'none';
-					this.style.display = 'none';
-				});
-
-				const searchBox = document.getElementById('search-box');
-				searchBox.addEventListener('keyup', function() {
-					const filter = this.value.toUpperCase();
-					const zoneList = document.getElementById('zone-list').getElementsByTagName('li');
-					for (let i = 0; i < zoneList.length; i++) {
-						const li = zoneList[i];
-						const txtValue = li.textContent || li.innerText;
-						if (txtValue.toUpperCase().indexOf(filter) > -1) {
-							li.style.display = "";
-						} else {
-							li.style.display = "none";
-						}
-					}
-				});
-			});
+			};
 		</script>
+		<script defer src="{{ url_for('static', filename='js/weather-comparator.js', v='1') }}"></script>
 	</main>
 	{% include 'elements/footer.html' %}
 	<div id="overlay" class="overlay"></div>
