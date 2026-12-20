@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
+	{#- This file is rendered twice: once by generate_problem_pages.py (everything outside {% raw %}),
+	   and again by Flask when the page is served (the {% raw %} parts: translations, session, ratings, comments).
+	   Grades are shown through the format_grade filter that the generator registers. #}
+	{%- set grade = grade|format_grade %}
     <title>{{ name }} {{grade}} {% raw %}{{ _("Boulder problem in") }}{% endraw %} {{ zone }} | MadBoulder</title>
 	<meta name="description" content="Video of {{ name }} Boulder Problem in {{ zone }} climbed by {{ climber }} | MadBoulder">
 
@@ -9,12 +13,16 @@
 	{% include 'scripts/tracking-tools-scripts.html' %}
 	{% include 'elements/head-resources.html' %}
 	{% include 'scripts/cookie-scripts.html' %}
+	{% if session['uid'] %}
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/rateYo/2.3.2/jquery.rateyo.min.css">
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/rateYo/2.3.2/jquery.rateyo.min.js"></script>
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/rateYo/2.3.2/jquery.rateyo.min.js"></script>
+	{% endif %}
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}" />
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/problem-page.css') }}" />
 	{% endraw %}
-	<!-- Google Ads: load the library once; each block below only pushes its slot -->
+	<link rel="preconnect" href="https://i.ytimg.com">
+	<!-- Google Ads: the library is loaded once; ad-slot.js fills each .mb-ad placement with one unit -->
 	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
 
 	<link rel="canonical" href="https://www.madboulder.org/problems/{{file_name}}">
@@ -45,7 +53,8 @@
 	<meta name="twitter:description" content="{{ social_desc|e }}">
 	<meta name="twitter:image" content="{{ thumb_url }}">
 
-	{#- VideoObject: uploadDate is required by Google, so no VideoObject is generated without a date. #}
+	{#- VideoObject: uploadDate is required by Google, so no VideoObject is generated without a date.
+	   embedUrl stays the standard YouTube embed even though the page only loads the player on play. #}
 	{%- if upload_date %}
 	{%- set video_ld = {
 		'@context': 'https://schema.org',
@@ -76,15 +85,25 @@
 	{%- endif %}
 	{% if coordinates %}
 		<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
-		<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+		<script defer src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
 	{% endif %}
 
 	</head>
+	{#- A problem card: YouTube thumbnail, name and grade. Only the problem's own page is linked. #}
+	{%- macro card(p) -%}
+	<a class="pp-card" href="/problems/{{ p.slug }}"><img src="https://i.ytimg.com/vi/{{ p.video_id }}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async"><span class="pp-card-name">{{ p.name|e }}</span>{% if p.grade != 'Unknown' %}<span class="pp-card-grade">{{ p.grade|format_grade|e }}</span>{% endif %}</a>
+	{%- endmacro %}
+	{#- A previous / next link. label is a msgid translated when the page is served. #}
+	{%- macro pager_link(p, rel, label) -%}
+	<a class="pp-pager-link pp-{{ rel }}" rel="{{ rel }}" href="/problems/{{ p.slug }}"><span class="pp-pager-label">{% if rel == 'prev' %}‹ {% endif %}{% raw %}{{ _({% endraw %}{{ label|tojson }}{% raw %}) }}{% endraw %}{% if rel == 'next' %} ›{% endif %}</span><span class="pp-pager-name">{{ p.name|e }}{% if p.grade != 'Unknown' %} <span class="pp-card-grade">{{ p.grade|format_grade|e }}</span>{% endif %}</span></a>
+	{%- endmacro %}
+	{%- set group_name = sector if nav.group_is_sector else zone %}
+	{%- set group_url = '/sectors/' ~ zone_code ~ '/' ~ sector_code if nav.group_is_sector else '/' ~ zone_code %}
 	<body>
 		{% raw %}
 		{% include 'elements/main-menu.html' %}
 		{% endraw %}
-		<main>
+		<main id="problem-page" data-problem-id="{{ file_name }}">
 			<!-- Section Header -->
 			<div class="mb-section-header">
 				<div class="container">
@@ -111,10 +130,13 @@
 								<span class="mb-badge mb-badge-grade">{{ grade }}</span>
 							{% endif %}
 						</h1>
-						<div class="mb-rating" {% raw %}style="display: {{ 'none' if ratings.total_votes < 3 else 'flex' }}; justify-content: center; margin-top: var(--space-2);"{% endraw %}>
-							<div id="globalRating"></div>
-							<span id="rating-stats" class="mb-rating-count"></span>
+						{#- Average rating, 0 to 5 like the votes; shown from 3 votes on. Drawn when the page is served. #}
+						{% raw %}{% if ratings.total_votes >= 3 %}
+						<div class="mb-rating pp-rating-summary">
+							<span class="pp-stars" role="img" aria-label="{{ '%.1f'|format(ratings.average_rating) }} / 5"><span style="width: {{ (ratings.average_rating * 20)|round(1) }}%"></span></span>
+							<span class="mb-rating-count">{{ ratings.total_votes }} {{ _("votes") }}</span>
 						</div>
+						{% endif %}{% endraw %}
 					</div>
 				</div>
 			</div>
@@ -126,16 +148,17 @@
 
 				<!-- Main Column -->
 				<div class="mb-problem-main">
-					<!-- Mobile Top Ad -->
-					<div class="horizontal-ad-container mobile-only" style="margin-bottom: var(--space-4); text-align: center;">
-						<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:320px;height:100px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="3780851964"></ins>
-						<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-					</div>
+					<!-- Top ad: mobile only -->
+					<div class="mb-ad pp-ad pp-ad-top" data-mobile-slot="3780851964"></div>
 
-					<!-- Video -->
+					<!-- Video: a thumbnail that becomes the youtube-nocookie player when pressed (problem-page.js) -->
 					<div class="mb-video-wrapper">
-						<div class="mb-video-container">
-							<iframe src="{{ video_url }}" allowfullscreen loading="lazy"></iframe>
+						<div class="mb-video-container pp-video" data-video-id="{{ video_id }}" data-video-title="{{ title|e }}">
+							<a class="pp-video-play" href="https://www.youtube.com/watch?v={{ video_id }}" target="_blank" rel="noopener">
+								<img src="{{ thumb_url }}" alt="{{ title|e }}" width="480" height="360" fetchpriority="high">
+								<span class="pp-video-btn" aria-hidden="true"><svg viewBox="0 0 68 48" width="68" height="48"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.3.2 34 .2 34 .2s-21.3 0-26.5 1.5a8.5 8.5 0 0 0-6 6C0 13 0 24 0 24s0 11 1.5 16.3a8.5 8.5 0 0 0 6 6C12.7 47.8 34 47.8 34 47.8s21.3 0 26.5-1.5a8.5 8.5 0 0 0 6-6C68 35 68 24 68 24s0-11-1.5-16.3z" fill="#f00"/><path d="M27 34l18-10-18-10z" fill="#fff"/></svg></span>
+								<span class="visually-hidden">{% raw %}{{ _("Play video") }}{% endraw %}</span>
+							</a>
 						</div>
 						<div class="mb-video-climber-bar">
 							<span class="mb-video-climber">
@@ -146,7 +169,7 @@
 							{% raw %}{% if session['uid'] %}{% endraw %}
 								<button id="addToProjectsButton" type="button" class="mb-btn mb-btn-secondary mb-btn-sm"
 									{% raw %}{% if problem_in_projects %}disabled{% endif %}{% endraw %}
-									onclick='addToProjects({{ file_name|tojson }}, {{ name|tojson }}, {{ grade|tojson }}, {{ zone_code|tojson }}, {{ zone|tojson }})'>
+									data-project='{{ {'problem_id': file_name, 'problem_name': name, 'problem_grade': grade, 'problem_area': zone_code, 'problem_area_name': zone}|tojson }}'>
 									<i class="fas fa-bookmark"></i>
 									{% raw %}{% if problem_in_projects %}{{ _("Added to Projects") }}{% else %}{{ _("Add to Projects") }}{% endif %}{% endraw %}
 								</button>
@@ -154,15 +177,55 @@
 						</div>
 					</div>
 
-					<!-- Mid Ad: right under the video, where it is seen (mobile 320x100, desktop 728x90) -->
-					<div class="horizontal-ad-container mobile-only" style="margin: var(--space-4) 0; text-align: center;">
-						<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:320px;height:100px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="5728767573"></ins>
-						<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-					</div>
-					<div class="horizontal-ad-container desktop-only" style="margin: var(--space-4) 0; text-align: center;">
-						<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="3780851964"></ins>
-						<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-					</div>
+					<!-- Previous / next problem, in the order of the sector page -->
+					{% if nav.prev or nav.next %}
+					<nav class="pp-pager" aria-label="{% raw %}{{ _({% endraw %}{{ ('Problems in the same sector' if nav.group_is_sector else 'Problems in this area')|tojson }}{% raw %}) }}{% endraw %}">
+						{% if nav.prev %}{{ pager_link(nav.prev, 'prev', 'Previous') }}{% else %}<span></span>{% endif %}
+						{% if nav.next %}{{ pager_link(nav.next, 'next', 'Next') }}{% endif %}
+					</nav>
+					{% endif %}
+
+					<!-- Mid ad: right under the video (mobile 320x100, desktop 728x90) -->
+					<div class="mb-ad pp-ad" data-mobile-slot="5728767573" data-desktop-slot="3780851964"></div>
+
+					{% if nav.more %}
+					<section class="pp-section">
+						<h2 class="pp-section-title">{% raw %}{{ _("More problems in %(place)s", place={% endraw %}{{ group_name|tojson }}{% raw %}) }}{% endraw %}</h2>
+						<div class="pp-cards">
+							{% for p in nav.more %}{{ card(p) }}{% endfor %}
+						</div>
+						<a class="pp-see-all" href="{{ group_url }}">{% raw %}{{ _("See all problems in %(place)s", place={% endraw %}{{ group_name|tojson }}{% raw %}) }}{% endraw %} ›</a>
+					</section>
+					{% endif %}
+
+					{% if nav.same_grade %}
+					<section class="pp-section">
+						<h2 class="pp-section-title">{% raw %}{{ _("Other problems graded %(grade)s in %(zone)s", grade={% endraw %}{{ base_grade|format_grade|tojson }}{% raw %}, zone={% endraw %}{{ zone|tojson }}{% raw %}) }}{% endraw %}</h2>
+						<div class="pp-cards">
+							{% for p in nav.same_grade %}{{ card(p) }}{% endfor %}
+						</div>
+					</section>
+					{% endif %}
+
+					{% if guides or links %}
+					<section class="pp-section">
+						<h2 class="pp-section-title">{% raw %}{{ _("Guidebooks for %(zone)s", zone={% endraw %}{{ zone|tojson }}{% raw %}) }}{% endraw %}</h2>
+						{% if guides %}
+						<div class="pp-guides">
+							{% for g in guides %}
+							<a class="pp-guide" data-guide-click data-guide-name="{{ g.name|e }}" target="_blank" rel="noopener" href="{% if g.link_es != g.link %}{% raw %}{% if current_lang == 'es' %}{% endraw %}{{ g.link_es|e }}{% raw %}{% else %}{% endraw %}{{ g.link|e }}{% raw %}{% endif %}{% endraw %}{% else %}{{ g.link|e }}{% endif %}">{% if g.thumbnail %}<img src="{{ g.thumbnail|e }}" alt="" width="80" height="110" loading="lazy" decoding="async">{% endif %}<span>{{ g.name|e }}</span></a>
+							{% endfor %}
+						</div>
+						{% endif %}
+						{% if links %}
+						<ul class="pp-links">
+							{% for l in links %}
+							<li><a href="{{ l.link|e }}" target="_blank" rel="noopener" data-guide-click data-guide-name="{{ l.name|e }}"><i class="fas fa-book" aria-hidden="true"></i> {{ l.name|e }}</a>{% if l.free %} <span class="mb-badge mb-badge-primary">{% raw %}{{ _("Free") }}{% endraw %}</span>{% endif %}</li>
+							{% endfor %}
+						</ul>
+						{% endif %}
+					</section>
+					{% endif %}
 
 					<!-- Rating Section -->
 					{% raw %}{% if session['uid'] %}{% endraw %}
@@ -171,19 +234,24 @@
 							{% raw %}
 								<label>{% if ratings.has_rated %}{{ _("Your rating: ") }}{% else %}{{ _("Rate this problem: ") }}{% endif %}</label>
 							{% endraw %}
-							<i id="trashRating" onclick="submitRating(0);" class="fas fa-trash" title="Trash rating" style="cursor:pointer; color: var(--color-text-muted);"></i>
-							<div id="userRating"></div>
+							<button type="button" id="trashRating" class="pp-icon-btn" aria-label="{% raw %}{{ _('Crap') }}{% endraw %}" title="{% raw %}{{ _('Crap') }}{% endraw %}"><i class="fas fa-trash" aria-hidden="true"></i></button>
+							<div id="userRating" {% raw %}data-user-rating="{{ ratings.user_rating or 0 }}" data-has-rated="{{ 1 if ratings.has_rated else 0 }}"{% endraw %}></div>
 							<div id="rating-text" class="mb-rating-value"></div>
-							<i id="deleteRating" onclick="deleteRating()" class="fas fa-times" style="cursor:pointer; color: var(--color-text-muted);"></i>
+							<button type="button" id="deleteRating" class="pp-icon-btn" aria-label="{% raw %}{{ _('Delete rating') }}{% endraw %}" title="{% raw %}{{ _('Delete rating') }}{% endraw %}"><i class="fas fa-times" aria-hidden="true"></i></button>
 						</div>
 					</div>
+					<script type="application/json" id="pp-i18n">{% raw %}{{ {
+						'ratings': [_('Crap'), _('Meh'), _('Average'), _('Good'), _('Great'), _('Excellent')],
+						'added': _('Added to Projects'),
+						'emptyComment': _('Your comment cannot be empty.')
+					}|tojson }}{% endraw %}</script>
 					{% raw %}{% endif %}{% endraw %}
 
 					<!-- Comments Section -->
 					<div id="comments-section" class="mb-mt-5">
 						<h2 class="comments-heading">
 							{% raw %}
-							{% if num_comments == 1 %}
+							{% if comments|length == 1 %}
 								{{ _("1 Comment") }}
 							{% else %}
 								{{ comments|length }} {{ _("Comments") }}
@@ -226,7 +294,7 @@
 								</div>
 								{% if session['uid'] == comment.user_uid %}
 								<div class="mb-comment-actions">
-									<button onclick='deleteComment("{{ comment.id }}")' class="mb-comment-delete" aria-label="Delete comment">
+									<button data-delete-comment="{{ comment.id }}" class="mb-comment-delete" aria-label="Delete comment">
 										<i class="fas fa-times"></i>
 									</button>
 								</div>
@@ -244,256 +312,48 @@
 						<h3 class="mb-map-header">{% raw %}{{ _("Location") }}{% endraw %}</h3>
 						<div class="mb-map-container" id="mapid"></div>
 						<script>
-							var mymap = L.map('mapid').setView([{{ coordinates.latitude }}, {{ coordinates.longitude }}], 15);
+							document.addEventListener('DOMContentLoaded', function () {
+								var mymap = L.map('mapid').setView([{{ coordinates.latitude }}, {{ coordinates.longitude }}], 15);
 
-							var streetMap = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-								attribution: 'Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-								maxZoom: 18,
-							}).addTo(mymap);
+								var streetMap = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+									attribution: 'Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+									maxZoom: 18,
+								}).addTo(mymap);
 
-							var satelliteMap = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-								attribution: 'Tiles &copy; Esri',
-								maxZoom: 18,
+								var satelliteMap = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+									attribution: 'Tiles &copy; Esri',
+									maxZoom: 18,
+								});
+
+								var customIcon = L.icon({
+									iconUrl: '/static/images/marker/marker.webp',
+									iconSize: [24, 24],
+									iconAnchor: [12, 12],
+									popupAnchor: [0, -12]
+								});
+
+								var marker = L.marker([{{ coordinates.latitude }}, {{ coordinates.longitude }}], {icon: customIcon}).addTo(mymap);
+								marker.bindPopup("<b>{{ boulder_name }} {% raw %}{{ _('Boulder Location') }}{% endraw %}</b><br><a href='https://www.google.com/maps?q={{ coordinates.latitude }},{{ coordinates.longitude }}' target='_blank'>{% raw %}{{ _('Open in Google Maps') }}{% endraw %}</a>").openPopup();
+
+								L.control.layers({"Street Map": streetMap, "Satellite": satelliteMap}).addTo(mymap);
 							});
-
-							var customIcon = L.icon({
-								iconUrl: '/static/images/marker/marker.webp',
-								iconSize: [24, 24],
-								iconAnchor: [12, 12],
-								popupAnchor: [0, -12]
-							});
-
-							var marker = L.marker([{{ coordinates.latitude }}, {{ coordinates.longitude }}], {icon: customIcon}).addTo(mymap);
-							marker.bindPopup("<b>{{ boulder_name }} {% raw %}{{ _('Boulder Location') }}{% endraw %}</b><br><a href='https://www.google.com/maps?q={{ coordinates.latitude }},{{ coordinates.longitude }}' target='_blank'>{% raw %}{{ _('Open in Google Maps') }}{% endraw %}</a>").openPopup();
-
-							L.control.layers({"Street Map": streetMap, "Satellite": satelliteMap}).addTo(mymap);
 						</script>
 					</div>
 					{% endif %}
 
 				</div>
 
-				<!-- Right Ad (Desktop): fixed 160x600, sticky -->
+				<!-- Right ad: desktop only, 160x600, sticky -->
 				<div class="mb-problem-sidebar desktop-only">
-					<ins class="adsbygoogle vertical-ad" style="display:inline-block;width:160px;height:600px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="6189159935"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+					<div class="mb-ad" data-desktop-slot="6189159935" data-desktop-size="160x600"></div>
 				</div>
 			</div>
 		</main>
 		{% raw %}
 		{% include 'elements/footer.html' %}
+		<script defer src="{{ url_for('static', filename='js/ad-slot.js') }}"></script>
+		<script defer src="{{ url_for('static', filename='js/yt-ga4.js') }}"></script>
+		<script defer src="{{ url_for('static', filename='js/problem-page.js') }}"></script>
 		{% endraw %}
 	</body>
-	<script>
-		{% raw %} {% if session['uid'] %} {% endraw %}
-			document.getElementById('comment-form').addEventListener('submit', function(e) {
-				e.preventDefault();
-				const problemId = '{{ file_name }}';
-				const commentInput = document.getElementById('comment-input');
-				submitComment(problemId, commentInput);
-			});
-		{% raw %} {% endif %}{% endraw %}
-
-		function submitComment(problemId, comment) {
-			const commentText = comment.value.trim();
-			if (commentText) {
-				fetch(`/submit-comment`, {
-					method: 'POST',
-					body: JSON.stringify({ problem_id: problemId, comment: commentText }),
-					headers: {'Content-Type': 'application/json'}
-				})
-				.then(response => response.json())
-				.then(data => {
-					if (data.status === 'success') {
-						window.location.reload();
-					} else {
-						console.error('Error adding comment:', data.message);
-					}
-				})
-				.catch(error => {
-					console.error('Error adding comment:', error);
-				});
-			} else {
-				alert('Your comment cannot be empty.');
-			}
-		}
-
-		function deleteComment(comment_id) {
-			const problemId = '{{ file_name }}';
-			fetch(`/delete-comment`, {
-				method: 'POST',
-				body: JSON.stringify({comment_id: comment_id, problem_id: problemId}),
-				headers: {'Content-Type': 'application/json'}
-			})
-			.then(response => response.json())
-			.then(data => {
-				if (data.status === 'success') {
-					window.location.reload();
-				} else {
-					console.error('Error deleting comment:', data.message);
-				}
-			})
-			.catch(error => {
-				console.error('Error deleting comment:', error);
-			});
-		}
-
-		document.addEventListener('DOMContentLoaded', function () {
-			initRatings();
-
-			document.querySelectorAll('[data-iso-date]').forEach(function(el) {
-				var isoDateString = el.getAttribute('data-iso-date');
-				el.textContent = formatDate(isoDateString);
-			});
-
-			var commentInput = document.getElementById('comment-input');
-			var submitButton = document.getElementById('comment-submit');
-			var charCount = document.getElementById('char-count');
-
-			if (commentInput) {
-				commentInput.addEventListener('focus', function() {
-					submitButton.style.display = 'inline-flex';
-					charCount.style.display = 'block';
-				});
-
-				commentInput.addEventListener('blur', function() {
-					if (commentInput.value.length === 0) {
-						submitButton.style.display = 'none';
-						charCount.style.display = 'none';
-					}
-				});
-			}
-		});
-
-		function formatDate(isoString) {
-			var date = new Date(isoString);
-			var options = { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' };
-			return date.toLocaleDateString(undefined, options);
-		}
-
-		function initRatings() {
-			{% raw %}
-			const userRatingValue = {{ ratings.user_rating|tojson }};
-			const hasRated = {{ ratings.has_rated|tojson|lower }};
-
-			$("#globalRating").rateYo({
-				starWidth: "24px",
-		        rating: {{ ratings.average_rating }},
-				numStars: 3,
-				readOnly: true
-			});
-
-			const ratingStatsText = `{{ ratings.total_votes }} {{ _("votes") }}`;
-    		document.getElementById('rating-stats').textContent = ratingStatsText;
-
-			{% if session['uid'] %}
-			$("#userRating").rateYo({
-				starWidth: "24px",
-				rating: userRatingValue || 0,
-				numStars: 5,
-				fullStar: true,
-				readOnly: hasRated,
-				onSet: function (rating, rateYoInstance) {
-					submitRating(rating)
-				},
-				onChange: function (rating, rateYoInstance) {
-					if (rating) {
-						$("#rating-text").text(getRatingText(Math.floor(rating))).show();
-					} else {
-						$("#rating-text").hide();
-					}
-				},
-				onLeave: function () {
-					$("#rating-text").hide();
-				}
-			});
-
-			$("#trashRating").hover(
-				function() { $("#rating-text").text("{{ _('Crap') }}").show(); },
-				function() { $("#rating-text").hide(); }
-			);
-
-			if (hasRated) {
-				document.getElementById('deleteRating').style.display = 'inline';
-				document.getElementById('trashRating').style.display = 'none';
-			} else {
-				document.getElementById('deleteRating').style.display = 'none';
-			}
-			{% endif %}
-			{% endraw %}
-		}
-
-		function getRatingText(rating) {
-			const descriptions = {
-				{% raw %}
-				0: "{{ _('Crap') }}",
-				1: "{{ _('Meh') }}",
-				2: "{{ _('Average') }}",
-				3: "{{ _('Good') }}",
-				4: "{{ _('Great') }}",
-				5: "{{ _('Excellent') }}"
-				{% endraw %}
-			};
-			return descriptions[rating] || descriptions[0];
-		}
-
-		function submitRating(rating) {
-			const problemId = '{{ file_name }}';
-			fetch(`/submit-rating`, {
-				method: 'POST',
-				body: JSON.stringify({ problem_id: problemId, rating: rating }),
-				headers: {'Content-Type': 'application/json'}
-			})
-			.then(response => response.json())
-			.then(data => {
-				if (data.status === 'success') {
-					window.location.reload();
-				} else {
-					console.error('Error adding rating:', data.message);
-				}
-			})
-			.catch(error => {
-				console.error('Error adding rating:', error);
-			});
-		}
-
-		function deleteRating() {
-			const problemId = '{{ file_name }}';
-			fetch(`/delete-rating`, {
-				method: 'POST',
-				body: JSON.stringify({problem_id: problemId}),
-				headers: {'Content-Type': 'application/json'}
-			})
-			.then(response => response.json())
-			.then(data => {
-				if (data.status === 'success') {
-					window.location.reload();
-				} else {
-					console.error('Error deleting rating:', data.message);
-				}
-			})
-			.catch(error => {
-				console.error('Error deleting rating:', error);
-			});
-		}
-
-		function addToProjects(problem_id, problem_name, problem_grade, problem_area, problem_area_name) {
-			fetch('/add-problem-to-projects', {
-				method: 'POST',
-				body: JSON.stringify({'problem_id': problem_id, 'problem_name': problem_name, 'problem_grade': problem_grade, 'problem_area': problem_area, 'problem_area_name': problem_area_name}),
-				headers: {'Content-Type': 'application/json'}
-			})
-			.then(response => response.json())
-			.then(data => {
-				if(data.status === 'success') {
-					let button = document.getElementById('addToProjectsButton');
-					button.innerHTML = '<i class="fas fa-bookmark"></i> {% raw %}{{ _("Added to Projects") }}{% endraw %}';
-					button.setAttribute('disabled', true);
-				}
-			})
-			.catch(error => {
-				console.error('Error adding problem to projects:', error);
-			});
-		}
-	</script>
 </html>

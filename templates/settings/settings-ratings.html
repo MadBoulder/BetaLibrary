@@ -39,7 +39,11 @@
 										<tbody style="vertical-align: middle;">
 											{% for rating in ratings %}
 												<tr>
-													<td>{{ rating.rating }} / 5</td>
+													{#- Ratings are stored as whole numbers from 0 (trash) to 5, the same 5 stars as the problem page #}
+													{%- set stars = rating.rating|int %}
+													<td data-order="{{ stars }}">
+														<span role="img" title="{{ stars }} / 5" aria-label="{{ stars }} / 5" style="color: var(--color-primary, #ffc800); letter-spacing: 2px; white-space: nowrap;">{{ '★' * stars }}<span style="color: var(--color-border-strong, #d1d5db);">{{ '★' * (5 - stars) }}</span></span>
+													</td>
 													<td>
 														{% if rating.videoData %}
 															<a href="/problems/{{ rating.videoData.secure_slug }}" class="table-row-name text-bold">
@@ -50,7 +54,7 @@
 														{% endif %}
 													</td>
 													<td>
-														<i onclick="deleteRating('{{ rating.problem_id }}')" class="fas fa-times remove-project-icon"></i>
+														<button type="button" onclick="deleteRating('{{ rating.problem_id }}')" class="remove-project-icon" style="border: 0; background: none; padding: 0;" aria-label="{{ _('Delete rating') }}" title="{{ _('Delete rating') }}"><i class="fas fa-times" aria-hidden="true"></i></button>
 													</td>
 												</tr>
 											{% endfor %}
