@@ -1,0 +1,62 @@
+{#- Title, description, canonical, hreflang, social metadata and JSON-LD of a problem page, in the
+    language of the URL (/problems/... English, /es/problems/... Spanish). The problem page is generated
+    once for both languages (templates/templates/problem_template.html) and includes this when it is
+    served, with the data in `seo` (see that template). -#}
+{%- set site_url = 'https://www.madboulder.org' %}
+{%- set url_en = site_url ~ seo.path %}
+{%- set url_es = site_url ~ '/es' ~ seo.path %}
+{%- set page_url = url_es if current_lang == 'es' else url_en %}
+{%- set country = localized(seo.country_name) if seo.country_code else '' %}
+{%- set region = localized(seo.state_name) if seo.state_code else '' %}
+{%- set place = ([seo.sector] if seo.sector else []) + [seo.zone] + ([country] if country else []) %}
+{%- set name_grade = seo.name ~ (' (' ~ seo.grade ~ ')' if seo.grade else '') %}
+{%- set social_desc = _("Beta video of %(name)s, a boulder problem in %(place)s.", name=name_grade, place=place|join(', ')) ~ (' ' ~ _("Climbed by %(climber)s.", climber=seo.climber) if seo.climber else '') %}
+{%- set social_title = seo.name ~ (' ' ~ seo.grade if seo.grade else '') ~ ' | ' ~ seo.zone ~ ' | MadBoulder' %}
+	<title>{{ seo.name }}{{ ' ' ~ seo.grade if seo.grade }} {{ _("Boulder problem in") }} {{ seo.zone }} | MadBoulder</title>
+	<meta name="description" content="{{ social_desc }}">
+	<link rel="canonical" href="{{ page_url }}">
+	<link rel="alternate" hreflang="en" href="{{ url_en }}">
+	<link rel="alternate" hreflang="es" href="{{ url_es }}">
+	<link rel="alternate" hreflang="x-default" href="{{ url_en }}">
+
+	<meta property="og:site_name" content="MadBoulder">
+	<meta property="og:type" content="video.other">
+	<meta property="og:locale" content="{{ 'es_ES' if current_lang == 'es' else 'en_US' }}">
+	<meta property="og:locale:alternate" content="{{ 'en_US' if current_lang == 'es' else 'es_ES' }}">
+	<meta property="og:title" content="{{ social_title }}">
+	<meta property="og:description" content="{{ social_desc }}">
+	<meta property="og:url" content="{{ page_url }}">
+	<meta property="og:image" content="{{ seo.thumb_url }}">
+	<meta property="og:image:alt" content="{{ _('Video thumbnail: %(title)s', title=seo.title) }}">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:title" content="{{ social_title }}">
+	<meta name="twitter:description" content="{{ social_desc }}">
+	<meta name="twitter:image" content="{{ seo.thumb_url }}">
+
+	{#- VideoObject: uploadDate is required by Google, so there is no VideoObject without a date.
+	   embedUrl stays the standard YouTube embed even though the page only loads the player on play. #}
+	{%- if seo.upload_date %}
+	<script type="application/ld+json">{{ {
+		'@context': 'https://schema.org',
+		'@type': 'VideoObject',
+		'name': seo.title,
+		'description': social_desc,
+		'thumbnailUrl': [seo.thumb_url],
+		'uploadDate': seo.upload_date,
+		'embedUrl': seo.video_url,
+		'url': page_url,
+		'inLanguage': current_lang,
+		'publisher': {'@type': 'Organization', 'name': 'MadBoulder', 'url': site_url}
+	}|tojson }}</script>
+	{%- endif %}
+
+	{%- if country %}
+	{%- set prefix = site_url ~ lang_prefix %}
+	{%- set crumbs = [{'@type': 'ListItem', 'name': country, 'item': prefix ~ '/countries/' ~ seo.country_code}] %}
+	{%- if region %}{% set crumbs = crumbs + [{'@type': 'ListItem', 'name': region, 'item': prefix ~ '/states/' ~ seo.state_code}] %}{% endif %}
+	{%- set crumbs = crumbs + [{'@type': 'ListItem', 'name': seo.zone, 'item': prefix ~ '/' ~ seo.zone_code}] %}
+	{%- if seo.sector %}{% set crumbs = crumbs + [{'@type': 'ListItem', 'name': seo.sector, 'item': prefix ~ '/sectors/' ~ seo.zone_code ~ '/' ~ seo.sector_code}] %}{% endif %}
+	{%- set crumbs = crumbs + [{'@type': 'ListItem', 'name': seo.name, 'item': page_url}] %}
+	{%- for crumb in crumbs %}{% set _x = crumb.update({'position': loop.index}) %}{% endfor %}
+	<script type="application/ld+json">{{ {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': crumbs}|tojson }}</script>
+	{%- endif %}
