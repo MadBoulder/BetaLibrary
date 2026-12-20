@@ -113,8 +113,21 @@ def build_lastmod_index(files):
     return dates
 
 
-def create_sitemap(xml_filename, html_files, pdf_files=[], lastmods=None):
-    """Write a sitemap and return the latest lastmod it contains (or None)."""
+def page_url_from_path(html_file, prefix=""):
+    """
+    URL of a page generated once for both languages (problems and sectors): its canonical is
+    written when the page is served, so it comes from the file's path:
+    templates/problems/<zone>/<slug>.html -> <SITE_URL><prefix>/problems/<zone>/<slug>
+    """
+    rel = os.path.relpath(html_file, os.path.join(ROOT_DIR, "templates")).replace('\\', '/')
+    return f"{SITE_URL}{prefix}/{rel[:-len('.html')]}"
+
+
+def create_sitemap(xml_filename, html_files, pdf_files=[], lastmods=None, url_from_path=None):
+    """
+    Write a sitemap and return the latest lastmod it contains (or None).
+    url_from_path(html_file): the page's URL, for pages whose canonical is not in the file.
+    """
     if lastmods is None:
         lastmods = build_lastmod_index(html_files)
     latest = None
@@ -123,8 +136,11 @@ def create_sitemap(xml_filename, html_files, pdf_files=[], lastmods=None):
         f.write('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
 
         for html_file in html_files:
-            with open(html_file, "r", encoding="utf-8") as html:
-                canonical_url, is_noindex = parse_page(html.read())
+            if url_from_path:
+                canonical_url, is_noindex = url_from_path(html_file), False
+            else:
+                with open(html_file, "r", encoding="utf-8") as html:
+                    canonical_url, is_noindex = parse_page(html.read())
             if not canonical_url or is_noindex:
                 continue
             if urlparse(canonical_url).path.rstrip('/') in EXCLUDED_PATHS:
@@ -181,9 +197,22 @@ def generate_sitemaps():
     }
     # The git history is read once for all the sitemaps.
     lastmods = build_lastmod_index([f for files in page_sitemaps.values() for f in files])
+    # Problems and sectors: one file per page serves the English URL and the Spanish one (/es/...)
+    bilingual = {
+        "sitemap-problems.xml": ("sitemap-problems.xml", ""),
+        "sitemap-sectors.xml": ("sitemap-sectors.xml", ""),
+        "sitemap-problems-es.xml": ("sitemap-problems.xml", "/es"),
+        "sitemap-sectors-es.xml": ("sitemap-sectors.xml", "/es"),
+    }
     sitemaps = {}
     for xml_filename, html_files in page_sitemaps.items():
+        if xml_filename in bilingual:
+            continue
         sitemaps[xml_filename] = create_sitemap(xml_filename, html_files, lastmods=lastmods)
+    for xml_filename, (source, prefix) in bilingual.items():
+        sitemaps[xml_filename] = create_sitemap(
+            xml_filename, page_sitemaps[source], lastmods=lastmods,
+            url_from_path=lambda html_file, prefix=prefix: page_url_from_path(html_file, prefix))
     # Boulder pages are all noindex: no sitemap for them.
     sitemaps["sitemap-pdfs.xml"] = create_sitemap("sitemap-pdfs.xml", [], get_files(["data/zones"], True, ".pdf"))
 

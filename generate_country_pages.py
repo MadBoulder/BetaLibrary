@@ -1,9 +1,9 @@
 from collections import Counter
-from jinja2 import Environment, FileSystemLoader
 import utils.zone_helpers
 import utils.helpers
 import handle_channel_data
 from slugify import slugify
+from generate_pages import zonePageEnvironment
 
 
 def main():
@@ -20,8 +20,12 @@ def main():
     playlists = utils.MadBoulderDatabase.getPlaylistsData()
     areasData = utils.MadBoulderDatabase.getAreasData()
 
-    template_loader = FileSystemLoader(searchpath='.')
-    template_env = Environment(loader=template_loader)
+    # One template per page type for both languages; _() translates when the page is generated,
+    # so there is one environment per language (as for the zone pages).
+    country_template = zonePageEnvironment(None).get_template('templates/templates/country_page_template.html')
+    country_template_es = zonePageEnvironment('es').get_template('templates/templates/country_page_template.html')
+    state_template = zonePageEnvironment(None).get_template('templates/templates/state_page_template.html')
+    state_template_es = zonePageEnvironment('es').get_template('templates/templates/state_page_template.html')
 
     for country_code, country in country_data.items():
         print("generating country: " + country_code)
@@ -39,9 +43,8 @@ def main():
             else:
                 state['count'] = state_code_counts[state_code]
 
-        template = template_env.get_template(
-            'templates/templates/country_page_template.html')
-        output = template.render(
+        output = country_template.render(
+            lang='en',
             country_code=country_code,
             country_name=country_name,
             states=states,
@@ -55,9 +58,8 @@ def main():
 
         country_name_es = country.get("name", [""])[1]
         overview_es=country['overview'][1]
-        template = template_env.get_template(
-            'templates/templates/es/country_page_template.html')
-        output = template.render(
+        output = country_template_es.render(
+            lang='es',
             country_code=country_code,
             country_name=country_name_es,
             states=states,
@@ -78,8 +80,8 @@ def main():
             print("generating state: " + state_code)
 
             state_areas = utils.zone_helpers.get_areas_from_state(state_code, areasData)
-            state_template = template_env.get_template('templates/templates/state_page_template.html')
             state_output = state_template.render(
+                lang='en',
                 country_code=country_code,
                 country_name=country_name,
                 state_code=state_code,
@@ -92,8 +94,8 @@ def main():
             with open(f'templates/states/{state_code}.html', 'w', encoding='utf-8') as state_template_file:
                 state_template_file.write(state_output)
 
-            state_template_es = template_env.get_template('templates/templates/es/state_page_template.html')
             state_output_es = state_template_es.render(
+                lang='es',
                 country_code=country_code,
                 country_name=country_name_es,
                 state_code=state_code,

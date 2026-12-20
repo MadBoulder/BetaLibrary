@@ -1,12 +1,20 @@
 <!DOCTYPE html>
-<html lang="en">
+{#- One template for the English and the Spanish page: generate_country_pages.py renders it once per
+    language (lang = 'en' or 'es'), with _() translating to that language when the page is generated. #}
+{%- set li = 1 if lang == 'es' else 0 %}
+{%- set lang_prefix = '/es' if lang == 'es' else '' %}
+{%- set site_url = 'https://www.madboulder.org' %}
+{%- macro localized(names) %}{{ names[li] if names|length > li and names[li] else names[0] }}{% endmacro %}
+<html lang="{{ lang }}">
   <head>
-    <title>{% raw %}{{ _("Bouldering Areas in") }}{% endraw %} {{ state_name }}, {{ country_name }} | MadBoulder</title>
-	<meta name="description" content="List of Bouldering Areas in {{ state_name }}, {{ country_name }} | MadBoulder">
-	<link rel="canonical" href="https://www.madboulder.org/states/{{state_code}}">
-	<link rel="alternate" hreflang="en" href="https://www.madboulder.org/states/{{state_code}}">
-	<link rel="alternate" hreflang="es" href="https://www.madboulder.org/states/es/{{state_code}}">
-	<link rel="alternate" hreflang="x-default" href="https://www.madboulder.org/states/{{state_code}}">
+    <title>{{ _("Bouldering Areas in %(name)s", name=state_name ~ ', ' ~ country_name)|e }} | MadBoulder</title>
+	<meta name="description" content="{{ _('List of bouldering areas in %(name)s', name=state_name ~ ', ' ~ country_name)|e }} | MadBoulder">
+	<link rel="canonical" href="{{ site_url }}{{ lang_prefix }}/states/{{state_code}}">
+	<link rel="alternate" hreflang="en" href="{{ site_url }}/states/{{state_code}}">
+	<link rel="alternate" hreflang="es" href="{{ site_url }}/es/states/{{state_code}}">
+	<link rel="alternate" hreflang="x-default" href="{{ site_url }}/states/{{state_code}}">
+	<meta property="og:locale" content="{{ 'es_ES' if lang == 'es' else 'en_US' }}">
+	<meta property="og:locale:alternate" content="{{ 'en_US' if lang == 'es' else 'es_ES' }}">
 	{% raw %}
 	{% set content_group = 'region' %}
 	{% include 'scripts/tracking-tools-scripts.html' %}
@@ -35,11 +43,11 @@
 				<nav aria-label="breadcrumb">
 					<ol class="mb-breadcrumb">
 						<li><a href="/bouldering-areas-list">{% raw %}{{ _("All Areas") }}{% endraw %}</a></li>
-						<li><a href="/countries/{{country_code}}">{{ country_name }}</a></li>
+						<li><a href="{{ lang_prefix }}/countries/{{country_code}}">{{ country_name }}</a></li>
 					</ol>
 				</nav>
 				<h1 class="mb-section-header-title">
-					{{ areas|length }} Bouldering Areas in {{ state_name }}, {{ country_name }}
+					{{ _("%(n)s Bouldering Areas in %(name)s", n=areas|length, name=state_name ~ ', ' ~ country_name) }}
 				</h1>
 			</div>
 		</div>
@@ -50,14 +58,14 @@
 			</div>
 			{% if overview %}
 			<div class="container">
-				<h2>Bouldering in {{ state_name }}</h2>
+				<h2>{{ _("Bouldering in %(name)s", name=state_name) }}</h2>
 				<p class="country-overview" id="overview">
 					{{ overview }}
 				</p>
 				<div class="ellipsis-container">
 					<span class="ellipsis" id="ellipsis">...</span>
 				</div>
-				<p id="showMoreLink" class="show-more-trigger" onclick="toggleShowMore()">Show more</p>
+				<p id="showMoreLink" class="show-more-trigger" onclick="toggleShowMore()">{{ _("Show more") }}</p>
 				<script>
 					document.addEventListener("DOMContentLoaded", function() {
 						var content = document.getElementById("overview");
@@ -88,12 +96,12 @@
 						var content = document.getElementById("overview");
 						var showMoreLink = document.getElementById("showMoreLink");
 						if (checkOverflow(content)) {
-							showMoreLink.textContent = "Show less";
+							showMoreLink.textContent = {{ _("Show less")|tojson }};
 							content.style.maxHeight = "none";
 							ellipsis.style.display = "none";
 						}
 						else{
-							showMoreLink.textContent = "Show more";
+							showMoreLink.textContent = {{ _("Show more")|tojson }};
 							content.style.maxHeight = "100px";
 							ellipsis.style.display = "inline";
 						}
@@ -101,7 +109,7 @@
 				</script>
 			</div>
 			{% endif %}
-			<h2 class="mb-mb-4">{% raw %} {{ _("List of Areas") }} {% endraw %}</h2>
+			<h2 class="mb-mb-4">{{ _("List of Areas") }}</h2>
 			{% raw %}
 			{% set show_video_filter = True %}
 			{% set show_country_filter = False %}
@@ -112,7 +120,7 @@
 			{% import 'templates/elements/area-card-macro.html' as card %}
 			<div id="zones-list" class="mb-areas-grid">
 			  {% for areaCode, area in areas.items() %}
-				{{ card.render_card(area, areaCode, playlists) }}
+				{{ card.render_card(area, areaCode, playlists, lang_prefix, (_("video"), _("videos"))) }}
 			  {% endfor %}
 			</div>
         </div>

@@ -1,0 +1,43 @@
+{#- Title, description, canonical, hreflang, social metadata and JSON-LD of a sector page, in the
+    language of the URL (/sectors/... English, /es/sectors/... Spanish). The sector page is generated
+    once for both languages (templates/templates/sector_page_template.html) and includes this when it is
+    served, with the data in `seo` (see that template). -#}
+{%- set site_url = 'https://www.madboulder.org' %}
+{%- set url_en = site_url ~ seo.path %}
+{%- set url_es = site_url ~ '/es' ~ seo.path %}
+{%- set page_url = url_es if current_lang == 'es' else url_en %}
+{%- set social_title = _("Sector %(sector)s at %(zone)s", sector=seo.sector, zone=seo.zone) ~ ' | MadBoulder' %}
+{%- set social_desc = _("Bouldering information and videos of sector %(sector)s at %(zone)s", sector=seo.sector, zone=seo.zone) ~ ' | MadBoulder' %}
+	<title>{{ social_title }}</title>
+	<meta name="description" content="{{ social_desc }}">
+	<link rel="canonical" href="{{ page_url }}">
+	<link rel="alternate" hreflang="en" href="{{ url_en }}">
+	<link rel="alternate" hreflang="es" href="{{ url_es }}">
+	<link rel="alternate" hreflang="x-default" href="{{ url_en }}">
+
+	<meta property="og:site_name" content="MadBoulder">
+	<meta property="og:type" content="website">
+	<meta property="og:locale" content="{{ 'es_ES' if current_lang == 'es' else 'en_US' }}">
+	<meta property="og:locale:alternate" content="{{ 'en_US' if current_lang == 'es' else 'es_ES' }}">
+	<meta property="og:title" content="{{ social_title }}">
+	<meta property="og:description" content="{{ social_desc }}">
+	<meta property="og:url" content="{{ page_url }}">
+	<meta name="twitter:title" content="{{ social_title }}">
+	<meta name="twitter:description" content="{{ social_desc }}">
+	{%- if seo.image_url %}
+	<meta property="og:image" content="{{ seo.image_url }}">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:image" content="{{ seo.image_url }}">
+	{%- else %}
+	<meta name="twitter:card" content="summary">
+	{%- endif %}
+
+	{%- if seo.country_code %}
+	{%- set prefix = site_url ~ lang_prefix %}
+	{%- set crumbs = [{'@type': 'ListItem', 'name': localized(seo.country_name), 'item': prefix ~ '/countries/' ~ seo.country_code}] %}
+	{%- if seo.state_code %}{% set crumbs = crumbs + [{'@type': 'ListItem', 'name': localized(seo.state_name), 'item': prefix ~ '/states/' ~ seo.state_code}] %}{% endif %}
+	{%- set crumbs = crumbs + [{'@type': 'ListItem', 'name': seo.zone, 'item': prefix ~ '/' ~ seo.zone_code}] %}
+	{%- set crumbs = crumbs + [{'@type': 'ListItem', 'name': seo.sector, 'item': page_url}] %}
+	{%- for crumb in crumbs %}{% set _x = crumb.update({'position': loop.index}) %}{% endfor %}
+	<script type="application/ld+json">{{ {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': crumbs}|tojson }}</script>
+	{%- endif %}

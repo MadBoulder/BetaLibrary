@@ -53,10 +53,10 @@ def main():
     generateFilterBoxElement(template_env)
     generateAreasListPage(template_env, areas, playlistsData)
 
-    # Zone pages: the texts are translated when the page is generated (the /es/ page must be
-    # in Spanish whatever locale Flask picks when it serves it). One environment per language.
+    # Zone pages: one template for both languages, rendered once per language (lang='en'/'es').
+    # The texts are translated when the page is generated, so each environment has its language.
     templatePage = zonePageEnvironment(None).get_template('templates/templates/area_page_template.html')
-    templatePage_es = zonePageEnvironment('es').get_template('templates/templates/es/area_page_template.html')
+    templatePage_es = zonePageEnvironment('es').get_template('templates/templates/area_page_template.html')
 
     for areaCode, area in areas.items():
         print(f"Creating area page of {area[NAME_FIELD]}")

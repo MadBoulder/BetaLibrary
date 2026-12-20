@@ -4,7 +4,7 @@ import uuid
 import random
 import io
 import threading
-from flask import Flask, render_template, send_from_directory, request, abort, session, redirect, url_for, send_file, jsonify
+from flask import Flask, render_template, send_from_directory, request, abort, session, redirect, url_for, send_file, jsonify, has_request_context
 from flask_caching import Cache
 from flask_babel import Babel, _
 from urllib.parse import urlparse, quote
@@ -21,7 +21,7 @@ import dashboard
 import re
 from urllib.parse import unquote
 from slugify import slugify
-from functools import wraps
+from functools import wraps, lru_cache
 from dotenv import load_dotenv
 import traceback
 import requests
@@ -191,21 +191,53 @@ def admin_required(f):
     return decorated_function
 
 
-# Set language
-@app.route('/language/<language>')
-def set_language(language=None):
-    if language in app.config['LANGUAGES']:
-        session['language'] = language
-    referrer_url = request.referrer
-    if referrer_url:
-        parsed_url = urlparse(referrer_url)
-        # Only follow referrers from this site, never an external URL
-        if parsed_url.netloc in ('', request.host):
-            path = parsed_url.path.replace('/es/', '/').replace('/en/', '/')
-            if path in ('/es', '/en'):
-                path = '/'
-            return redirect(safe_local_path(path))
-    return redirect('/')
+# ---- Language ----
+# The language of a page comes from its URL: /es/... is always Spanish and the same page without
+# the prefix is always English, whatever the browser asks for. Pages that only have one URL
+# (account, upload, legal pages...) keep the language the user picked with the EN/ES switcher
+# (stored in the session) or, failing that, the browser's Accept-Language.
+ES_PREFIX = '/es'
+# English URL -> Spanish URL when the Spanish one is not simply /es + the English one
+SPECIAL_ES_PATHS = {
+    '/': '/es',
+    '/weather-forecast-comparator': '/es/comparador-pronostico-tiempo',
+}
+SPECIAL_EN_PATHS = {es: en for en, es in SPECIAL_ES_PATHS.items()}
+# English pages whose Spanish version is /es + the same path (zones are checked against their files)
+BILINGUAL_PATH_RE = re.compile(r'^/(?:(?:countries|states)/[^/]+|(?:problems|sectors)/[^/]+/[^/]+)$')
+ZONE_PATH_RE = re.compile(r'^/([^/.]+)$')
+
+
+def is_spanish_path(path):
+    return path == ES_PREFIX or path.startswith(ES_PREFIX + '/')
+
+
+def _is_zone_page(path):
+    match = ZONE_PATH_RE.match(path)
+    return bool(match) and _zone_page_exists(slugify(match.group(1)))
+
+
+# Zone pages only change when the site is regenerated and deployed (the process restarts), so
+# the lookup is kept in memory. Bounded, so requests for random paths cannot make it grow.
+@lru_cache(maxsize=4096)
+def _zone_page_exists(slug):
+    return os.path.isfile(os.path.join(app.root_path, 'templates', 'zones', slug + EXTENSION))
+
+
+def language_paths(path):
+    """
+    {'en': English path, 'es': Spanish path} of a page that exists in both languages,
+    or None for a page with a single URL.
+    """
+    if is_spanish_path(path):
+        en_path = SPECIAL_EN_PATHS.get(path) or path[len(ES_PREFIX):] or '/'
+    else:
+        en_path = path
+    if en_path in SPECIAL_ES_PATHS:
+        return {'en': en_path, 'es': SPECIAL_ES_PATHS[en_path]}
+    if BILINGUAL_PATH_RE.match(en_path) or _is_zone_page(en_path):
+        return {'en': en_path, 'es': ES_PREFIX + en_path}
+    return None
 
 
 def safe_local_path(path, default='/'):
@@ -214,23 +246,68 @@ def safe_local_path(path, default='/'):
         return default
     return path
 
+
+# EN/ES switcher: goes to the same page in the chosen language when the page has both URLs;
+# otherwise back to the same page, now in that language (kept in the session).
+# The page comes from ?next= (a path of this site) or, for old links, from the referrer.
+@app.route('/language/<language>')
+def set_language(language=None):
+    if language not in app.config['LANGUAGES']:
+        return redirect('/')
+    session['language'] = language
+    target = request.args.get('next', '')
+    if not target and request.referrer:
+        referrer = urlparse(request.referrer)
+        # Only follow referrers from this site, never an external URL
+        if referrer.netloc in ('', request.host):
+            target = referrer.path + ('?' + referrer.query if referrer.query else '')
+    parsed = urlparse(target)
+    if parsed.scheme or parsed.netloc:
+        # a next= naming another host is never followed
+        return redirect('/')
+    path = safe_local_path(parsed.path)
+    paths = language_paths(path)
+    if paths:
+        path = paths[language]
+    return redirect(safe_local_path(path) + ('?' + parsed.query if parsed.query else ''))
+
+
 #@babel.localeselector
 def get_locale():
-    # if the user has set up the language manually it will be stored in the session,
-    # so we use the locale from the user settings
-    try:
-        language = session['language']
-    except KeyError:
-        language = request.accept_languages.best_match(app.config['LANGUAGES'])
-    if language is not None:
-        return language
+    if has_request_context():
+        if is_spanish_path(request.path):
+            return 'es'
+        if language_paths(request.path):
+            return 'en'
+        # A page with a single URL: the language picked with the switcher, else the browser's
+        language = session.get('language') or request.accept_languages.best_match(app.config['LANGUAGES'])
+        if language in app.config['LANGUAGES']:
+            return language
     return 'en'
 babel.init_app(app, locale_selector=get_locale)
+
+
+def localized(names, lang=None):
+    """names is [english, spanish] (country and region names): the one in the page's language."""
+    if isinstance(names, str):
+        return names
+    if not names:
+        return ''
+    idx = 1 if (lang or get_locale()) == 'es' else 0
+    return names[idx] if len(names) > idx and names[idx] else names[0]
+
 
 @app.context_processor
 def inject_language():
     language = get_locale()
-    return dict(current_lang=language)
+    return dict(
+        current_lang=language,
+        # prefix of the links to pages that exist in both languages: '/es' or ''
+        lang_prefix=ES_PREFIX if language == 'es' else '',
+        # this page in each language (None: the page has a single URL); switcher and hreflang
+        language_paths=language_paths(request.path) if has_request_context() else None,
+        localized=localized,
+    )
 
 @app.context_processor
 def inject_footer_sitemap():
@@ -287,9 +364,8 @@ LEGACY_REDIRECTS = [
     # home aliases
     (r'^/home(?:\.html)?$', '/'),
     (r'^/es/home(?:\.html)?$', '/es'),
-    # Spanish country/region pages: the real URL is /countries/es/<x> and /states/es/<x>
-    (r'^/es/countries/([^/]+)$', '/countries/es/{0}'),
-    (r'^/es/states/([^/]+)$', '/states/es/{0}'),
+    # Spanish country/region pages: every Spanish URL starts with /es/ (they were /countries/es/<x>)
+    (r'^/(countries|states)/es/([^/]+)$', '/es/{0}/{1}'),
     # weather comparator aliases (the old Spanish canonical had a typo: "prevision")
     (r'^/es/comparador-prevision-tiempo$', '/es/comparador-pronostico-tiempo'),
     (r'^/comparador-pronostico-tiempo$', '/es/comparador-pronostico-tiempo'),
@@ -301,7 +377,8 @@ LEGACY_REDIRECTS = [
     (r'^/templates/zones/([^/]+)\.html$', '/{0}'),
     (r'^/templates/(sectors|boulders)/([^/]+)/([^/]+)\.html$', '/{0}/{1}/{2}'),
     (r'^/(sectors|boulders|problems)/([^/]+)/([^/]+)\.html$', '/{0}/{1}/{2}'),
-    (r'^/templates/(countries|states)/es/([^/]+)\.html$', '/{0}/es/{1}'),
+    (r'^/es/(sectors|problems)/([^/]+)/([^/]+)\.html$', '/es/{0}/{1}/{2}'),
+    (r'^/templates/(countries|states)/es/([^/]+)\.html$', '/es/{0}/{1}'),
     (r'^/templates/(countries|states|contributors)/([^/]+)\.html$', '/{0}/{1}'),
     (r'^/es/([^/]+)\.html$', '/es/{0}'),
     (r'^/([^/]+)\.html$', '/{0}'),
@@ -312,7 +389,10 @@ LEGACY_REDIRECTS = [(re.compile(pattern), target) for pattern, target in LEGACY_
 def permanent_redirect(path):
     """301 to a same-site path, keeping the query string."""
     query = request.query_string.decode('utf-8', 'ignore')
-    return redirect(path + ('?' + query if query else ''), code=301)
+    response = redirect(path + ('?' + query if query else ''), code=301)
+    # Browsers keep a 301 with no expiry forever: one hour lets a redirect be changed later
+    response.cache_control.max_age = 3600
+    return response
 
 
 @app.before_request
@@ -1800,11 +1880,17 @@ def random_zone():
         return render_template(random.choice(all_zones) + EXTENSION)
 
 
+# Only the channel's videos are cached (one YouTube API call an hour), not the page: the page is
+# drawn per request, in the visitor's language and with their session (menu, account).
+@cache.cached(timeout=3600, key_prefix='latest_channel_videos')
+def get_latest_channel_videos():
+    return utils.helpers.getLastVideosFromChannel()
+
+
 @app.route('/latest-news-and-videos')
 @limiter.limit("30 per minute")
-@cache.cached(timeout=3600, key_prefix='latest_news_and_videos')  # avoid a YouTube API call per request
 def render_latest():
-    return render_template('latest-news-and-videos.html', video_urls=utils.helpers.getLastVideosFromChannel())
+    return render_template('latest-news-and-videos.html', video_urls=get_latest_channel_videos())
 
 
 @app.route('/weather-forecast-comparator')
@@ -2026,16 +2112,9 @@ def statistics():
 @app.route('/templates/zones/<string:page>.html')
 @app.route('/<string:page>.html')
 def render_page(page):
+    # The URL without /es/ is always the English page (the Spanish one is /es/<zone>)
     try:
-
-        language_extension = ''
-        if get_locale() == 'es':
-            language_extension = 'es/'
-
-        page_path = 'zones/' + language_extension + slugify(page) + EXTENSION
-        print(page_path)
-
-        return render_template(page_path)
+        return render_template('zones/' + slugify(page) + EXTENSION)
     except Exception as e:
         print("An error occurred:", e)
         abort(404)
@@ -2053,8 +2132,11 @@ def render_page_es(page):
         abort(404)
 
 
+# One generated file per problem serves both languages: the language comes from the URL
+# (get_locale) and the page picks its texts, links and metadata when it is served.
 @app.route('/problems/<string:area>/<string:problem_name>')
 @app.route('/problems/<string:area>/<string:problem_name>.html')
+@app.route('/es/problems/<string:area>/<string:problem_name>')
 def load_problem(area, problem_name):
     print("load problem", area, problem_name)
     try:
@@ -2126,7 +2208,9 @@ def get_comments_for_problem(problem_id):
 @app.route('/sectors/<string:page>/<string:sector_name>')
 @app.route('/templates/sectors/<string:page>/<string:sector_name>.html')
 @app.route('/sectors/<string:page>/<string:sector_name>.html')
+@app.route('/es/sectors/<string:page>/<string:sector_name>')
 def load_sector(page, sector_name):
+    # one generated file per sector for both languages, as the problem pages
     try:
         return render_template(f'sectors/{slugify(page)}/{slugify(sector_name)}.html')
     except Exception as e:
@@ -2145,26 +2229,18 @@ def load_boulder(page, boulder_code):
         abort(404)
 
 
+# Country and region pages: one file per language (generated from one template).
+# English at /countries/<x>, Spanish at /es/countries/<x> (/countries/es/<x> redirects there).
 @app.route('/countries/<string:country_name>')
-@app.route('/templates/countries/<string:country_name>.html')
 def load_country(country_name):
     try:
-
-        language_extension = ''
-        if get_locale() == 'es':
-            language_extension = 'es/'
-
-        page_path = 'countries/' + language_extension + slugify(country_name) + EXTENSION
-        print(page_path)
-
-        return render_template(page_path)
+        return render_template(f'countries/{slugify(country_name)}.html')
     except Exception as e:
         print("An error occurred:", e)
         abort(404)
 
 
-@app.route('/countries/es/<string:country_name>')
-@app.route('/templates/countries/es/<string:country_name>.html')
+@app.route('/es/countries/<string:country_name>')
 def load_country_es(country_name):
     try:
         return render_template(f'countries/es/{slugify(country_name)}.html')
@@ -2174,22 +2250,15 @@ def load_country_es(country_name):
 
 
 @app.route('/states/<string:state_name>')
-@app.route('/templates/states/<string:state_name>.html')
 def load_state(state_name):
     try:
-        language_extension = ''
-        if get_locale() == 'es':
-            language_extension = 'es/'
-
-        page_path = 'states/' + language_extension + slugify(state_name) + EXTENSION
-        return render_template(page_path)
+        return render_template(f'states/{slugify(state_name)}.html')
     except Exception as e:
         print("An error occurred:", e)
         abort(404)
 
 
-@app.route('/states/es/<string:state_name>')
-@app.route('/templates/states/es/<string:state_name>.html')
+@app.route('/es/states/<string:state_name>')
 def load_state_es(state_name):
     try:
         return render_template(f'states/es/{slugify(state_name)}.html')
