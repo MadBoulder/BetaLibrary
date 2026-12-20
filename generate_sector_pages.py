@@ -3,6 +3,8 @@ from jinja2 import Environment, FileSystemLoader
 import utils.helpers
 import utils.zone_helpers
 import utils.MadBoulderDatabase
+import utils.problem_list
+from utils.grades import format_grade
 from slugify import slugify
 
 
@@ -23,14 +25,18 @@ def main():
 
     template_loader = FileSystemLoader(searchpath='.')
     template_env = Environment(loader=template_loader)
+    template_env.filters['format_grade'] = format_grade
+    template_env.filters['format_views'] = utils.helpers.format_views
 
     for areaCode, area in areasData.items():
         print("generating sectors for: " + area['name'])
-        if areaCode in videoData:
-            problems_zone = videoData[areaCode]
-        sectors = utils.zone_helpers.getSectors(problems_zone)
-        if areaCode in playlistsData:
-            playlist = playlistsData[areaCode]
+        # per zone: a zone without videos or playlist must not inherit the previous zone's
+        problems_zone = videoData.get(areaCode, {}) or {}
+        sectors = utils.zone_helpers.getSectors(problems_zone) or []
+        playlist = playlistsData.get(areaCode, {}) or {}
+        # the sector lists draw from the zone's JSON (the zone generator writes the same file)
+        zone_rows = utils.problem_list.build_rows(problems_zone.values())
+        problems_json_url = utils.problem_list.write_zone_json(areaCode, zone_rows, sorted(sectors))
         areaInfo = utils.zone_helpers.getStateAndCountryInfoFromData(areasData, countriesData, areaCode)
 
 
@@ -39,14 +45,27 @@ def main():
             problems.sort(key= lambda x: x['name'])
                
             video_id = ""
+            video_thumbnail = ""
             if 'sectors' in playlist:
                 for sectorPlaylistCode, sectorPLaylist in playlist['sectors'].items():
                     if slugify(sector[1]) == sectorPlaylistCode:
                         video_id = sectorPLaylist['id']
+                        thumbs = sectorPLaylist.get('thumbnails', {}) or {}
+                        video_thumbnail = thumbs.get('high') or thumbs.get('medium') or thumbs.get('default') or ''
             # Video used as the social-preview image: the most viewed problem of the sector
             image_video_id = ""
             if problems:
                 image_video_id = max(problems, key=lambda x: int(x.get('viewCount', 0) or 0)).get('id', '')
+            if video_id and not video_thumbnail and image_video_id:
+                video_thumbnail = 'https://i.ytimg.com/vi/' + image_video_id + '/hqdefault.jpg'
+            rows = utils.problem_list.build_rows(problems)
+            problem_list = {
+                'rows': rows[:utils.problem_list.PAGE_SIZE],
+                'total': len(rows),
+                'bands': [(b, utils.problem_list.BAND_LABELS.get(b, '')) for b in utils.problem_list.bands_present(rows)],
+                'json_url': problems_json_url,
+                'page_size': utils.problem_list.PAGE_SIZE,
+            }
             template = template_env.get_template(
                 'templates/templates/sector_page_template.html')
             output = template.render(
@@ -56,7 +75,9 @@ def main():
                 sector_code=slugify(sector[1]),
                 problems=problems,
                 video_id=video_id,
+                video_thumbnail=video_thumbnail,
                 image_video_id=image_video_id,
+                problem_list=problem_list,
                 areaInfo=areaInfo
             )
             if not os.path.exists(f'templates/sectors/{areaCode}'):

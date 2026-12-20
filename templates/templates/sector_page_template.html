@@ -42,14 +42,16 @@
 	{% include 'elements/head-resources.html' %}
 	{% include 'scripts/cookie-scripts.html' %}
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}" />
-	<link href="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.css" rel="stylesheet">
-	<script src="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.js"></script>
-	<script defer src="{{url_for('static', filename='js/tabledata-utils.js')}}"></script>
+	<link rel="stylesheet" href="/static/css/zone-page.css?v=1" />
+	<link rel="stylesheet" href="/static/css/lite-youtube.css?v=1" />
+	<script defer src="/static/js/zone-problems.js?v=1"></script>
+	<script defer src="/static/js/lite-youtube.js?v=1"></script>
 	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
 	{% endraw %}
-	<!-- Google Ads-->
+	<!-- Google Ads: adsbygoogle.js once; each .mb-ad placement is filled by ad-slot.js -->
 	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
+	<script defer src="/static/js/ad-slot.js"></script>
 
   </head>
   <body>
@@ -75,78 +77,53 @@
 			</h1>
 		</div>
 		<div class="container" id="mainContainer">
-			<!-- Top Ads -->
-			<div style="display: flex;justify-content: center;">
-				<div class="horizontal-ad-container mobile-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:320px;height:100px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="6780320321"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({}); </script>
-				</div>
-				<div class="horizontal-ad-container desktop-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="5515340112"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({}); </script>
-				</div>
-			</div>
+			<!-- Top Ad -->
+			<div class="mb-ad zone-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
 			{% if video_id %}
-			<div class="video-container" style="border-radius: var(--radius-md); overflow: hidden;">
-				<iframe src="https://www.youtube.com/embed/?listType=playlist&list={{ video_id }}" frameborder="0" webkitallowfullscreen="" mozallowfullscreen="" allowfullscreen=""></iframe>
+			<!-- Sector playlist: thumbnail, the player loads on play (youtube-nocookie) -->
+			<div class="zone-video">
+				<lite-youtube playlistid="{{ video_id }}" title="Sector {{ sector[0] }} · {{ zone_name }}">
+					{% if video_thumbnail %}<img src="{{ video_thumbnail }}" alt="" loading="lazy">{% endif %}
+					<a class="lty-playbtn" href="https://www.youtube.com/playlist?list={{ video_id }}" target="_blank" rel="noopener"><span class="lty-label">{% raw %}{{ _("Play: %(title)s", title={% endraw %}{{ ('Sector ' ~ sector[0])|tojson }}{% raw %}) }}{% endraw %}</span></a>
+				</lite-youtube>
 			</div>
 			{% endif %}
-			<h2>{% raw %} {{ _("List of Problems") }} {% endraw %}</h2>
-			<div class="container">
-				<div class="mb-table-search">
-					<input id="search-problem" class="form-control" type="text" placeholder="Search" aria-label="Search">
-				</div>
-				<table id="problems-table" class="table table-hover">
-					<thead>
-						<tr>
-							{% raw %}
-							<th scope="col" class="sorting">{{ _("Name") }}</th>
-							<th scope="col" class="sorting">{{ _("Grade") }}</th>
-							{% endraw %}
-						</tr>
-					</thead>
-					<tbody style="vertical-align: middle;">
-						{% for problem in problems %}
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-hidden="false" aria-label="{{ problem["title"] }}" href="/problems/{{problem['secure_slug']}}" tabindex="0" target="">
-											<div class="video-thumbnail-container">
-											<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail: {{ problem["title"] }}" src="https://img.youtube.com/vi/{{ problem["id"] }}/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/{{problem['secure_slug']}}" class="table-row-name text-bold">{{ problem["name"] }}</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">{{ problem["grade_with_info"] }}</span></td>
-							</tr>
+			<h2>{% raw %}{{ _("List of Problems") }}{% endraw %}</h2>
+			{#- First page in the HTML; the rest comes from the zone's JSON, filtered to this sector (static/js/zone-problems.js) #}
+			<div class="zp" data-zp data-zone="{{ zone_code }}" data-sector="{{ sector_code }}" data-src="{{ problem_list.json_url }}" data-total="{{ problem_list.total }}" data-page-size="{{ problem_list.page_size }}"
+				data-t-showing="{% raw %}{{ _('Showing {shown} of {total} problems') }}{% endraw %}" data-t-views="{% raw %}{{ _('views') }}{% endraw %}" data-t-nograde="{% raw %}{{ _('No grade') }}{% endraw %}" data-t-error="{% raw %}{{ _('The full list could not be loaded. Please reload the page.') }}{% endraw %}">
+				<div class="zp-controls zp-no-sector">
+					<div class="mb-table-search">
+						<label class="zp-field-label" for="search-problem">{% raw %}{{ _("Search problems") }}{% endraw %}</label>
+						<input id="search-problem" data-zp-search class="form-control" type="search" autocomplete="off" placeholder="{% raw %}{{ _('Search problems...') }}{% endraw %}">
+					</div>
+					<label class="zp-field-label" for="zp-grade">{% raw %}{{ _("Grade") }}{% endraw %}</label>
+					<select id="zp-grade" data-zp-grade>
+						<option value="">{% raw %}{{ _("All grades") }}{% endraw %}</option>
+						{% for band, label in problem_list.bands %}
+						<option value="{{ band }}">{% if band == 'none' %}{% raw %}{{ _("No grade") }}{% endraw %}{% else %}{{ label }}{% endif %}</option>
 						{% endfor %}
-					</tbody>
-				</table>
-				<script>
-					$(document).ready(function () {
-						$('#problems-table').DataTable({
-							paging: false,
-							dom: 'tr',
-							columnDefs: [
-								{
-									targets: [1],
-									type: 'custom-grade',
-								},
-							],
-							order:[[1, 'desc']]
-						});
-
-						$("#search-problem").trigger("keyup");
-
-						$("#search-problem").keyup(function() {
-							var search_query = $.trim($(this).val());
-							var items = $(".problem-row");
-							filter_items_by_query(search_query, items)
-						});
-					});
-				</script>
+					</select>
+					<label class="zp-field-label" for="zp-sort">{% raw %}{{ _("Sort by") }}{% endraw %}</label>
+					<select id="zp-sort" data-zp-sort>
+						<option value="views">{% raw %}{{ _("Most viewed") }}{% endraw %}</option>
+						<option value="name">{% raw %}{{ _("Name (A-Z)") }}{% endraw %}</option>
+						<option value="grade-desc">{% raw %}{{ _("Hardest first") }}{% endraw %}</option>
+						<option value="grade-asc">{% raw %}{{ _("Easiest first") }}{% endraw %}</option>
+					</select>
+				</div>
+				<p class="zp-count" aria-live="polite">{% raw %}{{ _('Showing {shown} of {total} problems')|replace('{shown}', '{% endraw %}{{ problem_list.rows|length }}{% raw %}')|replace('{total}', '{% endraw %}{{ problem_list.total }}{% raw %}') }}{% endraw %}</p>
+				<ol class="zp-list">
+					{% for problem in problem_list.rows %}
+					<li class="zp-row"><a class="zp-thumb" href="/problems/{{ problem.slug }}" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/{{ problem.id }}/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/{{ problem.slug }}">{{ problem.name }}</a><span class="zp-meta">{{ problem.views|format_views }} {% raw %}{{ _("views") }}{% endraw %}</span></div><span class="mb-badge mb-badge-grade zp-grade">{% if problem.grade %}{{ problem.grade }}{% else %}{% raw %}{{ _("No grade") }}{% endraw %}{% endif %}</span></li>
+					{% endfor %}
+				</ol>
+				<p class="zp-empty" hidden>{% raw %}{{ _("No problems match these filters.") }}{% endraw %}</p>
+				{% if problem_list.total > problem_list.rows|length %}
+				<button type="button" class="mb-btn mb-btn-secondary zp-more">{% raw %}{{ _("Show more") }}{% endraw %}</button>
+				{% endif %}
 			</div>
+			<p class="mb-mt-4"><a href="/{{ zone_code }}#problems">{% raw %}{{ _("All the problems of %(zone)s", zone={% endraw %}{{ zone_name|tojson }}{% raw %}) }}{% endraw %} &rarr;</a></p>
         </div>
 	</main>
 	{% raw %}

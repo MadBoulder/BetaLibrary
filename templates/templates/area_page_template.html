@@ -13,15 +13,16 @@
 	<meta name="description" content="Page about bouldering in {{ name }} with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
 
 	<!-- Weather Widget dependencies -->
-	<script async src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
 	{% raw %}
 	<script src="{{url_for('static', filename='js/openWeather.js')}}"></script>
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/weather-widget.css') }}" />
 
-	<!-- Table Widget dependencies -->
-	<link href="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.css" rel="stylesheet">
-	<script src="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.js"></script>
-	<script defer src="{{url_for('static', filename='js/tabledata-utils.js')}}"></script>
+	<!-- Zone page: problem list, practical header, lite YouTube players -->
+	<link rel="stylesheet" href="/static/css/zone-page.css?v=1" />
+	<link rel="stylesheet" href="/static/css/lite-youtube.css?v=1" />
+	<script defer src="/static/js/zone-problems.js?v=1"></script>
+	<script defer src="/static/js/lite-youtube.js?v=1"></script>
 	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
 	{% endraw %}
 	<link rel="canonical" href="https://www.madboulder.org/{{area_code}}">
@@ -91,8 +92,9 @@
 	<script type="application/ld+json">{{ {'@context': 'https://schema.org', '@type': 'ItemList', 'name': 'Sectors of ' ~ name, 'numberOfItems': sector_items|length, 'itemListElement': sector_items}|tojson }}</script>
 	{%- endif %}
 
-	<!-- Google Ads -->
+	<!-- Google Ads: adsbygoogle.js once; each .mb-ad placement is filled by ad-slot.js -->
 	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
+	<script defer src="/static/js/ad-slot.js"></script>
 	{% raw %}
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
 	{% endraw %}
@@ -102,16 +104,23 @@
 	{% raw %}
 	{% include 'elements/main-menu.html' %}
 	{% endraw %}
+	{#- The body is the same in the EN and ES templates: texts go through _(), translated when the page is generated.
+	    The structured data above uses _ as a throwaway variable, so it is bound to gettext again here. #}
+	{%- set _ = gettext %}
+	{%- set li = 1 if lang == 'es' else 0 %}
+	{%- set lang_prefix = '/es' if lang == 'es' else '' %}
+	{%- set comparator_url = ('/es/comparador-pronostico-tiempo' if lang == 'es' else '/weather-forecast-comparator') ~ '?default=' ~ area_code %}
+	{%- set total_problems = problem_list.total %}
     <main>
 		<!-- Section Header with Breadcrumb, Title, and Tabs -->
 		<div class="mb-section-header" style="padding-bottom: 0;">
 		  <div class="container">
 			<nav aria-label="breadcrumb">
 				<ol class="mb-breadcrumb">
-					<li><a href="/bouldering-areas-list">{% raw %}{{ _("All Areas") }}{% endraw %}</a></li>
-					<li><a href="/countries/{{areaInfo.country_code}}">{{ areaInfo.country_name[0] }}</a></li>
+					<li><a href="/bouldering-areas-list">{{ _("All Areas") }}</a></li>
+					<li><a href="/countries/{{ 'es/' if lang == 'es' }}{{areaInfo.country_code}}">{{ areaInfo.country_name[li] if areaInfo.country_name|length > li else areaInfo.country_name[0] }}</a></li>
 					{% if areaInfo.state_code %}
-					<li><a href="/states/{{areaInfo.state_code}}">{{ areaInfo.state_name[0] }}</a></li>
+					<li><a href="/states/{{ 'es/' if lang == 'es' }}{{areaInfo.state_code}}">{{ areaInfo.state_name[li] if areaInfo.state_name|length > li else areaInfo.state_name[0] }}</a></li>
 					{% endif %}
 				</ol>
 			</nav>
@@ -123,44 +132,44 @@
 			<div class="mb-tabs-wrapper">
 			<div class="mb-tabs" id="nav-tab" role="tablist">
 				<li class="nav-item">
-					<a class="nav-link" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
-						<i class="fas fa-info-circle"></i> Info
+					<a class="nav-link active" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
+						<i class="fas fa-info-circle"></i> {{ _("Info") }}
 					</a>
 				</li>
 				<li class="nav-item">
 					<a class="nav-link" id="nav-problems-tab" href="#problems" data-bs-toggle="tab" data-bs-target="#problems" role="tab" aria-controls="problems" aria-selected="false">
-						<i class="fas fa-list"></i> Problems
+						<i class="fas fa-list"></i> {{ _("Problems") }} <span class="mb-badge mb-badge-secondary">{{ total_problems }}</span>
 					</a>
 				</li>
 				<li class="nav-item">
 					<a class="nav-link" id="nav-sectors-tab" href="#sectors" data-bs-toggle="tab" data-bs-target="#sectors" role="tab" aria-controls="sectors" aria-selected="false">
-						<i class="fas fa-layer-group"></i> Sectors
+						<i class="fas fa-layer-group"></i> {{ _("Sectors") }}
 					</a>
 				</li>
 				<li class="nav-item">
 					<a class="nav-link" id="nav-playlists-tab" href="#playlists" data-bs-toggle="tab" data-bs-target="#playlists" role="tab" aria-controls="playlists" aria-selected="false">
-						<i class="fas fa-play-circle"></i> Playlists
+						<i class="fas fa-play-circle"></i> {{ _("Playlists") }}
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="true">
-						<i class="fas fa-cloud-sun"></i> Weather
+					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="false">
+						<i class="fas fa-cloud-sun"></i> {{ _("Weather") }}
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="true">
-						<i class="fas fa-map-marked-alt"></i> Map
+					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="false">
+						<i class="fas fa-map-marked-alt"></i> {{ _("Map") }}
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="true">
-						<i class="fas fa-chart-bar"></i> Stats
+					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="false">
+						<i class="fas fa-chart-bar"></i> {{ _("Stats") }}
 					</a>
 				</li>
 				{% if guides_list %}
 				<li class="nav-item">
 					<a class="nav-link" id="nav-guides-tab" href="#guides" data-bs-toggle="tab" data-bs-target="#guides" role="tab" aria-controls="guides" aria-selected="false">
-						<i class="fas fa-book"></i> Guidebooks
+						<i class="fas fa-book"></i> {{ _("Guidebooks") }}
 					</a>
 				</li>
 				{% endif %}
@@ -192,9 +201,10 @@
 
 					function checkHash() {
 						var hash = window.location.hash;
-						if (hash) {
-							$('a[data-bs-toggle="tab"][href="' + hash + '"]').tab('show');
-						} else {
+						var tab = hash ? $('a[data-bs-toggle="tab"][href="' + hash + '"]') : $();
+						if (tab.length) {
+							tab.tab('show');
+						} else if (!hash) {
 							$('a[data-bs-toggle="tab"][data-default-tab]').tab('show');
 						}
 					}
@@ -205,69 +215,318 @@
 					var hash = $(e.target).attr('href');
 					history.pushState(null, null, hash);
 				});
+
+				// In-page links to a tab (e.g. "See all problems"): open the tab and bring it into view
+				$(document).on('click', 'a[data-open-tab]', function (e) {
+					var hash = $(this).attr('href');
+					var tab = $('a[data-bs-toggle="tab"][href="' + hash + '"]');
+					if (!tab.length) return;
+					e.preventDefault();
+					tab.tab('show');
+					document.getElementById('nav-tab').scrollIntoView({ behavior: 'smooth', block: 'start' });
+				});
 			</script>
 		  </nav>
         </div>
 
         <div class="container" id="pageContent">
-			<!-- Top Ads -->
-			<div style="display: flex; justify-content: center; margin-bottom: var(--space-4);">
-				<div class="horizontal-ad-container mobile-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:320px;height:100px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="6780320321"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-				<div class="horizontal-ad-container desktop-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="5515340112"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-			</div>
+			<!-- Top Ad -->
+			<div class="mb-ad zone-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
 
 			<div class="tab-content" id="myTabContent">
-				<!-- Stats Tab -->
-				<div class="tab tab-pane fade" id="stats" role="tabpanel" aria-labelledby="stats">
-					<h2 class="mb-mb-4">Stats of {{ name }} Boulder</h2>
-					<div class="container">
-						<div id="zone-summary" class="row justify-content-center" style="gap: var(--space-4);">
-							{% for stat in stats_list %}
-							<div class="col-auto">
-								<div class="mb-stat-card">
-									<div class="mb-stat-icon">
-										<span class="{{stat['logo']}}" aria-hidden="true"></span>
-									</div>
+				<!-- Info Tab -->
+				<div class="tab tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="nav-info-tab">
+					<!-- Practical header: only data that exists for the zone -->
+					<section class="zone-practical" aria-label="{{ _('Practical info') }}">
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">{{ _("Practical info") }}</h2>
+							<dl class="zone-facts">
+								{% if total_problems %}
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-video" aria-hidden="true"></span>
 									<div>
-										<div class="mb-stat-value">{{stat['data']}}</div>
-										<div class="mb-stat-label">{{stat['text']}}</div>
+										<dt>{{ _("Video betas") }}</dt>
+										<dd><a href="#problems" data-open-tab>{{ total_problems }}</a></dd>
 									</div>
 								</div>
-							</div>
-							{% endfor %}
+								{% endif %}
+								{% if rock_type and rock_type != 'Unknown' %}
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-mountain" aria-hidden="true"></span>
+									<div>
+										<dt>{{ _("Rock") }}</dt>
+										<dd>{{ _(rock_type) }}</dd>
+									</div>
+								</div>
+								{% endif %}
+								{% if alt and alt > 0 %}
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-arrow-up" aria-hidden="true"></span>
+									<div>
+										<dt>{{ _("Altitude") }}</dt>
+										<dd>{{ alt }} m</dd>
+									</div>
+								</div>
+								{% endif %}
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-cloud-sun" aria-hidden="true"></span>
+									<div>
+										<dt>{{ _("Recent rain") }}</dt>
+										<dd><a href="{{ comparator_url }}">{{ _("Check the weather comparator") }}</a></dd>
+									</div>
+								</div>
+								{% if parkings %}
+								<div class="zone-fact zone-fact-wide">
+									<span class="zone-fact-icon fas fa-parking" aria-hidden="true"></span>
+									<div>
+										<dt>{{ _("Parking") }}</dt>
+										<dd class="zone-fact-links">
+											{% if parkings|length == 1 %}
+											<a href="{{ parkings[0] }}" target="_blank" rel="noopener">{{ _("Directions in Google Maps") }}</a>
+											{% else %}
+											{% for parking in parkings %}
+											<a href="{{ parking }}" target="_blank" rel="noopener" aria-label="{{ _('Directions to parking %(n)s in Google Maps', n=loop.index) }}">{{ _("Parking %(n)s", n=loop.index) }}</a>
+											{% endfor %}
+											{% endif %}
+										</dd>
+									</div>
+								</div>
+								{% endif %}
+								{% if guides_list %}
+								<div class="zone-fact zone-fact-wide">
+									<span class="zone-fact-icon fas fa-book" aria-hidden="true"></span>
+									<div>
+										<dt>{{ _("Guidebook") }}</dt>
+										<dd class="zone-fact-links">
+											<a href="{{ guides_list[0]['link'] }}" target="_blank" rel="noopener" data-guide-click data-guide-name="{{ guides_list[0]['name'] }}">{{ guides_list[0]['name'] }}</a>
+											{% if guides_list|length > 1 %}
+											<a href="#guides" data-open-tab>{{ _("%(n)s more", n=guides_list|length - 1) }}</a>
+											{% endif %}
+										</dd>
+									</div>
+								</div>
+								{% endif %}
+							</dl>
 						</div>
+						{% if problem_list.top %}
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">{{ _("Most viewed problems") }}</h2>
+							<ol class="zone-top">
+								{% for problem in problem_list.top %}
+								<li>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/{{ problem.slug }}">{{ problem.name }}</a>
+										<span class="zone-top-meta">{{ problem.sector }} · {{ problem.views|format_views }} {{ _("views") }}</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">{{ problem.grade or _("No grade") }}</span>
+								</li>
+								{% endfor %}
+							</ol>
+							{% if total_problems > problem_list.top|length %}
+							<a class="zone-see-all" href="#problems" data-open-tab>{{ _("See all %(n)s problems", n=total_problems) }} &rarr;</a>
+							{% endif %}
+						</div>
+						{% else %}
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">{{ _("No video betas yet") }}</h2>
+							<p>{{ _("Have you climbed here? Upload the first beta video of %(name)s.", name=name) }}</p>
+							<a class="mb-btn mb-btn-primary" href="/video-uploader">{{ _("Upload beta") }}</a>
+						</div>
+						{% endif %}
+					</section>
+
+					<div class="row" style="margin-bottom: var(--space-5);">
+						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
+							<div id="area-thumbnail" title="{{ _('Photo of %(name)s', name=name) }}" style="border-radius: var(--radius-md); overflow: hidden;">
+								<picture>
+									<source media="(min-width: 1200px)" sizes="605px" srcset="{{ playlists['thumbnails']['maxres'] or playlists['thumbnails']['standard'] }}">
+									<source media="(min-width: 997px)" sizes="450px" srcset="{{ playlists['thumbnails']['standard'] or playlists['thumbnails']['high'] }}">
+									<source media="(min-width: 768px)" sizes="330px" srcset="{{ playlists['thumbnails']['high'] or playlists['thumbnails']['medium'] }}">
+									<img class="img-fluid d-block" src="{{ playlists['thumbnails']['medium'] or playlists['thumbnails']['default'] }}" alt="{{ _('Photo of %(name)s', name=name) }}" width="320" height="180" style="border-radius: var(--radius-md); width: 100%; height: auto;">
+								</picture>
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div id="general-info" class="overflow-auto d-flex flex-column">
+								{% if overview %}
+									<div id="features_info">
+										<h2>{{ _("Bouldering in %(name)s", name=name) }}</h2>
+										<div style="text-align: justify;">{{ overview | safe }}</div>
+									</div>
+								{% endif %}
+								{% raw %}{% if session['is_admin'] %}{% endraw %}
+									<a href="/edit-area/{{area_code}}" class="mb-mt-3" style="font-size: var(--font-sm);">
+										Editar Zona
+									</a>
+								{% raw %}{% endif %}{% endraw %}
+							</div>
+						</div>
+					</div>
+					{% if guides_list or links_list %}
+					  <div style="margin-bottom: var(--space-4);">
+						<h2 class="mb-mb-3">{{ _("Guidebooks of %(name)s", name=name) }}</h2>
+						{% if guides_list %}
+						  <div style="display: flex; flex-wrap: wrap; justify-content: space-around; gap: var(--space-3);">
+							{% for guide in guides_list %}
+							  <a class="text-bold" style="text-decoration: none; color: inherit;" data-guide-click data-guide-name="{{ guide['name'] }}" href="{{ guide["link"] }}" target="_blank" rel="noopener">
+								<div class="mb-card" style="width: 200px;">
+								  <div style="padding-top: 60%; position: relative; overflow: hidden;">
+									<img loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;" src="{{ guide["thumbnail"] }}" alt="{{ guide["name"] }}">
+								  </div>
+								  <div class="mb-card-body" style="padding: var(--space-2);">
+									<h3 class="mb-card-title" style="font-size: var(--font-sm);">{{ guide["name"] }}</h3>
+								  </div>
+								</div>
+							  </a>
+							{% endfor %}
+						  </div>
+						{% endif %}
+						{% if links_list %}
+						  <div class="list-group mb-mt-3" style="border-radius: var(--radius-md); overflow: hidden;">
+							{% for link in links_list %}
+							  <a href="{{ link["link"] }}" target="_blank" rel="noopener" class="list-group-item list-group-item-action d-flex align-items-center" style="gap: var(--space-2);">
+								<i class="fas fa-book" style="color: var(--color-text-secondary);"></i>
+								<span class="text-bold">{{ link["name"] }}</span>
+								{% if link["free"] %}
+								  <span class="mb-badge mb-badge-primary" style="margin-left: auto;">{{ _("Free") }}</span>
+								{% endif %}
+							  </a>
+							{% endfor %}
+						  </div>
+						{% endif %}
+					  </div>
+					{% endif %}
+				</div>
+
+				<!-- Problems Tab: first page in the HTML, the rest from the zone's JSON (static/js/zone-problems.js) -->
+				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="nav-problems-tab">
+					<h2 class="mb-mb-4">{{ _("%(n)s boulder problems with video beta in %(name)s", n=total_problems, name=name) }}</h2>
+					{% if total_problems %}
+					<div class="zp" data-zp data-zone="{{ area_code }}" data-src="{{ problem_list.json_url }}" data-total="{{ total_problems }}" data-page-size="{{ problem_list.page_size }}"
+						data-t-showing="{{ _('Showing {shown} of {total} problems') }}" data-t-views="{{ _('views') }}" data-t-nograde="{{ _('No grade') }}" data-t-error="{{ _('The full list could not be loaded. Please reload the page.') }}">
+						<div class="zp-controls{{ ' zp-no-sector' if sectors|length < 2 }}">
+							<div class="mb-table-search">
+								<label class="zp-field-label" for="search-problem">{{ _("Search problems") }}</label>
+								<input id="search-problem" data-zp-search class="form-control" type="search" autocomplete="off" placeholder="{{ _('Search problems...') }}">
+							</div>
+							<label class="zp-field-label" for="zp-grade">{{ _("Grade") }}</label>
+							<select id="zp-grade" data-zp-grade>
+								<option value="">{{ _("All grades") }}</option>
+								{% for band, label in problem_list.bands %}
+								<option value="{{ band }}">{{ label if band != 'none' else _("No grade") }}</option>
+								{% endfor %}
+							</select>
+							{% if sectors|length > 1 %}
+							<label class="zp-field-label" for="zp-sector">{{ _("Sector") }}</label>
+							<select id="zp-sector" data-zp-sector>
+								<option value="">{{ _("All sectors") }}</option>
+								{% for sector in sectors %}
+								<option value="{{ sector[1] }}">{{ sector[0] }} ({{ sector[2] }})</option>
+								{% endfor %}
+							</select>
+							{% endif %}
+							<label class="zp-field-label" for="zp-sort">{{ _("Sort by") }}</label>
+							<select id="zp-sort" data-zp-sort>
+								<option value="views">{{ _("Most viewed") }}</option>
+								<option value="name">{{ _("Name (A-Z)") }}</option>
+								<option value="grade-desc">{{ _("Hardest first") }}</option>
+								<option value="grade-asc">{{ _("Easiest first") }}</option>
+							</select>
+						</div>
+						<p class="zp-count" aria-live="polite">{{ _('Showing {shown} of {total} problems').replace('{shown}', problem_list.rows|length|string).replace('{total}', total_problems|string) }}</p>
+						<ol class="zp-list">
+							{% for problem in problem_list.rows %}
+							<li class="zp-row"><a class="zp-thumb" href="/problems/{{ problem.slug }}" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/{{ problem.id }}/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/{{ problem.slug }}">{{ problem.name }}</a><span class="zp-meta">{{ problem.sector ~ ' · ' if problem.sector }}{{ problem.views|format_views }} {{ _("views") }}</span></div><span class="mb-badge mb-badge-grade zp-grade">{{ problem.grade or _("No grade") }}</span></li>
+							{% endfor %}
+						</ol>
+						<p class="zp-empty" hidden>{{ _("No problems match these filters.") }}</p>
+						{% if total_problems > problem_list.rows|length %}
+						<button type="button" class="mb-btn mb-btn-secondary zp-more">{{ _("Show more") }}</button>
+						{% endif %}
+					</div>
+					{% else %}
+					<p>{{ _("Have you climbed here? Upload the first beta video of %(name)s.", name=name) }}</p>
+					<a class="mb-btn mb-btn-primary" href="/video-uploader">{{ _("Upload beta") }}</a>
+					{% endif %}
+				</div>
+
+				<!-- Sectors Tab -->
+				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="nav-sectors-tab">
+					<h2 class="mb-mb-4">{{ _("%(n)s sectors in %(name)s", n=sectors|length, name=name) }}</h2>
+					<div class="container">
+						<div class="mb-table-search">
+							<label class="zp-field-label" for="search-sector">{{ _("Search sectors") }}</label>
+							<input id="search-sector" class="form-control" type="search" autocomplete="off" placeholder="{{ _('Search sectors...') }}">
+						</div>
+						<table id="sectors-table" class="table table-hover" data-zone="{{ area_code }}">
+							<thead>
+								<tr>
+									<th scope="col" data-sort="text"><button type="button" class="zone-sort-btn">{{ _("Name") }}</button></th>
+									<th scope="col" data-sort="number" class="text-center"><button type="button" class="zone-sort-btn">{{ _("Problems") }}</button></th>
+								</tr>
+							</thead>
+							<tbody>
+								{% for sector in sectors %}
+									<tr class="sector-row">
+										<td>
+											<a href="/sectors/{{area_code}}/{{sector[1]}}" class="table-row-name text-bold">{{ sector[0] }}</a>
+										</td>
+										<td class="text-center">{{ sector[2] }}</td>
+									</tr>
+								{% endfor %}
+							</tbody>
+						</table>
 					</div>
 				</div>
 
+				<!-- Playlists Tab: thumbnails, the player loads on play (youtube-nocookie) -->
+				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="nav-playlists-tab">
+					<h2 class="mb-mb-4">{{ _("Playlists of %(name)s", name=name) }}</h2>
+					{% if playlists and playlists['id'] %}
+					{%- set thumbs = playlists['thumbnails'] or {} %}
+					<div class="zone-playlist-main">
+						<p class="zone-playlist-title">{{ _("All the problems") }}</p>
+						<lite-youtube playlistid="{{ playlists['id'] }}" title="{{ name }}">
+							<img src="{{ thumbs['high'] or thumbs['medium'] or thumbs['default'] }}" alt="" loading="lazy">
+							<a class="lty-playbtn" href="https://www.youtube.com/playlist?list={{ playlists['id'] }}" target="_blank" rel="noopener"><span class="lty-label">{{ _("Play: %(title)s", title=name) }}</span></a>
+						</lite-youtube>
+					</div>
+					{% endif %}
+					{% if playlists and 'sectors' in playlists %}
+					<div class="zone-playlists">
+						{% for sector in playlists['sectors'].values() %}
+						{%- set sthumbs = sector['thumbnails'] or {} %}
+						<div>
+							<p class="zone-playlist-title">{{ sector['name'] }}</p>
+							<lite-youtube playlistid="{{ sector['id'] }}" title="{{ sector['name'] }}">
+								<img src="{{ sthumbs['medium'] or sthumbs['high'] or sthumbs['default'] }}" alt="" loading="lazy">
+								<a class="lty-playbtn" href="https://www.youtube.com/playlist?list={{ sector['id'] }}" target="_blank" rel="noopener"><span class="lty-label">{{ _("Play: %(title)s", title=sector['name']) }}</span></a>
+							</lite-youtube>
+						</div>
+						{% endfor %}
+					</div>
+					{% endif %}
+				</div>
+
 				<!-- Weather Tab -->
-				<div class="tab tab-pane fade" id="weather" role="tabpanel" aria-labelledby="weather">
-					<h2 class="mb-mb-4">Weather Forecast in {{ name }} Boulder</h2>
+				<div class="tab tab-pane fade" id="weather" role="tabpanel" aria-labelledby="nav-weather-tab">
+					<h2 class="mb-mb-4">{{ _("Weather forecast in %(name)s", name=name) }}</h2>
 					<div id="weather-widget-placeholder"></div>
-					<div class="weatherElement" id="days-since-last-rain">Loading days since last rain...</div>
+					<div class="weatherElement" id="days-since-last-rain">{{ _("Loading days since last rain...") }}</div>
 					<div class="weatherElement compareWeatherButtonContainer">
-						<a class="mb-btn mb-btn-secondary" href="/weather-forecast-comparator?default={{ area_code }}">
-							Compare with another Area
+						<a class="mb-btn mb-btn-secondary" href="{{ comparator_url }}">
+							{{ _("Compare with another area") }}
 						</a>
 					</div>
 					<script>
 						$(document).ready(function() {
+							var rainText = {{ {'many': _("It's been more than 3 days since it last rained."), 'days': _("It has been {days} day(s) since it last rained.")}|tojson }};
 							function updateDaysSinceRain() {
 								$('.weather-temperature').each(function() {
 									const openWeatherData = $(this).data('openWeather');
 									if (openWeatherData && typeof openWeatherData.checkDaysSinceRain === 'function') {
 										openWeatherData.checkDaysSinceRain(function(days) {
-											let message;
-											if (days > 3) {
-												message = "It's been more than 3 days since it last rained.";
-											} else {
-												message = `It has been ${days} day(s) since it last rained.`;
-											}
+											var message = days > 3 ? rainText.many : rainText.days.replace('{days}', days);
 											$('#days-since-last-rain').text(message);
 										});
 									}
@@ -280,12 +539,12 @@
 										url: '/element/weather-widget.html',
 										type: 'GET',
 										data: {
-											lat: '{{ lat }}',
-											lng: '{{ lng }}',
-											zone: '{{ name }}',
-											zone_code: '{{ area_code }}',
-											uniqueId: 'weather-widget-' + '{{ area_code }}',
-											current_lang: 'en'
+											lat: {{ lat|string|tojson }},
+											lng: {{ lng|string|tojson }},
+											zone: {{ name|tojson }},
+											zone_code: {{ area_code|tojson }},
+											uniqueId: 'weather-widget-' + {{ area_code|tojson }},
+											current_lang: {{ lang|tojson }}
 										},
 										success: function(data) {
 											$('#weather-widget-placeholder').html(data);
@@ -313,89 +572,14 @@
 					</script>
 				</div>
 
-				<!-- Info Tab -->
-				<div class="tab tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="info">
-					<div class="row" style="margin-bottom: var(--space-5);">
-						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
-							<div id="area-thumbnail" title="Photo of {{ name }} Boulder" style="border-radius: var(--radius-md); overflow: hidden;">
-								<picture>
-									<source media="(min-width: 1200px)" sizes="605px" srcset="{{ playlists['thumbnails']['maxres'] or playlists['thumbnails']['standard'] }}">
-									<source media="(min-width: 997px)" sizes="450px" srcset="{{ playlists['thumbnails']['standard'] or playlists['thumbnails']['high'] }}">
-									<source media="(min-width: 768px)" sizes="330px" srcset="{{ playlists['thumbnails']['high'] or playlists['thumbnails']['medium'] }}">
-									<img class="img-fluid d-block" src="{{ playlists['thumbnails']['medium'] or playlists['thumbnails']['default'] }}" alt="Photo of {{ name }} Boulder" style="border-radius: var(--radius-md);">
-								</picture>
-							</div>
-						</div>
-						<div class="col-md-6">
-							<div id="general-info" class="overflow-auto d-flex flex-column">
-								{% if overview %}
-									<div id="features_info">
-										<h2>Bouldering in {{ name }}</h2>
-										<p style="text-align: justify;">{{ overview | safe }}</p>
-									</div>
-								{% endif %}
-								<div id="general_stats" class="mb-mt-3">
-									<div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-video" style="margin-right: 4px;"></i> {{ playlists["video_count"] }} Videos</span>
-										{% if rock_type %}
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-mountain" style="margin-right: 4px;"></i> {{ rock_type }}</span>
-										{% endif %}
-										{% if alt %}
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-arrow-up" style="margin-right: 4px;"></i> {{ alt }}m</span>
-										{% endif %}
-									</div>
-								</div>
-								{% raw %}{% if session['is_admin'] %}{% endraw %}
-									<a href="/edit-area/{{area_code}}" class="mb-mt-3" style="font-size: var(--font-sm);">
-										Editar Zona
-									</a>
-								{% raw %}{% endif %}{% endraw %}
-							</div>
-						</div>
-					</div>
-					{% if guides_list or links_list %}
-					  <div style="margin-bottom: var(--space-4);">
-						<h2 class="mb-mb-3">Guidebooks of {{ name }} Boulder</h2>
-						{% if guides_list %}
-						  <div style="display: flex; flex-wrap: wrap; justify-content: space-around; gap: var(--space-3);">
-							{% for guide in guides_list %}
-							  <a class="text-bold" style="text-decoration: none; color: inherit;" data-guide-click data-guide-name="{{ guide['name'] }}" href="{{ guide["link"] }}" target="_blank">
-								<div class="mb-card" style="width: 200px;">
-								  <div style="padding-top: 60%; position: relative; overflow: hidden;">
-									<img loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;" src="{{ guide["thumbnail"] }}" alt="{{ guide["name"] }}">
-								  </div>
-								  <div class="mb-card-body" style="padding: var(--space-2);">
-									<h6 class="mb-card-title" style="font-size: var(--font-sm);">{{ guide["name"] }}</h6>
-								  </div>
-								</div>
-							  </a>
-							{% endfor %}
-						  </div>
-						{% endif %}
-						{% if links_list %}
-						  <div class="list-group mb-mt-3" style="border-radius: var(--radius-md); overflow: hidden;">
-							{% for link in links_list %}
-							  <a href="{{ link["link"] }}" target="_blank" class="list-group-item list-group-item-action d-flex align-items-center" style="gap: var(--space-2);">
-								<i class="fas fa-book" style="color: var(--color-text-secondary);"></i>
-								<span class="text-bold">{{ link["name"] }}</span>
-								{% if link["free"] %}
-								  <span class="mb-badge mb-badge-primary" style="margin-left: auto;">Free</span>
-								{% endif %}
-							  </a>
-							{% endfor %}
-						  </div>
-						{% endif %}
-					  </div>
-					{% endif %}
-				</div>
-
 				<!-- Map Tab -->
-				<div class="tab tab-pane fade" id="map" role="tabpanel" aria-labelledby="map">
-					<h2 class="mb-mb-4">Map of {{ name }} Boulder</h2>
+				<div class="tab tab-pane fade" id="map" role="tabpanel" aria-labelledby="nav-map-tab">
+					<h2 class="mb-mb-4">{{ _("Map of %(name)s", name=name) }}</h2>
 					<div class="container">
 						<div style="position: relative; padding-top: 56%; border-radius: var(--radius-md); overflow: hidden;">
 							<iframe
-								src="{{ map_url }}"
+								title="{{ _('Map of %(name)s', name=name) }}"
+								src="{{ lang_prefix }}/{{ map_url }}"
 								frameborder="0"
 								loading="lazy"
 								allowfullscreen
@@ -405,101 +589,32 @@
 					</div>
 				</div>
 
-				<!-- Problems Tab (empty, content below) -->
-				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="problems">
-				</div>
-
-				<!-- Sectors Tab -->
-				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="sectors">
-					<h2 class="mb-mb-4">List of {{ sectors|length }} Sectors of {{ name }} Boulder</h2>
+				<!-- Stats Tab -->
+				<div class="tab tab-pane fade" id="stats" role="tabpanel" aria-labelledby="nav-stats-tab">
+					<h2 class="mb-mb-4">{{ _("Stats of %(name)s", name=name) }}</h2>
 					<div class="container">
-						<div class="mb-table-search">
-							<input id="search-sector" class="form-control" type="text" placeholder="Search sectors..." aria-label="Search sectors">
-						</div>
-						<table id="sectors-table" class="table table-hover">
-							<thead>
-								<tr>
-									{% raw %}
-									<th scope="col">{{ _("Name") }}</th>
-									<th scope="col">{{ _("Problems") }}</th>
-									{% endraw %}
-								</tr>
-							</thead>
-							<tbody>
-								{% for sector in sectors %}
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/{{area_code}}/{{sector[1]}}" class="table-row-name text-bold">{{ sector[0] }}</a>
-										</td>
-										<td class="text-center">{{ sector[2] }}</td>
-									</tr>
-								{% endfor %}
-							</tbody>
-						</table>
-						<script>
-							$(document).ready(function () {
-								$('#sectors-table').DataTable({
-									paging: false,
-									dom: 'tr'
-								});
-								$("#search-sector").trigger("keyup");
-
-								$("#search-sector").keyup(function() {
-									var search_query = $.trim($(this).val());
-									var items = $(".sector-row");
-									filter_items_by_query(search_query, items)
-								});
-							});
-						</script>
-					</div>
-				</div>
-
-				<!-- Playlists Tab -->
-				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="playlists">
-					<h2 class="mb-mb-4">List of Playlists from {{ name }} Boulder</h2>
-					<div class="row justify-content-center">
-						<div class="col-md-8 col-lg-6">
-							<p class="text-center text-bold mb-2">
-								{% raw %}{{ _("Full") }}{% endraw %}
-							</p>
-							<div style="position: relative; padding-top: 56.25%; border-radius: var(--radius-md); overflow: hidden;">
-								<iframe
-									src="https://www.youtube.com/embed/?listType=playlist&list={{ playlists['id'] }}"
-									frameborder="0"
-									loading="lazy"
-									allowfullscreen
-									style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
-								</iframe>
-							</div>
-						</div>
-					</div>
-					{% if 'sectors' in playlists %}
-						{% for sector in playlists['sectors'].values() %}
-						<div class="row justify-content-center mb-mt-5">
-							<div class="col-md-8 col-lg-6">
-								<p class="text-center text-bold mb-2">
-									{{ sector['name'] }}
-								</p>
-								<div style="position: relative; padding-top: 56.25%; border-radius: var(--radius-md); overflow: hidden;">
-									<iframe
-										src="https://www.youtube.com/embed/?listType=playlist&list={{ sector['id'] }}"
-										frameborder="0"
-										loading="lazy"
-										allowfullscreen
-										style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
-									</iframe>
+						<div id="zone-summary" class="row justify-content-center" style="gap: var(--space-4);">
+							{% for stat in stats_list %}
+							<div class="col-auto">
+								<div class="mb-stat-card">
+									<div class="mb-stat-icon">
+										<span class="{{stat['logo']}}" aria-hidden="true"></span>
+									</div>
+									<div>
+										<div class="mb-stat-value">{{stat['data']}}</div>
+										<div class="mb-stat-label">{{ _(stat['text']) }}</div>
+									</div>
 								</div>
 							</div>
+							{% endfor %}
 						</div>
-						{% endfor %}
-					{% endif %}
+					</div>
 				</div>
-			</div>
 
 				{% if guides_list %}
 				<!-- Guidebooks Tab -->
-				<div class="tab tab-pane fade" id="guides" role="tabpanel" aria-labelledby="guides">
-					<h2 class="mb-mb-4">Guidebooks for {{ name }}</h2>
+				<div class="tab tab-pane fade" id="guides" role="tabpanel" aria-labelledby="nav-guides-tab">
+					<h2 class="mb-mb-4">{{ _("Guidebooks for %(name)s", name=name) }}</h2>
 					<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-4);">
 						{% for guide in guides_list %}
 						<a data-guide-click data-guide-name="{{ guide['name'] }}" href="{{ guide['link'] }}" target="_blank" rel="noopener" style="text-decoration: none; color: inherit;">
@@ -508,9 +623,9 @@
 									<img loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; padding: var(--space-2);" src="{{ guide['thumbnail'] }}" alt="{{ guide['name'] }}">
 								</div>
 								<div class="mb-card-body" style="padding: var(--space-3);">
-									<h6 class="mb-card-title" style="font-size: var(--font-sm); margin: 0;">{{ guide['name'] }}</h6>
+									<h3 class="mb-card-title" style="font-size: var(--font-sm); margin: 0;">{{ guide['name'] }}</h3>
 									<span style="font-size: var(--font-xs); color: var(--color-primary); font-weight: 600; margin-top: var(--space-1); display: inline-block;">
-										<i class="fas fa-external-link-alt" style="margin-right: 4px;"></i> Get it
+										<i class="fas fa-external-link-alt" style="margin-right: 4px;"></i> {{ _("Get it") }}
 									</span>
 								</div>
 							</div>
@@ -518,14 +633,14 @@
 						{% endfor %}
 					</div>
 					{% if links_list %}
-					<h3 class="mb-mt-5 mb-mb-3">Other Resources</h3>
+					<h3 class="mb-mt-5 mb-mb-3">{{ _("Other resources") }}</h3>
 					<div class="list-group" style="border-radius: var(--radius-md); overflow: hidden;">
 						{% for link in links_list %}
-						<a href="{{ link['link'] }}" target="_blank" class="list-group-item list-group-item-action d-flex align-items-center" style="gap: var(--space-2);">
+						<a href="{{ link['link'] }}" target="_blank" rel="noopener" class="list-group-item list-group-item-action d-flex align-items-center" style="gap: var(--space-2);">
 							<i class="fas fa-book" style="color: var(--color-text-secondary);"></i>
 							<span class="text-bold">{{ link['name'] }}</span>
 							{% if link['free'] %}
-							<span class="mb-badge mb-badge-primary" style="margin-left: auto;">Free</span>
+							<span class="mb-badge mb-badge-primary" style="margin-left: auto;">{{ _("Free") }}</span>
 							{% endif %}
 						</a>
 						{% endfor %}
@@ -533,109 +648,11 @@
 					{% endif %}
 				</div>
 				{% endif %}
-
-			<!-- Mid Ads -->
-			<div style="display: flex; justify-content: center; margin: var(--space-5) 0;">
-				<div class="horizontal-ad-container mobile-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:320px;height:100px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="5728767573"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-				<div class="horizontal-ad-container desktop-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="4665061365"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
 			</div>
 
-			<!-- Problems List -->
-			<h2 class="mb-mb-4">{{ problems|length }} Boulder Problems with Video Beta in {{ name }}</h2>
-			<div class="container">
-				<div class="mb-table-search">
-					<input id="search-problem" class="form-control" type="text" placeholder="Search problems..." aria-label="Search problems">
-				</div>
-				<table id="problems-table" class="table table-hover">
-					<thead>
-						<tr>
-							{% raw %}
-							<th scope="col">{{ _("Name") }}</th>
-							<th scope="col">{{ _("Grade") }}</th>
-							<th scope="col">{{ _("Sector") }}</th>
-							{% endraw %}
-						</tr>
-					</thead>
-					<tbody style="vertical-align: middle;">
-						{% for problem in problems %}
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="{{ problem["title"] }}" href="/problems/{{problem['secure_slug']}}">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of {{ problem["title"] }}" src="https://img.youtube.com/vi/{{ problem["id"] }}/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/{{problem['secure_slug']}}" class="table-row-name text-bold">{{ problem["name"] }}</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">{{ problem["grade_with_info"] }}</span></td>
-								<td>{{ problem["sector"] }}</td>
-							</tr>
-						{% endfor %}
-					</tbody>
-				</table>
-				<script>
-					$(document).ready(function () {
-						$('#problems-table').DataTable({
-							paging: false,
-							dom: 'tr',
-							columnDefs: [
-								{
-									targets: [1],
-									type: 'custom-grade',
-								},
-							],
-							order:[[1, 'desc']]
-						});
-
-						$("#search-problem").trigger("keyup");
-
-						$("#search-problem").keyup(function() {
-							var search_query = $.trim($(this).val());
-							var items = $(".problem-row");
-							filter_items_by_query(search_query, items)
-						});
-					});
-				</script>
-			</div>
+			<!-- Bottom Ad (the former "mid" placement, after the tab content) -->
+			<div class="mb-ad zone-ad zone-ad-bottom" data-mobile-slot="5728767573" data-desktop-slot="4665061365"></div>
         </div>
-	<script>
-		// GA4 zone_filter_use: first use of each search box / sort header on the page (sent once per filter_type)
-		(function() {
-			var sent = {};
-			var zoneCode = {{ area_code|tojson }};
-			function track(type) {
-				if (sent[type] || typeof gtag !== 'function') return;
-				sent[type] = true;
-				gtag('event', 'zone_filter_use', { filter_type: type, zone_code: zoneCode });
-			}
-			function watchSearch(id, type) {
-				var box = document.getElementById(id);
-				if (!box) return;
-				var timer;
-				box.addEventListener('input', function() {
-					clearTimeout(timer);
-					if (box.value.trim().length < 2) return;
-					timer = setTimeout(function() { track(type); }, 1000);
-				});
-			}
-			watchSearch('search-problem', 'problem_search');
-			watchSearch('search-sector', 'sector_search');
-			[['problems-table', 'problem_sort'], ['sectors-table', 'sector_sort']].forEach(function(pair) {
-				var head = document.querySelector('#' + pair[0] + ' thead');
-				if (head) head.addEventListener('click', function(e) {
-					if (e.target.closest('th')) track(pair[1]);
-				});
-			});
-		})();
-	</script>
 	</main>
 	{% raw %}
 	{% include 'elements/footer.html' %}
