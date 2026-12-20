@@ -1,6 +1,6 @@
 /*
- * Problem list of the zone and sector pages (templates/templates/area_page_template.html,
- * es/area_page_template.html and sector_page_template.html).
+ * Problem list of the zone and sector pages (templates/templates/area_page_template.html
+ * and sector_page_template.html).
  *
  * The page carries the first page of the list (most viewed first). The whole list of the zone
  * is in /static/data/zone-problems/<zone>.json (written by utils/problem_list.py) and is loaded
@@ -48,6 +48,8 @@
 		this.root = root;
 		this.zone = root.getAttribute('data-zone') || '';
 		this.fixedSector = root.getAttribute('data-sector') || '';
+		// '/es' on the Spanish pages: the problem links stay in the page's language
+		this.linkPrefix = root.getAttribute('data-link-prefix') || '';
 		this.pageSize = parseInt(root.getAttribute('data-page-size'), 10) || 30;
 		this.total = parseInt(root.getAttribute('data-total'), 10) || 0;
 		this.src = root.getAttribute('data-src');
@@ -176,7 +178,7 @@
 	};
 
 	ProblemList.prototype.row = function (p) {
-		var href = '/problems/' + p.slug;
+		var href = this.linkPrefix + '/problems/' + p.slug;
 		var li = el('li', 'zp-row');
 		var thumb = el('a', 'zp-thumb');
 		thumb.href = href;

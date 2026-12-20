@@ -160,6 +160,9 @@ def main():
     template_loader = FileSystemLoader(searchpath='.')
     template_env = Environment(loader=template_loader)
     template_env.filters['format_grade'] = format_grade
+    # The page is generated once for both languages: the data the served page needs goes in as a
+    # tojson literal (Jinja parses it). ensure_ascii=False keeps accents and emoji as they are.
+    template_env.policies['json.dumps_kwargs'] = {'sort_keys': True, 'ensure_ascii': False}
     template = template_env.get_template('templates/templates/problem_template.html')
 
     for zone_code, problems in videoData.items():
