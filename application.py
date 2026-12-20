@@ -15,6 +15,7 @@ import utils.js_helpers
 import utils.zone_helpers
 import utils.MadBoulderDatabase
 import utils.channel
+from utils.grades import format_grade
 import utils.drive
 import dashboard
 import re
@@ -70,6 +71,7 @@ if os.environ.get('FLASK_ENV') == 'production':
 app.secret_key = bytes.fromhex(os.environ.get('SECRET_KEY'))
 app.jinja_env.filters['format_views'] = utils.helpers.format_views
 app.jinja_env.filters['format_date'] = utils.helpers.format_date
+app.jinja_env.filters['format_grade'] = format_grade
 babel = Babel(app)
 cache = Cache(app, config={'CACHE_TYPE': 'simple'})
 

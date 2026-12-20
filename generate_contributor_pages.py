@@ -2,6 +2,7 @@ from jinja2 import Environment, FileSystemLoader
 import utils.helpers
 import utils.MadBoulderDatabase
 from slugify import slugify
+from utils.grades import format_grade
 
 
 def main():
@@ -17,6 +18,7 @@ def main():
     template_loader = FileSystemLoader(searchpath='.')
     template_env = Environment(loader=template_loader)
     template_env.filters['format_views'] = utils.helpers.format_views
+    template_env.filters['format_grade'] = format_grade
 
     template = template_env.get_template(
         'templates/templates/contributors_list_page_template.html')
