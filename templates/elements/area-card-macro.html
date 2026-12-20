@@ -1,8 +1,9 @@
-{% macro render_card(zone, zone_code, playlists) %}
+{#- link_prefix: '/es' on Spanish pages; video_labels: singular and plural of "video" in the page's language #}
+{% macro render_card(zone, zone_code, playlists, link_prefix='', video_labels=('video', 'videos')) %}
   <div class="custom-card" id="{{ zone_code }}_{{ zone['country'] }}">
     {% set found_element = playlists.get(zone_code) %}
     {% if found_element %}
-    <a href="/{{ zone_code }}" class="zone-card-link">
+    <a href="{{ link_prefix }}/{{ zone_code }}" class="zone-card-link">
       <div class="area-card">
         <img loading="lazy" class="area-card-img" alt="{{ zone['name'] }}">
         <div class="area-card-overlay">
@@ -26,7 +27,7 @@
           var cardText = card.querySelector(".card-text");
           var cardTextValue = card.querySelector(".card-text-value");
           var videoCount = {{ found_element.video_count }};
-          cardTextValue.textContent = videoCount + " " + (videoCount === 1 ? "video" : "videos");
+          cardTextValue.textContent = videoCount + " " + (videoCount === 1 ? {{ video_labels[0]|tojson }} : {{ video_labels[1]|tojson }});
           cardText.setAttribute("data-videos", videoCount);
 
           var cardImageText = card.querySelector(".card-image-text");

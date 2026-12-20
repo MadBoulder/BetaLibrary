@@ -1,41 +1,25 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{% raw %}{{ current_lang }}{% endraw %}">
   <head>
-    <title>Sector {{ sector[0] }} at {{ zone_name }} | MadBoulder</title>
-	<meta name="description" content="Bouldering information and videos of sector {{ sector[0] }} at {{ zone_name }} | MadBoulder">
-	<link rel="canonical" href="https://www.madboulder.org/sectors/{{zone_code}}/{{sector_code}}">
-
-	{#- ---- Structured data and social metadata. Rendered when the page is generated. ---- #}
-	{%- set site_url = 'https://www.madboulder.org' %}
-	{%- set sector_url = site_url ~ '/sectors/' ~ zone_code ~ '/' ~ sector_code %}
-	{%- set social_title = 'Sector ' ~ sector[0] ~ ' at ' ~ zone_name ~ ' | MadBoulder' %}
-	{%- set social_desc = 'Bouldering information and videos of sector ' ~ sector[0] ~ ' at ' ~ zone_name ~ ' | MadBoulder' %}
-	<meta property="og:site_name" content="MadBoulder">
-	<meta property="og:type" content="website">
-	<meta property="og:title" content="{{ social_title|e }}">
-	<meta property="og:description" content="{{ social_desc|e }}">
-	<meta property="og:url" content="{{ sector_url }}">
-	<meta name="twitter:title" content="{{ social_title|e }}">
-	<meta name="twitter:description" content="{{ social_desc|e }}">
-	{%- if image_video_id %}
-	{%- set image_url = 'https://i.ytimg.com/vi/' ~ image_video_id ~ '/hqdefault.jpg' %}
-	<meta property="og:image" content="{{ image_url }}">
-	<meta name="twitter:card" content="summary_large_image">
-	<meta name="twitter:image" content="{{ image_url }}">
-	{%- else %}
-	<meta name="twitter:card" content="summary">
-	{%- endif %}
-
-	{%- if areaInfo.zone_added and areaInfo.country_name %}
-	{%- set crumbs = [] %}
-	{%- set _ = crumbs.append({'@type': 'ListItem', 'position': crumbs|length + 1, 'name': areaInfo.country_name[0], 'item': site_url ~ '/countries/' ~ areaInfo.country_code}) %}
-	{%- if areaInfo.state_code and areaInfo.state_name %}
-	{%- set _ = crumbs.append({'@type': 'ListItem', 'position': crumbs|length + 1, 'name': areaInfo.state_name[0], 'item': site_url ~ '/states/' ~ areaInfo.state_code}) %}
-	{%- endif %}
-	{%- set _ = crumbs.append({'@type': 'ListItem', 'position': crumbs|length + 1, 'name': zone_name, 'item': site_url ~ '/' ~ zone_code}) %}
-	{%- set _ = crumbs.append({'@type': 'ListItem', 'position': crumbs|length + 1, 'name': sector[0], 'item': sector_url}) %}
-	<script type="application/ld+json">{{ {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': crumbs}|tojson }}</script>
-	{%- endif %}
+	{#- This file is rendered twice: by generate_sector_pages.py (everything outside {% raw %}) and by Flask
+	   when the page is served (the {% raw %} parts). The same file serves /sectors/<zone>/<sector> (English)
+	   and /es/sectors/<zone>/<sector> (Spanish): what depends on the language is drawn when it is served. #}
+	{#- Title, canonical, hreflang, social metadata and JSON-LD: elements/sector-seo.html, with this data
+	   as a literal (tojson output is also a valid Jinja literal). #}
+	{%- set with_place = areaInfo.zone_added and areaInfo.country_name %}
+	{%- set seo = {
+		'path': '/sectors/' ~ zone_code ~ '/' ~ sector_code,
+		'sector': sector[0],
+		'zone': zone_name,
+		'zone_code': zone_code,
+		'image_url': 'https://i.ytimg.com/vi/' ~ image_video_id ~ '/hqdefault.jpg' if image_video_id else '',
+		'country_code': areaInfo.country_code if with_place else '',
+		'country_name': (areaInfo.country_name or []) if with_place else [],
+		'state_code': (areaInfo.state_code or '') if with_place and areaInfo.state_name else '',
+		'state_name': (areaInfo.state_name or []) if with_place else []
+	} %}
+	{% raw %}{% set seo = {% endraw %}{{ seo|tojson }}{% raw %} %}
+	{% include 'elements/sector-seo.html' %}{% endraw %}
 	{% raw %}
 	{% set content_group = 'sector' %}
 	{% include 'scripts/tracking-tools-scripts.html' %}
@@ -44,7 +28,7 @@
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}" />
 	<link rel="stylesheet" href="/static/css/zone-page.css?v=2" />
 	<link rel="stylesheet" href="/static/css/lite-youtube.css?v=1" />
-	<script defer src="/static/js/zone-problems.js?v=2"></script>
+	<script defer src="/static/js/zone-problems.js?v=3"></script>
 	<script defer src="/static/js/yt-ga4.js"></script>
 	<script defer src="/static/js/lite-youtube.js?v=2"></script>
 	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
@@ -65,16 +49,18 @@
 				<nav aria-label="breadcrumb">
 					<ol class="mb-breadcrumb">
 						<li><a href="/bouldering-areas-list">{% raw %}{{ _("All Areas") }}{% endraw %}</a></li>
-						<li><a href="/countries/{{areaInfo.country_code}}">{{ areaInfo.country_name[0] }}</a></li>
+						{% if with_place %}
+						<li><a href="{% raw %}{{ lang_prefix }}{% endraw %}/countries/{{areaInfo.country_code}}">{% raw %}{{ localized(seo.country_name) }}{% endraw %}</a></li>
 						{% if areaInfo.state_code %}
-						<li><a href="/states/{{areaInfo.state_code}}">{{ areaInfo.state_name[0] }}</a></li>
+						<li><a href="{% raw %}{{ lang_prefix }}{% endraw %}/states/{{areaInfo.state_code}}">{% raw %}{{ localized(seo.state_name) }}{% endraw %}</a></li>
 						{% endif %}
-						<li><a href="/{{zone_code}}">{{ zone_name }}</a></li>
+						{% endif %}
+						<li><a href="{% raw %}{{ lang_prefix }}{% endraw %}/{{zone_code}}">{{ zone_name }}</a></li>
 					</ol>
 				</nav>
 			</div>
 			<h1 class="mb-section-header-title">
-				Sector {{ sector[0] }} of {{ zone_name }}
+				{% raw %}{{ _("Sector %(sector)s of %(zone)s", sector=seo.sector, zone=seo.zone) }}{% endraw %}
 			</h1>
 		</div>
 		<div class="container" id="mainContainer">
@@ -91,7 +77,7 @@
 			{% endif %}
 			<h2>{% raw %}{{ _("List of Problems") }}{% endraw %}</h2>
 			{#- First page in the HTML; the rest comes from the zone's JSON, filtered to this sector (static/js/zone-problems.js) #}
-			<div class="zp" data-zp data-zone="{{ zone_code }}" data-sector="{{ sector_code }}" data-src="{{ problem_list.json_url }}" data-total="{{ problem_list.total }}" data-page-size="{{ problem_list.page_size }}"
+			<div class="zp" data-zp data-zone="{{ zone_code }}" data-link-prefix="{% raw %}{{ lang_prefix }}{% endraw %}" data-sector="{{ sector_code }}" data-src="{{ problem_list.json_url }}" data-total="{{ problem_list.total }}" data-page-size="{{ problem_list.page_size }}"
 				data-t-showing="{% raw %}{{ _('Showing {shown} of {total} problems') }}{% endraw %}" data-t-views="{% raw %}{{ _('views') }}{% endraw %}" data-t-nograde="{% raw %}{{ _('No grade') }}{% endraw %}" data-t-error="{% raw %}{{ _('The full list could not be loaded. Please reload the page.') }}{% endraw %}">
 				<div class="zp-controls zp-no-sector">
 					<div class="mb-table-search">
@@ -116,7 +102,7 @@
 				<p class="zp-count" aria-live="polite">{% raw %}{{ _('Showing {shown} of {total} problems')|replace('{shown}', '{% endraw %}{{ problem_list.rows|length }}{% raw %}')|replace('{total}', '{% endraw %}{{ problem_list.total }}{% raw %}') }}{% endraw %}</p>
 				<ol class="zp-list">
 					{% for problem in problem_list.rows %}
-					<li class="zp-row"><a class="zp-thumb" href="/problems/{{ problem.slug }}" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/{{ problem.id }}/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/{{ problem.slug }}">{{ problem.name }}</a><span class="zp-meta">{{ problem.views|format_views }} {% raw %}{{ _("views") }}{% endraw %}</span></div><span class="mb-badge mb-badge-grade zp-grade">{% if problem.grade %}{{ problem.grade }}{% else %}{% raw %}{{ _("No grade") }}{% endraw %}{% endif %}</span></li>
+					<li class="zp-row"><a class="zp-thumb" href="{% raw %}{{ lang_prefix }}{% endraw %}/problems/{{ problem.slug }}" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/{{ problem.id }}/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="{% raw %}{{ lang_prefix }}{% endraw %}/problems/{{ problem.slug }}">{{ problem.name }}</a><span class="zp-meta">{{ problem.views|format_views }} {% raw %}{{ _("views") }}{% endraw %}</span></div><span class="mb-badge mb-badge-grade zp-grade">{% if problem.grade %}{{ problem.grade }}{% else %}{% raw %}{{ _("No grade") }}{% endraw %}{% endif %}</span></li>
 					{% endfor %}
 				</ol>
 				<p class="zp-empty" hidden>{% raw %}{{ _("No problems match these filters.") }}{% endraw %}</p>
@@ -124,7 +110,7 @@
 				<button type="button" class="mb-btn mb-btn-secondary zp-more">{% raw %}{{ _("Show more") }}{% endraw %}</button>
 				{% endif %}
 			</div>
-			<p class="mb-mt-4"><a href="/{{ zone_code }}#problems">{% raw %}{{ _("All the problems of %(zone)s", zone={% endraw %}{{ zone_name|tojson }}{% raw %}) }}{% endraw %} &rarr;</a></p>
+			<p class="mb-mt-4"><a href="{% raw %}{{ lang_prefix }}{% endraw %}/{{ zone_code }}#problems">{% raw %}{{ _("All the problems of %(zone)s", zone={% endraw %}{{ zone_name|tojson }}{% raw %}) }}{% endraw %} &rarr;</a></p>
         </div>
 	</main>
 	{% raw %}
