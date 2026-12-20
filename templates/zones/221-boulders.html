@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
 	
+	{% set content_group = 'zone' %}
 	{% include 'scripts/tracking-tools-scripts.html' %}
 	{% include 'elements/head-resources.html' %}
 	{% include 'scripts/cookie-scripts.html' %}
@@ -12,23 +13,42 @@
 	<meta name="description" content="Page about bouldering in 221 Boulders with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
 
 	<!-- Weather Widget dependencies -->
-	<script async src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
 	
 	<script src="{{url_for('static', filename='js/openWeather.js')}}"></script>
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/weather-widget.css') }}" />
 
-	<!-- Table Widget dependencies -->
-	<link href="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.css" rel="stylesheet">
-	<script src="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.js"></script>
-	<script defer src="{{url_for('static', filename='js/tabledata-utils.js')}}"></script>
+	<!-- Zone page: problem list, practical header, lite YouTube players -->
+	<link rel="stylesheet" href="/static/css/zone-page.css?v=2" />
+	<link rel="stylesheet" href="/static/css/lite-youtube.css?v=1" />
+	<script defer src="/static/js/zone-problems.js?v=2"></script>
+	<script defer src="/static/js/yt-ga4.js"></script>
+	<script defer src="/static/js/lite-youtube.js?v=2"></script>
 	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
 	
 	<link rel="canonical" href="https://www.madboulder.org/221-boulders">
 	<link rel="alternate" hreflang="en" href="https://www.madboulder.org/221-boulders">
 	<link rel="alternate" hreflang="es" href="https://www.madboulder.org/es/221-boulders">
+	<link rel="alternate" hreflang="x-default" href="https://www.madboulder.org/221-boulders">
+	<meta property="og:site_name" content="MadBoulder">
+	<meta property="og:type" content="website">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:locale:alternate" content="es_ES">
+	<meta property="og:title" content="Bouldering in 221 Boulders | MadBoulder">
+	<meta property="og:description" content="Page about bouldering in 221 Boulders with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
+	<meta property="og:url" content="https://www.madboulder.org/221-boulders">
+	<meta name="twitter:title" content="Bouldering in 221 Boulders | MadBoulder">
+	<meta name="twitter:description" content="Page about bouldering in 221 Boulders with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
+	<meta property="og:image" content="https://i.ytimg.com/vi/FZdwuDineQA/maxresdefault.jpg">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:image" content="https://i.ytimg.com/vi/FZdwuDineQA/maxresdefault.jpg">
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "item": "https://www.madboulder.org/countries/united-states-of-america", "name": "United States of America", "position": 1}, {"@type": "ListItem", "item": "https://www.madboulder.org/states/north-carolina", "name": "North Carolina", "position": 2}, {"@type": "ListItem", "item": "https://www.madboulder.org/221-boulders", "name": "221 Boulders", "position": 3}]}</script>
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Place", "containedInPlace": {"@type": "AdministrativeArea", "containedInPlace": {"@type": "Country", "name": "United States of America"}, "name": "North Carolina"}, "geo": {"@type": "GeoCoordinates", "elevation": 1206, "latitude": 36.095617, "longitude": -81.806026}, "name": "221 Boulders", "url": "https://www.madboulder.org/221-boulders"}</script>
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [{"@type": "ListItem", "name": "Area E", "position": 1, "url": "https://www.madboulder.org/sectors/221-boulders/area-e"}, {"@type": "ListItem", "name": "The Dump", "position": 2, "url": "https://www.madboulder.org/sectors/221-boulders/the-dump"}], "name": "Sectors of 221 Boulders", "numberOfItems": 2}</script>
 
-	<!-- Google Ads -->
+	<!-- Google Ads: adsbygoogle.js once; each .mb-ad placement is filled by ad-slot.js -->
 	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
+	<script defer src="/static/js/ad-slot.js"></script>
 	
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
 	
@@ -44,7 +64,7 @@
 		  <div class="container">
 			<nav aria-label="breadcrumb">
 				<ol class="mb-breadcrumb">
-					<li><a href="/bouldering-areas-list">{{ _("All Areas") }}</a></li>
+					<li><a href="/bouldering-areas-list">All Areas</a></li>
 					<li><a href="/countries/united-states-of-america">United States of America</a></li>
 					
 					<li><a href="/states/north-carolina">North Carolina</a></li>
@@ -59,13 +79,13 @@
 			<div class="mb-tabs-wrapper">
 			<div class="mb-tabs" id="nav-tab" role="tablist">
 				<li class="nav-item">
-					<a class="nav-link" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
+					<a class="nav-link active" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
 						<i class="fas fa-info-circle"></i> Info
 					</a>
 				</li>
 				<li class="nav-item">
 					<a class="nav-link" id="nav-problems-tab" href="#problems" data-bs-toggle="tab" data-bs-target="#problems" role="tab" aria-controls="problems" aria-selected="false">
-						<i class="fas fa-list"></i> Problems
+						<i class="fas fa-list"></i> Problems <span class="mb-badge mb-badge-secondary">19</span>
 					</a>
 				</li>
 				<li class="nav-item">
@@ -79,17 +99,17 @@
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="true">
+					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="false">
 						<i class="fas fa-cloud-sun"></i> Weather
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="true">
+					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="false">
 						<i class="fas fa-map-marked-alt"></i> Map
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="true">
+					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="false">
 						<i class="fas fa-chart-bar"></i> Stats
 					</a>
 				</li>
@@ -122,9 +142,10 @@
 
 					function checkHash() {
 						var hash = window.location.hash;
-						if (hash) {
-							$('a[data-bs-toggle="tab"][href="' + hash + '"]').tab('show');
-						} else {
+						var tab = hash ? $('a[data-bs-toggle="tab"][href="' + hash + '"]') : $();
+						if (tab.length) {
+							tab.tab('show');
+						} else if (!hash) {
 							$('a[data-bs-toggle="tab"][data-default-tab]').tab('show');
 						}
 					}
@@ -135,27 +156,452 @@
 					var hash = $(e.target).attr('href');
 					history.pushState(null, null, hash);
 				});
+
+				// In-page links to a tab (e.g. "See all problems"): open the tab and bring it into view
+				$(document).on('click', 'a[data-open-tab]', function (e) {
+					var hash = $(this).attr('href');
+					var tab = $('a[data-bs-toggle="tab"][href="' + hash + '"]');
+					if (!tab.length) return;
+					e.preventDefault();
+					tab.tab('show');
+					document.getElementById('nav-tab').scrollIntoView({ behavior: 'smooth', block: 'start' });
+				});
 			</script>
 		  </nav>
         </div>
 
         <div class="container" id="pageContent">
-			<!-- Top Ads -->
-			<div style="display: flex; justify-content: center; margin-bottom: var(--space-4);">
-				<div class="horizontal-ad-container mobile-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:block" data-ad-client="ca-pub-2946344276077058" data-ad-slot="6780320321" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-				<div class="horizontal-ad-container desktop-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="5515340112"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-			</div>
+			<!-- Top Ad -->
+			<div class="mb-ad zone-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
 
 			<div class="tab-content" id="myTabContent">
+				<!-- Info Tab -->
+				<div class="tab tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="nav-info-tab">
+					<!-- Practical header: only data that exists for the zone -->
+					<section class="zone-practical" aria-label="Practical info">
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">Practical info</h2>
+							<dl class="zone-facts">
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-video" aria-hidden="true"></span>
+									<div>
+										<dt>Video betas</dt>
+										<dd><a href="#problems" data-open-tab>19</a></dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-mountain" aria-hidden="true"></span>
+									<div>
+										<dt>Rock</dt>
+										<dd>Granite</dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-arrow-up" aria-hidden="true"></span>
+									<div>
+										<dt>Altitude</dt>
+										<dd>1206 m</dd>
+									</div>
+								</div>
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-cloud-sun" aria-hidden="true"></span>
+									<div>
+										<dt>Recent rain</dt>
+										<dd><a href="/weather-forecast-comparator?default=221-boulders">Check the weather comparator</a></dd>
+									</div>
+								</div>
+								
+								
+							</dl>
+						</div>
+						
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">Most viewed problems</h2>
+							<ol class="zone-top">
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/221-boulders/carjacker-arete-v2" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/y3hb91QI2NI/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/221-boulders/carjacker-arete-v2">Carjacker Arete</a>
+										<span class="zone-top-meta">965 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V2</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/221-boulders/mike-s-arete-v6" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/FZdwuDineQA/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/221-boulders/mike-s-arete-v6">Mike's Arete</a>
+										<span class="zone-top-meta">903 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V6</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/221-boulders/iceberg-v5" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/o5hzJ_n-lBs/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/221-boulders/iceberg-v5">Iceberg</a>
+										<span class="zone-top-meta">833 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V5</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/221-boulders/problem-1-area-e-v4" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/jnXayFcKiyE/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/221-boulders/problem-1-area-e-v4">Problem 1 (Area E)</a>
+										<span class="zone-top-meta">Area E · 773 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V4</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/221-boulders/sign-of-the-times-v5" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/1FslNfRidTI/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/221-boulders/sign-of-the-times-v5">Sign of the Times</a>
+										<span class="zone-top-meta">773 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V5</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/221-boulders/instinct-v9" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/EHP0ppD_li0/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/221-boulders/instinct-v9">Instinct</a>
+										<span class="zone-top-meta">399 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V9</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/221-boulders/the-whale-v7" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/QzUPJ0_fHdM/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/221-boulders/the-whale-v7">The Whale</a>
+										<span class="zone-top-meta">210 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V7</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/221-boulders/carjacker-arete-v3" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/6PbmDIJ-DLg/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/221-boulders/carjacker-arete-v3">Carjacker Arete</a>
+										<span class="zone-top-meta">130 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V3</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/221-boulders/cognate-v4" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/p9Rs8T5qHLc/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/221-boulders/cognate-v4">Cognate</a>
+										<span class="zone-top-meta">105 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V4</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/221-boulders/doug-reed-roof-v5" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/ow57ua2n58g/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/221-boulders/doug-reed-roof-v5">Doug Reed Roof</a>
+										<span class="zone-top-meta">105 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V5</span>
+								</li>
+								
+							</ol>
+							
+							<a class="zone-see-all" href="#problems" data-open-tab>See all 19 problems &rarr;</a>
+							
+						</div>
+						
+					</section>
+					
+					<section class="zone-panel zone-sector-links">
+						<h2 class="zone-panel-title">Problems by sector</h2>
+						<ul class="zone-chips">
+							
+							<li><a href="/sectors/221-boulders/area-e">Area E <span class="zone-chip-count">1</span></a></li>
+							
+							<li><a href="/sectors/221-boulders/the-dump">The Dump <span class="zone-chip-count">2</span></a></li>
+							
+							<li><a href="/sectors/221-boulders/unknown">No sector <span class="zone-chip-count">16</span></a></li>
+							
+						</ul>
+					</section>
+					
+
+					<div class="row" style="margin-bottom: var(--space-5);">
+						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
+							<div id="area-thumbnail" title="Photo of 221 Boulders" style="border-radius: var(--radius-md); overflow: hidden;">
+								<picture>
+									<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/FZdwuDineQA/maxresdefault.jpg">
+									<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/FZdwuDineQA/sddefault.jpg">
+									<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/FZdwuDineQA/hqdefault.jpg">
+									<img class="img-fluid d-block" src="https://i.ytimg.com/vi/FZdwuDineQA/mqdefault.jpg" alt="Photo of 221 Boulders" width="320" height="180" style="border-radius: var(--radius-md); width: 100%; height: auto;">
+								</picture>
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div id="general-info" class="overflow-auto d-flex flex-column">
+								
+									<div id="features_info">
+										<h2>Bouldering in 221 Boulders</h2>
+										<div style="text-align: justify;"><p>Tucked away in the Blue Ridge Mountains near Boone and Linville, the 221 Boulders area is a scattered collection of forested boulder fields that showcase the best of North Carolina’s High Country climbing. The rock here varies from hard quartzite-like formations to rougher, weathered stone, offering everything from delicate crimp lines and edges to more powerful overhangs and tall top-outs. Each sector has its own character—some close to the road with easy approaches, others hidden deeper in the woods for a more secluded session. The setting is serene, surrounded by rhododendrons and ridgelines that stay shaded through much of the year, and the lack of a single, formal guidebook keeps the exploration feel alive.</p><p>The best seasons to climb are early fall and late spring, when temperatures are cool and friction is prime. Summer brings humidity and rain, while winter can be crisp but unpredictable with snow and ice in higher zones. What makes 221 Boulders distinctive is the variety: each sector feels like its own mini crag, with changes in rock texture, movement style, and exposure that keep locals returning season after season. It’s a place where pads and local beta are more valuable than topos, and where the sense of discovery—paired with the High Country’s natural beauty—defines the experience as much as the climbs themselves.</p></div>
+									</div>
+								
+								{% if session['is_admin'] %}
+									<a href="/edit-area/221-boulders" class="mb-mt-3" style="font-size: var(--font-sm);">
+										Editar Zona
+									</a>
+								{% endif %}
+							</div>
+						</div>
+					</div>
+					
+				</div>
+
+				<!-- Problems Tab: first page in the HTML, the rest from the zone's JSON (static/js/zone-problems.js) -->
+				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="nav-problems-tab">
+					<h2 class="mb-mb-4">19 boulder problems with video beta in 221 Boulders</h2>
+					
+					<div class="zp" data-zp data-zone="221-boulders" data-src="/static/data/zone-problems/221-boulders.json?v=013b0eba" data-total="19" data-page-size="30"
+						data-t-showing="Showing {shown} of {total} problems" data-t-views="views" data-t-nograde="No grade" data-t-error="The full list could not be loaded. Please reload the page.">
+						<div class="zp-controls">
+							<div class="mb-table-search">
+								<label class="zp-field-label" for="search-problem">Search problems</label>
+								<input id="search-problem" data-zp-search class="form-control" type="search" autocomplete="off" placeholder="Search problems...">
+							</div>
+							<label class="zp-field-label" for="zp-grade">Grade</label>
+							<select id="zp-grade" data-zp-grade>
+								<option value="">All grades</option>
+								
+								<option value="v-0">V0 – V2</option>
+								
+								<option value="v-3">V3 – V5</option>
+								
+								<option value="v-6">V6 – V8</option>
+								
+								<option value="v-9">V9 – V11</option>
+								
+							</select>
+							
+							<label class="zp-field-label" for="zp-sector">Sector</label>
+							<select id="zp-sector" data-zp-sector>
+								<option value="">All sectors</option>
+								
+								<option value="area-e">Area E (1)</option>
+								
+								<option value="the-dump">The Dump (2)</option>
+								
+								<option value="unknown">No sector (16)</option>
+								
+							</select>
+							
+							<label class="zp-field-label" for="zp-sort">Sort by</label>
+							<select id="zp-sort" data-zp-sort>
+								<option value="views">Most viewed</option>
+								<option value="name">Name (A-Z)</option>
+								<option value="grade-desc">Hardest first</option>
+								<option value="grade-asc">Easiest first</option>
+							</select>
+						</div>
+						<p class="zp-count" aria-live="polite">Showing 19 of 19 problems</p>
+						<ol class="zp-list">
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/221-boulders/carjacker-arete-v2" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/y3hb91QI2NI/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/221-boulders/carjacker-arete-v2">Carjacker Arete</a><span class="zp-meta">965 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V2</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/221-boulders/mike-s-arete-v6" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/FZdwuDineQA/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/221-boulders/mike-s-arete-v6">Mike's Arete</a><span class="zp-meta">903 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V6</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/221-boulders/iceberg-v5" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/o5hzJ_n-lBs/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/221-boulders/iceberg-v5">Iceberg</a><span class="zp-meta">833 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V5</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/221-boulders/problem-1-area-e-v4" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/jnXayFcKiyE/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/221-boulders/problem-1-area-e-v4">Problem 1 (Area E)</a><span class="zp-meta">Area E · 773 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V4</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/221-boulders/sign-of-the-times-v5" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/1FslNfRidTI/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/221-boulders/sign-of-the-times-v5">Sign of the Times</a><span class="zp-meta">773 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V5</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/221-boulders/instinct-v9" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/EHP0ppD_li0/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/221-boulders/instinct-v9">Instinct</a><span class="zp-meta">399 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V9</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/221-boulders/the-whale-v7" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/QzUPJ0_fHdM/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/221-boulders/the-whale-v7">The Whale</a><span class="zp-meta">210 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V7</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/221-boulders/carjacker-arete-v3" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/6PbmDIJ-DLg/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/221-boulders/carjacker-arete-v3">Carjacker Arete</a><span class="zp-meta">130 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V3</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/221-boulders/cognate-v4" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/p9Rs8T5qHLc/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/221-boulders/cognate-v4">Cognate</a><span class="zp-meta">105 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V4</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/221-boulders/doug-reed-roof-v5" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/ow57ua2n58g/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/221-boulders/doug-reed-roof-v5">Doug Reed Roof</a><span class="zp-meta">105 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V5</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/221-boulders/tempest-arete-v7" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/9l0Xi1NNQnw/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/221-boulders/tempest-arete-v7">Tempest Arete</a><span class="zp-meta">85 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V7</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/221-boulders/pain-v7" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/vUuw_Q470iA/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/221-boulders/pain-v7">Pain</a><span class="zp-meta">The Dump · 67 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V7</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/221-boulders/druid-roof-v7" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/xamLaw7TXzI/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/221-boulders/druid-roof-v7">Druid Roof</a><span class="zp-meta">61 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V7</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/221-boulders/druid-roof-v6-7" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/m5mUGQqLri8/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/221-boulders/druid-roof-v6-7">Druid Roof</a><span class="zp-meta">The Dump · 59 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V6/7</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/221-boulders/be-awesome-v5" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/uV61qzy9NFA/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/221-boulders/be-awesome-v5">Be Awesome</a><span class="zp-meta">56 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V5</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/221-boulders/black-magic-woman-v7" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/r1tugU7x0lo/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/221-boulders/black-magic-woman-v7">Black Magic Woman</a><span class="zp-meta">56 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V7</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/221-boulders/druid-arete-v4" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/P1psvmZ5WVQ/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/221-boulders/druid-arete-v4">Druid Arete</a><span class="zp-meta">47 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V4</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/221-boulders/unknown-v3" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/MaEYwu5MPY4/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/221-boulders/unknown-v3">Unknown, V3. 221 Boulders</a><span class="zp-meta">22 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V3</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/221-boulders/left-arete-v4" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/46Y9dkIvzKk/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/221-boulders/left-arete-v4">Left Arete</a><span class="zp-meta">15 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V4</span></li>
+							
+						</ol>
+						<p class="zp-empty" hidden>No problems match these filters.</p>
+						
+					</div>
+					
+				</div>
+
+				<!-- Sectors Tab -->
+				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="nav-sectors-tab">
+					<h2 class="mb-mb-4">3 sectors in 221 Boulders</h2>
+					<div class="container">
+						<div class="mb-table-search">
+							<label class="zp-field-label" for="search-sector">Search sectors</label>
+							<input id="search-sector" class="form-control" type="search" autocomplete="off" placeholder="Search sectors...">
+						</div>
+						<table id="sectors-table" class="table table-hover" data-zone="221-boulders">
+							<thead>
+								<tr>
+									<th scope="col" data-sort="text"><button type="button" class="zone-sort-btn">Name</button></th>
+									<th scope="col" data-sort="number" class="text-center"><button type="button" class="zone-sort-btn">Problems</button></th>
+								</tr>
+							</thead>
+							<tbody>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/sectors/221-boulders/area-e" class="table-row-name text-bold">Area E</a>
+										</td>
+										<td class="text-center">1</td>
+									</tr>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/sectors/221-boulders/the-dump" class="table-row-name text-bold">The Dump</a>
+										</td>
+										<td class="text-center">2</td>
+									</tr>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/sectors/221-boulders/unknown" class="table-row-name text-bold">No sector</a>
+										</td>
+										<td class="text-center">16</td>
+									</tr>
+								
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<!-- Playlists Tab: thumbnails, the player loads on play (youtube-nocookie) -->
+				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="nav-playlists-tab">
+					<h2 class="mb-mb-4">Playlists of 221 Boulders</h2>
+					
+					<div class="zone-playlist-main">
+						<p class="zone-playlist-title">All the problems</p>
+						<lite-youtube playlistid="PLlwn5IhJiUnPY0pt9iQOqfAYBE7p_9KtF" title="221 Boulders">
+							<img src="https://i.ytimg.com/vi/FZdwuDineQA/hqdefault.jpg" alt="" loading="lazy">
+							<a class="lty-playbtn" href="https://www.youtube.com/playlist?list=PLlwn5IhJiUnPY0pt9iQOqfAYBE7p_9KtF" target="_blank" rel="noopener"><span class="lty-label">Play: 221 Boulders</span></a>
+						</lite-youtube>
+					</div>
+					
+					
+				</div>
+
+				<!-- Weather Tab -->
+				<div class="tab tab-pane fade" id="weather" role="tabpanel" aria-labelledby="nav-weather-tab">
+					<h2 class="mb-mb-4">Weather forecast in 221 Boulders</h2>
+					<div id="weather-widget-placeholder"></div>
+					<div class="weatherElement" id="days-since-last-rain">Loading days since last rain...</div>
+					<div class="weatherElement compareWeatherButtonContainer">
+						<a class="mb-btn mb-btn-secondary" href="/weather-forecast-comparator?default=221-boulders">
+							Compare with another area
+						</a>
+					</div>
+					<script>
+						$(document).ready(function() {
+							var rainText = {"days": "It has been {days} day(s) since it last rained.", "many": "It\u0027s been more than 3 days since it last rained."};
+							function updateDaysSinceRain() {
+								$('.weather-temperature').each(function() {
+									const openWeatherData = $(this).data('openWeather');
+									if (openWeatherData && typeof openWeatherData.checkDaysSinceRain === 'function') {
+										openWeatherData.checkDaysSinceRain(function(days) {
+											var message = days > 3 ? rainText.many : rainText.days.replace('{days}', days);
+											$('#days-since-last-rain').text(message);
+										});
+									}
+								});
+							}
+
+							function loadWeatherWidget() {
+								if ($('#weather-widget-placeholder').is(':empty')) {
+									$.ajax({
+										url: '/element/weather-widget.html',
+										type: 'GET',
+										data: {
+											lat: "36.095617",
+											lng: "-81.806026",
+											zone: "221 Boulders",
+											zone_code: "221-boulders",
+											uniqueId: 'weather-widget-' + "221-boulders",
+											current_lang: "en"
+										},
+										success: function(data) {
+											$('#weather-widget-placeholder').html(data);
+											updateDaysSinceRain();
+										},
+										error: function(xhr, status, error) {
+											console.error("Error loading weather widget:", error);
+										}
+									});
+								}
+							}
+
+							$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+								var target = $(e.target).attr('href');
+								if (target === "#weather") {
+									loadWeatherWidget();
+								}
+							});
+
+							if (window.location.hash === "#weather") {
+								$('a[data-bs-toggle="tab"][href="#weather"]').tab('show');
+								loadWeatherWidget();
+							}
+						});
+					</script>
+				</div>
+
+				<!-- Map Tab -->
+				<div class="tab tab-pane fade" id="map" role="tabpanel" aria-labelledby="nav-map-tab">
+					<h2 class="mb-mb-4">Map of 221 Boulders</h2>
+					<div class="container">
+						<div style="position: relative; padding-top: 56%; border-radius: var(--radius-md); overflow: hidden;">
+							<iframe
+								title="Map of 221 Boulders"
+								src="/maps/221-boulders"
+								frameborder="0"
+								loading="lazy"
+								allowfullscreen
+								style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
+							</iframe>
+						</div>
+					</div>
+				</div>
+
 				<!-- Stats Tab -->
-				<div class="tab tab-pane fade" id="stats" role="tabpanel" aria-labelledby="stats">
-					<h2 class="mb-mb-4">Stats of 221 Boulders Boulder</h2>
+				<div class="tab tab-pane fade" id="stats" role="tabpanel" aria-labelledby="nav-stats-tab">
+					<h2 class="mb-mb-4">Stats of 221 Boulders</h2>
 					<div class="container">
 						<div id="zone-summary" class="row justify-content-center" style="gap: var(--space-4);">
 							
@@ -177,7 +623,7 @@
 										<span class="fas fa-eye" aria-hidden="true"></span>
 									</div>
 									<div>
-										<div class="mb-stat-value">5657</div>
+										<div class="mb-stat-value">5664</div>
 										<div class="mb-stat-label">Views</div>
 									</div>
 								</div>
@@ -211,562 +657,11 @@
 					</div>
 				</div>
 
-				<!-- Weather Tab -->
-				<div class="tab tab-pane fade" id="weather" role="tabpanel" aria-labelledby="weather">
-					<h2 class="mb-mb-4">Weather Forecast in 221 Boulders Boulder</h2>
-					<div id="weather-widget-placeholder"></div>
-					<div class="weatherElement" id="days-since-last-rain">Loading days since last rain...</div>
-					<div class="weatherElement compareWeatherButtonContainer">
-						<a class="mb-btn mb-btn-secondary" href="/weather-forecast-comparator?default=221-boulders">
-							Compare with another Area
-						</a>
-					</div>
-					<script>
-						$(document).ready(function() {
-							function updateDaysSinceRain() {
-								$('.weather-temperature').each(function() {
-									const openWeatherData = $(this).data('openWeather');
-									if (openWeatherData && typeof openWeatherData.checkDaysSinceRain === 'function') {
-										openWeatherData.checkDaysSinceRain(function(days) {
-											let message;
-											if (days > 3) {
-												message = "It's been more than 3 days since it last rained.";
-											} else {
-												message = `It has been ${days} day(s) since it last rained.`;
-											}
-											$('#days-since-last-rain').text(message);
-										});
-									}
-								});
-							}
-
-							function loadWeatherWidget() {
-								if ($('#weather-widget-placeholder').is(':empty')) {
-									$.ajax({
-										url: '/element/weather-widget.html',
-										type: 'GET',
-										data: {
-											lat: '36.095617',
-											lng: '-81.806026',
-											zone: '221 Boulders',
-											zone_code: '221-boulders',
-											uniqueId: 'weather-widget-' + '221-boulders',
-											current_lang: 'en'
-										},
-										success: function(data) {
-											$('#weather-widget-placeholder').html(data);
-											updateDaysSinceRain();
-										},
-										error: function(xhr, status, error) {
-											console.error("Error loading weather widget:", error);
-										}
-									});
-								}
-							}
-
-							$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-								var target = $(e.target).attr('href');
-								if (target === "#weather") {
-									loadWeatherWidget();
-								}
-							});
-
-							if (window.location.hash === "#weather") {
-								$('a[data-bs-toggle="tab"][href="#weather"]').tab('show');
-								loadWeatherWidget();
-							}
-						});
-					</script>
-				</div>
-
-				<!-- Info Tab -->
-				<div class="tab tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="info">
-					<div class="row" style="margin-bottom: var(--space-5);">
-						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
-							<div id="area-thumbnail" title="Photo of 221 Boulders Boulder" style="border-radius: var(--radius-md); overflow: hidden;">
-								<picture>
-									<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/FZdwuDineQA/maxresdefault.jpg">
-									<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/FZdwuDineQA/sddefault.jpg">
-									<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/FZdwuDineQA/hqdefault.jpg">
-									<img class="img-fluid d-block" src="https://i.ytimg.com/vi/FZdwuDineQA/mqdefault.jpg" alt="Photo of 221 Boulders Boulder" style="border-radius: var(--radius-md);">
-								</picture>
-							</div>
-						</div>
-						<div class="col-md-6">
-							<div id="general-info" class="overflow-auto d-flex flex-column">
-								
-									<div id="features_info">
-										<h2>Bouldering in 221 Boulders</h2>
-										<p style="text-align: justify;"><p>Tucked away in the Blue Ridge Mountains near Boone and Linville, the 221 Boulders area is a scattered collection of forested boulder fields that showcase the best of North Carolina’s High Country climbing. The rock here varies from hard quartzite-like formations to rougher, weathered stone, offering everything from delicate crimp lines and edges to more powerful overhangs and tall top-outs. Each sector has its own character—some close to the road with easy approaches, others hidden deeper in the woods for a more secluded session. The setting is serene, surrounded by rhododendrons and ridgelines that stay shaded through much of the year, and the lack of a single, formal guidebook keeps the exploration feel alive.</p><p>The best seasons to climb are early fall and late spring, when temperatures are cool and friction is prime. Summer brings humidity and rain, while winter can be crisp but unpredictable with snow and ice in higher zones. What makes 221 Boulders distinctive is the variety: each sector feels like its own mini crag, with changes in rock texture, movement style, and exposure that keep locals returning season after season. It’s a place where pads and local beta are more valuable than topos, and where the sense of discovery—paired with the High Country’s natural beauty—defines the experience as much as the climbs themselves.</p></p>
-									</div>
-								
-								<div id="general_stats" class="mb-mt-3">
-									<div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-video" style="margin-right: 4px;"></i> 19 Videos</span>
-										
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-mountain" style="margin-right: 4px;"></i> Granite</span>
-										
-										
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-arrow-up" style="margin-right: 4px;"></i> 1206m</span>
-										
-									</div>
-								</div>
-								{% if session['is_admin'] %}
-									<a href="/edit-area/221-boulders" class="mb-mt-3" style="font-size: var(--font-sm);">
-										Editar Zona
-									</a>
-								{% endif %}
-							</div>
-						</div>
-					</div>
-					
-				</div>
-
-				<!-- Map Tab -->
-				<div class="tab tab-pane fade" id="map" role="tabpanel" aria-labelledby="map">
-					<h2 class="mb-mb-4">Map of 221 Boulders Boulder</h2>
-					<div class="container">
-						<div style="position: relative; padding-top: 56%; border-radius: var(--radius-md); overflow: hidden;">
-							<iframe
-								src="maps/221-boulders"
-								frameborder="0"
-								loading="lazy"
-								allowfullscreen
-								style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
-							</iframe>
-						</div>
-					</div>
-				</div>
-
-				<!-- Problems Tab (empty, content below) -->
-				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="problems">
-				</div>
-
-				<!-- Sectors Tab -->
-				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="sectors">
-					<h2 class="mb-mb-4">List of 3 Sectors of 221 Boulders Boulder</h2>
-					<div class="container">
-						<div class="mb-table-search">
-							<input id="search-sector" class="form-control" type="text" placeholder="Search sectors..." aria-label="Search sectors">
-						</div>
-						<table id="sectors-table" class="table table-hover">
-							<thead>
-								<tr>
-									
-									<th scope="col">{{ _("Name") }}</th>
-									<th scope="col">{{ _("Problems") }}</th>
-									
-								</tr>
-							</thead>
-							<tbody>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/221-boulders/area-e" class="table-row-name text-bold">Area E</a>
-										</td>
-										<td class="text-center">1</td>
-									</tr>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/221-boulders/the-dump" class="table-row-name text-bold">The Dump</a>
-										</td>
-										<td class="text-center">2</td>
-									</tr>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/221-boulders/unknown" class="table-row-name text-bold">Unknown</a>
-										</td>
-										<td class="text-center">16</td>
-									</tr>
-								
-							</tbody>
-						</table>
-						<script>
-							$(document).ready(function () {
-								$('#sectors-table').DataTable({
-									paging: false,
-									dom: 'tr'
-								});
-								$("#search-sector").trigger("keyup");
-
-								$("#search-sector").keyup(function() {
-									var search_query = $.trim($(this).val());
-									var items = $(".sector-row");
-									filter_items_by_query(search_query, items)
-								});
-							});
-						</script>
-					</div>
-				</div>
-
-				<!-- Playlists Tab -->
-				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="playlists">
-					<h2 class="mb-mb-4">List of Playlists from 221 Boulders Boulder</h2>
-					<div class="row justify-content-center">
-						<div class="col-md-8 col-lg-6">
-							<p class="text-center text-bold mb-2">
-								{{ _("Full") }}
-							</p>
-							<div style="position: relative; padding-top: 56.25%; border-radius: var(--radius-md); overflow: hidden;">
-								<iframe
-									src="https://www.youtube.com/embed/?listType=playlist&list=PLlwn5IhJiUnPY0pt9iQOqfAYBE7p_9KtF"
-									frameborder="0"
-									loading="lazy"
-									allowfullscreen
-									style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
-								</iframe>
-							</div>
-						</div>
-					</div>
-					
-				</div>
-			</div>
-
 				
-
-			<!-- Mid Ads -->
-			<div style="display: flex; justify-content: center; margin: var(--space-5) 0;">
-				<div class="horizontal-ad-container mobile-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:block" data-ad-client="ca-pub-2946344276077058" data-ad-slot="5728767573" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-				<div class="horizontal-ad-container desktop-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="4665061365"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
 			</div>
 
-			<!-- Problems List -->
-			<h2 class="mb-mb-4">19 Boulder Problems with Video Beta in 221 Boulders</h2>
-			<div class="container">
-				<div class="mb-table-search">
-					<input id="search-problem" class="form-control" type="text" placeholder="Search problems..." aria-label="Search problems">
-				</div>
-				<table id="problems-table" class="table table-hover">
-					<thead>
-						<tr>
-							
-							<th scope="col">{{ _("Name") }}</th>
-							<th scope="col">{{ _("Grade") }}</th>
-							<th scope="col">{{ _("Sector") }}</th>
-							
-						</tr>
-					</thead>
-					<tbody style="vertical-align: middle;">
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Be Awesome, V5. 221 Boulders" href="/problems/221-boulders/be-awesome-v5">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Be Awesome, V5. 221 Boulders" src="https://img.youtube.com/vi/uV61qzy9NFA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/221-boulders/be-awesome-v5" class="table-row-name text-bold">Be Awesome</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V5</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Black Magic Woman, V7. 221 Boulders" href="/problems/221-boulders/black-magic-woman-v7">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Black Magic Woman, V7. 221 Boulders" src="https://img.youtube.com/vi/r1tugU7x0lo/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/221-boulders/black-magic-woman-v7" class="table-row-name text-bold">Black Magic Woman</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V7</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Carjacker Arete, V2. 221 Boulders" href="/problems/221-boulders/carjacker-arete-v2">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Carjacker Arete, V2. 221 Boulders" src="https://img.youtube.com/vi/y3hb91QI2NI/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/221-boulders/carjacker-arete-v2" class="table-row-name text-bold">Carjacker Arete</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V2</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Carjacker Arete, V3 . 221 Boulders" href="/problems/221-boulders/carjacker-arete-v3">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Carjacker Arete, V3 . 221 Boulders" src="https://img.youtube.com/vi/6PbmDIJ-DLg/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/221-boulders/carjacker-arete-v3" class="table-row-name text-bold">Carjacker Arete</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V3</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Cognate, V4. 221 Boulders" href="/problems/221-boulders/cognate-v4">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Cognate, V4. 221 Boulders" src="https://img.youtube.com/vi/p9Rs8T5qHLc/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/221-boulders/cognate-v4" class="table-row-name text-bold">Cognate</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V4</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Doug Reed Roof, V5. 221 Boulders" href="/problems/221-boulders/doug-reed-roof-v5">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Doug Reed Roof, V5. 221 Boulders" src="https://img.youtube.com/vi/ow57ua2n58g/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/221-boulders/doug-reed-roof-v5" class="table-row-name text-bold">Doug Reed Roof</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V5</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Druid Arete, V4. 221 Boulders" href="/problems/221-boulders/druid-arete-v4">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Druid Arete, V4. 221 Boulders" src="https://img.youtube.com/vi/P1psvmZ5WVQ/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/221-boulders/druid-arete-v4" class="table-row-name text-bold">Druid Arete</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V4</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Druid Roof, V6/7. 221 Boulders" href="/problems/221-boulders/druid-roof-v6-7">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Druid Roof, V6/7. 221 Boulders" src="https://img.youtube.com/vi/m5mUGQqLri8/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/221-boulders/druid-roof-v6-7" class="table-row-name text-bold">Druid Roof</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V6/7</span></td>
-								<td>The Dump</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Druid Roof, V7. 221 Boulders" href="/problems/221-boulders/druid-roof-v7">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Druid Roof, V7. 221 Boulders" src="https://img.youtube.com/vi/xamLaw7TXzI/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/221-boulders/druid-roof-v7" class="table-row-name text-bold">Druid Roof</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V7</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Iceberg, V5. 221 Boulders" href="/problems/221-boulders/iceberg-v5">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Iceberg, V5. 221 Boulders" src="https://img.youtube.com/vi/o5hzJ_n-lBs/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/221-boulders/iceberg-v5" class="table-row-name text-bold">Iceberg</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V5</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Instinct, V9. 221 Boulders" href="/problems/221-boulders/instinct-v9">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Instinct, V9. 221 Boulders" src="https://img.youtube.com/vi/EHP0ppD_li0/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/221-boulders/instinct-v9" class="table-row-name text-bold">Instinct</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V9</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Left Arete, V4. 221 Boulders" href="/problems/221-boulders/left-arete-v4">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Left Arete, V4. 221 Boulders" src="https://img.youtube.com/vi/46Y9dkIvzKk/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/221-boulders/left-arete-v4" class="table-row-name text-bold">Left Arete</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V4</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Mike's Arete, V6. 221 Boulders" href="/problems/221-boulders/mike-s-arete-v6">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Mike's Arete, V6. 221 Boulders" src="https://img.youtube.com/vi/FZdwuDineQA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/221-boulders/mike-s-arete-v6" class="table-row-name text-bold">Mike's Arete</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V6</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Pain, V7. 221 Boulders" href="/problems/221-boulders/pain-v7">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Pain, V7. 221 Boulders" src="https://img.youtube.com/vi/vUuw_Q470iA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/221-boulders/pain-v7" class="table-row-name text-bold">Pain</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V7</span></td>
-								<td>The Dump</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Problem 1 (Area E), V4. 221 Boulders" href="/problems/221-boulders/problem-1-area-e-v4">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Problem 1 (Area E), V4. 221 Boulders" src="https://img.youtube.com/vi/jnXayFcKiyE/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/221-boulders/problem-1-area-e-v4" class="table-row-name text-bold">Problem 1 (Area E)</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V4</span></td>
-								<td>Area E</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Sign of the Times, V5. 221 Boulders" href="/problems/221-boulders/sign-of-the-times-v5">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Sign of the Times, V5. 221 Boulders" src="https://img.youtube.com/vi/1FslNfRidTI/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/221-boulders/sign-of-the-times-v5" class="table-row-name text-bold">Sign of the Times</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V5</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Tempest Arete, V7. 221 Boulders" href="/problems/221-boulders/tempest-arete-v7">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Tempest Arete, V7. 221 Boulders" src="https://img.youtube.com/vi/9l0Xi1NNQnw/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/221-boulders/tempest-arete-v7" class="table-row-name text-bold">Tempest Arete</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V7</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="The Whale, V7. 221 Boulders" href="/problems/221-boulders/the-whale-v7">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of The Whale, V7. 221 Boulders" src="https://img.youtube.com/vi/QzUPJ0_fHdM/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/221-boulders/the-whale-v7" class="table-row-name text-bold">The Whale</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V7</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Unknown, V3. 221 Boulders" href="/problems/221-boulders/unknown-v3">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Unknown, V3. 221 Boulders" src="https://img.youtube.com/vi/MaEYwu5MPY4/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/221-boulders/unknown-v3" class="table-row-name text-bold">Unknown</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V3</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-					</tbody>
-				</table>
-				<script>
-					$(document).ready(function () {
-						$('#problems-table').DataTable({
-							paging: false,
-							dom: 'tr',
-							columnDefs: [
-								{
-									targets: [1],
-									type: 'custom-grade',
-								},
-							],
-							order:[[1, 'desc']]
-						});
-
-						$("#search-problem").trigger("keyup");
-
-						$("#search-problem").keyup(function() {
-							var search_query = $.trim($(this).val());
-							var items = $(".problem-row");
-							filter_items_by_query(search_query, items)
-						});
-					});
-				</script>
-			</div>
+			<!-- Bottom Ad (the former "mid" placement, after the tab content) -->
+			<div class="mb-ad zone-ad zone-ad-bottom" data-mobile-slot="5728767573" data-desktop-slot="4665061365"></div>
         </div>
 	</main>
 	

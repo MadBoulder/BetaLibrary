@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
 	
+	{% set content_group = 'zone' %}
 	{% include 'scripts/tracking-tools-scripts.html' %}
 	{% include 'elements/head-resources.html' %}
 	{% include 'scripts/cookie-scripts.html' %}
@@ -12,23 +13,42 @@
 	<meta name="description" content="Page about bouldering in Arico with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
 
 	<!-- Weather Widget dependencies -->
-	<script async src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
 	
 	<script src="{{url_for('static', filename='js/openWeather.js')}}"></script>
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/weather-widget.css') }}" />
 
-	<!-- Table Widget dependencies -->
-	<link href="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.css" rel="stylesheet">
-	<script src="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.js"></script>
-	<script defer src="{{url_for('static', filename='js/tabledata-utils.js')}}"></script>
+	<!-- Zone page: problem list, practical header, lite YouTube players -->
+	<link rel="stylesheet" href="/static/css/zone-page.css?v=2" />
+	<link rel="stylesheet" href="/static/css/lite-youtube.css?v=1" />
+	<script defer src="/static/js/zone-problems.js?v=2"></script>
+	<script defer src="/static/js/yt-ga4.js"></script>
+	<script defer src="/static/js/lite-youtube.js?v=2"></script>
 	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
 	
 	<link rel="canonical" href="https://www.madboulder.org/arico">
 	<link rel="alternate" hreflang="en" href="https://www.madboulder.org/arico">
 	<link rel="alternate" hreflang="es" href="https://www.madboulder.org/es/arico">
+	<link rel="alternate" hreflang="x-default" href="https://www.madboulder.org/arico">
+	<meta property="og:site_name" content="MadBoulder">
+	<meta property="og:type" content="website">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:locale:alternate" content="es_ES">
+	<meta property="og:title" content="Bouldering in Arico | MadBoulder">
+	<meta property="og:description" content="Page about bouldering in Arico with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
+	<meta property="og:url" content="https://www.madboulder.org/arico">
+	<meta name="twitter:title" content="Bouldering in Arico | MadBoulder">
+	<meta name="twitter:description" content="Page about bouldering in Arico with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
+	<meta property="og:image" content="https://i.ytimg.com/vi/U0Yezcu7XBE/maxresdefault.jpg">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:image" content="https://i.ytimg.com/vi/U0Yezcu7XBE/maxresdefault.jpg">
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "item": "https://www.madboulder.org/countries/spain", "name": "Spain", "position": 1}, {"@type": "ListItem", "item": "https://www.madboulder.org/states/canarias", "name": "Canarias", "position": 2}, {"@type": "ListItem", "item": "https://www.madboulder.org/arico", "name": "Arico", "position": 3}]}</script>
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Place", "containedInPlace": {"@type": "AdministrativeArea", "containedInPlace": {"@type": "Country", "name": "Spain"}, "name": "Canarias"}, "geo": {"@type": "GeoCoordinates", "elevation": 328, "latitude": 28.175857, "longitude": -16.478608}, "name": "Arico", "url": "https://www.madboulder.org/arico"}</script>
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [{"@type": "ListItem", "name": "Arico Nuevo", "position": 1, "url": "https://www.madboulder.org/sectors/arico/arico-nuevo"}, {"@type": "ListItem", "name": "Arico Ortiz", "position": 2, "url": "https://www.madboulder.org/sectors/arico/arico-ortiz"}], "name": "Sectors of Arico", "numberOfItems": 2}</script>
 
-	<!-- Google Ads -->
+	<!-- Google Ads: adsbygoogle.js once; each .mb-ad placement is filled by ad-slot.js -->
 	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
+	<script defer src="/static/js/ad-slot.js"></script>
 	
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
 	
@@ -44,7 +64,7 @@
 		  <div class="container">
 			<nav aria-label="breadcrumb">
 				<ol class="mb-breadcrumb">
-					<li><a href="/bouldering-areas-list">{{ _("All Areas") }}</a></li>
+					<li><a href="/bouldering-areas-list">All Areas</a></li>
 					<li><a href="/countries/spain">Spain</a></li>
 					
 					<li><a href="/states/canarias">Canarias</a></li>
@@ -59,13 +79,13 @@
 			<div class="mb-tabs-wrapper">
 			<div class="mb-tabs" id="nav-tab" role="tablist">
 				<li class="nav-item">
-					<a class="nav-link" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
+					<a class="nav-link active" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
 						<i class="fas fa-info-circle"></i> Info
 					</a>
 				</li>
 				<li class="nav-item">
 					<a class="nav-link" id="nav-problems-tab" href="#problems" data-bs-toggle="tab" data-bs-target="#problems" role="tab" aria-controls="problems" aria-selected="false">
-						<i class="fas fa-list"></i> Problems
+						<i class="fas fa-list"></i> Problems <span class="mb-badge mb-badge-secondary">11</span>
 					</a>
 				</li>
 				<li class="nav-item">
@@ -79,17 +99,17 @@
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="true">
+					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="false">
 						<i class="fas fa-cloud-sun"></i> Weather
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="true">
+					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="false">
 						<i class="fas fa-map-marked-alt"></i> Map
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="true">
+					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="false">
 						<i class="fas fa-chart-bar"></i> Stats
 					</a>
 				</li>
@@ -128,9 +148,10 @@
 
 					function checkHash() {
 						var hash = window.location.hash;
-						if (hash) {
-							$('a[data-bs-toggle="tab"][href="' + hash + '"]').tab('show');
-						} else {
+						var tab = hash ? $('a[data-bs-toggle="tab"][href="' + hash + '"]') : $();
+						if (tab.length) {
+							tab.tab('show');
+						} else if (!hash) {
 							$('a[data-bs-toggle="tab"][data-default-tab]').tab('show');
 						}
 					}
@@ -141,27 +162,485 @@
 					var hash = $(e.target).attr('href');
 					history.pushState(null, null, hash);
 				});
+
+				// In-page links to a tab (e.g. "See all problems"): open the tab and bring it into view
+				$(document).on('click', 'a[data-open-tab]', function (e) {
+					var hash = $(this).attr('href');
+					var tab = $('a[data-bs-toggle="tab"][href="' + hash + '"]');
+					if (!tab.length) return;
+					e.preventDefault();
+					tab.tab('show');
+					document.getElementById('nav-tab').scrollIntoView({ behavior: 'smooth', block: 'start' });
+				});
 			</script>
 		  </nav>
         </div>
 
         <div class="container" id="pageContent">
-			<!-- Top Ads -->
-			<div style="display: flex; justify-content: center; margin-bottom: var(--space-4);">
-				<div class="horizontal-ad-container mobile-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:block" data-ad-client="ca-pub-2946344276077058" data-ad-slot="6780320321" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-				<div class="horizontal-ad-container desktop-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="5515340112"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-			</div>
+			<!-- Top Ad -->
+			<div class="mb-ad zone-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
 
 			<div class="tab-content" id="myTabContent">
+				<!-- Info Tab -->
+				<div class="tab tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="nav-info-tab">
+					<!-- Practical header: only data that exists for the zone -->
+					<section class="zone-practical" aria-label="Practical info">
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">Practical info</h2>
+							<dl class="zone-facts">
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-video" aria-hidden="true"></span>
+									<div>
+										<dt>Video betas</dt>
+										<dd><a href="#problems" data-open-tab>11</a></dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-mountain" aria-hidden="true"></span>
+									<div>
+										<dt>Rock</dt>
+										<dd>Volcanic</dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-arrow-up" aria-hidden="true"></span>
+									<div>
+										<dt>Altitude</dt>
+										<dd>328 m</dd>
+									</div>
+								</div>
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-cloud-sun" aria-hidden="true"></span>
+									<div>
+										<dt>Recent rain</dt>
+										<dd><a href="/weather-forecast-comparator?default=arico">Check the weather comparator</a></dd>
+									</div>
+								</div>
+								
+								<div class="zone-fact zone-fact-wide">
+									<span class="zone-fact-icon fas fa-parking" aria-hidden="true"></span>
+									<div>
+										<dt>Parking</dt>
+										<dd class="zone-fact-links">
+											
+											
+											<a href="https://www.google.com/maps/dir/?api=1&destination=28.175035,-16.472043" target="_blank" rel="noopener" aria-label="Directions to parking 1 in Google Maps">Parking 1</a>
+											
+											<a href="https://www.google.com/maps/dir/?api=1&destination=28.176626,-16.481718" target="_blank" rel="noopener" aria-label="Directions to parking 2 in Google Maps">Parking 2</a>
+											
+											<a href="https://www.google.com/maps/dir/?api=1&destination=28.178047,-16.480244" target="_blank" rel="noopener" aria-label="Directions to parking 3 in Google Maps">Parking 3</a>
+											
+											
+										</dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact zone-fact-wide">
+									<span class="zone-fact-icon fas fa-book" aria-hidden="true"></span>
+									<div>
+										<dt>Guidebook</dt>
+										<dd class="zone-fact-links">
+											<a href="https://amzn.to/3UizeG0" target="_blank" rel="noopener" data-guide-click data-guide-name="Boulder en España">Boulder en España</a>
+											
+										</dd>
+									</div>
+								</div>
+								
+							</dl>
+						</div>
+						
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">Most viewed problems</h2>
+							<ol class="zone-top">
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/arico/problem-b-boulder-9-6b" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/s8G7t2BvRSg/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/arico/problem-b-boulder-9-6b">Problem B (Boulder 9)</a>
+										<span class="zone-top-meta">Arico Nuevo · 1.39k views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">6B+</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/arico/ingeniero-de-biceps-7c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/e8v9TM1MvVU/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/arico/ingeniero-de-biceps-7c">Ingeniero de bíceps</a>
+										<span class="zone-top-meta">Arico Ortiz · 1.13k views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7C</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/arico/a-lions-doubt-8a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/d_0qniJd4W8/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/arico/a-lions-doubt-8a">A Lion‘s Doubt</a>
+										<span class="zone-top-meta">Arico Ortiz · 1.11k views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8A</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/arico/la-guancha-8a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/C_j9EgPSJho/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/arico/la-guancha-8a">La Guancha</a>
+										<span class="zone-top-meta">Arico Ortiz · 827 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8A/+</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/arico/nave-espacial-7a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/da332Qv5HSM/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/arico/nave-espacial-7a">Nave Espacial</a>
+										<span class="zone-top-meta">Arico Nuevo · 484 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7A+</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/arico/purgatorio-7a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/W-VjXQzIf5k/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/arico/purgatorio-7a">Purgatorio</a>
+										<span class="zone-top-meta">Arico Nuevo · 268 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7A</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/arico/volcan-7a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/U0Yezcu7XBE/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/arico/volcan-7a">Volcán</a>
+										<span class="zone-top-meta">Arico Ortiz · 135 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7A</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/arico/drum-roll-left-6c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/DfPN_nqcRqg/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/arico/drum-roll-left-6c">Drum-Roll Left</a>
+										<span class="zone-top-meta">Arico Ortiz · 97 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">6C/+.</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/arico/alto-riesgo-7b" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/_MFe6qQSHMI/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/arico/alto-riesgo-7b">Alto Riesgo</a>
+										<span class="zone-top-meta">Arico Ortiz · 88 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7B</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/arico/hulk-7b" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/FpZaz04oSrA/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/arico/hulk-7b">Hulk</a>
+										<span class="zone-top-meta">Arico Ortiz · 86 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7B</span>
+								</li>
+								
+							</ol>
+							
+							<a class="zone-see-all" href="#problems" data-open-tab>See all 11 problems &rarr;</a>
+							
+						</div>
+						
+					</section>
+					
+					<section class="zone-panel zone-sector-links">
+						<h2 class="zone-panel-title">Problems by sector</h2>
+						<ul class="zone-chips">
+							
+							<li><a href="/sectors/arico/arico-nuevo">Arico Nuevo <span class="zone-chip-count">3</span></a></li>
+							
+							<li><a href="/sectors/arico/arico-ortiz">Arico Ortiz <span class="zone-chip-count">8</span></a></li>
+							
+						</ul>
+					</section>
+					
+
+					<div class="row" style="margin-bottom: var(--space-5);">
+						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
+							<div id="area-thumbnail" title="Photo of Arico" style="border-radius: var(--radius-md); overflow: hidden;">
+								<picture>
+									<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/U0Yezcu7XBE/maxresdefault.jpg">
+									<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/U0Yezcu7XBE/sddefault.jpg">
+									<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/U0Yezcu7XBE/hqdefault.jpg">
+									<img class="img-fluid d-block" src="https://i.ytimg.com/vi/U0Yezcu7XBE/mqdefault.jpg" alt="Photo of Arico" width="320" height="180" style="border-radius: var(--radius-md); width: 100%; height: auto;">
+								</picture>
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div id="general-info" class="overflow-auto d-flex flex-column">
+								
+									<div id="features_info">
+										<h2>Bouldering in Arico</h2>
+										<div style="text-align: justify;"><p>In the heart of Tenerife, the Arico area stands out as a bouldering paradise, boasting over 240 boulders - the highest concentration on the island. This bouldering haven is best enjoyed during the cooler and cloudier months, from October to April, when the open gorge offers ideal climbing conditions. Despite its popularity and extensive array of boulders, there remains potential for cleaning and first ascents, making it an ever-evolving climbing landscape. The area is predominantly child-friendly, welcoming climbers of all ages to explore its diverse routes.</p></div>
+									</div>
+								
+								{% if session['is_admin'] %}
+									<a href="/edit-area/arico" class="mb-mt-3" style="font-size: var(--font-sm);">
+										Editar Zona
+									</a>
+								{% endif %}
+							</div>
+						</div>
+					</div>
+					
+					  <div style="margin-bottom: var(--space-4);">
+						<h2 class="mb-mb-3">Guidebooks of Arico</h2>
+						
+						  <div style="display: flex; flex-wrap: wrap; justify-content: space-around; gap: var(--space-3);">
+							
+							  <a class="text-bold" style="text-decoration: none; color: inherit;" data-guide-click data-guide-name="Boulder en España" href="https://amzn.to/3UizeG0" target="_blank" rel="noopener">
+								<div class="mb-card" style="width: 200px;">
+								  <div style="padding-top: 60%; position: relative; overflow: hidden;">
+									<img loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;" src="https://m.media-amazon.com/images/I/81UJX3rkGML._AC_UY218_.jpg" alt="Boulder en España">
+								  </div>
+								  <div class="mb-card-body" style="padding: var(--space-2);">
+									<h3 class="mb-card-title" style="font-size: var(--font-sm);">Boulder en España</h3>
+								  </div>
+								</div>
+							  </a>
+							
+						  </div>
+						
+						
+						  <div class="list-group mb-mt-3" style="border-radius: var(--radius-md); overflow: hidden;">
+							
+							  <a href="/download/arico/arico-bouldering-guidebook.pdf" target="_blank" rel="noopener" class="list-group-item list-group-item-action d-flex align-items-center" style="gap: var(--space-2);">
+								<i class="fas fa-book" style="color: var(--color-text-secondary);"></i>
+								<span class="text-bold">Guía Boulder de Tenerife</span>
+								
+								  <span class="mb-badge mb-badge-primary" style="margin-left: auto;">Free</span>
+								
+							  </a>
+							
+						  </div>
+						
+					  </div>
+					
+				</div>
+
+				<!-- Problems Tab: first page in the HTML, the rest from the zone's JSON (static/js/zone-problems.js) -->
+				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="nav-problems-tab">
+					<h2 class="mb-mb-4">11 boulder problems with video beta in Arico</h2>
+					
+					<div class="zp" data-zp data-zone="arico" data-src="/static/data/zone-problems/arico.json?v=4159e19e" data-total="11" data-page-size="30"
+						data-t-showing="Showing {shown} of {total} problems" data-t-views="views" data-t-nograde="No grade" data-t-error="The full list could not be loaded. Please reload the page.">
+						<div class="zp-controls">
+							<div class="mb-table-search">
+								<label class="zp-field-label" for="search-problem">Search problems</label>
+								<input id="search-problem" data-zp-search class="form-control" type="search" autocomplete="off" placeholder="Search problems...">
+							</div>
+							<label class="zp-field-label" for="zp-grade">Grade</label>
+							<select id="zp-grade" data-zp-grade>
+								<option value="">All grades</option>
+								
+								<option value="f-6">6A – 6C+</option>
+								
+								<option value="f-7">7A – 7C+</option>
+								
+								<option value="f-8">8A – 8C+</option>
+								
+							</select>
+							
+							<label class="zp-field-label" for="zp-sector">Sector</label>
+							<select id="zp-sector" data-zp-sector>
+								<option value="">All sectors</option>
+								
+								<option value="arico-nuevo">Arico Nuevo (3)</option>
+								
+								<option value="arico-ortiz">Arico Ortiz (8)</option>
+								
+							</select>
+							
+							<label class="zp-field-label" for="zp-sort">Sort by</label>
+							<select id="zp-sort" data-zp-sort>
+								<option value="views">Most viewed</option>
+								<option value="name">Name (A-Z)</option>
+								<option value="grade-desc">Hardest first</option>
+								<option value="grade-asc">Easiest first</option>
+							</select>
+						</div>
+						<p class="zp-count" aria-live="polite">Showing 11 of 11 problems</p>
+						<ol class="zp-list">
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/arico/problem-b-boulder-9-6b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/s8G7t2BvRSg/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/arico/problem-b-boulder-9-6b">Problem B (Boulder 9)</a><span class="zp-meta">Arico Nuevo · 1.39k views</span></div><span class="mb-badge mb-badge-grade zp-grade">6B+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/arico/ingeniero-de-biceps-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/e8v9TM1MvVU/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/arico/ingeniero-de-biceps-7c">Ingeniero de bíceps</a><span class="zp-meta">Arico Ortiz · 1.13k views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/arico/a-lions-doubt-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/d_0qniJd4W8/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/arico/a-lions-doubt-8a">A Lion‘s Doubt</a><span class="zp-meta">Arico Ortiz · 1.11k views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/arico/la-guancha-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/C_j9EgPSJho/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/arico/la-guancha-8a">La Guancha</a><span class="zp-meta">Arico Ortiz · 827 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A/+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/arico/nave-espacial-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/da332Qv5HSM/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/arico/nave-espacial-7a">Nave Espacial</a><span class="zp-meta">Arico Nuevo · 484 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7A+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/arico/purgatorio-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/W-VjXQzIf5k/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/arico/purgatorio-7a">Purgatorio</a><span class="zp-meta">Arico Nuevo · 268 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/arico/volcan-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/U0Yezcu7XBE/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/arico/volcan-7a">Volcán</a><span class="zp-meta">Arico Ortiz · 135 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/arico/drum-roll-left-6c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/DfPN_nqcRqg/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/arico/drum-roll-left-6c">Drum-Roll Left</a><span class="zp-meta">Arico Ortiz · 97 views</span></div><span class="mb-badge mb-badge-grade zp-grade">6C/+.</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/arico/alto-riesgo-7b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/_MFe6qQSHMI/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/arico/alto-riesgo-7b">Alto Riesgo</a><span class="zp-meta">Arico Ortiz · 88 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/arico/hulk-7b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/FpZaz04oSrA/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/arico/hulk-7b">Hulk</a><span class="zp-meta">Arico Ortiz · 86 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/arico/hedonist-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/fyZ3rHrB1sU/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/arico/hedonist-7a">Hedonist</a><span class="zp-meta">Arico Ortiz · 85 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7A</span></li>
+							
+						</ol>
+						<p class="zp-empty" hidden>No problems match these filters.</p>
+						
+					</div>
+					
+				</div>
+
+				<!-- Sectors Tab -->
+				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="nav-sectors-tab">
+					<h2 class="mb-mb-4">2 sectors in Arico</h2>
+					<div class="container">
+						<div class="mb-table-search">
+							<label class="zp-field-label" for="search-sector">Search sectors</label>
+							<input id="search-sector" class="form-control" type="search" autocomplete="off" placeholder="Search sectors...">
+						</div>
+						<table id="sectors-table" class="table table-hover" data-zone="arico">
+							<thead>
+								<tr>
+									<th scope="col" data-sort="text"><button type="button" class="zone-sort-btn">Name</button></th>
+									<th scope="col" data-sort="number" class="text-center"><button type="button" class="zone-sort-btn">Problems</button></th>
+								</tr>
+							</thead>
+							<tbody>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/sectors/arico/arico-nuevo" class="table-row-name text-bold">Arico Nuevo</a>
+										</td>
+										<td class="text-center">3</td>
+									</tr>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/sectors/arico/arico-ortiz" class="table-row-name text-bold">Arico Ortiz</a>
+										</td>
+										<td class="text-center">8</td>
+									</tr>
+								
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<!-- Playlists Tab: thumbnails, the player loads on play (youtube-nocookie) -->
+				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="nav-playlists-tab">
+					<h2 class="mb-mb-4">Playlists of Arico</h2>
+					
+					<div class="zone-playlist-main">
+						<p class="zone-playlist-title">All the problems</p>
+						<lite-youtube playlistid="PLlwn5IhJiUnMizJE9Rdtm1_QYBWk9g5mQ" title="Arico">
+							<img src="https://i.ytimg.com/vi/U0Yezcu7XBE/hqdefault.jpg" alt="" loading="lazy">
+							<a class="lty-playbtn" href="https://www.youtube.com/playlist?list=PLlwn5IhJiUnMizJE9Rdtm1_QYBWk9g5mQ" target="_blank" rel="noopener"><span class="lty-label">Play: Arico</span></a>
+						</lite-youtube>
+					</div>
+					
+					
+				</div>
+
+				<!-- Weather Tab -->
+				<div class="tab tab-pane fade" id="weather" role="tabpanel" aria-labelledby="nav-weather-tab">
+					<h2 class="mb-mb-4">Weather forecast in Arico</h2>
+					<div id="weather-widget-placeholder"></div>
+					<div class="weatherElement" id="days-since-last-rain">Loading days since last rain...</div>
+					<div class="weatherElement compareWeatherButtonContainer">
+						<a class="mb-btn mb-btn-secondary" href="/weather-forecast-comparator?default=arico">
+							Compare with another area
+						</a>
+					</div>
+					<script>
+						$(document).ready(function() {
+							var rainText = {"days": "It has been {days} day(s) since it last rained.", "many": "It\u0027s been more than 3 days since it last rained."};
+							function updateDaysSinceRain() {
+								$('.weather-temperature').each(function() {
+									const openWeatherData = $(this).data('openWeather');
+									if (openWeatherData && typeof openWeatherData.checkDaysSinceRain === 'function') {
+										openWeatherData.checkDaysSinceRain(function(days) {
+											var message = days > 3 ? rainText.many : rainText.days.replace('{days}', days);
+											$('#days-since-last-rain').text(message);
+										});
+									}
+								});
+							}
+
+							function loadWeatherWidget() {
+								if ($('#weather-widget-placeholder').is(':empty')) {
+									$.ajax({
+										url: '/element/weather-widget.html',
+										type: 'GET',
+										data: {
+											lat: "28.175857",
+											lng: "-16.478608",
+											zone: "Arico",
+											zone_code: "arico",
+											uniqueId: 'weather-widget-' + "arico",
+											current_lang: "en"
+										},
+										success: function(data) {
+											$('#weather-widget-placeholder').html(data);
+											updateDaysSinceRain();
+										},
+										error: function(xhr, status, error) {
+											console.error("Error loading weather widget:", error);
+										}
+									});
+								}
+							}
+
+							$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+								var target = $(e.target).attr('href');
+								if (target === "#weather") {
+									loadWeatherWidget();
+								}
+							});
+
+							if (window.location.hash === "#weather") {
+								$('a[data-bs-toggle="tab"][href="#weather"]').tab('show');
+								loadWeatherWidget();
+							}
+						});
+					</script>
+				</div>
+
+				<!-- Map Tab -->
+				<div class="tab tab-pane fade" id="map" role="tabpanel" aria-labelledby="nav-map-tab">
+					<h2 class="mb-mb-4">Map of Arico</h2>
+					<div class="container">
+						<div style="position: relative; padding-top: 56%; border-radius: var(--radius-md); overflow: hidden;">
+							<iframe
+								title="Map of Arico"
+								src="/maps/arico"
+								frameborder="0"
+								loading="lazy"
+								allowfullscreen
+								style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
+							</iframe>
+						</div>
+					</div>
+				</div>
+
 				<!-- Stats Tab -->
-				<div class="tab tab-pane fade" id="stats" role="tabpanel" aria-labelledby="stats">
-					<h2 class="mb-mb-4">Stats of Arico Boulder</h2>
+				<div class="tab tab-pane fade" id="stats" role="tabpanel" aria-labelledby="nav-stats-tab">
+					<h2 class="mb-mb-4">Stats of Arico</h2>
 					<div class="container">
 						<div id="zone-summary" class="row justify-content-center" style="gap: var(--space-4);">
 							
@@ -183,7 +662,7 @@
 										<span class="fas fa-eye" aria-hidden="true"></span>
 									</div>
 									<div>
-										<div class="mb-stat-value">5696</div>
+										<div class="mb-stat-value">5698</div>
 										<div class="mb-stat-label">Views</div>
 									</div>
 								</div>
@@ -217,258 +696,19 @@
 					</div>
 				</div>
 
-				<!-- Weather Tab -->
-				<div class="tab tab-pane fade" id="weather" role="tabpanel" aria-labelledby="weather">
-					<h2 class="mb-mb-4">Weather Forecast in Arico Boulder</h2>
-					<div id="weather-widget-placeholder"></div>
-					<div class="weatherElement" id="days-since-last-rain">Loading days since last rain...</div>
-					<div class="weatherElement compareWeatherButtonContainer">
-						<a class="mb-btn mb-btn-secondary" href="/weather-forecast-comparator?default=arico">
-							Compare with another Area
-						</a>
-					</div>
-					<script>
-						$(document).ready(function() {
-							function updateDaysSinceRain() {
-								$('.weather-temperature').each(function() {
-									const openWeatherData = $(this).data('openWeather');
-									if (openWeatherData && typeof openWeatherData.checkDaysSinceRain === 'function') {
-										openWeatherData.checkDaysSinceRain(function(days) {
-											let message;
-											if (days > 3) {
-												message = "It's been more than 3 days since it last rained.";
-											} else {
-												message = `It has been ${days} day(s) since it last rained.`;
-											}
-											$('#days-since-last-rain').text(message);
-										});
-									}
-								});
-							}
-
-							function loadWeatherWidget() {
-								if ($('#weather-widget-placeholder').is(':empty')) {
-									$.ajax({
-										url: '/element/weather-widget.html',
-										type: 'GET',
-										data: {
-											lat: '28.175857',
-											lng: '-16.478608',
-											zone: 'Arico',
-											zone_code: 'arico',
-											uniqueId: 'weather-widget-' + 'arico',
-											current_lang: 'en'
-										},
-										success: function(data) {
-											$('#weather-widget-placeholder').html(data);
-											updateDaysSinceRain();
-										},
-										error: function(xhr, status, error) {
-											console.error("Error loading weather widget:", error);
-										}
-									});
-								}
-							}
-
-							$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-								var target = $(e.target).attr('href');
-								if (target === "#weather") {
-									loadWeatherWidget();
-								}
-							});
-
-							if (window.location.hash === "#weather") {
-								$('a[data-bs-toggle="tab"][href="#weather"]').tab('show');
-								loadWeatherWidget();
-							}
-						});
-					</script>
-				</div>
-
-				<!-- Info Tab -->
-				<div class="tab tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="info">
-					<div class="row" style="margin-bottom: var(--space-5);">
-						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
-							<div id="area-thumbnail" title="Photo of Arico Boulder" style="border-radius: var(--radius-md); overflow: hidden;">
-								<picture>
-									<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/U0Yezcu7XBE/maxresdefault.jpg">
-									<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/U0Yezcu7XBE/sddefault.jpg">
-									<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/U0Yezcu7XBE/hqdefault.jpg">
-									<img class="img-fluid d-block" src="https://i.ytimg.com/vi/U0Yezcu7XBE/mqdefault.jpg" alt="Photo of Arico Boulder" style="border-radius: var(--radius-md);">
-								</picture>
-							</div>
-						</div>
-						<div class="col-md-6">
-							<div id="general-info" class="overflow-auto d-flex flex-column">
-								
-									<div id="features_info">
-										<h2>Bouldering in Arico</h2>
-										<p style="text-align: justify;"><p>In the heart of Tenerife, the Arico area stands out as a bouldering paradise, boasting over 240 boulders - the highest concentration on the island. This bouldering haven is best enjoyed during the cooler and cloudier months, from October to April, when the open gorge offers ideal climbing conditions. Despite its popularity and extensive array of boulders, there remains potential for cleaning and first ascents, making it an ever-evolving climbing landscape. The area is predominantly child-friendly, welcoming climbers of all ages to explore its diverse routes.</p></p>
-									</div>
-								
-								<div id="general_stats" class="mb-mt-3">
-									<div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-video" style="margin-right: 4px;"></i> 11 Videos</span>
-										
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-mountain" style="margin-right: 4px;"></i> Volcanic</span>
-										
-										
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-arrow-up" style="margin-right: 4px;"></i> 328m</span>
-										
-									</div>
-								</div>
-								{% if session['is_admin'] %}
-									<a href="/edit-area/arico" class="mb-mt-3" style="font-size: var(--font-sm);">
-										Editar Zona
-									</a>
-								{% endif %}
-							</div>
-						</div>
-					</div>
-					
-					  <div style="margin-bottom: var(--space-4);">
-						<h2 class="mb-mb-3">Guidebooks of Arico Boulder</h2>
-						
-						  <div style="display: flex; flex-wrap: wrap; justify-content: space-around; gap: var(--space-3);">
-							
-							  <a class="text-bold" style="text-decoration: none; color: inherit;" href="https://amzn.to/3UizeG0" target="_blank">
-								<div class="mb-card" style="width: 200px;">
-								  <div style="padding-top: 60%; position: relative; overflow: hidden;">
-									<img loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;" src="https://m.media-amazon.com/images/I/81UJX3rkGML._AC_UY218_.jpg" alt="Boulder en España">
-								  </div>
-								  <div class="mb-card-body" style="padding: var(--space-2);">
-									<h6 class="mb-card-title" style="font-size: var(--font-sm);">Boulder en España</h6>
-								  </div>
-								</div>
-							  </a>
-							
-						  </div>
-						
-						
-						  <div class="list-group mb-mt-3" style="border-radius: var(--radius-md); overflow: hidden;">
-							
-							  <a href="/download/arico/arico-bouldering-guidebook.pdf" target="_blank" class="list-group-item list-group-item-action d-flex align-items-center" style="gap: var(--space-2);">
-								<i class="fas fa-book" style="color: var(--color-text-secondary);"></i>
-								<span class="text-bold">Guía Boulder de Tenerife</span>
-								
-								  <span class="mb-badge mb-badge-primary" style="margin-left: auto;">Free</span>
-								
-							  </a>
-							
-						  </div>
-						
-					  </div>
-					
-				</div>
-
-				<!-- Map Tab -->
-				<div class="tab tab-pane fade" id="map" role="tabpanel" aria-labelledby="map">
-					<h2 class="mb-mb-4">Map of Arico Boulder</h2>
-					<div class="container">
-						<div style="position: relative; padding-top: 56%; border-radius: var(--radius-md); overflow: hidden;">
-							<iframe
-								src="maps/arico"
-								frameborder="0"
-								loading="lazy"
-								allowfullscreen
-								style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
-							</iframe>
-						</div>
-					</div>
-				</div>
-
-				<!-- Problems Tab (empty, content below) -->
-				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="problems">
-				</div>
-
-				<!-- Sectors Tab -->
-				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="sectors">
-					<h2 class="mb-mb-4">List of 2 Sectors of Arico Boulder</h2>
-					<div class="container">
-						<div class="mb-table-search">
-							<input id="search-sector" class="form-control" type="text" placeholder="Search sectors..." aria-label="Search sectors">
-						</div>
-						<table id="sectors-table" class="table table-hover">
-							<thead>
-								<tr>
-									
-									<th scope="col">{{ _("Name") }}</th>
-									<th scope="col">{{ _("Problems") }}</th>
-									
-								</tr>
-							</thead>
-							<tbody>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/arico/arico-nuevo" class="table-row-name text-bold">Arico Nuevo</a>
-										</td>
-										<td class="text-center">3</td>
-									</tr>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/arico/arico-ortiz" class="table-row-name text-bold">Arico Ortiz</a>
-										</td>
-										<td class="text-center">8</td>
-									</tr>
-								
-							</tbody>
-						</table>
-						<script>
-							$(document).ready(function () {
-								$('#sectors-table').DataTable({
-									paging: false,
-									dom: 'tr'
-								});
-								$("#search-sector").trigger("keyup");
-
-								$("#search-sector").keyup(function() {
-									var search_query = $.trim($(this).val());
-									var items = $(".sector-row");
-									filter_items_by_query(search_query, items)
-								});
-							});
-						</script>
-					</div>
-				</div>
-
-				<!-- Playlists Tab -->
-				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="playlists">
-					<h2 class="mb-mb-4">List of Playlists from Arico Boulder</h2>
-					<div class="row justify-content-center">
-						<div class="col-md-8 col-lg-6">
-							<p class="text-center text-bold mb-2">
-								{{ _("Full") }}
-							</p>
-							<div style="position: relative; padding-top: 56.25%; border-radius: var(--radius-md); overflow: hidden;">
-								<iframe
-									src="https://www.youtube.com/embed/?listType=playlist&list=PLlwn5IhJiUnMizJE9Rdtm1_QYBWk9g5mQ"
-									frameborder="0"
-									loading="lazy"
-									allowfullscreen
-									style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
-								</iframe>
-							</div>
-						</div>
-					</div>
-					
-				</div>
-			</div>
-
 				
 				<!-- Guidebooks Tab -->
-				<div class="tab tab-pane fade" id="guides" role="tabpanel" aria-labelledby="guides">
+				<div class="tab tab-pane fade" id="guides" role="tabpanel" aria-labelledby="nav-guides-tab">
 					<h2 class="mb-mb-4">Guidebooks for Arico</h2>
 					<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-4);">
 						
-						<a href="https://amzn.to/3UizeG0" target="_blank" rel="noopener" style="text-decoration: none; color: inherit;">
+						<a data-guide-click data-guide-name="Boulder en España" href="https://amzn.to/3UizeG0" target="_blank" rel="noopener" style="text-decoration: none; color: inherit;">
 							<div class="mb-card" style="height: 100%; transition: transform 150ms ease, box-shadow 150ms ease;">
 								<div style="padding-top: 130%; position: relative; overflow: hidden; background: var(--color-bg-subtle, #f8f9fa);">
 									<img loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; padding: var(--space-2);" src="https://m.media-amazon.com/images/I/81UJX3rkGML._AC_UY218_.jpg" alt="Boulder en España">
 								</div>
 								<div class="mb-card-body" style="padding: var(--space-3);">
-									<h6 class="mb-card-title" style="font-size: var(--font-sm); margin: 0;">Boulder en España</h6>
+									<h3 class="mb-card-title" style="font-size: var(--font-sm); margin: 0;">Boulder en España</h3>
 									<span style="font-size: var(--font-xs); color: var(--color-primary); font-weight: 600; margin-top: var(--space-1); display: inline-block;">
 										<i class="fas fa-external-link-alt" style="margin-right: 4px;"></i> Get it
 									</span>
@@ -478,10 +718,10 @@
 						
 					</div>
 					
-					<h3 class="mb-mt-5 mb-mb-3">Other Resources</h3>
+					<h3 class="mb-mt-5 mb-mb-3">Other resources</h3>
 					<div class="list-group" style="border-radius: var(--radius-md); overflow: hidden;">
 						
-						<a href="/download/arico/arico-bouldering-guidebook.pdf" target="_blank" class="list-group-item list-group-item-action d-flex align-items-center" style="gap: var(--space-2);">
+						<a href="/download/arico/arico-bouldering-guidebook.pdf" target="_blank" rel="noopener" class="list-group-item list-group-item-action d-flex align-items-center" style="gap: var(--space-2);">
 							<i class="fas fa-book" style="color: var(--color-text-secondary);"></i>
 							<span class="text-bold">Guía Boulder de Tenerife</span>
 							
@@ -493,228 +733,10 @@
 					
 				</div>
 				
-
-			<!-- Mid Ads -->
-			<div style="display: flex; justify-content: center; margin: var(--space-5) 0;">
-				<div class="horizontal-ad-container mobile-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:block" data-ad-client="ca-pub-2946344276077058" data-ad-slot="5728767573" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-				<div class="horizontal-ad-container desktop-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="4665061365"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
 			</div>
 
-			<!-- Problems List -->
-			<h2 class="mb-mb-4">11 Boulder Problems with Video Beta in Arico</h2>
-			<div class="container">
-				<div class="mb-table-search">
-					<input id="search-problem" class="form-control" type="text" placeholder="Search problems..." aria-label="Search problems">
-				</div>
-				<table id="problems-table" class="table table-hover">
-					<thead>
-						<tr>
-							
-							<th scope="col">{{ _("Name") }}</th>
-							<th scope="col">{{ _("Grade") }}</th>
-							<th scope="col">{{ _("Sector") }}</th>
-							
-						</tr>
-					</thead>
-					<tbody style="vertical-align: middle;">
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="A Lion‘s Doubt, 8a. Arico" href="/problems/arico/a-lions-doubt-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of A Lion‘s Doubt, 8a. Arico" src="https://img.youtube.com/vi/d_0qniJd4W8/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/arico/a-lions-doubt-8a" class="table-row-name text-bold">A Lion‘s Doubt</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8a</span></td>
-								<td>Arico Ortiz</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Alto Riesgo, 7B. Arico" href="/problems/arico/alto-riesgo-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Alto Riesgo, 7B. Arico" src="https://img.youtube.com/vi/_MFe6qQSHMI/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/arico/alto-riesgo-7b" class="table-row-name text-bold">Alto Riesgo</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B</span></td>
-								<td>Arico Ortiz</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Drum-Roll Left, 6C/+. Arico" href="/problems/arico/drum-roll-left-6c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Drum-Roll Left, 6C/+. Arico" src="https://img.youtube.com/vi/DfPN_nqcRqg/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/arico/drum-roll-left-6c" class="table-row-name text-bold">Drum-Roll Left</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6C/+.</span></td>
-								<td>Arico Ortiz</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Hedonist, 7A. Arico" href="/problems/arico/hedonist-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Hedonist, 7A. Arico" src="https://img.youtube.com/vi/fyZ3rHrB1sU/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/arico/hedonist-7a" class="table-row-name text-bold">Hedonist</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A</span></td>
-								<td>Arico Ortiz</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Hulk, 7B. Arico" href="/problems/arico/hulk-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Hulk, 7B. Arico" src="https://img.youtube.com/vi/FpZaz04oSrA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/arico/hulk-7b" class="table-row-name text-bold">Hulk</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B</span></td>
-								<td>Arico Ortiz</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Ingeniero de bíceps, 7c. Arico" href="/problems/arico/ingeniero-de-biceps-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Ingeniero de bíceps, 7c. Arico" src="https://img.youtube.com/vi/e8v9TM1MvVU/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/arico/ingeniero-de-biceps-7c" class="table-row-name text-bold">Ingeniero de bíceps</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7c</span></td>
-								<td>Arico Ortiz</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="La Guancha, 8a/+. Arico" href="/problems/arico/la-guancha-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of La Guancha, 8a/+. Arico" src="https://img.youtube.com/vi/C_j9EgPSJho/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/arico/la-guancha-8a" class="table-row-name text-bold">La Guancha</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8a/+</span></td>
-								<td>Arico Ortiz</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Nave Espacial, 7A+. Arico" href="/problems/arico/nave-espacial-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Nave Espacial, 7A+. Arico" src="https://img.youtube.com/vi/da332Qv5HSM/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/arico/nave-espacial-7a" class="table-row-name text-bold">Nave Espacial</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A+</span></td>
-								<td>Arico Nuevo</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Problem B (Boulder 9), 6b+. Arico" href="/problems/arico/problem-b-boulder-9-6b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Problem B (Boulder 9), 6b+. Arico" src="https://img.youtube.com/vi/s8G7t2BvRSg/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/arico/problem-b-boulder-9-6b" class="table-row-name text-bold">Problem B (Boulder 9)</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6b+</span></td>
-								<td>Arico Nuevo</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Purgatorio, 7A. Arico" href="/problems/arico/purgatorio-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Purgatorio, 7A. Arico" src="https://img.youtube.com/vi/W-VjXQzIf5k/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/arico/purgatorio-7a" class="table-row-name text-bold">Purgatorio</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A</span></td>
-								<td>Arico Nuevo</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Volcán, 7A. Arico" href="/problems/arico/volcan-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Volcán, 7A. Arico" src="https://img.youtube.com/vi/U0Yezcu7XBE/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/arico/volcan-7a" class="table-row-name text-bold">Volcán</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A</span></td>
-								<td>Arico Ortiz</td>
-							</tr>
-						
-					</tbody>
-				</table>
-				<script>
-					$(document).ready(function () {
-						$('#problems-table').DataTable({
-							paging: false,
-							dom: 'tr',
-							columnDefs: [
-								{
-									targets: [1],
-									type: 'custom-grade',
-								},
-							],
-							order:[[1, 'desc']]
-						});
-
-						$("#search-problem").trigger("keyup");
-
-						$("#search-problem").keyup(function() {
-							var search_query = $.trim($(this).val());
-							var items = $(".problem-row");
-							filter_items_by_query(search_query, items)
-						});
-					});
-				</script>
-			</div>
+			<!-- Bottom Ad (the former "mid" placement, after the tab content) -->
+			<div class="mb-ad zone-ad zone-ad-bottom" data-mobile-slot="5728767573" data-desktop-slot="4665061365"></div>
         </div>
 	</main>
 	

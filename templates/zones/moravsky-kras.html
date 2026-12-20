@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
 	
+	{% set content_group = 'zone' %}
 	{% include 'scripts/tracking-tools-scripts.html' %}
 	{% include 'elements/head-resources.html' %}
 	{% include 'scripts/cookie-scripts.html' %}
@@ -12,23 +13,42 @@
 	<meta name="description" content="Page about bouldering in Moravský Kras with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
 
 	<!-- Weather Widget dependencies -->
-	<script async src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
 	
 	<script src="{{url_for('static', filename='js/openWeather.js')}}"></script>
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/weather-widget.css') }}" />
 
-	<!-- Table Widget dependencies -->
-	<link href="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.css" rel="stylesheet">
-	<script src="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.js"></script>
-	<script defer src="{{url_for('static', filename='js/tabledata-utils.js')}}"></script>
+	<!-- Zone page: problem list, practical header, lite YouTube players -->
+	<link rel="stylesheet" href="/static/css/zone-page.css?v=2" />
+	<link rel="stylesheet" href="/static/css/lite-youtube.css?v=1" />
+	<script defer src="/static/js/zone-problems.js?v=2"></script>
+	<script defer src="/static/js/yt-ga4.js"></script>
+	<script defer src="/static/js/lite-youtube.js?v=2"></script>
 	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
 	
 	<link rel="canonical" href="https://www.madboulder.org/moravsky-kras">
 	<link rel="alternate" hreflang="en" href="https://www.madboulder.org/moravsky-kras">
 	<link rel="alternate" hreflang="es" href="https://www.madboulder.org/es/moravsky-kras">
+	<link rel="alternate" hreflang="x-default" href="https://www.madboulder.org/moravsky-kras">
+	<meta property="og:site_name" content="MadBoulder">
+	<meta property="og:type" content="website">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:locale:alternate" content="es_ES">
+	<meta property="og:title" content="Bouldering in Moravský Kras | MadBoulder">
+	<meta property="og:description" content="Page about bouldering in Moravský Kras with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
+	<meta property="og:url" content="https://www.madboulder.org/moravsky-kras">
+	<meta name="twitter:title" content="Bouldering in Moravský Kras | MadBoulder">
+	<meta name="twitter:description" content="Page about bouldering in Moravský Kras with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
+	<meta property="og:image" content="https://i.ytimg.com/vi/83c9Eekt4s8/maxresdefault.jpg">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:image" content="https://i.ytimg.com/vi/83c9Eekt4s8/maxresdefault.jpg">
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "item": "https://www.madboulder.org/countries/czech-republic", "name": "Czech Republic", "position": 1}, {"@type": "ListItem", "item": "https://www.madboulder.org/moravsky-kras", "name": "Moravsk\u00fd Kras", "position": 2}]}</script>
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Place", "containedInPlace": {"@type": "Country", "name": "Czech Republic"}, "geo": {"@type": "GeoCoordinates", "elevation": 510, "latitude": 49.408162, "longitude": 16.772341}, "name": "Moravsk\u00fd Kras", "url": "https://www.madboulder.org/moravsky-kras"}</script>
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [{"@type": "ListItem", "name": "Hol\u0161tejn", "position": 1, "url": "https://www.madboulder.org/sectors/moravsky-kras/holstejn"}, {"@type": "ListItem", "name": "Sloup", "position": 2, "url": "https://www.madboulder.org/sectors/moravsky-kras/sloup"}], "name": "Sectors of Moravsk\u00fd Kras", "numberOfItems": 2}</script>
 
-	<!-- Google Ads -->
+	<!-- Google Ads: adsbygoogle.js once; each .mb-ad placement is filled by ad-slot.js -->
 	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
+	<script defer src="/static/js/ad-slot.js"></script>
 	
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
 	
@@ -44,7 +64,7 @@
 		  <div class="container">
 			<nav aria-label="breadcrumb">
 				<ol class="mb-breadcrumb">
-					<li><a href="/bouldering-areas-list">{{ _("All Areas") }}</a></li>
+					<li><a href="/bouldering-areas-list">All Areas</a></li>
 					<li><a href="/countries/czech-republic">Czech Republic</a></li>
 					
 				</ol>
@@ -57,13 +77,13 @@
 			<div class="mb-tabs-wrapper">
 			<div class="mb-tabs" id="nav-tab" role="tablist">
 				<li class="nav-item">
-					<a class="nav-link" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
+					<a class="nav-link active" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
 						<i class="fas fa-info-circle"></i> Info
 					</a>
 				</li>
 				<li class="nav-item">
 					<a class="nav-link" id="nav-problems-tab" href="#problems" data-bs-toggle="tab" data-bs-target="#problems" role="tab" aria-controls="problems" aria-selected="false">
-						<i class="fas fa-list"></i> Problems
+						<i class="fas fa-list"></i> Problems <span class="mb-badge mb-badge-secondary">23</span>
 					</a>
 				</li>
 				<li class="nav-item">
@@ -77,17 +97,17 @@
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="true">
+					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="false">
 						<i class="fas fa-cloud-sun"></i> Weather
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="true">
+					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="false">
 						<i class="fas fa-map-marked-alt"></i> Map
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="true">
+					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="false">
 						<i class="fas fa-chart-bar"></i> Stats
 					</a>
 				</li>
@@ -126,9 +146,10 @@
 
 					function checkHash() {
 						var hash = window.location.hash;
-						if (hash) {
-							$('a[data-bs-toggle="tab"][href="' + hash + '"]').tab('show');
-						} else {
+						var tab = hash ? $('a[data-bs-toggle="tab"][href="' + hash + '"]') : $();
+						if (tab.length) {
+							tab.tab('show');
+						} else if (!hash) {
 							$('a[data-bs-toggle="tab"][data-default-tab]').tab('show');
 						}
 					}
@@ -139,27 +160,486 @@
 					var hash = $(e.target).attr('href');
 					history.pushState(null, null, hash);
 				});
+
+				// In-page links to a tab (e.g. "See all problems"): open the tab and bring it into view
+				$(document).on('click', 'a[data-open-tab]', function (e) {
+					var hash = $(this).attr('href');
+					var tab = $('a[data-bs-toggle="tab"][href="' + hash + '"]');
+					if (!tab.length) return;
+					e.preventDefault();
+					tab.tab('show');
+					document.getElementById('nav-tab').scrollIntoView({ behavior: 'smooth', block: 'start' });
+				});
 			</script>
 		  </nav>
         </div>
 
         <div class="container" id="pageContent">
-			<!-- Top Ads -->
-			<div style="display: flex; justify-content: center; margin-bottom: var(--space-4);">
-				<div class="horizontal-ad-container mobile-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:block" data-ad-client="ca-pub-2946344276077058" data-ad-slot="6780320321" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-				<div class="horizontal-ad-container desktop-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="5515340112"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-			</div>
+			<!-- Top Ad -->
+			<div class="mb-ad zone-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
 
 			<div class="tab-content" id="myTabContent">
+				<!-- Info Tab -->
+				<div class="tab tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="nav-info-tab">
+					<!-- Practical header: only data that exists for the zone -->
+					<section class="zone-practical" aria-label="Practical info">
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">Practical info</h2>
+							<dl class="zone-facts">
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-video" aria-hidden="true"></span>
+									<div>
+										<dt>Video betas</dt>
+										<dd><a href="#problems" data-open-tab>23</a></dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-mountain" aria-hidden="true"></span>
+									<div>
+										<dt>Rock</dt>
+										<dd>Limestone</dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-arrow-up" aria-hidden="true"></span>
+									<div>
+										<dt>Altitude</dt>
+										<dd>510 m</dd>
+									</div>
+								</div>
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-cloud-sun" aria-hidden="true"></span>
+									<div>
+										<dt>Recent rain</dt>
+										<dd><a href="/weather-forecast-comparator?default=moravsky-kras">Check the weather comparator</a></dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact zone-fact-wide">
+									<span class="zone-fact-icon fas fa-book" aria-hidden="true"></span>
+									<div>
+										<dt>Guidebook</dt>
+										<dd class="zone-fact-links">
+											<a href="https://www.climbing-guide.eu/bouldering-guidebook-moravian-karst-boulders-11806/" target="_blank" rel="noopener" data-guide-click data-guide-name="Moravský kras buldry / Moravian Karst boulders">Moravský kras buldry / Moravian Karst boulders</a>
+											
+										</dd>
+									</div>
+								</div>
+								
+							</dl>
+						</div>
+						
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">Most viewed problems</h2>
+							<ol class="zone-top">
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/moravsky-kras/grotta-azzurra-8a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/Jkz7I7iejnA/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/moravsky-kras/grotta-azzurra-8a">Grotta Azzurra</a>
+										<span class="zone-top-meta">186 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8A+</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/moravsky-kras/vnitrni-svet-vitezu-8a-8b" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/NFTf73LGMPc/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/moravsky-kras/vnitrni-svet-vitezu-8a-8b">Vnitřní Svět Vítězů</a>
+										<span class="zone-top-meta">160 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8A+/8B</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/moravsky-kras/drift-8c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/Li9zj0C-2_g/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/moravsky-kras/drift-8c">Drift</a>
+										<span class="zone-top-meta">Sloup · 108 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8C</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/moravsky-kras/vybuch-v-halifaxu-8a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/YAYhXCaq3wk/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/moravsky-kras/vybuch-v-halifaxu-8a">Výbuch v Halifaxu</a>
+										<span class="zone-top-meta">Sloup · 97 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8A+</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/moravsky-kras/ghost-rider-8c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/m1mY6dyBhUw/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/moravsky-kras/ghost-rider-8c">Ghost Rider</a>
+										<span class="zone-top-meta">Sloup · 90 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8C</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/moravsky-kras/svini-mor-8b" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/dwemFiWIqNI/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/moravsky-kras/svini-mor-8b">Sviní Mor</a>
+										<span class="zone-top-meta">Sloup · 81 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8B</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/moravsky-kras/muskulatik-8a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/xfBZ4GFnNlM/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/moravsky-kras/muskulatik-8a">Muskulatik</a>
+										<span class="zone-top-meta">Holštejn · 80 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8A+</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/moravsky-kras/simulant-8a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/rmaM3crwnAc/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/moravsky-kras/simulant-8a">Simulant</a>
+										<span class="zone-top-meta">Sloup · 67 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8A+</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/moravsky-kras/h1n1-8b-b" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/8riDgRzshyI/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/moravsky-kras/h1n1-8b-b">H1N1</a>
+										<span class="zone-top-meta">Holštejn · 60 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8B/B+</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/moravsky-kras/hypochondr-8a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/KqYL6eKGrbE/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/moravsky-kras/hypochondr-8a">Hypochondr</a>
+										<span class="zone-top-meta">Sloup · 55 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8A</span>
+								</li>
+								
+							</ol>
+							
+							<a class="zone-see-all" href="#problems" data-open-tab>See all 23 problems &rarr;</a>
+							
+						</div>
+						
+					</section>
+					
+					<section class="zone-panel zone-sector-links">
+						<h2 class="zone-panel-title">Problems by sector</h2>
+						<ul class="zone-chips">
+							
+							<li><a href="/sectors/moravsky-kras/holstejn">Holštejn <span class="zone-chip-count">8</span></a></li>
+							
+							<li><a href="/sectors/moravsky-kras/sloup">Sloup <span class="zone-chip-count">13</span></a></li>
+							
+							<li><a href="/sectors/moravsky-kras/unknown">No sector <span class="zone-chip-count">2</span></a></li>
+							
+						</ul>
+					</section>
+					
+
+					<div class="row" style="margin-bottom: var(--space-5);">
+						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
+							<div id="area-thumbnail" title="Photo of Moravský Kras" style="border-radius: var(--radius-md); overflow: hidden;">
+								<picture>
+									<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/83c9Eekt4s8/maxresdefault.jpg">
+									<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/83c9Eekt4s8/sddefault.jpg">
+									<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/83c9Eekt4s8/hqdefault.jpg">
+									<img class="img-fluid d-block" src="https://i.ytimg.com/vi/83c9Eekt4s8/mqdefault.jpg" alt="Photo of Moravský Kras" width="320" height="180" style="border-radius: var(--radius-md); width: 100%; height: auto;">
+								</picture>
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div id="general-info" class="overflow-auto d-flex flex-column">
+								
+									<div id="features_info">
+										<h2>Bouldering in Moravský Kras</h2>
+										<div style="text-align: justify;"><p>Moravský kras, particularly the Sloup sector, stands as the epicenter of bouldering in the Czech Republic, blending dramatic limestone formations with a dense concentration of hard problems. The climbing is defined by sharp crimps on steep and vertical faces, with lines that demand power and precision. The best seasons to visit are spring and autumn, when the cool, dry conditions allow the rock to offer its best friction. The terrain is accessible, and the atmosphere is vibrant—especially on weekends—as climbers gather to test themselves on classics like Ghost Rider or Brutal Rider, both benchmarks at the elite end of the Fontainebleau scale.</p><p>What sets Moravský kras apart is not just the difficulty of its problems, but the history etched into the stone by Czech legends like Adam Ondra and Martin Stráník. Though the area hosts routes suitable for beginners, it’s especially celebrated for pushing the boundaries of bouldering, with some of the hardest lines in the country. Being located in a protected nature reserve, climbers must respect access regulations and seasonal closures. Whether you're chasing a project or enjoying the technical elegance of limestone climbing, Moravský kras delivers a world-class experience in a truly unique setting.</p></div>
+									</div>
+								
+								{% if session['is_admin'] %}
+									<a href="/edit-area/moravsky-kras" class="mb-mt-3" style="font-size: var(--font-sm);">
+										Editar Zona
+									</a>
+								{% endif %}
+							</div>
+						</div>
+					</div>
+					
+					  <div style="margin-bottom: var(--space-4);">
+						<h2 class="mb-mb-3">Guidebooks of Moravský Kras</h2>
+						
+						  <div style="display: flex; flex-wrap: wrap; justify-content: space-around; gap: var(--space-3);">
+							
+							  <a class="text-bold" style="text-decoration: none; color: inherit;" data-guide-click data-guide-name="Moravský kras buldry / Moravian Karst boulders" href="https://www.climbing-guide.eu/bouldering-guidebook-moravian-karst-boulders-11806/" target="_blank" rel="noopener">
+								<div class="mb-card" style="width: 200px;">
+								  <div style="padding-top: 60%; position: relative; overflow: hidden;">
+									<img loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;" src="https://www.climbing-guide.eu/media/image/ed/2c/01/Boulderfuehrer-Moravsky-kras-bouldry-Moravian-Karst-boulders-Kletterfuehrer-net.jpg" alt="Moravský kras buldry / Moravian Karst boulders">
+								  </div>
+								  <div class="mb-card-body" style="padding: var(--space-2);">
+									<h3 class="mb-card-title" style="font-size: var(--font-sm);">Moravský kras buldry / Moravian Karst boulders</h3>
+								  </div>
+								</div>
+							  </a>
+							
+						  </div>
+						
+						
+					  </div>
+					
+				</div>
+
+				<!-- Problems Tab: first page in the HTML, the rest from the zone's JSON (static/js/zone-problems.js) -->
+				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="nav-problems-tab">
+					<h2 class="mb-mb-4">23 boulder problems with video beta in Moravský Kras</h2>
+					
+					<div class="zp" data-zp data-zone="moravsky-kras" data-src="/static/data/zone-problems/moravsky-kras.json?v=24d5b058" data-total="23" data-page-size="30"
+						data-t-showing="Showing {shown} of {total} problems" data-t-views="views" data-t-nograde="No grade" data-t-error="The full list could not be loaded. Please reload the page.">
+						<div class="zp-controls">
+							<div class="mb-table-search">
+								<label class="zp-field-label" for="search-problem">Search problems</label>
+								<input id="search-problem" data-zp-search class="form-control" type="search" autocomplete="off" placeholder="Search problems...">
+							</div>
+							<label class="zp-field-label" for="zp-grade">Grade</label>
+							<select id="zp-grade" data-zp-grade>
+								<option value="">All grades</option>
+								
+								<option value="f-8">8A – 8C+</option>
+								
+							</select>
+							
+							<label class="zp-field-label" for="zp-sector">Sector</label>
+							<select id="zp-sector" data-zp-sector>
+								<option value="">All sectors</option>
+								
+								<option value="holstejn">Holštejn (8)</option>
+								
+								<option value="sloup">Sloup (13)</option>
+								
+								<option value="unknown">No sector (2)</option>
+								
+							</select>
+							
+							<label class="zp-field-label" for="zp-sort">Sort by</label>
+							<select id="zp-sort" data-zp-sort>
+								<option value="views">Most viewed</option>
+								<option value="name">Name (A-Z)</option>
+								<option value="grade-desc">Hardest first</option>
+								<option value="grade-asc">Easiest first</option>
+							</select>
+						</div>
+						<p class="zp-count" aria-live="polite">Showing 23 of 23 problems</p>
+						<ol class="zp-list">
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/moravsky-kras/grotta-azzurra-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/Jkz7I7iejnA/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/moravsky-kras/grotta-azzurra-8a">Grotta Azzurra</a><span class="zp-meta">186 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/moravsky-kras/vnitrni-svet-vitezu-8a-8b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/NFTf73LGMPc/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/moravsky-kras/vnitrni-svet-vitezu-8a-8b">Vnitřní Svět Vítězů</a><span class="zp-meta">160 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A+/8B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/moravsky-kras/drift-8c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/Li9zj0C-2_g/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/moravsky-kras/drift-8c">Drift</a><span class="zp-meta">Sloup · 108 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/moravsky-kras/vybuch-v-halifaxu-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/YAYhXCaq3wk/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/moravsky-kras/vybuch-v-halifaxu-8a">Výbuch v Halifaxu</a><span class="zp-meta">Sloup · 97 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/moravsky-kras/ghost-rider-8c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/m1mY6dyBhUw/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/moravsky-kras/ghost-rider-8c">Ghost Rider</a><span class="zp-meta">Sloup · 90 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/moravsky-kras/svini-mor-8b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/dwemFiWIqNI/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/moravsky-kras/svini-mor-8b">Sviní Mor</a><span class="zp-meta">Sloup · 81 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/moravsky-kras/muskulatik-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/xfBZ4GFnNlM/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/moravsky-kras/muskulatik-8a">Muskulatik</a><span class="zp-meta">Holštejn · 80 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/moravsky-kras/simulant-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/rmaM3crwnAc/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/moravsky-kras/simulant-8a">Simulant</a><span class="zp-meta">Sloup · 67 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/moravsky-kras/h1n1-8b-b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/8riDgRzshyI/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/moravsky-kras/h1n1-8b-b">H1N1</a><span class="zp-meta">Holštejn · 60 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8B/B+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/moravsky-kras/hypochondr-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/KqYL6eKGrbE/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/moravsky-kras/hypochondr-8a">Hypochondr</a><span class="zp-meta">Sloup · 55 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/moravsky-kras/simulace-8a-8b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/Gbt-FtzsYWc/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/moravsky-kras/simulace-8a-8b">Simulace</a><span class="zp-meta">Sloup · 55 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A+/8B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/moravsky-kras/sars-8b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/ND970UXO_SA/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/moravsky-kras/sars-8b">SARS</a><span class="zp-meta">Sloup · 54 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/moravsky-kras/autosil-8b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/83c9Eekt4s8/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/moravsky-kras/autosil-8b">Autosil</a><span class="zp-meta">Sloup · 53 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/moravsky-kras/tekute-stesti-8c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/6OMjhS9qZdQ/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/moravsky-kras/tekute-stesti-8c">Tekuté Štěstí</a><span class="zp-meta">Sloup · 44 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/moravsky-kras/autofix-8b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/dJmh9YOBkXc/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/moravsky-kras/autofix-8b">Autofix</a><span class="zp-meta">Sloup · 43 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8B+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/moravsky-kras/janja-sd-8b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/rFFtVmeqv54/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/moravsky-kras/janja-sd-8b">Janja SD</a><span class="zp-meta">Holštejn · 41 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8B+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/moravsky-kras/leda-kost-8b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/BxJfNL8enEA/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/moravsky-kras/leda-kost-8b">Leda Kost</a><span class="zp-meta">Holštejn · 41 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/moravsky-kras/svedsky-zavodnik-hotofson-sd-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/-5DTgOc-7CE/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/moravsky-kras/svedsky-zavodnik-hotofson-sd-8a">Švédský Závodník Hotofson SD</a><span class="zp-meta">Sloup · 38 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/moravsky-kras/jaxitax-8b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/zlNBehZcy9k/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/moravsky-kras/jaxitax-8b">Jaxitax</a><span class="zp-meta">Holštejn · 36 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/moravsky-kras/super-human-8b-b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/6rPDGnAVhIE/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/moravsky-kras/super-human-8b-b">Super Human</a><span class="zp-meta">Holštejn · 36 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8B/B+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/moravsky-kras/pata-ledovce-8c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/2HynX5pm8Bc/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/moravsky-kras/pata-ledovce-8c">Pata Ledovce</a><span class="zp-meta">Holštejn · 31 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/moravsky-kras/sedni-si-na-kost-8b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/zAfyUv6Cwyw/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/moravsky-kras/sedni-si-na-kost-8b">Sedni Si Na Kost</a><span class="zp-meta">Holštejn · 28 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8B+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/moravsky-kras/h5n1-sd-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/-vPBnLf8DYU/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/moravsky-kras/h5n1-sd-8a">H5N1 SD</a><span class="zp-meta">Sloup · 20 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A+</span></li>
+							
+						</ol>
+						<p class="zp-empty" hidden>No problems match these filters.</p>
+						
+					</div>
+					
+				</div>
+
+				<!-- Sectors Tab -->
+				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="nav-sectors-tab">
+					<h2 class="mb-mb-4">3 sectors in Moravský Kras</h2>
+					<div class="container">
+						<div class="mb-table-search">
+							<label class="zp-field-label" for="search-sector">Search sectors</label>
+							<input id="search-sector" class="form-control" type="search" autocomplete="off" placeholder="Search sectors...">
+						</div>
+						<table id="sectors-table" class="table table-hover" data-zone="moravsky-kras">
+							<thead>
+								<tr>
+									<th scope="col" data-sort="text"><button type="button" class="zone-sort-btn">Name</button></th>
+									<th scope="col" data-sort="number" class="text-center"><button type="button" class="zone-sort-btn">Problems</button></th>
+								</tr>
+							</thead>
+							<tbody>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/sectors/moravsky-kras/holstejn" class="table-row-name text-bold">Holštejn</a>
+										</td>
+										<td class="text-center">8</td>
+									</tr>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/sectors/moravsky-kras/sloup" class="table-row-name text-bold">Sloup</a>
+										</td>
+										<td class="text-center">13</td>
+									</tr>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/sectors/moravsky-kras/unknown" class="table-row-name text-bold">No sector</a>
+										</td>
+										<td class="text-center">2</td>
+									</tr>
+								
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<!-- Playlists Tab: thumbnails, the player loads on play (youtube-nocookie) -->
+				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="nav-playlists-tab">
+					<h2 class="mb-mb-4">Playlists of Moravský Kras</h2>
+					
+					<div class="zone-playlist-main">
+						<p class="zone-playlist-title">All the problems</p>
+						<lite-youtube playlistid="PLlwn5IhJiUnOkNGEv4u7pEfTQQrOZfdbk" title="Moravský Kras">
+							<img src="https://i.ytimg.com/vi/83c9Eekt4s8/hqdefault.jpg" alt="" loading="lazy">
+							<a class="lty-playbtn" href="https://www.youtube.com/playlist?list=PLlwn5IhJiUnOkNGEv4u7pEfTQQrOZfdbk" target="_blank" rel="noopener"><span class="lty-label">Play: Moravský Kras</span></a>
+						</lite-youtube>
+					</div>
+					
+					
+				</div>
+
+				<!-- Weather Tab -->
+				<div class="tab tab-pane fade" id="weather" role="tabpanel" aria-labelledby="nav-weather-tab">
+					<h2 class="mb-mb-4">Weather forecast in Moravský Kras</h2>
+					<div id="weather-widget-placeholder"></div>
+					<div class="weatherElement" id="days-since-last-rain">Loading days since last rain...</div>
+					<div class="weatherElement compareWeatherButtonContainer">
+						<a class="mb-btn mb-btn-secondary" href="/weather-forecast-comparator?default=moravsky-kras">
+							Compare with another area
+						</a>
+					</div>
+					<script>
+						$(document).ready(function() {
+							var rainText = {"days": "It has been {days} day(s) since it last rained.", "many": "It\u0027s been more than 3 days since it last rained."};
+							function updateDaysSinceRain() {
+								$('.weather-temperature').each(function() {
+									const openWeatherData = $(this).data('openWeather');
+									if (openWeatherData && typeof openWeatherData.checkDaysSinceRain === 'function') {
+										openWeatherData.checkDaysSinceRain(function(days) {
+											var message = days > 3 ? rainText.many : rainText.days.replace('{days}', days);
+											$('#days-since-last-rain').text(message);
+										});
+									}
+								});
+							}
+
+							function loadWeatherWidget() {
+								if ($('#weather-widget-placeholder').is(':empty')) {
+									$.ajax({
+										url: '/element/weather-widget.html',
+										type: 'GET',
+										data: {
+											lat: "49.408162",
+											lng: "16.772341",
+											zone: "Moravsk\u00fd Kras",
+											zone_code: "moravsky-kras",
+											uniqueId: 'weather-widget-' + "moravsky-kras",
+											current_lang: "en"
+										},
+										success: function(data) {
+											$('#weather-widget-placeholder').html(data);
+											updateDaysSinceRain();
+										},
+										error: function(xhr, status, error) {
+											console.error("Error loading weather widget:", error);
+										}
+									});
+								}
+							}
+
+							$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+								var target = $(e.target).attr('href');
+								if (target === "#weather") {
+									loadWeatherWidget();
+								}
+							});
+
+							if (window.location.hash === "#weather") {
+								$('a[data-bs-toggle="tab"][href="#weather"]').tab('show');
+								loadWeatherWidget();
+							}
+						});
+					</script>
+				</div>
+
+				<!-- Map Tab -->
+				<div class="tab tab-pane fade" id="map" role="tabpanel" aria-labelledby="nav-map-tab">
+					<h2 class="mb-mb-4">Map of Moravský Kras</h2>
+					<div class="container">
+						<div style="position: relative; padding-top: 56%; border-radius: var(--radius-md); overflow: hidden;">
+							<iframe
+								title="Map of Moravský Kras"
+								src="/maps/moravsky-kras"
+								frameborder="0"
+								loading="lazy"
+								allowfullscreen
+								style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
+							</iframe>
+						</div>
+					</div>
+				</div>
+
 				<!-- Stats Tab -->
-				<div class="tab tab-pane fade" id="stats" role="tabpanel" aria-labelledby="stats">
-					<h2 class="mb-mb-4">Stats of Moravský Kras Boulder</h2>
+				<div class="tab tab-pane fade" id="stats" role="tabpanel" aria-labelledby="nav-stats-tab">
+					<h2 class="mb-mb-4">Stats of Moravský Kras</h2>
 					<div class="container">
 						<div id="zone-summary" class="row justify-content-center" style="gap: var(--space-4);">
 							
@@ -181,7 +661,7 @@
 										<span class="fas fa-eye" aria-hidden="true"></span>
 									</div>
 									<div>
-										<div class="mb-stat-value">1503</div>
+										<div class="mb-stat-value">1504</div>
 										<div class="mb-stat-label">Views</div>
 									</div>
 								</div>
@@ -215,253 +695,19 @@
 					</div>
 				</div>
 
-				<!-- Weather Tab -->
-				<div class="tab tab-pane fade" id="weather" role="tabpanel" aria-labelledby="weather">
-					<h2 class="mb-mb-4">Weather Forecast in Moravský Kras Boulder</h2>
-					<div id="weather-widget-placeholder"></div>
-					<div class="weatherElement" id="days-since-last-rain">Loading days since last rain...</div>
-					<div class="weatherElement compareWeatherButtonContainer">
-						<a class="mb-btn mb-btn-secondary" href="/weather-forecast-comparator?default=moravsky-kras">
-							Compare with another Area
-						</a>
-					</div>
-					<script>
-						$(document).ready(function() {
-							function updateDaysSinceRain() {
-								$('.weather-temperature').each(function() {
-									const openWeatherData = $(this).data('openWeather');
-									if (openWeatherData && typeof openWeatherData.checkDaysSinceRain === 'function') {
-										openWeatherData.checkDaysSinceRain(function(days) {
-											let message;
-											if (days > 3) {
-												message = "It's been more than 3 days since it last rained.";
-											} else {
-												message = `It has been ${days} day(s) since it last rained.`;
-											}
-											$('#days-since-last-rain').text(message);
-										});
-									}
-								});
-							}
-
-							function loadWeatherWidget() {
-								if ($('#weather-widget-placeholder').is(':empty')) {
-									$.ajax({
-										url: '/element/weather-widget.html',
-										type: 'GET',
-										data: {
-											lat: '49.408162',
-											lng: '16.772341',
-											zone: 'Moravský Kras',
-											zone_code: 'moravsky-kras',
-											uniqueId: 'weather-widget-' + 'moravsky-kras',
-											current_lang: 'en'
-										},
-										success: function(data) {
-											$('#weather-widget-placeholder').html(data);
-											updateDaysSinceRain();
-										},
-										error: function(xhr, status, error) {
-											console.error("Error loading weather widget:", error);
-										}
-									});
-								}
-							}
-
-							$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-								var target = $(e.target).attr('href');
-								if (target === "#weather") {
-									loadWeatherWidget();
-								}
-							});
-
-							if (window.location.hash === "#weather") {
-								$('a[data-bs-toggle="tab"][href="#weather"]').tab('show');
-								loadWeatherWidget();
-							}
-						});
-					</script>
-				</div>
-
-				<!-- Info Tab -->
-				<div class="tab tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="info">
-					<div class="row" style="margin-bottom: var(--space-5);">
-						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
-							<div id="area-thumbnail" title="Photo of Moravský Kras Boulder" style="border-radius: var(--radius-md); overflow: hidden;">
-								<picture>
-									<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/83c9Eekt4s8/maxresdefault.jpg">
-									<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/83c9Eekt4s8/sddefault.jpg">
-									<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/83c9Eekt4s8/hqdefault.jpg">
-									<img class="img-fluid d-block" src="https://i.ytimg.com/vi/83c9Eekt4s8/mqdefault.jpg" alt="Photo of Moravský Kras Boulder" style="border-radius: var(--radius-md);">
-								</picture>
-							</div>
-						</div>
-						<div class="col-md-6">
-							<div id="general-info" class="overflow-auto d-flex flex-column">
-								
-									<div id="features_info">
-										<h2>Bouldering in Moravský Kras</h2>
-										<p style="text-align: justify;"><p>Moravský kras, particularly the Sloup sector, stands as the epicenter of bouldering in the Czech Republic, blending dramatic limestone formations with a dense concentration of hard problems. The climbing is defined by sharp crimps on steep and vertical faces, with lines that demand power and precision. The best seasons to visit are spring and autumn, when the cool, dry conditions allow the rock to offer its best friction. The terrain is accessible, and the atmosphere is vibrant—especially on weekends—as climbers gather to test themselves on classics like Ghost Rider or Brutal Rider, both benchmarks at the elite end of the Fontainebleau scale.</p><p>What sets Moravský kras apart is not just the difficulty of its problems, but the history etched into the stone by Czech legends like Adam Ondra and Martin Stráník. Though the area hosts routes suitable for beginners, it’s especially celebrated for pushing the boundaries of bouldering, with some of the hardest lines in the country. Being located in a protected nature reserve, climbers must respect access regulations and seasonal closures. Whether you're chasing a project or enjoying the technical elegance of limestone climbing, Moravský kras delivers a world-class experience in a truly unique setting.</p></p>
-									</div>
-								
-								<div id="general_stats" class="mb-mt-3">
-									<div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-video" style="margin-right: 4px;"></i> 22 Videos</span>
-										
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-mountain" style="margin-right: 4px;"></i> Limestone</span>
-										
-										
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-arrow-up" style="margin-right: 4px;"></i> 510m</span>
-										
-									</div>
-								</div>
-								{% if session['is_admin'] %}
-									<a href="/edit-area/moravsky-kras" class="mb-mt-3" style="font-size: var(--font-sm);">
-										Editar Zona
-									</a>
-								{% endif %}
-							</div>
-						</div>
-					</div>
-					
-					  <div style="margin-bottom: var(--space-4);">
-						<h2 class="mb-mb-3">Guidebooks of Moravský Kras Boulder</h2>
-						
-						  <div style="display: flex; flex-wrap: wrap; justify-content: space-around; gap: var(--space-3);">
-							
-							  <a class="text-bold" style="text-decoration: none; color: inherit;" href="https://www.climbing-guide.eu/bouldering-guidebook-moravian-karst-boulders-11806/" target="_blank">
-								<div class="mb-card" style="width: 200px;">
-								  <div style="padding-top: 60%; position: relative; overflow: hidden;">
-									<img loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;" src="https://www.climbing-guide.eu/media/image/ed/2c/01/Boulderfuehrer-Moravsky-kras-bouldry-Moravian-Karst-boulders-Kletterfuehrer-net.jpg" alt="Moravský kras buldry / Moravian Karst boulders">
-								  </div>
-								  <div class="mb-card-body" style="padding: var(--space-2);">
-									<h6 class="mb-card-title" style="font-size: var(--font-sm);">Moravský kras buldry / Moravian Karst boulders</h6>
-								  </div>
-								</div>
-							  </a>
-							
-						  </div>
-						
-						
-					  </div>
-					
-				</div>
-
-				<!-- Map Tab -->
-				<div class="tab tab-pane fade" id="map" role="tabpanel" aria-labelledby="map">
-					<h2 class="mb-mb-4">Map of Moravský Kras Boulder</h2>
-					<div class="container">
-						<div style="position: relative; padding-top: 56%; border-radius: var(--radius-md); overflow: hidden;">
-							<iframe
-								src="maps/moravsky-kras"
-								frameborder="0"
-								loading="lazy"
-								allowfullscreen
-								style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
-							</iframe>
-						</div>
-					</div>
-				</div>
-
-				<!-- Problems Tab (empty, content below) -->
-				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="problems">
-				</div>
-
-				<!-- Sectors Tab -->
-				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="sectors">
-					<h2 class="mb-mb-4">List of 3 Sectors of Moravský Kras Boulder</h2>
-					<div class="container">
-						<div class="mb-table-search">
-							<input id="search-sector" class="form-control" type="text" placeholder="Search sectors..." aria-label="Search sectors">
-						</div>
-						<table id="sectors-table" class="table table-hover">
-							<thead>
-								<tr>
-									
-									<th scope="col">{{ _("Name") }}</th>
-									<th scope="col">{{ _("Problems") }}</th>
-									
-								</tr>
-							</thead>
-							<tbody>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/moravsky-kras/holstejn" class="table-row-name text-bold">Holštejn</a>
-										</td>
-										<td class="text-center">8</td>
-									</tr>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/moravsky-kras/sloup" class="table-row-name text-bold">Sloup</a>
-										</td>
-										<td class="text-center">13</td>
-									</tr>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/moravsky-kras/unknown" class="table-row-name text-bold">Unknown</a>
-										</td>
-										<td class="text-center">2</td>
-									</tr>
-								
-							</tbody>
-						</table>
-						<script>
-							$(document).ready(function () {
-								$('#sectors-table').DataTable({
-									paging: false,
-									dom: 'tr'
-								});
-								$("#search-sector").trigger("keyup");
-
-								$("#search-sector").keyup(function() {
-									var search_query = $.trim($(this).val());
-									var items = $(".sector-row");
-									filter_items_by_query(search_query, items)
-								});
-							});
-						</script>
-					</div>
-				</div>
-
-				<!-- Playlists Tab -->
-				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="playlists">
-					<h2 class="mb-mb-4">List of Playlists from Moravský Kras Boulder</h2>
-					<div class="row justify-content-center">
-						<div class="col-md-8 col-lg-6">
-							<p class="text-center text-bold mb-2">
-								{{ _("Full") }}
-							</p>
-							<div style="position: relative; padding-top: 56.25%; border-radius: var(--radius-md); overflow: hidden;">
-								<iframe
-									src="https://www.youtube.com/embed/?listType=playlist&list=PLlwn5IhJiUnOkNGEv4u7pEfTQQrOZfdbk"
-									frameborder="0"
-									loading="lazy"
-									allowfullscreen
-									style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
-								</iframe>
-							</div>
-						</div>
-					</div>
-					
-				</div>
-			</div>
-
 				
 				<!-- Guidebooks Tab -->
-				<div class="tab tab-pane fade" id="guides" role="tabpanel" aria-labelledby="guides">
+				<div class="tab tab-pane fade" id="guides" role="tabpanel" aria-labelledby="nav-guides-tab">
 					<h2 class="mb-mb-4">Guidebooks for Moravský Kras</h2>
 					<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-4);">
 						
-						<a href="https://www.climbing-guide.eu/bouldering-guidebook-moravian-karst-boulders-11806/" target="_blank" rel="noopener" style="text-decoration: none; color: inherit;">
+						<a data-guide-click data-guide-name="Moravský kras buldry / Moravian Karst boulders" href="https://www.climbing-guide.eu/bouldering-guidebook-moravian-karst-boulders-11806/" target="_blank" rel="noopener" style="text-decoration: none; color: inherit;">
 							<div class="mb-card" style="height: 100%; transition: transform 150ms ease, box-shadow 150ms ease;">
 								<div style="padding-top: 130%; position: relative; overflow: hidden; background: var(--color-bg-subtle, #f8f9fa);">
 									<img loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; padding: var(--space-2);" src="https://www.climbing-guide.eu/media/image/ed/2c/01/Boulderfuehrer-Moravsky-kras-bouldry-Moravian-Karst-boulders-Kletterfuehrer-net.jpg" alt="Moravský kras buldry / Moravian Karst boulders">
 								</div>
 								<div class="mb-card-body" style="padding: var(--space-3);">
-									<h6 class="mb-card-title" style="font-size: var(--font-sm); margin: 0;">Moravský kras buldry / Moravian Karst boulders</h6>
+									<h3 class="mb-card-title" style="font-size: var(--font-sm); margin: 0;">Moravský kras buldry / Moravian Karst boulders</h3>
 									<span style="font-size: var(--font-xs); color: var(--color-primary); font-weight: 600; margin-top: var(--space-1); display: inline-block;">
 										<i class="fas fa-external-link-alt" style="margin-right: 4px;"></i> Get it
 									</span>
@@ -473,408 +719,10 @@
 					
 				</div>
 				
-
-			<!-- Mid Ads -->
-			<div style="display: flex; justify-content: center; margin: var(--space-5) 0;">
-				<div class="horizontal-ad-container mobile-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:block" data-ad-client="ca-pub-2946344276077058" data-ad-slot="5728767573" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-				<div class="horizontal-ad-container desktop-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="4665061365"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
 			</div>
 
-			<!-- Problems List -->
-			<h2 class="mb-mb-4">23 Boulder Problems with Video Beta in Moravský Kras</h2>
-			<div class="container">
-				<div class="mb-table-search">
-					<input id="search-problem" class="form-control" type="text" placeholder="Search problems..." aria-label="Search problems">
-				</div>
-				<table id="problems-table" class="table table-hover">
-					<thead>
-						<tr>
-							
-							<th scope="col">{{ _("Name") }}</th>
-							<th scope="col">{{ _("Grade") }}</th>
-							<th scope="col">{{ _("Sector") }}</th>
-							
-						</tr>
-					</thead>
-					<tbody style="vertical-align: middle;">
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Autofix, 8B+. Moravský kras" href="/problems/moravsky-kras/autofix-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Autofix, 8B+. Moravský kras" src="https://img.youtube.com/vi/dJmh9YOBkXc/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/moravsky-kras/autofix-8b" class="table-row-name text-bold">Autofix</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B+</span></td>
-								<td>Sloup</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Autosil, 8B. Moravský kras" href="/problems/moravsky-kras/autosil-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Autosil, 8B. Moravský kras" src="https://img.youtube.com/vi/83c9Eekt4s8/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/moravsky-kras/autosil-8b" class="table-row-name text-bold">Autosil</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B</span></td>
-								<td>Sloup</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Drift, 8C. Moravský kras" href="/problems/moravsky-kras/drift-8c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Drift, 8C. Moravský kras" src="https://img.youtube.com/vi/Li9zj0C-2_g/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/moravsky-kras/drift-8c" class="table-row-name text-bold">Drift</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8C</span></td>
-								<td>Sloup</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Ghost Rider, 8C. Moravský kras" href="/problems/moravsky-kras/ghost-rider-8c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Ghost Rider, 8C. Moravský kras" src="https://img.youtube.com/vi/m1mY6dyBhUw/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/moravsky-kras/ghost-rider-8c" class="table-row-name text-bold">Ghost Rider</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8C</span></td>
-								<td>Sloup</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Grotta Azzurra, 8A+. Moravský Kras" href="/problems/moravsky-kras/grotta-azzurra-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Grotta Azzurra, 8A+. Moravský Kras" src="https://img.youtube.com/vi/Jkz7I7iejnA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/moravsky-kras/grotta-azzurra-8a" class="table-row-name text-bold">Grotta Azzurra</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="H1N1, 8B_B+. Moravský Kras" href="/problems/moravsky-kras/h1n1-8b-b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of H1N1, 8B_B+. Moravský Kras" src="https://img.youtube.com/vi/8riDgRzshyI/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/moravsky-kras/h1n1-8b-b" class="table-row-name text-bold">H1N1</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B/B+</span></td>
-								<td>Holštejn</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="H5N1 SD, 8A+. Moravský kras" href="/problems/moravsky-kras/h5n1-sd-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of H5N1 SD, 8A+. Moravský kras" src="https://img.youtube.com/vi/-vPBnLf8DYU/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/moravsky-kras/h5n1-sd-8a" class="table-row-name text-bold">H5N1 SD</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A+</span></td>
-								<td>Sloup</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Hypochondr, 8A. Moravský kras" href="/problems/moravsky-kras/hypochondr-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Hypochondr, 8A. Moravský kras" src="https://img.youtube.com/vi/KqYL6eKGrbE/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/moravsky-kras/hypochondr-8a" class="table-row-name text-bold">Hypochondr</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A</span></td>
-								<td>Sloup</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Janja SD, 8B+. Moravský Kras" href="/problems/moravsky-kras/janja-sd-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Janja SD, 8B+. Moravský Kras" src="https://img.youtube.com/vi/rFFtVmeqv54/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/moravsky-kras/janja-sd-8b" class="table-row-name text-bold">Janja SD</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B+</span></td>
-								<td>Holštejn</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Jaxitax, 8B. Moravský kras" href="/problems/moravsky-kras/jaxitax-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Jaxitax, 8B. Moravský kras" src="https://img.youtube.com/vi/zlNBehZcy9k/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/moravsky-kras/jaxitax-8b" class="table-row-name text-bold">Jaxitax</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B</span></td>
-								<td>Holštejn</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Leda Kost, 8B. Moravský Kras" href="/problems/moravsky-kras/leda-kost-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Leda Kost, 8B. Moravský Kras" src="https://img.youtube.com/vi/BxJfNL8enEA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/moravsky-kras/leda-kost-8b" class="table-row-name text-bold">Leda Kost</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B</span></td>
-								<td>Holštejn</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Muskulatik, 8A+. Moravský Kras" href="/problems/moravsky-kras/muskulatik-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Muskulatik, 8A+. Moravský Kras" src="https://img.youtube.com/vi/xfBZ4GFnNlM/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/moravsky-kras/muskulatik-8a" class="table-row-name text-bold">Muskulatik</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A+</span></td>
-								<td>Holštejn</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Pata Ledovce, 8C. Moravský Kras" href="/problems/moravsky-kras/pata-ledovce-8c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Pata Ledovce, 8C. Moravský Kras" src="https://img.youtube.com/vi/2HynX5pm8Bc/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/moravsky-kras/pata-ledovce-8c" class="table-row-name text-bold">Pata Ledovce</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8C</span></td>
-								<td>Holštejn</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="SARS, 8B. Moravský kras" href="/problems/moravsky-kras/sars-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of SARS, 8B. Moravský kras" src="https://img.youtube.com/vi/ND970UXO_SA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/moravsky-kras/sars-8b" class="table-row-name text-bold">SARS</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B</span></td>
-								<td>Sloup</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Sedni Si Na Kost, 8B+. Moravský Kras" href="/problems/moravsky-kras/sedni-si-na-kost-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Sedni Si Na Kost, 8B+. Moravský Kras" src="https://img.youtube.com/vi/zAfyUv6Cwyw/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/moravsky-kras/sedni-si-na-kost-8b" class="table-row-name text-bold">Sedni Si Na Kost</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B+</span></td>
-								<td>Holštejn</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Simulace, 8A+/8B. Moravský kras" href="/problems/moravsky-kras/simulace-8a-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Simulace, 8A+/8B. Moravský kras" src="https://img.youtube.com/vi/Gbt-FtzsYWc/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/moravsky-kras/simulace-8a-8b" class="table-row-name text-bold">Simulace</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A+/8B</span></td>
-								<td>Sloup</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Simulant, 8A+. Moravský kras" href="/problems/moravsky-kras/simulant-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Simulant, 8A+. Moravský kras" src="https://img.youtube.com/vi/rmaM3crwnAc/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/moravsky-kras/simulant-8a" class="table-row-name text-bold">Simulant</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A+</span></td>
-								<td>Sloup</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Super Human, 8B/B+. Moravský Kras" href="/problems/moravsky-kras/super-human-8b-b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Super Human, 8B/B+. Moravský Kras" src="https://img.youtube.com/vi/6rPDGnAVhIE/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/moravsky-kras/super-human-8b-b" class="table-row-name text-bold">Super Human</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B/B+</span></td>
-								<td>Holštejn</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Sviní Mor, 8B. Moravský kras" href="/problems/moravsky-kras/svini-mor-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Sviní Mor, 8B. Moravský kras" src="https://img.youtube.com/vi/dwemFiWIqNI/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/moravsky-kras/svini-mor-8b" class="table-row-name text-bold">Sviní Mor</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B</span></td>
-								<td>Sloup</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Tekuté Štěstí, 8C. Moravský Kras" href="/problems/moravsky-kras/tekute-stesti-8c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Tekuté Štěstí, 8C. Moravský Kras" src="https://img.youtube.com/vi/6OMjhS9qZdQ/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/moravsky-kras/tekute-stesti-8c" class="table-row-name text-bold">Tekuté Štěstí</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8C</span></td>
-								<td>Sloup</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Vnitřní Svět Vítězů, 8A+_8B. Moravský kras" href="/problems/moravsky-kras/vnitrni-svet-vitezu-8a-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Vnitřní Svět Vítězů, 8A+_8B. Moravský kras" src="https://img.youtube.com/vi/NFTf73LGMPc/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/moravsky-kras/vnitrni-svet-vitezu-8a-8b" class="table-row-name text-bold">Vnitřní Svět Vítězů</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A+/8B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Výbuch v Halifaxu, 8A+. Moravský kras" href="/problems/moravsky-kras/vybuch-v-halifaxu-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Výbuch v Halifaxu, 8A+. Moravský kras" src="https://img.youtube.com/vi/YAYhXCaq3wk/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/moravsky-kras/vybuch-v-halifaxu-8a" class="table-row-name text-bold">Výbuch v Halifaxu</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A+</span></td>
-								<td>Sloup</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Švédský Závodník Hotofson SD, 8A. Moravský kras" href="/problems/moravsky-kras/svedsky-zavodnik-hotofson-sd-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Švédský Závodník Hotofson SD, 8A. Moravský kras" src="https://img.youtube.com/vi/-5DTgOc-7CE/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/moravsky-kras/svedsky-zavodnik-hotofson-sd-8a" class="table-row-name text-bold">Švédský Závodník Hotofson SD</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A</span></td>
-								<td>Sloup</td>
-							</tr>
-						
-					</tbody>
-				</table>
-				<script>
-					$(document).ready(function () {
-						$('#problems-table').DataTable({
-							paging: false,
-							dom: 'tr',
-							columnDefs: [
-								{
-									targets: [1],
-									type: 'custom-grade',
-								},
-							],
-							order:[[1, 'desc']]
-						});
-
-						$("#search-problem").trigger("keyup");
-
-						$("#search-problem").keyup(function() {
-							var search_query = $.trim($(this).val());
-							var items = $(".problem-row");
-							filter_items_by_query(search_query, items)
-						});
-					});
-				</script>
-			</div>
+			<!-- Bottom Ad (the former "mid" placement, after the tab content) -->
+			<div class="mb-ad zone-ad zone-ad-bottom" data-mobile-slot="5728767573" data-desktop-slot="4665061365"></div>
         </div>
 	</main>
 	

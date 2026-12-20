@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
 	
+	{% set content_group = 'zone' %}
 	{% include 'scripts/tracking-tools-scripts.html' %}
 	{% include 'elements/head-resources.html' %}
 	{% include 'scripts/cookie-scripts.html' %}
@@ -12,23 +13,42 @@
 	<meta name="description" content="Page about bouldering in Fionnay with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
 
 	<!-- Weather Widget dependencies -->
-	<script async src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
 	
 	<script src="{{url_for('static', filename='js/openWeather.js')}}"></script>
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/weather-widget.css') }}" />
 
-	<!-- Table Widget dependencies -->
-	<link href="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.css" rel="stylesheet">
-	<script src="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.js"></script>
-	<script defer src="{{url_for('static', filename='js/tabledata-utils.js')}}"></script>
+	<!-- Zone page: problem list, practical header, lite YouTube players -->
+	<link rel="stylesheet" href="/static/css/zone-page.css?v=2" />
+	<link rel="stylesheet" href="/static/css/lite-youtube.css?v=1" />
+	<script defer src="/static/js/zone-problems.js?v=2"></script>
+	<script defer src="/static/js/yt-ga4.js"></script>
+	<script defer src="/static/js/lite-youtube.js?v=2"></script>
 	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
 	
 	<link rel="canonical" href="https://www.madboulder.org/fionnay">
 	<link rel="alternate" hreflang="en" href="https://www.madboulder.org/fionnay">
 	<link rel="alternate" hreflang="es" href="https://www.madboulder.org/es/fionnay">
+	<link rel="alternate" hreflang="x-default" href="https://www.madboulder.org/fionnay">
+	<meta property="og:site_name" content="MadBoulder">
+	<meta property="og:type" content="website">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:locale:alternate" content="es_ES">
+	<meta property="og:title" content="Bouldering in Fionnay | MadBoulder">
+	<meta property="og:description" content="Page about bouldering in Fionnay with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
+	<meta property="og:url" content="https://www.madboulder.org/fionnay">
+	<meta name="twitter:title" content="Bouldering in Fionnay | MadBoulder">
+	<meta name="twitter:description" content="Page about bouldering in Fionnay with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
+	<meta property="og:image" content="https://i.ytimg.com/vi/PwAyX4a5NQk/maxresdefault.jpg">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:image" content="https://i.ytimg.com/vi/PwAyX4a5NQk/maxresdefault.jpg">
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "item": "https://www.madboulder.org/countries/switzerland", "name": "Switzerland", "position": 1}, {"@type": "ListItem", "item": "https://www.madboulder.org/states/valais", "name": "Valais", "position": 2}, {"@type": "ListItem", "item": "https://www.madboulder.org/fionnay", "name": "Fionnay", "position": 3}]}</script>
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Place", "containedInPlace": {"@type": "AdministrativeArea", "containedInPlace": {"@type": "Country", "name": "Switzerland"}, "name": "Valais"}, "geo": {"@type": "GeoCoordinates", "elevation": 1576, "latitude": 46.031361, "longitude": 7.313509}, "name": "Fionnay", "url": "https://www.madboulder.org/fionnay"}</script>
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [{"@type": "ListItem", "name": "Toit", "position": 1, "url": "https://www.madboulder.org/sectors/fionnay/toit"}], "name": "Sectors of Fionnay", "numberOfItems": 1}</script>
 
-	<!-- Google Ads -->
+	<!-- Google Ads: adsbygoogle.js once; each .mb-ad placement is filled by ad-slot.js -->
 	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
+	<script defer src="/static/js/ad-slot.js"></script>
 	
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
 	
@@ -44,7 +64,7 @@
 		  <div class="container">
 			<nav aria-label="breadcrumb">
 				<ol class="mb-breadcrumb">
-					<li><a href="/bouldering-areas-list">{{ _("All Areas") }}</a></li>
+					<li><a href="/bouldering-areas-list">All Areas</a></li>
 					<li><a href="/countries/switzerland">Switzerland</a></li>
 					
 					<li><a href="/states/valais">Valais</a></li>
@@ -59,13 +79,13 @@
 			<div class="mb-tabs-wrapper">
 			<div class="mb-tabs" id="nav-tab" role="tablist">
 				<li class="nav-item">
-					<a class="nav-link" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
+					<a class="nav-link active" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
 						<i class="fas fa-info-circle"></i> Info
 					</a>
 				</li>
 				<li class="nav-item">
 					<a class="nav-link" id="nav-problems-tab" href="#problems" data-bs-toggle="tab" data-bs-target="#problems" role="tab" aria-controls="problems" aria-selected="false">
-						<i class="fas fa-list"></i> Problems
+						<i class="fas fa-list"></i> Problems <span class="mb-badge mb-badge-secondary">12</span>
 					</a>
 				</li>
 				<li class="nav-item">
@@ -79,17 +99,17 @@
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="true">
+					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="false">
 						<i class="fas fa-cloud-sun"></i> Weather
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="true">
+					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="false">
 						<i class="fas fa-map-marked-alt"></i> Map
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="true">
+					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="false">
 						<i class="fas fa-chart-bar"></i> Stats
 					</a>
 				</li>
@@ -122,9 +142,10 @@
 
 					function checkHash() {
 						var hash = window.location.hash;
-						if (hash) {
-							$('a[data-bs-toggle="tab"][href="' + hash + '"]').tab('show');
-						} else {
+						var tab = hash ? $('a[data-bs-toggle="tab"][href="' + hash + '"]') : $();
+						if (tab.length) {
+							tab.tab('show');
+						} else if (!hash) {
 							$('a[data-bs-toggle="tab"][data-default-tab]').tab('show');
 						}
 					}
@@ -135,27 +156,453 @@
 					var hash = $(e.target).attr('href');
 					history.pushState(null, null, hash);
 				});
+
+				// In-page links to a tab (e.g. "See all problems"): open the tab and bring it into view
+				$(document).on('click', 'a[data-open-tab]', function (e) {
+					var hash = $(this).attr('href');
+					var tab = $('a[data-bs-toggle="tab"][href="' + hash + '"]');
+					if (!tab.length) return;
+					e.preventDefault();
+					tab.tab('show');
+					document.getElementById('nav-tab').scrollIntoView({ behavior: 'smooth', block: 'start' });
+				});
 			</script>
 		  </nav>
         </div>
 
         <div class="container" id="pageContent">
-			<!-- Top Ads -->
-			<div style="display: flex; justify-content: center; margin-bottom: var(--space-4);">
-				<div class="horizontal-ad-container mobile-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:block" data-ad-client="ca-pub-2946344276077058" data-ad-slot="6780320321" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-				<div class="horizontal-ad-container desktop-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="5515340112"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-			</div>
+			<!-- Top Ad -->
+			<div class="mb-ad zone-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
 
 			<div class="tab-content" id="myTabContent">
+				<!-- Info Tab -->
+				<div class="tab tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="nav-info-tab">
+					<!-- Practical header: only data that exists for the zone -->
+					<section class="zone-practical" aria-label="Practical info">
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">Practical info</h2>
+							<dl class="zone-facts">
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-video" aria-hidden="true"></span>
+									<div>
+										<dt>Video betas</dt>
+										<dd><a href="#problems" data-open-tab>12</a></dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-mountain" aria-hidden="true"></span>
+									<div>
+										<dt>Rock</dt>
+										<dd>Gneiss</dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-arrow-up" aria-hidden="true"></span>
+									<div>
+										<dt>Altitude</dt>
+										<dd>1576 m</dd>
+									</div>
+								</div>
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-cloud-sun" aria-hidden="true"></span>
+									<div>
+										<dt>Recent rain</dt>
+										<dd><a href="/weather-forecast-comparator?default=fionnay">Check the weather comparator</a></dd>
+									</div>
+								</div>
+								
+								<div class="zone-fact zone-fact-wide">
+									<span class="zone-fact-icon fas fa-parking" aria-hidden="true"></span>
+									<div>
+										<dt>Parking</dt>
+										<dd class="zone-fact-links">
+											
+											<a href="https://www.google.com/maps/dir/?api=1&destination=46.030353,7.312804" target="_blank" rel="noopener">Directions in Google Maps</a>
+											
+										</dd>
+									</div>
+								</div>
+								
+								
+							</dl>
+						</div>
+						
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">Most viewed problems</h2>
+							<ol class="zone-top">
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/fionnay/chute-fatale-8a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/67lF30KZWYY/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/fionnay/chute-fatale-8a">Chute fatale</a>
+										<span class="zone-top-meta">1.98k views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8A</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/fionnay/permanent-midnight-8b" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/HsH7HM-uif0/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/fionnay/permanent-midnight-8b">Permanent Midnight</a>
+										<span class="zone-top-meta">1.57k views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8B</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/fionnay/foundation-s-edge-8c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/d0u_GegOyzE/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/fionnay/foundation-s-edge-8c">Foundation's Edge</a>
+										<span class="zone-top-meta">1.38k views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8C</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/fionnay/scarred-for-life-8b" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/PwAyX4a5NQk/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/fionnay/scarred-for-life-8b">Scarred for life</a>
+										<span class="zone-top-meta">1.23k views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8B+</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/fionnay/off-the-system-8a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/MVHW-U7kzSo/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/fionnay/off-the-system-8a">Off the system</a>
+										<span class="zone-top-meta">Toit · 839 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8A</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/fionnay/cookies-airlines-7c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/e5hok69aQnA/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/fionnay/cookies-airlines-7c">Cookies Airlines</a>
+										<span class="zone-top-meta">710 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7C</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/fionnay/lowenbrau-7c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/emUSRWKsnmA/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/fionnay/lowenbrau-7c">Löwenbräu</a>
+										<span class="zone-top-meta">656 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7C</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/fionnay/television-addict-8a-b" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/jx_w7fcUa_0/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/fionnay/television-addict-8a-b">Television addict</a>
+										<span class="zone-top-meta">609 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8A+/b</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/fionnay/katcha-8b" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/1fSyVsSuCxQ/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/fionnay/katcha-8b">Katcha</a>
+										<span class="zone-top-meta">591 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8B</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/fionnay/the-drog-adict-the-criminal-and-the-alcoholic-7c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/qGbHdbFosTA/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/fionnay/the-drog-adict-the-criminal-and-the-alcoholic-7c">The drog adict the criminal and the alcoholic</a>
+										<span class="zone-top-meta">533 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7C</span>
+								</li>
+								
+							</ol>
+							
+							<a class="zone-see-all" href="#problems" data-open-tab>See all 12 problems &rarr;</a>
+							
+						</div>
+						
+					</section>
+					
+					<section class="zone-panel zone-sector-links">
+						<h2 class="zone-panel-title">Problems by sector</h2>
+						<ul class="zone-chips">
+							
+							<li><a href="/sectors/fionnay/toit">Toit <span class="zone-chip-count">1</span></a></li>
+							
+							<li><a href="/sectors/fionnay/unknown">No sector <span class="zone-chip-count">11</span></a></li>
+							
+						</ul>
+					</section>
+					
+
+					<div class="row" style="margin-bottom: var(--space-5);">
+						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
+							<div id="area-thumbnail" title="Photo of Fionnay" style="border-radius: var(--radius-md); overflow: hidden;">
+								<picture>
+									<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/PwAyX4a5NQk/maxresdefault.jpg">
+									<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/PwAyX4a5NQk/sddefault.jpg">
+									<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/PwAyX4a5NQk/hqdefault.jpg">
+									<img class="img-fluid d-block" src="https://i.ytimg.com/vi/PwAyX4a5NQk/mqdefault.jpg" alt="Photo of Fionnay" width="320" height="180" style="border-radius: var(--radius-md); width: 100%; height: auto;">
+								</picture>
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div id="general-info" class="overflow-auto d-flex flex-column">
+								
+									<div id="features_info">
+										<h2>Bouldering in Fionnay</h2>
+										<div style="text-align: justify;"><p>Fionnay, nestled in the Swiss Alps, is a boulderer's dream with its stunning granite boulders. The alpine beauty and crisp air create a remarkable climbing experience. Fionnay is most popular in the summer months, making it an ideal destination for alpine bouldering.</p></div>
+									</div>
+								
+								{% if session['is_admin'] %}
+									<a href="/edit-area/fionnay" class="mb-mt-3" style="font-size: var(--font-sm);">
+										Editar Zona
+									</a>
+								{% endif %}
+							</div>
+						</div>
+					</div>
+					
+					  <div style="margin-bottom: var(--space-4);">
+						<h2 class="mb-mb-3">Guidebooks of Fionnay</h2>
+						
+						
+						  <div class="list-group mb-mt-3" style="border-radius: var(--radius-md); overflow: hidden;">
+							
+							  <a href="https://27crags.com/crags/fionnay" target="_blank" rel="noopener" class="list-group-item list-group-item-action d-flex align-items-center" style="gap: var(--space-2);">
+								<i class="fas fa-book" style="color: var(--color-text-secondary);"></i>
+								<span class="text-bold">27Crags</span>
+								
+							  </a>
+							
+						  </div>
+						
+					  </div>
+					
+				</div>
+
+				<!-- Problems Tab: first page in the HTML, the rest from the zone's JSON (static/js/zone-problems.js) -->
+				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="nav-problems-tab">
+					<h2 class="mb-mb-4">12 boulder problems with video beta in Fionnay</h2>
+					
+					<div class="zp" data-zp data-zone="fionnay" data-src="/static/data/zone-problems/fionnay.json?v=ac92111d" data-total="12" data-page-size="30"
+						data-t-showing="Showing {shown} of {total} problems" data-t-views="views" data-t-nograde="No grade" data-t-error="The full list could not be loaded. Please reload the page.">
+						<div class="zp-controls">
+							<div class="mb-table-search">
+								<label class="zp-field-label" for="search-problem">Search problems</label>
+								<input id="search-problem" data-zp-search class="form-control" type="search" autocomplete="off" placeholder="Search problems...">
+							</div>
+							<label class="zp-field-label" for="zp-grade">Grade</label>
+							<select id="zp-grade" data-zp-grade>
+								<option value="">All grades</option>
+								
+								<option value="f-6">6A – 6C+</option>
+								
+								<option value="f-7">7A – 7C+</option>
+								
+								<option value="f-8">8A – 8C+</option>
+								
+							</select>
+							
+							<label class="zp-field-label" for="zp-sector">Sector</label>
+							<select id="zp-sector" data-zp-sector>
+								<option value="">All sectors</option>
+								
+								<option value="toit">Toit (1)</option>
+								
+								<option value="unknown">No sector (11)</option>
+								
+							</select>
+							
+							<label class="zp-field-label" for="zp-sort">Sort by</label>
+							<select id="zp-sort" data-zp-sort>
+								<option value="views">Most viewed</option>
+								<option value="name">Name (A-Z)</option>
+								<option value="grade-desc">Hardest first</option>
+								<option value="grade-asc">Easiest first</option>
+							</select>
+						</div>
+						<p class="zp-count" aria-live="polite">Showing 12 of 12 problems</p>
+						<ol class="zp-list">
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/fionnay/chute-fatale-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/67lF30KZWYY/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/fionnay/chute-fatale-8a">Chute fatale</a><span class="zp-meta">1.98k views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/fionnay/permanent-midnight-8b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/HsH7HM-uif0/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/fionnay/permanent-midnight-8b">Permanent Midnight</a><span class="zp-meta">1.57k views</span></div><span class="mb-badge mb-badge-grade zp-grade">8B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/fionnay/foundation-s-edge-8c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/d0u_GegOyzE/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/fionnay/foundation-s-edge-8c">Foundation's Edge</a><span class="zp-meta">1.38k views</span></div><span class="mb-badge mb-badge-grade zp-grade">8C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/fionnay/scarred-for-life-8b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/PwAyX4a5NQk/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/fionnay/scarred-for-life-8b">Scarred for life</a><span class="zp-meta">1.23k views</span></div><span class="mb-badge mb-badge-grade zp-grade">8B+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/fionnay/off-the-system-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/MVHW-U7kzSo/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/fionnay/off-the-system-8a">Off the system</a><span class="zp-meta">Toit · 839 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/fionnay/cookies-airlines-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/e5hok69aQnA/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/fionnay/cookies-airlines-7c">Cookies Airlines</a><span class="zp-meta">710 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/fionnay/lowenbrau-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/emUSRWKsnmA/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/fionnay/lowenbrau-7c">Löwenbräu</a><span class="zp-meta">656 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/fionnay/television-addict-8a-b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/jx_w7fcUa_0/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/fionnay/television-addict-8a-b">Television addict</a><span class="zp-meta">609 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A+/b</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/fionnay/katcha-8b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/1fSyVsSuCxQ/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/fionnay/katcha-8b">Katcha</a><span class="zp-meta">591 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/fionnay/the-drog-adict-the-criminal-and-the-alcoholic-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/qGbHdbFosTA/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/fionnay/the-drog-adict-the-criminal-and-the-alcoholic-7c">The drog adict the criminal and the alcoholic</a><span class="zp-meta">533 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/fionnay/seveso-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/WawMOpXbmms/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/fionnay/seveso-8a">Seveso</a><span class="zp-meta">529 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/fionnay/road-to-underground-6c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/2IhRXKGXUIU/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/fionnay/road-to-underground-6c">Road to Underground</a><span class="zp-meta">337 views</span></div><span class="mb-badge mb-badge-grade zp-grade">6C</span></li>
+							
+						</ol>
+						<p class="zp-empty" hidden>No problems match these filters.</p>
+						
+					</div>
+					
+				</div>
+
+				<!-- Sectors Tab -->
+				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="nav-sectors-tab">
+					<h2 class="mb-mb-4">2 sectors in Fionnay</h2>
+					<div class="container">
+						<div class="mb-table-search">
+							<label class="zp-field-label" for="search-sector">Search sectors</label>
+							<input id="search-sector" class="form-control" type="search" autocomplete="off" placeholder="Search sectors...">
+						</div>
+						<table id="sectors-table" class="table table-hover" data-zone="fionnay">
+							<thead>
+								<tr>
+									<th scope="col" data-sort="text"><button type="button" class="zone-sort-btn">Name</button></th>
+									<th scope="col" data-sort="number" class="text-center"><button type="button" class="zone-sort-btn">Problems</button></th>
+								</tr>
+							</thead>
+							<tbody>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/sectors/fionnay/toit" class="table-row-name text-bold">Toit</a>
+										</td>
+										<td class="text-center">1</td>
+									</tr>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/sectors/fionnay/unknown" class="table-row-name text-bold">No sector</a>
+										</td>
+										<td class="text-center">11</td>
+									</tr>
+								
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<!-- Playlists Tab: thumbnails, the player loads on play (youtube-nocookie) -->
+				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="nav-playlists-tab">
+					<h2 class="mb-mb-4">Playlists of Fionnay</h2>
+					
+					<div class="zone-playlist-main">
+						<p class="zone-playlist-title">All the problems</p>
+						<lite-youtube playlistid="PLlwn5IhJiUnP3Ji6TxqsrK2pyH1NwB7AG" title="Fionnay">
+							<img src="https://i.ytimg.com/vi/PwAyX4a5NQk/hqdefault.jpg" alt="" loading="lazy">
+							<a class="lty-playbtn" href="https://www.youtube.com/playlist?list=PLlwn5IhJiUnP3Ji6TxqsrK2pyH1NwB7AG" target="_blank" rel="noopener"><span class="lty-label">Play: Fionnay</span></a>
+						</lite-youtube>
+					</div>
+					
+					
+				</div>
+
+				<!-- Weather Tab -->
+				<div class="tab tab-pane fade" id="weather" role="tabpanel" aria-labelledby="nav-weather-tab">
+					<h2 class="mb-mb-4">Weather forecast in Fionnay</h2>
+					<div id="weather-widget-placeholder"></div>
+					<div class="weatherElement" id="days-since-last-rain">Loading days since last rain...</div>
+					<div class="weatherElement compareWeatherButtonContainer">
+						<a class="mb-btn mb-btn-secondary" href="/weather-forecast-comparator?default=fionnay">
+							Compare with another area
+						</a>
+					</div>
+					<script>
+						$(document).ready(function() {
+							var rainText = {"days": "It has been {days} day(s) since it last rained.", "many": "It\u0027s been more than 3 days since it last rained."};
+							function updateDaysSinceRain() {
+								$('.weather-temperature').each(function() {
+									const openWeatherData = $(this).data('openWeather');
+									if (openWeatherData && typeof openWeatherData.checkDaysSinceRain === 'function') {
+										openWeatherData.checkDaysSinceRain(function(days) {
+											var message = days > 3 ? rainText.many : rainText.days.replace('{days}', days);
+											$('#days-since-last-rain').text(message);
+										});
+									}
+								});
+							}
+
+							function loadWeatherWidget() {
+								if ($('#weather-widget-placeholder').is(':empty')) {
+									$.ajax({
+										url: '/element/weather-widget.html',
+										type: 'GET',
+										data: {
+											lat: "46.031361",
+											lng: "7.313509",
+											zone: "Fionnay",
+											zone_code: "fionnay",
+											uniqueId: 'weather-widget-' + "fionnay",
+											current_lang: "en"
+										},
+										success: function(data) {
+											$('#weather-widget-placeholder').html(data);
+											updateDaysSinceRain();
+										},
+										error: function(xhr, status, error) {
+											console.error("Error loading weather widget:", error);
+										}
+									});
+								}
+							}
+
+							$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+								var target = $(e.target).attr('href');
+								if (target === "#weather") {
+									loadWeatherWidget();
+								}
+							});
+
+							if (window.location.hash === "#weather") {
+								$('a[data-bs-toggle="tab"][href="#weather"]').tab('show');
+								loadWeatherWidget();
+							}
+						});
+					</script>
+				</div>
+
+				<!-- Map Tab -->
+				<div class="tab tab-pane fade" id="map" role="tabpanel" aria-labelledby="nav-map-tab">
+					<h2 class="mb-mb-4">Map of Fionnay</h2>
+					<div class="container">
+						<div style="position: relative; padding-top: 56%; border-radius: var(--radius-md); overflow: hidden;">
+							<iframe
+								title="Map of Fionnay"
+								src="/maps/fionnay"
+								frameborder="0"
+								loading="lazy"
+								allowfullscreen
+								style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
+							</iframe>
+						</div>
+					</div>
+				</div>
+
 				<!-- Stats Tab -->
-				<div class="tab tab-pane fade" id="stats" role="tabpanel" aria-labelledby="stats">
-					<h2 class="mb-mb-4">Stats of Fionnay Boulder</h2>
+				<div class="tab tab-pane fade" id="stats" role="tabpanel" aria-labelledby="nav-stats-tab">
+					<h2 class="mb-mb-4">Stats of Fionnay</h2>
 					<div class="container">
 						<div id="zone-summary" class="row justify-content-center" style="gap: var(--space-4);">
 							
@@ -177,7 +624,7 @@
 										<span class="fas fa-eye" aria-hidden="true"></span>
 									</div>
 									<div>
-										<div class="mb-stat-value">10957</div>
+										<div class="mb-stat-value">10962</div>
 										<div class="mb-stat-label">Views</div>
 									</div>
 								</div>
@@ -211,466 +658,11 @@
 					</div>
 				</div>
 
-				<!-- Weather Tab -->
-				<div class="tab tab-pane fade" id="weather" role="tabpanel" aria-labelledby="weather">
-					<h2 class="mb-mb-4">Weather Forecast in Fionnay Boulder</h2>
-					<div id="weather-widget-placeholder"></div>
-					<div class="weatherElement" id="days-since-last-rain">Loading days since last rain...</div>
-					<div class="weatherElement compareWeatherButtonContainer">
-						<a class="mb-btn mb-btn-secondary" href="/weather-forecast-comparator?default=fionnay">
-							Compare with another Area
-						</a>
-					</div>
-					<script>
-						$(document).ready(function() {
-							function updateDaysSinceRain() {
-								$('.weather-temperature').each(function() {
-									const openWeatherData = $(this).data('openWeather');
-									if (openWeatherData && typeof openWeatherData.checkDaysSinceRain === 'function') {
-										openWeatherData.checkDaysSinceRain(function(days) {
-											let message;
-											if (days > 3) {
-												message = "It's been more than 3 days since it last rained.";
-											} else {
-												message = `It has been ${days} day(s) since it last rained.`;
-											}
-											$('#days-since-last-rain').text(message);
-										});
-									}
-								});
-							}
-
-							function loadWeatherWidget() {
-								if ($('#weather-widget-placeholder').is(':empty')) {
-									$.ajax({
-										url: '/element/weather-widget.html',
-										type: 'GET',
-										data: {
-											lat: '46.031361',
-											lng: '7.313509',
-											zone: 'Fionnay',
-											zone_code: 'fionnay',
-											uniqueId: 'weather-widget-' + 'fionnay',
-											current_lang: 'en'
-										},
-										success: function(data) {
-											$('#weather-widget-placeholder').html(data);
-											updateDaysSinceRain();
-										},
-										error: function(xhr, status, error) {
-											console.error("Error loading weather widget:", error);
-										}
-									});
-								}
-							}
-
-							$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-								var target = $(e.target).attr('href');
-								if (target === "#weather") {
-									loadWeatherWidget();
-								}
-							});
-
-							if (window.location.hash === "#weather") {
-								$('a[data-bs-toggle="tab"][href="#weather"]').tab('show');
-								loadWeatherWidget();
-							}
-						});
-					</script>
-				</div>
-
-				<!-- Info Tab -->
-				<div class="tab tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="info">
-					<div class="row" style="margin-bottom: var(--space-5);">
-						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
-							<div id="area-thumbnail" title="Photo of Fionnay Boulder" style="border-radius: var(--radius-md); overflow: hidden;">
-								<picture>
-									<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/PwAyX4a5NQk/maxresdefault.jpg">
-									<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/PwAyX4a5NQk/sddefault.jpg">
-									<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/PwAyX4a5NQk/hqdefault.jpg">
-									<img class="img-fluid d-block" src="https://i.ytimg.com/vi/PwAyX4a5NQk/mqdefault.jpg" alt="Photo of Fionnay Boulder" style="border-radius: var(--radius-md);">
-								</picture>
-							</div>
-						</div>
-						<div class="col-md-6">
-							<div id="general-info" class="overflow-auto d-flex flex-column">
-								
-									<div id="features_info">
-										<h2>Bouldering in Fionnay</h2>
-										<p style="text-align: justify;"><p>Fionnay, nestled in the Swiss Alps, is a boulderer's dream with its stunning granite boulders. The alpine beauty and crisp air create a remarkable climbing experience. Fionnay is most popular in the summer months, making it an ideal destination for alpine bouldering.</p></p>
-									</div>
-								
-								<div id="general_stats" class="mb-mt-3">
-									<div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-video" style="margin-right: 4px;"></i> 13 Videos</span>
-										
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-mountain" style="margin-right: 4px;"></i> Gneiss</span>
-										
-										
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-arrow-up" style="margin-right: 4px;"></i> 1576m</span>
-										
-									</div>
-								</div>
-								{% if session['is_admin'] %}
-									<a href="/edit-area/fionnay" class="mb-mt-3" style="font-size: var(--font-sm);">
-										Editar Zona
-									</a>
-								{% endif %}
-							</div>
-						</div>
-					</div>
-					
-					  <div style="margin-bottom: var(--space-4);">
-						<h2 class="mb-mb-3">Guidebooks of Fionnay Boulder</h2>
-						
-						
-						  <div class="list-group mb-mt-3" style="border-radius: var(--radius-md); overflow: hidden;">
-							
-							  <a href="https://27crags.com/crags/fionnay" target="_blank" class="list-group-item list-group-item-action d-flex align-items-center" style="gap: var(--space-2);">
-								<i class="fas fa-book" style="color: var(--color-text-secondary);"></i>
-								<span class="text-bold">27Crags</span>
-								
-							  </a>
-							
-						  </div>
-						
-					  </div>
-					
-				</div>
-
-				<!-- Map Tab -->
-				<div class="tab tab-pane fade" id="map" role="tabpanel" aria-labelledby="map">
-					<h2 class="mb-mb-4">Map of Fionnay Boulder</h2>
-					<div class="container">
-						<div style="position: relative; padding-top: 56%; border-radius: var(--radius-md); overflow: hidden;">
-							<iframe
-								src="maps/fionnay"
-								frameborder="0"
-								loading="lazy"
-								allowfullscreen
-								style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
-							</iframe>
-						</div>
-					</div>
-				</div>
-
-				<!-- Problems Tab (empty, content below) -->
-				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="problems">
-				</div>
-
-				<!-- Sectors Tab -->
-				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="sectors">
-					<h2 class="mb-mb-4">List of 2 Sectors of Fionnay Boulder</h2>
-					<div class="container">
-						<div class="mb-table-search">
-							<input id="search-sector" class="form-control" type="text" placeholder="Search sectors..." aria-label="Search sectors">
-						</div>
-						<table id="sectors-table" class="table table-hover">
-							<thead>
-								<tr>
-									
-									<th scope="col">{{ _("Name") }}</th>
-									<th scope="col">{{ _("Problems") }}</th>
-									
-								</tr>
-							</thead>
-							<tbody>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/fionnay/toit" class="table-row-name text-bold">Toit</a>
-										</td>
-										<td class="text-center">1</td>
-									</tr>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/fionnay/unknown" class="table-row-name text-bold">Unknown</a>
-										</td>
-										<td class="text-center">11</td>
-									</tr>
-								
-							</tbody>
-						</table>
-						<script>
-							$(document).ready(function () {
-								$('#sectors-table').DataTable({
-									paging: false,
-									dom: 'tr'
-								});
-								$("#search-sector").trigger("keyup");
-
-								$("#search-sector").keyup(function() {
-									var search_query = $.trim($(this).val());
-									var items = $(".sector-row");
-									filter_items_by_query(search_query, items)
-								});
-							});
-						</script>
-					</div>
-				</div>
-
-				<!-- Playlists Tab -->
-				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="playlists">
-					<h2 class="mb-mb-4">List of Playlists from Fionnay Boulder</h2>
-					<div class="row justify-content-center">
-						<div class="col-md-8 col-lg-6">
-							<p class="text-center text-bold mb-2">
-								{{ _("Full") }}
-							</p>
-							<div style="position: relative; padding-top: 56.25%; border-radius: var(--radius-md); overflow: hidden;">
-								<iframe
-									src="https://www.youtube.com/embed/?listType=playlist&list=PLlwn5IhJiUnP3Ji6TxqsrK2pyH1NwB7AG"
-									frameborder="0"
-									loading="lazy"
-									allowfullscreen
-									style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
-								</iframe>
-							</div>
-						</div>
-					</div>
-					
-				</div>
-			</div>
-
 				
-
-			<!-- Mid Ads -->
-			<div style="display: flex; justify-content: center; margin: var(--space-5) 0;">
-				<div class="horizontal-ad-container mobile-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:block" data-ad-client="ca-pub-2946344276077058" data-ad-slot="5728767573" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-				<div class="horizontal-ad-container desktop-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="4665061365"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
 			</div>
 
-			<!-- Problems List -->
-			<h2 class="mb-mb-4">12 Boulder Problems with Video Beta in Fionnay</h2>
-			<div class="container">
-				<div class="mb-table-search">
-					<input id="search-problem" class="form-control" type="text" placeholder="Search problems..." aria-label="Search problems">
-				</div>
-				<table id="problems-table" class="table table-hover">
-					<thead>
-						<tr>
-							
-							<th scope="col">{{ _("Name") }}</th>
-							<th scope="col">{{ _("Grade") }}</th>
-							<th scope="col">{{ _("Sector") }}</th>
-							
-						</tr>
-					</thead>
-					<tbody style="vertical-align: middle;">
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Chute fatale, 8a. Fionnay" href="/problems/fionnay/chute-fatale-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Chute fatale, 8a. Fionnay" src="https://img.youtube.com/vi/67lF30KZWYY/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/fionnay/chute-fatale-8a" class="table-row-name text-bold">Chute fatale</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8a</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Cookies Airlines, 7c. Fionnay" href="/problems/fionnay/cookies-airlines-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Cookies Airlines, 7c. Fionnay" src="https://img.youtube.com/vi/e5hok69aQnA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/fionnay/cookies-airlines-7c" class="table-row-name text-bold">Cookies Airlines</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7c</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Foundation's Edge, 8c. Fionnay" href="/problems/fionnay/foundation-s-edge-8c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Foundation's Edge, 8c. Fionnay" src="https://img.youtube.com/vi/d0u_GegOyzE/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/fionnay/foundation-s-edge-8c" class="table-row-name text-bold">Foundation's Edge</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8c</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Katcha, 8b. Fionnay" href="/problems/fionnay/katcha-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Katcha, 8b. Fionnay" src="https://img.youtube.com/vi/1fSyVsSuCxQ/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/fionnay/katcha-8b" class="table-row-name text-bold">Katcha</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8b</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Löwenbräu, 7c. Fionnay" href="/problems/fionnay/lowenbrau-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Löwenbräu, 7c. Fionnay" src="https://img.youtube.com/vi/emUSRWKsnmA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/fionnay/lowenbrau-7c" class="table-row-name text-bold">Löwenbräu</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7c</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Off the system, 8a. Fionnay" href="/problems/fionnay/off-the-system-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Off the system, 8a. Fionnay" src="https://img.youtube.com/vi/MVHW-U7kzSo/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/fionnay/off-the-system-8a" class="table-row-name text-bold">Off the system</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8a</span></td>
-								<td>Toit</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Permanent Midnight, 8b. Fionnay" href="/problems/fionnay/permanent-midnight-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Permanent Midnight, 8b. Fionnay" src="https://img.youtube.com/vi/HsH7HM-uif0/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/fionnay/permanent-midnight-8b" class="table-row-name text-bold">Permanent Midnight</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8b</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Road to Underground, 6c. Fionnay" href="/problems/fionnay/road-to-underground-6c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Road to Underground, 6c. Fionnay" src="https://img.youtube.com/vi/2IhRXKGXUIU/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/fionnay/road-to-underground-6c" class="table-row-name text-bold">Road to Underground</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6c</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Scarred for life, 8b+. Fionnay" href="/problems/fionnay/scarred-for-life-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Scarred for life, 8b+. Fionnay" src="https://img.youtube.com/vi/PwAyX4a5NQk/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/fionnay/scarred-for-life-8b" class="table-row-name text-bold">Scarred for life</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8b+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Seveso, 8a. Fionnay" href="/problems/fionnay/seveso-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Seveso, 8a. Fionnay" src="https://img.youtube.com/vi/WawMOpXbmms/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/fionnay/seveso-8a" class="table-row-name text-bold">Seveso</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8a</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Television addict, 8a+/b. Fionnay" href="/problems/fionnay/television-addict-8a-b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Television addict, 8a+/b. Fionnay" src="https://img.youtube.com/vi/jx_w7fcUa_0/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/fionnay/television-addict-8a-b" class="table-row-name text-bold">Television addict</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8a+/b</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="The drog adict the criminal and the alcoholic, 7c. Fionnay" href="/problems/fionnay/the-drog-adict-the-criminal-and-the-alcoholic-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of The drog adict the criminal and the alcoholic, 7c. Fionnay" src="https://img.youtube.com/vi/qGbHdbFosTA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/fionnay/the-drog-adict-the-criminal-and-the-alcoholic-7c" class="table-row-name text-bold">The drog adict the criminal and the alcoholic</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7c</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-					</tbody>
-				</table>
-				<script>
-					$(document).ready(function () {
-						$('#problems-table').DataTable({
-							paging: false,
-							dom: 'tr',
-							columnDefs: [
-								{
-									targets: [1],
-									type: 'custom-grade',
-								},
-							],
-							order:[[1, 'desc']]
-						});
-
-						$("#search-problem").trigger("keyup");
-
-						$("#search-problem").keyup(function() {
-							var search_query = $.trim($(this).val());
-							var items = $(".problem-row");
-							filter_items_by_query(search_query, items)
-						});
-					});
-				</script>
-			</div>
+			<!-- Bottom Ad (the former "mid" placement, after the tab content) -->
+			<div class="mb-ad zone-ad zone-ad-bottom" data-mobile-slot="5728767573" data-desktop-slot="4665061365"></div>
         </div>
 	</main>
 	

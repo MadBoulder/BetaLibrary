@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
 	
+	{% set content_group = 'zone' %}
 	{% include 'scripts/tracking-tools-scripts.html' %}
 	{% include 'elements/head-resources.html' %}
 	{% include 'scripts/cookie-scripts.html' %}
@@ -12,23 +13,42 @@
 	<meta name="description" content="Page about bouldering in Sněžník with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
 
 	<!-- Weather Widget dependencies -->
-	<script async src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
 	
 	<script src="{{url_for('static', filename='js/openWeather.js')}}"></script>
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/weather-widget.css') }}" />
 
-	<!-- Table Widget dependencies -->
-	<link href="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.css" rel="stylesheet">
-	<script src="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.js"></script>
-	<script defer src="{{url_for('static', filename='js/tabledata-utils.js')}}"></script>
+	<!-- Zone page: problem list, practical header, lite YouTube players -->
+	<link rel="stylesheet" href="/static/css/zone-page.css?v=2" />
+	<link rel="stylesheet" href="/static/css/lite-youtube.css?v=1" />
+	<script defer src="/static/js/zone-problems.js?v=2"></script>
+	<script defer src="/static/js/yt-ga4.js"></script>
+	<script defer src="/static/js/lite-youtube.js?v=2"></script>
 	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
 	
 	<link rel="canonical" href="https://www.madboulder.org/sneznik">
 	<link rel="alternate" hreflang="en" href="https://www.madboulder.org/sneznik">
 	<link rel="alternate" hreflang="es" href="https://www.madboulder.org/es/sneznik">
+	<link rel="alternate" hreflang="x-default" href="https://www.madboulder.org/sneznik">
+	<meta property="og:site_name" content="MadBoulder">
+	<meta property="og:type" content="website">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:locale:alternate" content="es_ES">
+	<meta property="og:title" content="Bouldering in Sněžník | MadBoulder">
+	<meta property="og:description" content="Page about bouldering in Sněžník with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
+	<meta property="og:url" content="https://www.madboulder.org/sneznik">
+	<meta name="twitter:title" content="Bouldering in Sněžník | MadBoulder">
+	<meta name="twitter:description" content="Page about bouldering in Sněžník with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
+	<meta property="og:image" content="https://i.ytimg.com/vi/lZW3Ryx6lNI/maxresdefault.jpg">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:image" content="https://i.ytimg.com/vi/lZW3Ryx6lNI/maxresdefault.jpg">
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "item": "https://www.madboulder.org/countries/czech-republic", "name": "Czech Republic", "position": 1}, {"@type": "ListItem", "item": "https://www.madboulder.org/sneznik", "name": "Sn\u011b\u017en\u00edk", "position": 2}]}</script>
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Place", "containedInPlace": {"@type": "Country", "name": "Czech Republic"}, "geo": {"@type": "GeoCoordinates", "elevation": 687, "latitude": 50.789885, "longitude": 14.102577}, "name": "Sn\u011b\u017en\u00edk", "url": "https://www.madboulder.org/sneznik"}</script>
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [{"@type": "ListItem", "name": "Best of direct", "position": 1, "url": "https://www.madboulder.org/sectors/sneznik/best-of-direct"}], "name": "Sectors of Sn\u011b\u017en\u00edk", "numberOfItems": 1}</script>
 
-	<!-- Google Ads -->
+	<!-- Google Ads: adsbygoogle.js once; each .mb-ad placement is filled by ad-slot.js -->
 	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
+	<script defer src="/static/js/ad-slot.js"></script>
 	
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
 	
@@ -44,7 +64,7 @@
 		  <div class="container">
 			<nav aria-label="breadcrumb">
 				<ol class="mb-breadcrumb">
-					<li><a href="/bouldering-areas-list">{{ _("All Areas") }}</a></li>
+					<li><a href="/bouldering-areas-list">All Areas</a></li>
 					<li><a href="/countries/czech-republic">Czech Republic</a></li>
 					
 				</ol>
@@ -57,13 +77,13 @@
 			<div class="mb-tabs-wrapper">
 			<div class="mb-tabs" id="nav-tab" role="tablist">
 				<li class="nav-item">
-					<a class="nav-link" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
+					<a class="nav-link active" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
 						<i class="fas fa-info-circle"></i> Info
 					</a>
 				</li>
 				<li class="nav-item">
 					<a class="nav-link" id="nav-problems-tab" href="#problems" data-bs-toggle="tab" data-bs-target="#problems" role="tab" aria-controls="problems" aria-selected="false">
-						<i class="fas fa-list"></i> Problems
+						<i class="fas fa-list"></i> Problems <span class="mb-badge mb-badge-secondary">129</span>
 					</a>
 				</li>
 				<li class="nav-item">
@@ -77,17 +97,17 @@
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="true">
+					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="false">
 						<i class="fas fa-cloud-sun"></i> Weather
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="true">
+					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="false">
 						<i class="fas fa-map-marked-alt"></i> Map
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="true">
+					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="false">
 						<i class="fas fa-chart-bar"></i> Stats
 					</a>
 				</li>
@@ -126,9 +146,10 @@
 
 					function checkHash() {
 						var hash = window.location.hash;
-						if (hash) {
-							$('a[data-bs-toggle="tab"][href="' + hash + '"]').tab('show');
-						} else {
+						var tab = hash ? $('a[data-bs-toggle="tab"][href="' + hash + '"]') : $();
+						if (tab.length) {
+							tab.tab('show');
+						} else if (!hash) {
 							$('a[data-bs-toggle="tab"][data-default-tab]').tab('show');
 						}
 					}
@@ -139,27 +160,495 @@
 					var hash = $(e.target).attr('href');
 					history.pushState(null, null, hash);
 				});
+
+				// In-page links to a tab (e.g. "See all problems"): open the tab and bring it into view
+				$(document).on('click', 'a[data-open-tab]', function (e) {
+					var hash = $(this).attr('href');
+					var tab = $('a[data-bs-toggle="tab"][href="' + hash + '"]');
+					if (!tab.length) return;
+					e.preventDefault();
+					tab.tab('show');
+					document.getElementById('nav-tab').scrollIntoView({ behavior: 'smooth', block: 'start' });
+				});
 			</script>
 		  </nav>
         </div>
 
         <div class="container" id="pageContent">
-			<!-- Top Ads -->
-			<div style="display: flex; justify-content: center; margin-bottom: var(--space-4);">
-				<div class="horizontal-ad-container mobile-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:block" data-ad-client="ca-pub-2946344276077058" data-ad-slot="6780320321" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-				<div class="horizontal-ad-container desktop-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="5515340112"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-			</div>
+			<!-- Top Ad -->
+			<div class="mb-ad zone-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
 
 			<div class="tab-content" id="myTabContent">
+				<!-- Info Tab -->
+				<div class="tab tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="nav-info-tab">
+					<!-- Practical header: only data that exists for the zone -->
+					<section class="zone-practical" aria-label="Practical info">
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">Practical info</h2>
+							<dl class="zone-facts">
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-video" aria-hidden="true"></span>
+									<div>
+										<dt>Video betas</dt>
+										<dd><a href="#problems" data-open-tab>129</a></dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-mountain" aria-hidden="true"></span>
+									<div>
+										<dt>Rock</dt>
+										<dd>Sandstone</dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-arrow-up" aria-hidden="true"></span>
+									<div>
+										<dt>Altitude</dt>
+										<dd>687 m</dd>
+									</div>
+								</div>
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-cloud-sun" aria-hidden="true"></span>
+									<div>
+										<dt>Recent rain</dt>
+										<dd><a href="/weather-forecast-comparator?default=sneznik">Check the weather comparator</a></dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact zone-fact-wide">
+									<span class="zone-fact-icon fas fa-book" aria-hidden="true"></span>
+									<div>
+										<dt>Guidebook</dt>
+										<dd class="zone-fact-links">
+											<a href="https://climb-europe.com/products/sneznik-bouldering-guidebook?bg_ref=CcTfpUnP2J" target="_blank" rel="noopener" data-guide-click data-guide-name="Snezník Bouldering Guidebook">Snezník Bouldering Guidebook</a>
+											
+										</dd>
+									</div>
+								</div>
+								
+							</dl>
+						</div>
+						
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">Most viewed problems</h2>
+							<ol class="zone-top">
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/sneznik/ratamahatta-6c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/R-tfj4kwLX8/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/sneznik/ratamahatta-6c">Ratamahatta</a>
+										<span class="zone-top-meta">Best of direct · 1.15k views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">6C+</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/sneznik/la-bombastica-7c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/8K-Du9vn6rk/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/sneznik/la-bombastica-7c">La bombastica</a>
+										<span class="zone-top-meta">870 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7C+</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/sneznik/pan-toffel-7c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/ieJlSP4Atv0/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/sneznik/pan-toffel-7c">Pan Toffel</a>
+										<span class="zone-top-meta">868 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7C+</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/sneznik/reverend-7a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/OKJL4P8R0tA/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/sneznik/reverend-7a">Reverend</a>
+										<span class="zone-top-meta">855 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7A</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/sneznik/mrdak-7a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/Tgmeh6Xh9hg/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/sneznik/mrdak-7a">Mrďák</a>
+										<span class="zone-top-meta">313 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7A</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/sneznik/flying-spaghetti-monster-8a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/JMrcCVXdrig/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/sneznik/flying-spaghetti-monster-8a">Flying Spaghetti Monster</a>
+										<span class="zone-top-meta">292 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8A+</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/sneznik/lost-in-time-7c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/4-veWH6Vmvk/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/sneznik/lost-in-time-7c">Lost in time</a>
+										<span class="zone-top-meta">273 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7C</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/sneznik/flying-spaghetti-monster-8a-b" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/7jcHxydiPPE/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/sneznik/flying-spaghetti-monster-8a-b">Flying Spaghetti Monster</a>
+										<span class="zone-top-meta">235 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8A+/B</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/sneznik/napalm-6b" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/fNQYELgVyuA/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/sneznik/napalm-6b">Napalm</a>
+										<span class="zone-top-meta">232 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">6B+</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/sneznik/american-7a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/Iba8zsu65zw/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/sneznik/american-7a">Američan</a>
+										<span class="zone-top-meta">201 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7A</span>
+								</li>
+								
+							</ol>
+							
+							<a class="zone-see-all" href="#problems" data-open-tab>See all 129 problems &rarr;</a>
+							
+						</div>
+						
+					</section>
+					
+					<section class="zone-panel zone-sector-links">
+						<h2 class="zone-panel-title">Problems by sector</h2>
+						<ul class="zone-chips">
+							
+							<li><a href="/sectors/sneznik/best-of-direct">Best of direct <span class="zone-chip-count">1</span></a></li>
+							
+							<li><a href="/sectors/sneznik/unknown">No sector <span class="zone-chip-count">128</span></a></li>
+							
+						</ul>
+					</section>
+					
+
+					<div class="row" style="margin-bottom: var(--space-5);">
+						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
+							<div id="area-thumbnail" title="Photo of Sněžník" style="border-radius: var(--radius-md); overflow: hidden;">
+								<picture>
+									<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/lZW3Ryx6lNI/maxresdefault.jpg">
+									<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/lZW3Ryx6lNI/sddefault.jpg">
+									<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/lZW3Ryx6lNI/hqdefault.jpg">
+									<img class="img-fluid d-block" src="https://i.ytimg.com/vi/lZW3Ryx6lNI/mqdefault.jpg" alt="Photo of Sněžník" width="320" height="180" style="border-radius: var(--radius-md); width: 100%; height: auto;">
+								</picture>
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div id="general-info" class="overflow-auto d-flex flex-column">
+								
+									<div id="features_info">
+										<h2>Bouldering in Sněžník</h2>
+										<div style="text-align: justify;"><p>Sněžník is the crown jewel of Czech bouldering, perched atop a majestic table mountain near Děčín in the heart of Bohemian Switzerland. With over 1,800 boulder problems scattered through forested sectors, it offers everything from technical slabs to steep overhangs and bold highballs, all on hard, skin-friendly sandstone that delivers top-tier friction. This area is often compared to Fontainebleau—not just for its sandstone quality, but for the sheer variety of lines and the beauty of its woodland setting. The stone here is highly durable, but climbing on damp rock is strictly off-limits due to its fragility when wet.</p><p>The best time to climb in Sněžník is autumn, when dry air and cool temperatures offer perfect conditions. Summer can still be pleasant, thanks to the shaded woods, while spring is more unpredictable. The area dries quickly after rain, but winter snow can limit access. Expect crowds in peak season, especially in popular sectors like Ganja Field or East Side, where families will also find more accessible terrain. Bring extra pads—many landings are rocky—and follow local ethics closely: respect nature, avoid fires, and never alter the rock. With a rich history dating back to 1998 and a passionate local scene, Sněžník remains one of the most iconic bouldering spots in Central Europe.</p></div>
+									</div>
+								
+								{% if session['is_admin'] %}
+									<a href="/edit-area/sneznik" class="mb-mt-3" style="font-size: var(--font-sm);">
+										Editar Zona
+									</a>
+								{% endif %}
+							</div>
+						</div>
+					</div>
+					
+					  <div style="margin-bottom: var(--space-4);">
+						<h2 class="mb-mb-3">Guidebooks of Sněžník</h2>
+						
+						  <div style="display: flex; flex-wrap: wrap; justify-content: space-around; gap: var(--space-3);">
+							
+							  <a class="text-bold" style="text-decoration: none; color: inherit;" data-guide-click data-guide-name="Snezník Bouldering Guidebook" href="https://climb-europe.com/products/sneznik-bouldering-guidebook?bg_ref=CcTfpUnP2J" target="_blank" rel="noopener">
+								<div class="mb-card" style="width: 200px;">
+								  <div style="padding-top: 60%; position: relative; overflow: hidden;">
+									<img loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;" src="https://climb-europe.com/cdn/shop/files/sneznik-bouldering-guidebookj_44aeb796-f285-43ff-807e-7b3b01e2195c.gif?v=1729132171&width=1946" alt="Snezník Bouldering Guidebook">
+								  </div>
+								  <div class="mb-card-body" style="padding: var(--space-2);">
+									<h3 class="mb-card-title" style="font-size: var(--font-sm);">Snezník Bouldering Guidebook</h3>
+								  </div>
+								</div>
+							  </a>
+							
+						  </div>
+						
+						
+					  </div>
+					
+				</div>
+
+				<!-- Problems Tab: first page in the HTML, the rest from the zone's JSON (static/js/zone-problems.js) -->
+				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="nav-problems-tab">
+					<h2 class="mb-mb-4">129 boulder problems with video beta in Sněžník</h2>
+					
+					<div class="zp" data-zp data-zone="sneznik" data-src="/static/data/zone-problems/sneznik.json?v=3ecfb6cf" data-total="129" data-page-size="30"
+						data-t-showing="Showing {shown} of {total} problems" data-t-views="views" data-t-nograde="No grade" data-t-error="The full list could not be loaded. Please reload the page.">
+						<div class="zp-controls">
+							<div class="mb-table-search">
+								<label class="zp-field-label" for="search-problem">Search problems</label>
+								<input id="search-problem" data-zp-search class="form-control" type="search" autocomplete="off" placeholder="Search problems...">
+							</div>
+							<label class="zp-field-label" for="zp-grade">Grade</label>
+							<select id="zp-grade" data-zp-grade>
+								<option value="">All grades</option>
+								
+								<option value="f-6">6A – 6C+</option>
+								
+								<option value="f-7">7A – 7C+</option>
+								
+								<option value="f-8">8A – 8C+</option>
+								
+							</select>
+							
+							<label class="zp-field-label" for="zp-sector">Sector</label>
+							<select id="zp-sector" data-zp-sector>
+								<option value="">All sectors</option>
+								
+								<option value="best-of-direct">Best of direct (1)</option>
+								
+								<option value="unknown">No sector (128)</option>
+								
+							</select>
+							
+							<label class="zp-field-label" for="zp-sort">Sort by</label>
+							<select id="zp-sort" data-zp-sort>
+								<option value="views">Most viewed</option>
+								<option value="name">Name (A-Z)</option>
+								<option value="grade-desc">Hardest first</option>
+								<option value="grade-asc">Easiest first</option>
+							</select>
+						</div>
+						<p class="zp-count" aria-live="polite">Showing 30 of 129 problems</p>
+						<ol class="zp-list">
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/ratamahatta-6c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/R-tfj4kwLX8/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/ratamahatta-6c">Ratamahatta</a><span class="zp-meta">Best of direct · 1.15k views</span></div><span class="mb-badge mb-badge-grade zp-grade">6C+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/la-bombastica-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/8K-Du9vn6rk/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/la-bombastica-7c">La bombastica</a><span class="zp-meta">870 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/pan-toffel-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/ieJlSP4Atv0/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/pan-toffel-7c">Pan Toffel</a><span class="zp-meta">868 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/reverend-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/OKJL4P8R0tA/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/reverend-7a">Reverend</a><span class="zp-meta">855 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/mrdak-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/Tgmeh6Xh9hg/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/mrdak-7a">Mrďák</a><span class="zp-meta">313 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/flying-spaghetti-monster-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/JMrcCVXdrig/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/flying-spaghetti-monster-8a">Flying Spaghetti Monster</a><span class="zp-meta">292 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/lost-in-time-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/4-veWH6Vmvk/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/lost-in-time-7c">Lost in time</a><span class="zp-meta">273 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/flying-spaghetti-monster-8a-b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/7jcHxydiPPE/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/flying-spaghetti-monster-8a-b">Flying Spaghetti Monster</a><span class="zp-meta">235 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A+/B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/napalm-6b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/fNQYELgVyuA/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/napalm-6b">Napalm</a><span class="zp-meta">232 views</span></div><span class="mb-badge mb-badge-grade zp-grade">6B+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/american-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/Iba8zsu65zw/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/american-7a">Američan</a><span class="zp-meta">201 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/sufurky-7b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/0KOpHG8Z8hY/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/sufurky-7b">Sufurky</a><span class="zp-meta">176 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/vix-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/PRAAv3pqRGU/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/vix-7a">Vix</a><span class="zp-meta">176 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7A+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/vahani-6c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/qO58I2QI7_w/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/vahani-6c">Váhání</a><span class="zp-meta">173 views</span></div><span class="mb-badge mb-badge-grade zp-grade">6C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/suk-a-hek-7b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/CMBju3S6dQI/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/suk-a-hek-7b">Šuk a Hek</a><span class="zp-meta">168 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/hmmm-7b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/vP6XiyZqGXo/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/hmmm-7b">Hmmm</a><span class="zp-meta">159 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7B+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/ribstole-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/G3dC9qCGGcw/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/ribstole-8a">Ribstole</a><span class="zp-meta">152 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/be-strong-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/bpeTzutqwVo/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/be-strong-7c">Be Strong</a><span class="zp-meta">145 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/mashrum-field-7b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/R6FEsGvsWTY/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/mashrum-field-7b">Mashrum Field</a><span class="zp-meta">143 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7B+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/sedovej-naskok-7b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/OC94Zr3R_F0/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/sedovej-naskok-7b">Sedovej Náskok</a><span class="zp-meta">140 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/nalgene-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/dlt7KuqZ5Qk/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/nalgene-7c">Nalgene</a><span class="zp-meta">132 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/depth-raid-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/x3VPTdbAhNA/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/depth-raid-7c">Depth Raid</a><span class="zp-meta">131 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/pray-for-paris-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/RIQbpCWxblw/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/pray-for-paris-7c">Pray For Paris</a><span class="zp-meta">124 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/skubanek-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/Me4Knblykro/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/skubanek-7c">Škubánek</a><span class="zp-meta">122 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/ambra-8b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/uWHpTXEEJXc/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/ambra-8b">Ambra</a><span class="zp-meta">120 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/zajic-z-krymu-7b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/hQWnnAHqrpg/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/zajic-z-krymu-7b">Zajíc z Krymu</a><span class="zp-meta">118 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/sputnik-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/90KIO6wIYuI/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/sputnik-7a">Sputnik</a><span class="zp-meta">117 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/terra-incognita-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/LnPzGrlqBiQ/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/terra-incognita-7c">Terra Incognita</a><span class="zp-meta">116 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/komprese-7b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/B1BuBlWWmG0/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/komprese-7b">Komprese</a><span class="zp-meta">115 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7B+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/lady-domina-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/n5k0DmtSPkI/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/lady-domina-7c">Lady Domina</a><span class="zp-meta">112 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/sneznik/vklineny-kamen-6b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/ZLtK_px9tZs/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/sneznik/vklineny-kamen-6b">Vklíněný Kámen</a><span class="zp-meta">111 views</span></div><span class="mb-badge mb-badge-grade zp-grade">6B+</span></li>
+							
+						</ol>
+						<p class="zp-empty" hidden>No problems match these filters.</p>
+						
+						<button type="button" class="mb-btn mb-btn-secondary zp-more">Show more</button>
+						
+					</div>
+					
+				</div>
+
+				<!-- Sectors Tab -->
+				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="nav-sectors-tab">
+					<h2 class="mb-mb-4">2 sectors in Sněžník</h2>
+					<div class="container">
+						<div class="mb-table-search">
+							<label class="zp-field-label" for="search-sector">Search sectors</label>
+							<input id="search-sector" class="form-control" type="search" autocomplete="off" placeholder="Search sectors...">
+						</div>
+						<table id="sectors-table" class="table table-hover" data-zone="sneznik">
+							<thead>
+								<tr>
+									<th scope="col" data-sort="text"><button type="button" class="zone-sort-btn">Name</button></th>
+									<th scope="col" data-sort="number" class="text-center"><button type="button" class="zone-sort-btn">Problems</button></th>
+								</tr>
+							</thead>
+							<tbody>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/sectors/sneznik/best-of-direct" class="table-row-name text-bold">Best of direct</a>
+										</td>
+										<td class="text-center">1</td>
+									</tr>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/sectors/sneznik/unknown" class="table-row-name text-bold">No sector</a>
+										</td>
+										<td class="text-center">128</td>
+									</tr>
+								
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<!-- Playlists Tab: thumbnails, the player loads on play (youtube-nocookie) -->
+				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="nav-playlists-tab">
+					<h2 class="mb-mb-4">Playlists of Sněžník</h2>
+					
+					<div class="zone-playlist-main">
+						<p class="zone-playlist-title">All the problems</p>
+						<lite-youtube playlistid="PLlwn5IhJiUnN0SlK82LTXogG4OuOmFSah" title="Sněžník">
+							<img src="https://i.ytimg.com/vi/lZW3Ryx6lNI/hqdefault.jpg" alt="" loading="lazy">
+							<a class="lty-playbtn" href="https://www.youtube.com/playlist?list=PLlwn5IhJiUnN0SlK82LTXogG4OuOmFSah" target="_blank" rel="noopener"><span class="lty-label">Play: Sněžník</span></a>
+						</lite-youtube>
+					</div>
+					
+					
+				</div>
+
+				<!-- Weather Tab -->
+				<div class="tab tab-pane fade" id="weather" role="tabpanel" aria-labelledby="nav-weather-tab">
+					<h2 class="mb-mb-4">Weather forecast in Sněžník</h2>
+					<div id="weather-widget-placeholder"></div>
+					<div class="weatherElement" id="days-since-last-rain">Loading days since last rain...</div>
+					<div class="weatherElement compareWeatherButtonContainer">
+						<a class="mb-btn mb-btn-secondary" href="/weather-forecast-comparator?default=sneznik">
+							Compare with another area
+						</a>
+					</div>
+					<script>
+						$(document).ready(function() {
+							var rainText = {"days": "It has been {days} day(s) since it last rained.", "many": "It\u0027s been more than 3 days since it last rained."};
+							function updateDaysSinceRain() {
+								$('.weather-temperature').each(function() {
+									const openWeatherData = $(this).data('openWeather');
+									if (openWeatherData && typeof openWeatherData.checkDaysSinceRain === 'function') {
+										openWeatherData.checkDaysSinceRain(function(days) {
+											var message = days > 3 ? rainText.many : rainText.days.replace('{days}', days);
+											$('#days-since-last-rain').text(message);
+										});
+									}
+								});
+							}
+
+							function loadWeatherWidget() {
+								if ($('#weather-widget-placeholder').is(':empty')) {
+									$.ajax({
+										url: '/element/weather-widget.html',
+										type: 'GET',
+										data: {
+											lat: "50.789885",
+											lng: "14.102577",
+											zone: "Sn\u011b\u017en\u00edk",
+											zone_code: "sneznik",
+											uniqueId: 'weather-widget-' + "sneznik",
+											current_lang: "en"
+										},
+										success: function(data) {
+											$('#weather-widget-placeholder').html(data);
+											updateDaysSinceRain();
+										},
+										error: function(xhr, status, error) {
+											console.error("Error loading weather widget:", error);
+										}
+									});
+								}
+							}
+
+							$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+								var target = $(e.target).attr('href');
+								if (target === "#weather") {
+									loadWeatherWidget();
+								}
+							});
+
+							if (window.location.hash === "#weather") {
+								$('a[data-bs-toggle="tab"][href="#weather"]').tab('show');
+								loadWeatherWidget();
+							}
+						});
+					</script>
+				</div>
+
+				<!-- Map Tab -->
+				<div class="tab tab-pane fade" id="map" role="tabpanel" aria-labelledby="nav-map-tab">
+					<h2 class="mb-mb-4">Map of Sněžník</h2>
+					<div class="container">
+						<div style="position: relative; padding-top: 56%; border-radius: var(--radius-md); overflow: hidden;">
+							<iframe
+								title="Map of Sněžník"
+								src="/maps/sneznik"
+								frameborder="0"
+								loading="lazy"
+								allowfullscreen
+								style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
+							</iframe>
+						</div>
+					</div>
+				</div>
+
 				<!-- Stats Tab -->
-				<div class="tab tab-pane fade" id="stats" role="tabpanel" aria-labelledby="stats">
-					<h2 class="mb-mb-4">Stats of Sněžník Boulder</h2>
+				<div class="tab tab-pane fade" id="stats" role="tabpanel" aria-labelledby="nav-stats-tab">
+					<h2 class="mb-mb-4">Stats of Sněžník</h2>
 					<div class="container">
 						<div id="zone-summary" class="row justify-content-center" style="gap: var(--space-4);">
 							
@@ -181,7 +670,7 @@
 										<span class="fas fa-eye" aria-hidden="true"></span>
 									</div>
 									<div>
-										<div class="mb-stat-value">12771</div>
+										<div class="mb-stat-value">12865</div>
 										<div class="mb-stat-label">Views</div>
 									</div>
 								</div>
@@ -215,246 +704,19 @@
 					</div>
 				</div>
 
-				<!-- Weather Tab -->
-				<div class="tab tab-pane fade" id="weather" role="tabpanel" aria-labelledby="weather">
-					<h2 class="mb-mb-4">Weather Forecast in Sněžník Boulder</h2>
-					<div id="weather-widget-placeholder"></div>
-					<div class="weatherElement" id="days-since-last-rain">Loading days since last rain...</div>
-					<div class="weatherElement compareWeatherButtonContainer">
-						<a class="mb-btn mb-btn-secondary" href="/weather-forecast-comparator?default=sneznik">
-							Compare with another Area
-						</a>
-					</div>
-					<script>
-						$(document).ready(function() {
-							function updateDaysSinceRain() {
-								$('.weather-temperature').each(function() {
-									const openWeatherData = $(this).data('openWeather');
-									if (openWeatherData && typeof openWeatherData.checkDaysSinceRain === 'function') {
-										openWeatherData.checkDaysSinceRain(function(days) {
-											let message;
-											if (days > 3) {
-												message = "It's been more than 3 days since it last rained.";
-											} else {
-												message = `It has been ${days} day(s) since it last rained.`;
-											}
-											$('#days-since-last-rain').text(message);
-										});
-									}
-								});
-							}
-
-							function loadWeatherWidget() {
-								if ($('#weather-widget-placeholder').is(':empty')) {
-									$.ajax({
-										url: '/element/weather-widget.html',
-										type: 'GET',
-										data: {
-											lat: '50.789885',
-											lng: '14.102577',
-											zone: 'Sněžník',
-											zone_code: 'sneznik',
-											uniqueId: 'weather-widget-' + 'sneznik',
-											current_lang: 'en'
-										},
-										success: function(data) {
-											$('#weather-widget-placeholder').html(data);
-											updateDaysSinceRain();
-										},
-										error: function(xhr, status, error) {
-											console.error("Error loading weather widget:", error);
-										}
-									});
-								}
-							}
-
-							$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-								var target = $(e.target).attr('href');
-								if (target === "#weather") {
-									loadWeatherWidget();
-								}
-							});
-
-							if (window.location.hash === "#weather") {
-								$('a[data-bs-toggle="tab"][href="#weather"]').tab('show');
-								loadWeatherWidget();
-							}
-						});
-					</script>
-				</div>
-
-				<!-- Info Tab -->
-				<div class="tab tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="info">
-					<div class="row" style="margin-bottom: var(--space-5);">
-						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
-							<div id="area-thumbnail" title="Photo of Sněžník Boulder" style="border-radius: var(--radius-md); overflow: hidden;">
-								<picture>
-									<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/lZW3Ryx6lNI/maxresdefault.jpg">
-									<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/lZW3Ryx6lNI/sddefault.jpg">
-									<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/lZW3Ryx6lNI/hqdefault.jpg">
-									<img class="img-fluid d-block" src="https://i.ytimg.com/vi/lZW3Ryx6lNI/mqdefault.jpg" alt="Photo of Sněžník Boulder" style="border-radius: var(--radius-md);">
-								</picture>
-							</div>
-						</div>
-						<div class="col-md-6">
-							<div id="general-info" class="overflow-auto d-flex flex-column">
-								
-									<div id="features_info">
-										<h2>Bouldering in Sněžník</h2>
-										<p style="text-align: justify;"><p>Sněžník is the crown jewel of Czech bouldering, perched atop a majestic table mountain near Děčín in the heart of Bohemian Switzerland. With over 1,800 boulder problems scattered through forested sectors, it offers everything from technical slabs to steep overhangs and bold highballs, all on hard, skin-friendly sandstone that delivers top-tier friction. This area is often compared to Fontainebleau—not just for its sandstone quality, but for the sheer variety of lines and the beauty of its woodland setting. The stone here is highly durable, but climbing on damp rock is strictly off-limits due to its fragility when wet.</p><p>The best time to climb in Sněžník is autumn, when dry air and cool temperatures offer perfect conditions. Summer can still be pleasant, thanks to the shaded woods, while spring is more unpredictable. The area dries quickly after rain, but winter snow can limit access. Expect crowds in peak season, especially in popular sectors like Ganja Field or East Side, where families will also find more accessible terrain. Bring extra pads—many landings are rocky—and follow local ethics closely: respect nature, avoid fires, and never alter the rock. With a rich history dating back to 1998 and a passionate local scene, Sněžník remains one of the most iconic bouldering spots in Central Europe.</p></p>
-									</div>
-								
-								<div id="general_stats" class="mb-mt-3">
-									<div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-video" style="margin-right: 4px;"></i> 132 Videos</span>
-										
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-mountain" style="margin-right: 4px;"></i> Sandstone</span>
-										
-										
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-arrow-up" style="margin-right: 4px;"></i> 687m</span>
-										
-									</div>
-								</div>
-								{% if session['is_admin'] %}
-									<a href="/edit-area/sneznik" class="mb-mt-3" style="font-size: var(--font-sm);">
-										Editar Zona
-									</a>
-								{% endif %}
-							</div>
-						</div>
-					</div>
-					
-					  <div style="margin-bottom: var(--space-4);">
-						<h2 class="mb-mb-3">Guidebooks of Sněžník Boulder</h2>
-						
-						  <div style="display: flex; flex-wrap: wrap; justify-content: space-around; gap: var(--space-3);">
-							
-							  <a class="text-bold" style="text-decoration: none; color: inherit;" href="https://climb-europe.com/products/sneznik-bouldering-guidebook?bg_ref=CcTfpUnP2J" target="_blank">
-								<div class="mb-card" style="width: 200px;">
-								  <div style="padding-top: 60%; position: relative; overflow: hidden;">
-									<img loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;" src="https://climb-europe.com/cdn/shop/files/sneznik-bouldering-guidebookj_44aeb796-f285-43ff-807e-7b3b01e2195c.gif?v=1729132171&width=1946" alt="Snezník Bouldering Guidebook">
-								  </div>
-								  <div class="mb-card-body" style="padding: var(--space-2);">
-									<h6 class="mb-card-title" style="font-size: var(--font-sm);">Snezník Bouldering Guidebook</h6>
-								  </div>
-								</div>
-							  </a>
-							
-						  </div>
-						
-						
-					  </div>
-					
-				</div>
-
-				<!-- Map Tab -->
-				<div class="tab tab-pane fade" id="map" role="tabpanel" aria-labelledby="map">
-					<h2 class="mb-mb-4">Map of Sněžník Boulder</h2>
-					<div class="container">
-						<div style="position: relative; padding-top: 56%; border-radius: var(--radius-md); overflow: hidden;">
-							<iframe
-								src="maps/sneznik"
-								frameborder="0"
-								loading="lazy"
-								allowfullscreen
-								style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
-							</iframe>
-						</div>
-					</div>
-				</div>
-
-				<!-- Problems Tab (empty, content below) -->
-				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="problems">
-				</div>
-
-				<!-- Sectors Tab -->
-				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="sectors">
-					<h2 class="mb-mb-4">List of 2 Sectors of Sněžník Boulder</h2>
-					<div class="container">
-						<div class="mb-table-search">
-							<input id="search-sector" class="form-control" type="text" placeholder="Search sectors..." aria-label="Search sectors">
-						</div>
-						<table id="sectors-table" class="table table-hover">
-							<thead>
-								<tr>
-									
-									<th scope="col">{{ _("Name") }}</th>
-									<th scope="col">{{ _("Problems") }}</th>
-									
-								</tr>
-							</thead>
-							<tbody>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/sneznik/best-of-direct" class="table-row-name text-bold">Best of direct</a>
-										</td>
-										<td class="text-center">1</td>
-									</tr>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/sneznik/unknown" class="table-row-name text-bold">Unknown</a>
-										</td>
-										<td class="text-center">128</td>
-									</tr>
-								
-							</tbody>
-						</table>
-						<script>
-							$(document).ready(function () {
-								$('#sectors-table').DataTable({
-									paging: false,
-									dom: 'tr'
-								});
-								$("#search-sector").trigger("keyup");
-
-								$("#search-sector").keyup(function() {
-									var search_query = $.trim($(this).val());
-									var items = $(".sector-row");
-									filter_items_by_query(search_query, items)
-								});
-							});
-						</script>
-					</div>
-				</div>
-
-				<!-- Playlists Tab -->
-				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="playlists">
-					<h2 class="mb-mb-4">List of Playlists from Sněžník Boulder</h2>
-					<div class="row justify-content-center">
-						<div class="col-md-8 col-lg-6">
-							<p class="text-center text-bold mb-2">
-								{{ _("Full") }}
-							</p>
-							<div style="position: relative; padding-top: 56.25%; border-radius: var(--radius-md); overflow: hidden;">
-								<iframe
-									src="https://www.youtube.com/embed/?listType=playlist&list=PLlwn5IhJiUnN0SlK82LTXogG4OuOmFSah"
-									frameborder="0"
-									loading="lazy"
-									allowfullscreen
-									style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
-								</iframe>
-							</div>
-						</div>
-					</div>
-					
-				</div>
-			</div>
-
 				
 				<!-- Guidebooks Tab -->
-				<div class="tab tab-pane fade" id="guides" role="tabpanel" aria-labelledby="guides">
+				<div class="tab tab-pane fade" id="guides" role="tabpanel" aria-labelledby="nav-guides-tab">
 					<h2 class="mb-mb-4">Guidebooks for Sněžník</h2>
 					<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-4);">
 						
-						<a href="https://climb-europe.com/products/sneznik-bouldering-guidebook?bg_ref=CcTfpUnP2J" target="_blank" rel="noopener" style="text-decoration: none; color: inherit;">
+						<a data-guide-click data-guide-name="Snezník Bouldering Guidebook" href="https://climb-europe.com/products/sneznik-bouldering-guidebook?bg_ref=CcTfpUnP2J" target="_blank" rel="noopener" style="text-decoration: none; color: inherit;">
 							<div class="mb-card" style="height: 100%; transition: transform 150ms ease, box-shadow 150ms ease;">
 								<div style="padding-top: 130%; position: relative; overflow: hidden; background: var(--color-bg-subtle, #f8f9fa);">
 									<img loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; padding: var(--space-2);" src="https://climb-europe.com/cdn/shop/files/sneznik-bouldering-guidebookj_44aeb796-f285-43ff-807e-7b3b01e2195c.gif?v=1729132171&width=1946" alt="Snezník Bouldering Guidebook">
 								</div>
 								<div class="mb-card-body" style="padding: var(--space-3);">
-									<h6 class="mb-card-title" style="font-size: var(--font-sm); margin: 0;">Snezník Bouldering Guidebook</h6>
+									<h3 class="mb-card-title" style="font-size: var(--font-sm); margin: 0;">Snezník Bouldering Guidebook</h3>
 									<span style="font-size: var(--font-xs); color: var(--color-primary); font-weight: 600; margin-top: var(--space-1); display: inline-block;">
 										<i class="fas fa-external-link-alt" style="margin-right: 4px;"></i> Get it
 									</span>
@@ -466,1998 +728,10 @@
 					
 				</div>
 				
-
-			<!-- Mid Ads -->
-			<div style="display: flex; justify-content: center; margin: var(--space-5) 0;">
-				<div class="horizontal-ad-container mobile-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:block" data-ad-client="ca-pub-2946344276077058" data-ad-slot="5728767573" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-				<div class="horizontal-ad-container desktop-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="4665061365"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
 			</div>
 
-			<!-- Problems List -->
-			<h2 class="mb-mb-4">129 Boulder Problems with Video Beta in Sněžník</h2>
-			<div class="container">
-				<div class="mb-table-search">
-					<input id="search-problem" class="form-control" type="text" placeholder="Search problems..." aria-label="Search problems">
-				</div>
-				<table id="problems-table" class="table table-hover">
-					<thead>
-						<tr>
-							
-							<th scope="col">{{ _("Name") }}</th>
-							<th scope="col">{{ _("Grade") }}</th>
-							<th scope="col">{{ _("Sector") }}</th>
-							
-						</tr>
-					</thead>
-					<tbody style="vertical-align: middle;">
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="3D, 7B. Sněžník" href="/problems/sneznik/3d-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of 3D, 7B. Sněžník" src="https://img.youtube.com/vi/eLiSOaPCQLc/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/3d-7b" class="table-row-name text-bold">3D</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Ajo En Shit Pit, 7A. Sněžník" href="/problems/sneznik/ajo-en-shit-pit-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Ajo En Shit Pit, 7A. Sněžník" src="https://img.youtube.com/vi/oRtMrvP4MG8/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/ajo-en-shit-pit-7a" class="table-row-name text-bold">Ajo En Shit Pit</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="All Clean, 7B+. Sněžník" href="/problems/sneznik/all-clean-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of All Clean, 7B+. Sněžník" src="https://img.youtube.com/vi/XuUH7M38SQY/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/all-clean-7b" class="table-row-name text-bold">All Clean</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Ambra, 8B. Sněžník" href="/problems/sneznik/ambra-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Ambra, 8B. Sněžník" src="https://img.youtube.com/vi/uWHpTXEEJXc/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/ambra-8b" class="table-row-name text-bold">Ambra</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Američan, 7A. Sněžník" href="/problems/sneznik/american-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Američan, 7A. Sněžník" src="https://img.youtube.com/vi/Iba8zsu65zw/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/american-7a" class="table-row-name text-bold">Američan</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Aperol, 8A. Sněžník" href="/problems/sneznik/aperol-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Aperol, 8A. Sněžník" src="https://img.youtube.com/vi/PDqik9pELH0/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/aperol-8a" class="table-row-name text-bold">Aperol</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Archeoložník, 7A. Sněžník" href="/problems/sneznik/archeoloznik-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Archeoložník, 7A. Sněžník" src="https://img.youtube.com/vi/r5X3FPIqDaQ/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/archeoloznik-7a" class="table-row-name text-bold">Archeoložník</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Auto Zabiják, 7A. Sněžník" href="/problems/sneznik/auto-zabijak-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Auto Zabiják, 7A. Sněžník" src="https://img.youtube.com/vi/iRDLQizi_O4/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/auto-zabijak-7a" class="table-row-name text-bold">Auto Zabiják</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Automechanik, 7A. Sněžník" href="/problems/sneznik/automechanik-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Automechanik, 7A. Sněžník" src="https://img.youtube.com/vi/orAcDgg3z28/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/automechanik-7a" class="table-row-name text-bold">Automechanik</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Be Strong, 7C. Sněžník" href="/problems/sneznik/be-strong-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Be Strong, 7C. Sněžník" src="https://img.youtube.com/vi/bpeTzutqwVo/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/be-strong-7c" class="table-row-name text-bold">Be Strong</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Bez Opuštění Hrazdy, 7C. Sněžník" href="/problems/sneznik/bez-opusteni-hrazdy-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Bez Opuštění Hrazdy, 7C. Sněžník" src="https://img.youtube.com/vi/lZW3Ryx6lNI/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/bez-opusteni-hrazdy-7c" class="table-row-name text-bold">Bez Opuštění Hrazdy</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Big Air, 8A. Sněžník" href="/problems/sneznik/big-air-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Big Air, 8A. Sněžník" src="https://img.youtube.com/vi/wL5b7mDPXXA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/big-air-8a" class="table-row-name text-bold">Big Air</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Big Life, 6B. Sněžník" href="/problems/sneznik/big-life-6b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Big Life, 6B. Sněžník" src="https://img.youtube.com/vi/Rk3Liy0yEi8/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/big-life-6b" class="table-row-name text-bold">Big Life</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Bowl-Drink, 7B. Sněžník" href="/problems/sneznik/bowl-drink-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Bowl-Drink, 7B. Sněžník" src="https://img.youtube.com/vi/DxjCGvN7Akw/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/bowl-drink-7b" class="table-row-name text-bold">Bowl-Drink</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Běženec, 7B. Sněžník" href="/problems/sneznik/bezenec-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Běženec, 7B. Sněžník" src="https://img.youtube.com/vi/-e5nFlOvfo0/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/bezenec-7b" class="table-row-name text-bold">Běženec</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Chocking Hazard SD, 8B. Sněžník" href="/problems/sneznik/chocking-hazard-sd-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Chocking Hazard SD, 8B. Sněžník" src="https://img.youtube.com/vi/uxx1hyLHSJQ/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/chocking-hazard-sd-8b" class="table-row-name text-bold">Chocking Hazard SD</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Crakalkoholik, 7B+. Sněžník" href="/problems/sneznik/crakalkoholik-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Crakalkoholik, 7B+. Sněžník" src="https://img.youtube.com/vi/9ZIhMoHKQvY/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/crakalkoholik-7b" class="table-row-name text-bold">Crakalkoholik</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Cukyho, 7B. Sněžník" href="/problems/sneznik/cukyho-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Cukyho, 7B. Sněžník" src="https://img.youtube.com/vi/riSRhA2fOa0/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/cukyho-7b" class="table-row-name text-bold">Cukyho</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Dar z nebes, 8A+. Sněžník" href="/problems/sneznik/dar-z-nebes-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Dar z nebes, 8A+. Sněžník" src="https://img.youtube.com/vi/QBm0OhlQa38/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/dar-z-nebes-8a" class="table-row-name text-bold">Dar z nebes</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Delicates, 7C. Sněžník" href="/problems/sneznik/delicates-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Delicates, 7C. Sněžník" src="https://img.youtube.com/vi/7prf5G4ToVM/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/delicates-7c" class="table-row-name text-bold">Delicates</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Depth Raid, 7C. Sněžník" href="/problems/sneznik/depth-raid-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Depth Raid, 7C. Sněžník" src="https://img.youtube.com/vi/x3VPTdbAhNA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/depth-raid-7c" class="table-row-name text-bold">Depth Raid</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Diktát, 7B. Sněžník" href="/problems/sneznik/diktat-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Diktát, 7B. Sněžník" src="https://img.youtube.com/vi/O3OotNUmHCA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/diktat-7b" class="table-row-name text-bold">Diktát</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Dídže Júju, 6A+. Sněžník" href="/problems/sneznik/didze-juju-6a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Dídže Júju, 6A+. Sněžník" src="https://img.youtube.com/vi/r3rhn5FVKck/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/didze-juju-6a" class="table-row-name text-bold">Dídže Júju</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Evergreen, 6B+. Sněžník" href="/problems/sneznik/evergreen-6b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Evergreen, 6B+. Sněžník" src="https://img.youtube.com/vi/vijKNEVLuBw/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/evergreen-6b" class="table-row-name text-bold">Evergreen</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6B+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Flexibilita, 7A. Sněžník" href="/problems/sneznik/flexibilita-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Flexibilita, 7A. Sněžník" src="https://img.youtube.com/vi/_BvVyoQ4Y6E/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/flexibilita-7a" class="table-row-name text-bold">Flexibilita</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Flying Spaghetti Monster, 8A+. Sněžník" href="/problems/sneznik/flying-spaghetti-monster-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Flying Spaghetti Monster, 8A+. Sněžník" src="https://img.youtube.com/vi/JMrcCVXdrig/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/flying-spaghetti-monster-8a" class="table-row-name text-bold">Flying Spaghetti Monster</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Flying Spaghetti Monster, 8A+/B. Sněžník" href="/problems/sneznik/flying-spaghetti-monster-8a-b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Flying Spaghetti Monster, 8A+/B. Sněžník" src="https://img.youtube.com/vi/7jcHxydiPPE/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/flying-spaghetti-monster-8a-b" class="table-row-name text-bold">Flying Spaghetti Monster</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A+/B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Fuckbook, 7C. Sněžník" href="/problems/sneznik/fuckbook-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Fuckbook, 7C. Sněžník" src="https://img.youtube.com/vi/Grak0a7ynns/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/fuckbook-7c" class="table-row-name text-bold">Fuckbook</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Fucknevim, 8A. Sněžník" href="/problems/sneznik/fucknevim-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Fucknevim, 8A. Sněžník" src="https://img.youtube.com/vi/NJR99TFyyCo/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/fucknevim-8a" class="table-row-name text-bold">Fucknevim</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Fízek, 7C. Sněžník" href="/problems/sneznik/fizek-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Fízek, 7C. Sněžník" src="https://img.youtube.com/vi/OTcGTtbtn3A/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/fizek-7c" class="table-row-name text-bold">Fízek</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Ganja Field, 7A+. Sněžník" href="/problems/sneznik/ganja-field-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Ganja Field, 7A+. Sněžník" src="https://img.youtube.com/vi/abvWG7hpM64/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/ganja-field-7a" class="table-row-name text-bold">Ganja Field</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Gloom Wall, 6B. Sněžník" href="/problems/sneznik/gloom-wall-6b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Gloom Wall, 6B. Sněžník" src="https://img.youtube.com/vi/5MagzxNXVHs/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/gloom-wall-6b" class="table-row-name text-bold">Gloom Wall</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Hasta La Vista, 7A. Sněžník" href="/problems/sneznik/hasta-la-vista-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Hasta La Vista, 7A. Sněžník" src="https://img.youtube.com/vi/Ol6lG6yKnzA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/hasta-la-vista-7a" class="table-row-name text-bold">Hasta La Vista</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Hmmm, 7B+. Sněžník" href="/problems/sneznik/hmmm-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Hmmm, 7B+. Sněžník" src="https://img.youtube.com/vi/vP6XiyZqGXo/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/hmmm-7b" class="table-row-name text-bold">Hmmm</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Hrubá Nekázeň, 8A. Sněžník" href="/problems/sneznik/hruba-nekazen-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Hrubá Nekázeň, 8A. Sněžník" src="https://img.youtube.com/vi/KvRNIZzXl0s/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/hruba-nekazen-8a" class="table-row-name text-bold">Hrubá Nekázeň</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Hříbek, 7B+. Sněžník" href="/problems/sneznik/hribek-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Hříbek, 7B+. Sněžník" src="https://img.youtube.com/vi/eQyodoFULw0/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/hribek-7b" class="table-row-name text-bold">Hříbek</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Jardova Spára, 7B. Sněžník" href="/problems/sneznik/jardova-spara-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Jardova Spára, 7B. Sněžník" src="https://img.youtube.com/vi/gm8983ivrp4/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/jardova-spara-7b" class="table-row-name text-bold">Jardova Spára</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Jelení Invaze, 6A+. Sněžník" href="/problems/sneznik/jeleni-invaze-6a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Jelení Invaze, 6A+. Sněžník" src="https://img.youtube.com/vi/X6L2HaKRA9c/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/jeleni-invaze-6a" class="table-row-name text-bold">Jelení Invaze</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Judo, 7B. Sněžník" href="/problems/sneznik/judo-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Judo, 7B. Sněžník" src="https://img.youtube.com/vi/aYivqSrXjiw/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/judo-7b" class="table-row-name text-bold">Judo</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="KKT, 7C. Sněžník" href="/problems/sneznik/kkt-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of KKT, 7C. Sněžník" src="https://img.youtube.com/vi/9-EmI-f1Yqo/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/kkt-7c" class="table-row-name text-bold">KKT</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Kamenolom, 7A. Sněžník" href="/problems/sneznik/kamenolom-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Kamenolom, 7A. Sněžník" src="https://img.youtube.com/vi/VXcdvh3o15c/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/kamenolom-7a" class="table-row-name text-bold">Kamenolom</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Kokos, 6C+ (sit). Sněžník" href="/problems/sneznik/kokos-6c-sit">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Kokos, 6C+ (sit). Sněžník" src="https://img.youtube.com/vi/T0nuZ_6sXck/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/kokos-6c-sit" class="table-row-name text-bold">Kokos</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6C+ (sit)</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Komprese, 7B+. Sněžník" href="/problems/sneznik/komprese-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Komprese, 7B+. Sněžník" src="https://img.youtube.com/vi/B1BuBlWWmG0/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/komprese-7b" class="table-row-name text-bold">Komprese</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Krvavé Znamení, 7B/+. Sněžník" href="/problems/sneznik/krvave-znameni-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Krvavé Znamení, 7B/+. Sněžník" src="https://img.youtube.com/vi/RfmFbSdmqN4/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/krvave-znameni-7b" class="table-row-name text-bold">Krvavé Znamení</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B/+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="La bombastica, 7C+. Sněžník" href="/problems/sneznik/la-bombastica-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of La bombastica, 7C+. Sněžník" src="https://img.youtube.com/vi/8K-Du9vn6rk/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/la-bombastica-7c" class="table-row-name text-bold">La bombastica</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Lady Domina, 7C. Sněžník" href="/problems/sneznik/lady-domina-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Lady Domina, 7C. Sněžník" src="https://img.youtube.com/vi/n5k0DmtSPkI/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/lady-domina-7c" class="table-row-name text-bold">Lady Domina</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Lagertha, 7A. Sněžník" href="/problems/sneznik/lagertha-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Lagertha, 7A. Sněžník" src="https://img.youtube.com/vi/VYBuhKsgje0/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/lagertha-7a" class="table-row-name text-bold">Lagertha</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Lehárna, 7A+. Sněžník" href="/problems/sneznik/leharna-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Lehárna, 7A+. Sněžník" src="https://img.youtube.com/vi/KIO5vq-r1Pc/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/leharna-7a" class="table-row-name text-bold">Lehárna</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Lež Drž, 7A. Sněžník" href="/problems/sneznik/lez-drz-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Lež Drž, 7A. Sněžník" src="https://img.youtube.com/vi/vxnB0_uV8-8/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/lez-drz-7a" class="table-row-name text-bold">Lež Drž</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Los os, 7A. Sněžník" href="/problems/sneznik/los-os-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Los os, 7A. Sněžník" src="https://img.youtube.com/vi/2Xcxfy_xhaQ/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/los-os-7a" class="table-row-name text-bold">Los os</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Lost in time, 7C. Sněžník" href="/problems/sneznik/lost-in-time-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Lost in time, 7C. Sněžník" src="https://img.youtube.com/vi/4-veWH6Vmvk/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/lost-in-time-7c" class="table-row-name text-bold">Lost in time</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Mamma Mia, 7A. Sněžník" href="/problems/sneznik/mamma-mia-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Mamma Mia, 7A. Sněžník" src="https://img.youtube.com/vi/m5oRdfDVTmA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/mamma-mia-7a" class="table-row-name text-bold">Mamma Mia</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Mariáš, 7C. Sněžník" href="/problems/sneznik/marias-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Mariáš, 7C. Sněžník" src="https://img.youtube.com/vi/juBY_wipji0/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/marias-7c" class="table-row-name text-bold">Mariáš</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Mashrum Field, 7B+. Sněžník" href="/problems/sneznik/mashrum-field-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Mashrum Field, 7B+. Sněžník" src="https://img.youtube.com/vi/R6FEsGvsWTY/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/mashrum-field-7b" class="table-row-name text-bold">Mashrum Field</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Matylda, 6C+. Sněžník" href="/problems/sneznik/matylda-6c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Matylda, 6C+. Sněžník" src="https://img.youtube.com/vi/lDT3fq6uprY/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/matylda-6c" class="table-row-name text-bold">Matylda</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6C+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Maňána, 7A+. Sněžník" href="/problems/sneznik/manana-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Maňána, 7A+. Sněžník" src="https://img.youtube.com/vi/wQ5F4YIllG8/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/manana-7a" class="table-row-name text-bold">Maňána</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Medvídek, 7A+. Sněžník" href="/problems/sneznik/medvidek-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Medvídek, 7A+. Sněžník" src="https://img.youtube.com/vi/al5fi-xG8nU/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/medvidek-7a" class="table-row-name text-bold">Medvídek</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Memphisto, 7C. Sněžník" href="/problems/sneznik/memphisto-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Memphisto, 7C. Sněžník" src="https://img.youtube.com/vi/1zVhaARhBa4/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/memphisto-7c" class="table-row-name text-bold">Memphisto</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Mléčné Kultury, 7B+. Sněžník" href="/problems/sneznik/mlecne-kultury-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Mléčné Kultury, 7B+. Sněžník" src="https://img.youtube.com/vi/GA9H-ZRQgg8/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/mlecne-kultury-7b" class="table-row-name text-bold">Mléčné Kultury</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Morfo, 7A+. Sněžník" href="/problems/sneznik/morfo-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Morfo, 7A+. Sněžník" src="https://img.youtube.com/vi/60FQRmhTmEY/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/morfo-7a" class="table-row-name text-bold">Morfo</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Morfuj, 7A+. Sněžník" href="/problems/sneznik/morfuj-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Morfuj, 7A+. Sněžník" src="https://img.youtube.com/vi/_p4nFzMz1lM/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/morfuj-7a" class="table-row-name text-bold">Morfuj</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Mr & Mrs Rock, 7B+. Sněžník" href="/problems/sneznik/mr-mrs-rock-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Mr & Mrs Rock, 7B+. Sněžník" src="https://img.youtube.com/vi/f60q1ChSS6A/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/mr-mrs-rock-7b" class="table-row-name text-bold">Mr & Mrs Rock</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Mrďák, 7A. Sněžník" href="/problems/sneznik/mrdak-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Mrďák, 7A. Sněžník" src="https://img.youtube.com/vi/Tgmeh6Xh9hg/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/mrdak-7a" class="table-row-name text-bold">Mrďák</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Mutagen, 7C+. Sněžník" href="/problems/sneznik/mutagen-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Mutagen, 7C+. Sněžník" src="https://img.youtube.com/vi/yM8VkxZbp8k/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/mutagen-7c" class="table-row-name text-bold">Mutagen</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Nalgene, 7C. Sněžník" href="/problems/sneznik/nalgene-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Nalgene, 7C. Sněžník" src="https://img.youtube.com/vi/dlt7KuqZ5Qk/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/nalgene-7c" class="table-row-name text-bold">Nalgene</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Napalm, 6B+. Sněžník" href="/problems/sneznik/napalm-6b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Napalm, 6B+. Sněžník" src="https://img.youtube.com/vi/fNQYELgVyuA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/napalm-6b" class="table-row-name text-bold">Napalm</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6B+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Nebe nad Hranou, 6B. Sněžník" href="/problems/sneznik/nebe-nad-hranou-6b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Nebe nad Hranou, 6B. Sněžník" src="https://img.youtube.com/vi/UKhpSw1mDDA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/nebe-nad-hranou-6b" class="table-row-name text-bold">Nebe nad Hranou</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Nejeb, 7A. Sněžník" href="/problems/sneznik/nejeb-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Nejeb, 7A. Sněžník" src="https://img.youtube.com/vi/O-qQOMs0Aoo/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/nejeb-7a" class="table-row-name text-bold">Nejeb</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Ninos Mutantos, 7C. Sněžník" href="/problems/sneznik/ninos-mutantos-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Ninos Mutantos, 7C. Sněžník" src="https://img.youtube.com/vi/tkhqZ1I2ox4/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/ninos-mutantos-7c" class="table-row-name text-bold">Ninos Mutantos</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Nálet, 7B. Sněžník" href="/problems/sneznik/nalet-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Nálet, 7B. Sněžník" src="https://img.youtube.com/vi/maiWigtGVNY/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/nalet-7b" class="table-row-name text-bold">Nálet</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Open Air, 7B+. Sněžník" href="/problems/sneznik/open-air-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Open Air, 7B+. Sněžník" src="https://img.youtube.com/vi/7NERaV445I4/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/open-air-7b" class="table-row-name text-bold">Open Air</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Open Air, 7C. Sněžník" href="/problems/sneznik/open-air-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Open Air, 7C. Sněžník" src="https://img.youtube.com/vi/_WWBk5uLH_k/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/open-air-7c" class="table-row-name text-bold">Open Air</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Pan Domácí, 7C. Sněžník" href="/problems/sneznik/pan-domaci-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Pan Domácí, 7C. Sněžník" src="https://img.youtube.com/vi/3itiooqKrD8/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/pan-domaci-7c" class="table-row-name text-bold">Pan Domácí</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Pan Krtek, 8A+. Sněžník" href="/problems/sneznik/pan-krtek-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Pan Krtek, 8A+. Sněžník" src="https://img.youtube.com/vi/9JBvulesllM/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/pan-krtek-8a" class="table-row-name text-bold">Pan Krtek</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Pan Netopýr, 6C+. Sněžník" href="/problems/sneznik/pan-netopyr-6c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Pan Netopýr, 6C+. Sněžník" src="https://img.youtube.com/vi/G65aLYffiNM/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/pan-netopyr-6c" class="table-row-name text-bold">Pan Netopýr</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6C+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Pan Toffel, 7C+. Sněžník" href="/problems/sneznik/pan-toffel-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Pan Toffel, 7C+. Sněžník" src="https://img.youtube.com/vi/ieJlSP4Atv0/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/pan-toffel-7c" class="table-row-name text-bold">Pan Toffel</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Piknik U Cesty, 8A+. Sněžník" href="/problems/sneznik/piknik-u-cesty-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Piknik U Cesty, 8A+. Sněžník" src="https://img.youtube.com/vi/JQ59FXzHtVo/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/piknik-u-cesty-8a" class="table-row-name text-bold">Piknik U Cesty</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Piko, 7B. Sněžník" href="/problems/sneznik/piko-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Piko, 7B. Sněžník" src="https://img.youtube.com/vi/4MUD7meNfjk/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/piko-7b" class="table-row-name text-bold">Piko</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Plazivka, 6A+. Sněžník" href="/problems/sneznik/plazivka-6a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Plazivka, 6A+. Sněžník" src="https://img.youtube.com/vi/lUcwb7YCdwg/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/plazivka-6a" class="table-row-name text-bold">Plazivka</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Pod Hranou Zítřka, 7A+. Sněžník" href="/problems/sneznik/pod-hranou-zitrka-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Pod Hranou Zítřka, 7A+. Sněžník" src="https://img.youtube.com/vi/i2FQO-Hw-Lc/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/pod-hranou-zitrka-7a" class="table-row-name text-bold">Pod Hranou Zítřka</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Porera, 7B+. Sněžník" href="/problems/sneznik/porera-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Porera, 7B+. Sněžník" src="https://img.youtube.com/vi/zTVD5LSgyGM/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/porera-7b" class="table-row-name text-bold">Porera</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Poro, 7C (sit). Sněžník" href="/problems/sneznik/poro-7c-sit">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Poro, 7C (sit). Sněžník" src="https://img.youtube.com/vi/qWuw6psgWXg/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/poro-7c-sit" class="table-row-name text-bold">Poro</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C (sit)</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Pray For Paris, 7C+. Sněžník" href="/problems/sneznik/pray-for-paris-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Pray For Paris, 7C+. Sněžník" src="https://img.youtube.com/vi/RIQbpCWxblw/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/pray-for-paris-7c" class="table-row-name text-bold">Pray For Paris</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Propojka, 7B. Sněžník" href="/problems/sneznik/propojka-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Propojka, 7B. Sněžník" src="https://img.youtube.com/vi/OS3uownaCq8/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/propojka-7b" class="table-row-name text-bold">Propojka</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Pumpa, 7B+. Sněžník" href="/problems/sneznik/pumpa-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Pumpa, 7B+. Sněžník" src="https://img.youtube.com/vi/O-kUbVyHYvo/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/pumpa-7b" class="table-row-name text-bold">Pumpa</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Radosti Z Levosti down, 7C. Sněžník" href="/problems/sneznik/radosti-z-levosti-down-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Radosti Z Levosti down, 7C. Sněžník" src="https://img.youtube.com/vi/HoNl0VwW540/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/radosti-z-levosti-down-7c" class="table-row-name text-bold">Radosti Z Levosti down</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Ratamahatta, 6c+. Sneznik" href="/problems/sneznik/ratamahatta-6c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Ratamahatta, 6c+. Sneznik" src="https://img.youtube.com/vi/R-tfj4kwLX8/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/ratamahatta-6c" class="table-row-name text-bold">Ratamahatta</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6c+</span></td>
-								<td>Best of direct</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Rave Time, 8A+. Sněžník" href="/problems/sneznik/rave-time-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Rave Time, 8A+. Sněžník" src="https://img.youtube.com/vi/IVegzMgRbMg/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/rave-time-8a" class="table-row-name text-bold">Rave Time</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Remake, 8A. Sněžník" href="/problems/sneznik/remake-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Remake, 8A. Sněžník" src="https://img.youtube.com/vi/IGWwAZw6d70/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/remake-8a" class="table-row-name text-bold">Remake</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Respekt, 7C. Sněžník" href="/problems/sneznik/respekt-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Respekt, 7C. Sněžník" src="https://img.youtube.com/vi/kDhsvw9auw4/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/respekt-7c" class="table-row-name text-bold">Respekt</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Reverend, 7A. Sněžník" href="/problems/sneznik/reverend-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Reverend, 7A. Sněžník" src="https://img.youtube.com/vi/OKJL4P8R0tA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/reverend-7a" class="table-row-name text-bold">Reverend</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Ribstole, 8A. Sněžník" href="/problems/sneznik/ribstole-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Ribstole, 8A. Sněžník" src="https://img.youtube.com/vi/G3dC9qCGGcw/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/ribstole-8a" class="table-row-name text-bold">Ribstole</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Sedovej Náskok, 7B. Sněžník" href="/problems/sneznik/sedovej-naskok-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Sedovej Náskok, 7B. Sněžník" src="https://img.youtube.com/vi/OC94Zr3R_F0/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/sedovej-naskok-7b" class="table-row-name text-bold">Sedovej Náskok</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Sekec Mazec, 7B+. Sněžník" href="/problems/sneznik/sekec-mazec-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Sekec Mazec, 7B+. Sněžník" src="https://img.youtube.com/vi/hnudmV8tP00/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/sekec-mazec-7b" class="table-row-name text-bold">Sekec Mazec</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Shoulder Problem, 8A. Sněžník" href="/problems/sneznik/shoulder-problem-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Shoulder Problem, 8A. Sněžník" src="https://img.youtube.com/vi/VxWY1MZtmPg/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/shoulder-problem-8a" class="table-row-name text-bold">Shoulder Problem</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Slunečník, 7A. Sněžník" href="/problems/sneznik/slunecnik-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Slunečník, 7A. Sněžník" src="https://img.youtube.com/vi/BTQbJf7LK6k/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/slunecnik-7a" class="table-row-name text-bold">Slunečník</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Sojuz, 7B. Sněžník" href="/problems/sneznik/sojuz-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Sojuz, 7B. Sněžník" src="https://img.youtube.com/vi/yqCQiPjxviw/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/sojuz-7b" class="table-row-name text-bold">Sojuz</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Soudní Stěr, 7B. Sněžník" href="/problems/sneznik/soudni-ster-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Soudní Stěr, 7B. Sněžník" src="https://img.youtube.com/vi/a3cM6zmNNAg/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/soudni-ster-7b" class="table-row-name text-bold">Soudní Stěr</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Správce Domu, 7B. Sněžník" href="/problems/sneznik/spravce-domu-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Správce Domu, 7B. Sněžník" src="https://img.youtube.com/vi/OG56nPaSqi4/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/spravce-domu-7b" class="table-row-name text-bold">Správce Domu</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Sputnik, 7A. Sněžník" href="/problems/sneznik/sputnik-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Sputnik, 7A. Sněžník" src="https://img.youtube.com/vi/90KIO6wIYuI/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/sputnik-7a" class="table-row-name text-bold">Sputnik</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Stropník, 8A. Sněžník" href="/problems/sneznik/stropnik-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Stropník, 8A. Sněžník" src="https://img.youtube.com/vi/RYPDkXc-dFg/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/stropnik-8a" class="table-row-name text-bold">Stropník</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Sufurky, 7B. Sněžník" href="/problems/sneznik/sufurky-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Sufurky, 7B. Sněžník" src="https://img.youtube.com/vi/0KOpHG8Z8hY/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/sufurky-7b" class="table-row-name text-bold">Sufurky</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Taky směr, 6C+. Sněžník" href="/problems/sneznik/taky-smer-6c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Taky směr, 6C+. Sněžník" src="https://img.youtube.com/vi/Gh21PfB8Hmw/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/taky-smer-6c" class="table-row-name text-bold">Taky směr</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6C+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Temná Hmota, 8B. Sněžník" href="/problems/sneznik/temna-hmota-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Temná Hmota, 8B. Sněžník" src="https://img.youtube.com/vi/3FRqiZQNuNw/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/temna-hmota-8b" class="table-row-name text-bold">Temná Hmota</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Terra Humidita, 8A. Sněžník" href="/problems/sneznik/terra-humidita-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Terra Humidita, 8A. Sněžník" src="https://img.youtube.com/vi/NL2K98ItFW0/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/terra-humidita-8a" class="table-row-name text-bold">Terra Humidita</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Terra Incognita, 7C. Sněžník" href="/problems/sneznik/terra-incognita-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Terra Incognita, 7C. Sněžník" src="https://img.youtube.com/vi/LnPzGrlqBiQ/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/terra-incognita-7c" class="table-row-name text-bold">Terra Incognita</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="The Blues, 7C. Sněžník" href="/problems/sneznik/the-blues-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of The Blues, 7C. Sněžník" src="https://img.youtube.com/vi/C52iDsAtn6M/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/the-blues-7c" class="table-row-name text-bold">The Blues</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Triangl, 7C. Sněžník" href="/problems/sneznik/triangl-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Triangl, 7C. Sněžník" src="https://img.youtube.com/vi/ppiJRPVIuq8/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/triangl-7c" class="table-row-name text-bold">Triangl</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Trinkgrund, 7B+. Sněžník" href="/problems/sneznik/trinkgrund-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Trinkgrund, 7B+. Sněžník" src="https://img.youtube.com/vi/4Xl7zt4p-FE/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/trinkgrund-7b" class="table-row-name text-bold">Trinkgrund</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Uklízečka, 6C+. Sněžník" href="/problems/sneznik/uklizecka-6c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Uklízečka, 6C+. Sněžník" src="https://img.youtube.com/vi/WBBCtdPjdmM/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/uklizecka-6c" class="table-row-name text-bold">Uklízečka</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6C+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Valhalla, 7A+. Sněžník" href="/problems/sneznik/valhalla-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Valhalla, 7A+. Sněžník" src="https://img.youtube.com/vi/cU3SzUbQigc/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/valhalla-7a" class="table-row-name text-bold">Valhalla</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Velká Pravda, 8A. Sněžník" href="/problems/sneznik/velka-pravda-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Velká Pravda, 8A. Sněžník" src="https://img.youtube.com/vi/mRRXmQxK6Jo/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/velka-pravda-8a" class="table-row-name text-bold">Velká Pravda</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Vix, 7A+. Sněžník" href="/problems/sneznik/vix-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Vix, 7A+. Sněžník" src="https://img.youtube.com/vi/PRAAv3pqRGU/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/vix-7a" class="table-row-name text-bold">Vix</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Vklíněný Kámen, 6B+. Sněžník" href="/problems/sneznik/vklineny-kamen-6b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Vklíněný Kámen, 6B+. Sněžník" src="https://img.youtube.com/vi/ZLtK_px9tZs/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/vklineny-kamen-6b" class="table-row-name text-bold">Vklíněný Kámen</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6B+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Vzpomínka Na Lukyho, 6B+. Sněžník" href="/problems/sneznik/vzpominka-na-lukyho-6b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Vzpomínka Na Lukyho, 6B+. Sněžník" src="https://img.youtube.com/vi/opJibvE97CQ/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/vzpominka-na-lukyho-6b" class="table-row-name text-bold">Vzpomínka Na Lukyho</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6B+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Váhání, 6C. Sněžník" href="/problems/sneznik/vahani-6c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Váhání, 6C. Sněžník" src="https://img.youtube.com/vi/qO58I2QI7_w/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/vahani-6c" class="table-row-name text-bold">Váhání</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Výběrová, 7C. Sněžník" href="/problems/sneznik/vyberova-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Výběrová, 7C. Sněžník" src="https://img.youtube.com/vi/Sl7vy9SWQCM/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/vyberova-7c" class="table-row-name text-bold">Výběrová</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Věříš v Boha, 7A. Sněžník" href="/problems/sneznik/veris-v-boha-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Věříš v Boha, 7A. Sněžník" src="https://img.youtube.com/vi/SVDi0Jk-5h4/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/veris-v-boha-7a" class="table-row-name text-bold">Věříš v Boha</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Wrong Country, 8A. Sněžník" href="/problems/sneznik/wrong-country-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Wrong Country, 8A. Sněžník" src="https://img.youtube.com/vi/mh4VWTBqgPw/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/wrong-country-8a" class="table-row-name text-bold">Wrong Country</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Yosemit, 6B. Sněžník" href="/problems/sneznik/yosemit-6b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Yosemit, 6B. Sněžník" src="https://img.youtube.com/vi/ybLUtrOEHnA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/yosemit-6b" class="table-row-name text-bold">Yosemit</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Zajíc z Krymu, 7B. Sněžník" href="/problems/sneznik/zajic-z-krymu-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Zajíc z Krymu, 7B. Sněžník" src="https://img.youtube.com/vi/hQWnnAHqrpg/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/zajic-z-krymu-7b" class="table-row-name text-bold">Zajíc z Krymu</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Zvrácenej Peréz, 8A. Sněžník" href="/problems/sneznik/zvracenej-perez-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Zvrácenej Peréz, 8A. Sněžník" src="https://img.youtube.com/vi/S_7Pe7oZwtc/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/zvracenej-perez-8a" class="table-row-name text-bold">Zvrácenej Peréz</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Záhadná Hra, 7A. Sněžník" href="/problems/sneznik/zahadna-hra-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Záhadná Hra, 7A. Sněžník" src="https://img.youtube.com/vi/n2WmKjS3rBo/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/zahadna-hra-7a" class="table-row-name text-bold">Záhadná Hra</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Černá Mše, 6B. Sněžník" href="/problems/sneznik/cerna-mse-6b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Černá Mše, 6B. Sněžník" src="https://img.youtube.com/vi/B6r9qD-8ho4/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/cerna-mse-6b" class="table-row-name text-bold">Černá Mše</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Ďábel Nosí Pranu, 7A. Sněžník" href="/problems/sneznik/dabel-nosi-pranu-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Ďábel Nosí Pranu, 7A. Sněžník" src="https://img.youtube.com/vi/SwtePCAY7L8/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/dabel-nosi-pranu-7a" class="table-row-name text-bold">Ďábel Nosí Pranu</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Škubánek, 7C. Sněžník" href="/problems/sneznik/skubanek-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Škubánek, 7C. Sněžník" src="https://img.youtube.com/vi/Me4Knblykro/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/skubanek-7c" class="table-row-name text-bold">Škubánek</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Šuk a Hek, 7B. Sněžník" href="/problems/sneznik/suk-a-hek-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Šuk a Hek, 7B. Sněžník" src="https://img.youtube.com/vi/CMBju3S6dQI/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/suk-a-hek-7b" class="table-row-name text-bold">Šuk a Hek</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Železná paní, 7B. Sněžník" href="/problems/sneznik/zelezna-pani-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Železná paní, 7B. Sněžník" src="https://img.youtube.com/vi/Ix0NC36VtAc/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/zelezna-pani-7b" class="table-row-name text-bold">Železná paní</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Ženská Pro Kterou Bych Vraždil, 7B. Sněžník" href="/problems/sneznik/zenska-pro-kterou-bych-vrazdil-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Ženská Pro Kterou Bych Vraždil, 7B. Sněžník" src="https://img.youtube.com/vi/1HN1rj1Jpi0/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/sneznik/zenska-pro-kterou-bych-vrazdil-7b" class="table-row-name text-bold">Ženská Pro Kterou Bych Vraždil</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-					</tbody>
-				</table>
-				<script>
-					$(document).ready(function () {
-						$('#problems-table').DataTable({
-							paging: false,
-							dom: 'tr',
-							columnDefs: [
-								{
-									targets: [1],
-									type: 'custom-grade',
-								},
-							],
-							order:[[1, 'desc']]
-						});
-
-						$("#search-problem").trigger("keyup");
-
-						$("#search-problem").keyup(function() {
-							var search_query = $.trim($(this).val());
-							var items = $(".problem-row");
-							filter_items_by_query(search_query, items)
-						});
-					});
-				</script>
-			</div>
+			<!-- Bottom Ad (the former "mid" placement, after the tab content) -->
+			<div class="mb-ad zone-ad zone-ad-bottom" data-mobile-slot="5728767573" data-desktop-slot="4665061365"></div>
         </div>
 	</main>
 	

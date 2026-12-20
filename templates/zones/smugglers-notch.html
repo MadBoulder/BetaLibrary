@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
 	
+	{% set content_group = 'zone' %}
 	{% include 'scripts/tracking-tools-scripts.html' %}
 	{% include 'elements/head-resources.html' %}
 	{% include 'scripts/cookie-scripts.html' %}
@@ -12,23 +13,41 @@
 	<meta name="description" content="Page about bouldering in Smugglers' Notch with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
 
 	<!-- Weather Widget dependencies -->
-	<script async src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
 	
 	<script src="{{url_for('static', filename='js/openWeather.js')}}"></script>
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/weather-widget.css') }}" />
 
-	<!-- Table Widget dependencies -->
-	<link href="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.css" rel="stylesheet">
-	<script src="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.js"></script>
-	<script defer src="{{url_for('static', filename='js/tabledata-utils.js')}}"></script>
+	<!-- Zone page: problem list, practical header, lite YouTube players -->
+	<link rel="stylesheet" href="/static/css/zone-page.css?v=2" />
+	<link rel="stylesheet" href="/static/css/lite-youtube.css?v=1" />
+	<script defer src="/static/js/zone-problems.js?v=2"></script>
+	<script defer src="/static/js/yt-ga4.js"></script>
+	<script defer src="/static/js/lite-youtube.js?v=2"></script>
 	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
 	
 	<link rel="canonical" href="https://www.madboulder.org/smugglers-notch">
 	<link rel="alternate" hreflang="en" href="https://www.madboulder.org/smugglers-notch">
 	<link rel="alternate" hreflang="es" href="https://www.madboulder.org/es/smugglers-notch">
+	<link rel="alternate" hreflang="x-default" href="https://www.madboulder.org/smugglers-notch">
+	<meta property="og:site_name" content="MadBoulder">
+	<meta property="og:type" content="website">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:locale:alternate" content="es_ES">
+	<meta property="og:title" content="Bouldering in Smugglers&#39; Notch | MadBoulder">
+	<meta property="og:description" content="Page about bouldering in Smugglers&#39; Notch with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
+	<meta property="og:url" content="https://www.madboulder.org/smugglers-notch">
+	<meta name="twitter:title" content="Bouldering in Smugglers&#39; Notch | MadBoulder">
+	<meta name="twitter:description" content="Page about bouldering in Smugglers&#39; Notch with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
+	<meta property="og:image" content="https://i.ytimg.com/vi/Hn-u-mtNDTk/maxresdefault.jpg">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:image" content="https://i.ytimg.com/vi/Hn-u-mtNDTk/maxresdefault.jpg">
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "item": "https://www.madboulder.org/countries/united-states-of-america", "name": "United States of America", "position": 1}, {"@type": "ListItem", "item": "https://www.madboulder.org/states/vermont", "name": "Vermont", "position": 2}, {"@type": "ListItem", "item": "https://www.madboulder.org/smugglers-notch", "name": "Smugglers\u0027 Notch", "position": 3}]}</script>
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Place", "containedInPlace": {"@type": "AdministrativeArea", "containedInPlace": {"@type": "Country", "name": "United States of America"}, "name": "Vermont"}, "geo": {"@type": "GeoCoordinates", "elevation": 671, "latitude": 44.555779, "longitude": -72.795998}, "name": "Smugglers\u0027 Notch", "url": "https://www.madboulder.org/smugglers-notch"}</script>
 
-	<!-- Google Ads -->
+	<!-- Google Ads: adsbygoogle.js once; each .mb-ad placement is filled by ad-slot.js -->
 	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
+	<script defer src="/static/js/ad-slot.js"></script>
 	
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
 	
@@ -44,7 +63,7 @@
 		  <div class="container">
 			<nav aria-label="breadcrumb">
 				<ol class="mb-breadcrumb">
-					<li><a href="/bouldering-areas-list">{{ _("All Areas") }}</a></li>
+					<li><a href="/bouldering-areas-list">All Areas</a></li>
 					<li><a href="/countries/united-states-of-america">United States of America</a></li>
 					
 					<li><a href="/states/vermont">Vermont</a></li>
@@ -59,13 +78,13 @@
 			<div class="mb-tabs-wrapper">
 			<div class="mb-tabs" id="nav-tab" role="tablist">
 				<li class="nav-item">
-					<a class="nav-link" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
+					<a class="nav-link active" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
 						<i class="fas fa-info-circle"></i> Info
 					</a>
 				</li>
 				<li class="nav-item">
 					<a class="nav-link" id="nav-problems-tab" href="#problems" data-bs-toggle="tab" data-bs-target="#problems" role="tab" aria-controls="problems" aria-selected="false">
-						<i class="fas fa-list"></i> Problems
+						<i class="fas fa-list"></i> Problems <span class="mb-badge mb-badge-secondary">6</span>
 					</a>
 				</li>
 				<li class="nav-item">
@@ -79,17 +98,17 @@
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="true">
+					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="false">
 						<i class="fas fa-cloud-sun"></i> Weather
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="true">
+					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="false">
 						<i class="fas fa-map-marked-alt"></i> Map
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="true">
+					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="false">
 						<i class="fas fa-chart-bar"></i> Stats
 					</a>
 				</li>
@@ -128,9 +147,10 @@
 
 					function checkHash() {
 						var hash = window.location.hash;
-						if (hash) {
-							$('a[data-bs-toggle="tab"][href="' + hash + '"]').tab('show');
-						} else {
+						var tab = hash ? $('a[data-bs-toggle="tab"][href="' + hash + '"]') : $();
+						if (tab.length) {
+							tab.tab('show');
+						} else if (!hash) {
 							$('a[data-bs-toggle="tab"][data-default-tab]').tab('show');
 						}
 					}
@@ -141,27 +161,386 @@
 					var hash = $(e.target).attr('href');
 					history.pushState(null, null, hash);
 				});
+
+				// In-page links to a tab (e.g. "See all problems"): open the tab and bring it into view
+				$(document).on('click', 'a[data-open-tab]', function (e) {
+					var hash = $(this).attr('href');
+					var tab = $('a[data-bs-toggle="tab"][href="' + hash + '"]');
+					if (!tab.length) return;
+					e.preventDefault();
+					tab.tab('show');
+					document.getElementById('nav-tab').scrollIntoView({ behavior: 'smooth', block: 'start' });
+				});
 			</script>
 		  </nav>
         </div>
 
         <div class="container" id="pageContent">
-			<!-- Top Ads -->
-			<div style="display: flex; justify-content: center; margin-bottom: var(--space-4);">
-				<div class="horizontal-ad-container mobile-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:block" data-ad-client="ca-pub-2946344276077058" data-ad-slot="6780320321" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-				<div class="horizontal-ad-container desktop-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="5515340112"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-			</div>
+			<!-- Top Ad -->
+			<div class="mb-ad zone-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
 
 			<div class="tab-content" id="myTabContent">
+				<!-- Info Tab -->
+				<div class="tab tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="nav-info-tab">
+					<!-- Practical header: only data that exists for the zone -->
+					<section class="zone-practical" aria-label="Practical info">
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">Practical info</h2>
+							<dl class="zone-facts">
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-video" aria-hidden="true"></span>
+									<div>
+										<dt>Video betas</dt>
+										<dd><a href="#problems" data-open-tab>6</a></dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-mountain" aria-hidden="true"></span>
+									<div>
+										<dt>Rock</dt>
+										<dd>Schist</dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-arrow-up" aria-hidden="true"></span>
+									<div>
+										<dt>Altitude</dt>
+										<dd>671 m</dd>
+									</div>
+								</div>
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-cloud-sun" aria-hidden="true"></span>
+									<div>
+										<dt>Recent rain</dt>
+										<dd><a href="/weather-forecast-comparator?default=smugglers-notch">Check the weather comparator</a></dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact zone-fact-wide">
+									<span class="zone-fact-icon fas fa-book" aria-hidden="true"></span>
+									<div>
+										<dt>Guidebook</dt>
+										<dd class="zone-fact-links">
+											<a href="https://gunksapps.com/smuggs.html" target="_blank" rel="noopener" data-guide-click data-guide-name="Smugglers' Notch Bouldering Guide">Smugglers' Notch Bouldering Guide</a>
+											
+										</dd>
+									</div>
+								</div>
+								
+							</dl>
+						</div>
+						
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">Most viewed problems</h2>
+							<ol class="zone-top">
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/smugglers-notch/penumbra-v10" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/mHAVmNFDKZo/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/smugglers-notch/penumbra-v10">Penumbra</a>
+										<span class="zone-top-meta">4.17k views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V10</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/smugglers-notch/checkmate-v10" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/j2jlT0xDquk/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/smugglers-notch/checkmate-v10">Checkmate</a>
+										<span class="zone-top-meta">2.07k views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V10</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/smugglers-notch/blunt-v11" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/cUrG70ozJsA/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/smugglers-notch/blunt-v11">Blunt</a>
+										<span class="zone-top-meta">784 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V11</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/smugglers-notch/dojo-sit-v8" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/0PX8ObJnIls/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/smugglers-notch/dojo-sit-v8">Dojo Sit</a>
+										<span class="zone-top-meta">508 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V8</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/smugglers-notch/bloody-sunday-v10" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/GrqLn3-ufIw/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/smugglers-notch/bloody-sunday-v10">Bloody Sunday</a>
+										<span class="zone-top-meta">429 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V10</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/smugglers-notch/mind-stream-v101-12" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/Hn-u-mtNDTk/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/smugglers-notch/mind-stream-v101-12">Mind Stream</a>
+										<span class="zone-top-meta">117 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V101/12</span>
+								</li>
+								
+							</ol>
+							
+						</div>
+						
+					</section>
+					
+					<section class="zone-panel zone-sector-links">
+						<h2 class="zone-panel-title">Problems by sector</h2>
+						<ul class="zone-chips">
+							
+							<li><a href="/sectors/smugglers-notch/unknown">No sector <span class="zone-chip-count">6</span></a></li>
+							
+						</ul>
+					</section>
+					
+
+					<div class="row" style="margin-bottom: var(--space-5);">
+						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
+							<div id="area-thumbnail" title="Photo of Smugglers' Notch" style="border-radius: var(--radius-md); overflow: hidden;">
+								<picture>
+									<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/Hn-u-mtNDTk/maxresdefault.jpg">
+									<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/Hn-u-mtNDTk/sddefault.jpg">
+									<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/Hn-u-mtNDTk/hqdefault.jpg">
+									<img class="img-fluid d-block" src="https://i.ytimg.com/vi/Hn-u-mtNDTk/mqdefault.jpg" alt="Photo of Smugglers' Notch" width="320" height="180" style="border-radius: var(--radius-md); width: 100%; height: auto;">
+								</picture>
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div id="general-info" class="overflow-auto d-flex flex-column">
+								
+									<div id="features_info">
+										<h2>Bouldering in Smugglers' Notch</h2>
+										<div style="text-align: justify;"><p>Smuggler's Notch is a truly unique bouldering destination tucked away in Vermont's Green Mountains. The schist rock here is unlike anything you'll find in most other areas, offering a blend of crimps, jugs, and technical face climbs. It's a place where delicate footwork meets raw power, with problems ranging from beginner-friendly V0s to challenging V13s. This area isn't just about the climbing though; you're surrounded by stunning alpine scenery and a rich history that seeps from the very rocks.</p><p>The best times to climb in Smuggler's Notch are spring and fall when the temperatures are mild. Summers are cooler than other spots, but it can get crowded. Winter is possible, if you're willing to hike in with snowshoes and brave the cold; however, the schist is surprisingly dry even in winter. Remember to respect the seasonal closures, especially for raptor nesting, and always practice leave-no-trace ethics.</p></div>
+									</div>
+								
+								{% if session['is_admin'] %}
+									<a href="/edit-area/smugglers-notch" class="mb-mt-3" style="font-size: var(--font-sm);">
+										Editar Zona
+									</a>
+								{% endif %}
+							</div>
+						</div>
+					</div>
+					
+					  <div style="margin-bottom: var(--space-4);">
+						<h2 class="mb-mb-3">Guidebooks of Smugglers' Notch</h2>
+						
+						  <div style="display: flex; flex-wrap: wrap; justify-content: space-around; gap: var(--space-3);">
+							
+							  <a class="text-bold" style="text-decoration: none; color: inherit;" data-guide-click data-guide-name="Smugglers' Notch Bouldering Guide" href="https://gunksapps.com/smuggs.html" target="_blank" rel="noopener">
+								<div class="mb-card" style="width: 200px;">
+								  <div style="padding-top: 60%; position: relative; overflow: hidden;">
+									<img loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;" src="https://gunksapps.com/img/cover/smuggsb.png" alt="Smugglers' Notch Bouldering Guide">
+								  </div>
+								  <div class="mb-card-body" style="padding: var(--space-2);">
+									<h3 class="mb-card-title" style="font-size: var(--font-sm);">Smugglers' Notch Bouldering Guide</h3>
+								  </div>
+								</div>
+							  </a>
+							
+						  </div>
+						
+						
+					  </div>
+					
+				</div>
+
+				<!-- Problems Tab: first page in the HTML, the rest from the zone's JSON (static/js/zone-problems.js) -->
+				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="nav-problems-tab">
+					<h2 class="mb-mb-4">6 boulder problems with video beta in Smugglers' Notch</h2>
+					
+					<div class="zp" data-zp data-zone="smugglers-notch" data-src="/static/data/zone-problems/smugglers-notch.json?v=44be1185" data-total="6" data-page-size="30"
+						data-t-showing="Showing {shown} of {total} problems" data-t-views="views" data-t-nograde="No grade" data-t-error="The full list could not be loaded. Please reload the page.">
+						<div class="zp-controls zp-no-sector">
+							<div class="mb-table-search">
+								<label class="zp-field-label" for="search-problem">Search problems</label>
+								<input id="search-problem" data-zp-search class="form-control" type="search" autocomplete="off" placeholder="Search problems...">
+							</div>
+							<label class="zp-field-label" for="zp-grade">Grade</label>
+							<select id="zp-grade" data-zp-grade>
+								<option value="">All grades</option>
+								
+								<option value="v-6">V6 – V8</option>
+								
+								<option value="v-9">V9 – V11</option>
+								
+							</select>
+							
+							<label class="zp-field-label" for="zp-sort">Sort by</label>
+							<select id="zp-sort" data-zp-sort>
+								<option value="views">Most viewed</option>
+								<option value="name">Name (A-Z)</option>
+								<option value="grade-desc">Hardest first</option>
+								<option value="grade-asc">Easiest first</option>
+							</select>
+						</div>
+						<p class="zp-count" aria-live="polite">Showing 6 of 6 problems</p>
+						<ol class="zp-list">
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/smugglers-notch/penumbra-v10" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/mHAVmNFDKZo/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/smugglers-notch/penumbra-v10">Penumbra</a><span class="zp-meta">4.17k views</span></div><span class="mb-badge mb-badge-grade zp-grade">V10</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/smugglers-notch/checkmate-v10" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/j2jlT0xDquk/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/smugglers-notch/checkmate-v10">Checkmate</a><span class="zp-meta">2.07k views</span></div><span class="mb-badge mb-badge-grade zp-grade">V10</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/smugglers-notch/blunt-v11" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/cUrG70ozJsA/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/smugglers-notch/blunt-v11">Blunt</a><span class="zp-meta">784 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V11</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/smugglers-notch/dojo-sit-v8" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/0PX8ObJnIls/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/smugglers-notch/dojo-sit-v8">Dojo Sit</a><span class="zp-meta">508 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V8</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/smugglers-notch/bloody-sunday-v10" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/GrqLn3-ufIw/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/smugglers-notch/bloody-sunday-v10">Bloody Sunday</a><span class="zp-meta">429 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V10</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/smugglers-notch/mind-stream-v101-12" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/Hn-u-mtNDTk/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/smugglers-notch/mind-stream-v101-12">Mind Stream</a><span class="zp-meta">117 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V101/12</span></li>
+							
+						</ol>
+						<p class="zp-empty" hidden>No problems match these filters.</p>
+						
+					</div>
+					
+				</div>
+
+				<!-- Sectors Tab -->
+				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="nav-sectors-tab">
+					<h2 class="mb-mb-4">1 sectors in Smugglers' Notch</h2>
+					<div class="container">
+						<div class="mb-table-search">
+							<label class="zp-field-label" for="search-sector">Search sectors</label>
+							<input id="search-sector" class="form-control" type="search" autocomplete="off" placeholder="Search sectors...">
+						</div>
+						<table id="sectors-table" class="table table-hover" data-zone="smugglers-notch">
+							<thead>
+								<tr>
+									<th scope="col" data-sort="text"><button type="button" class="zone-sort-btn">Name</button></th>
+									<th scope="col" data-sort="number" class="text-center"><button type="button" class="zone-sort-btn">Problems</button></th>
+								</tr>
+							</thead>
+							<tbody>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/sectors/smugglers-notch/unknown" class="table-row-name text-bold">No sector</a>
+										</td>
+										<td class="text-center">6</td>
+									</tr>
+								
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<!-- Playlists Tab: thumbnails, the player loads on play (youtube-nocookie) -->
+				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="nav-playlists-tab">
+					<h2 class="mb-mb-4">Playlists of Smugglers' Notch</h2>
+					
+					<div class="zone-playlist-main">
+						<p class="zone-playlist-title">All the problems</p>
+						<lite-youtube playlistid="PLlwn5IhJiUnNtjgiiUNQ8VEFZZUovCgGw" title="Smugglers' Notch">
+							<img src="https://i.ytimg.com/vi/Hn-u-mtNDTk/hqdefault.jpg" alt="" loading="lazy">
+							<a class="lty-playbtn" href="https://www.youtube.com/playlist?list=PLlwn5IhJiUnNtjgiiUNQ8VEFZZUovCgGw" target="_blank" rel="noopener"><span class="lty-label">Play: Smugglers' Notch</span></a>
+						</lite-youtube>
+					</div>
+					
+					
+				</div>
+
+				<!-- Weather Tab -->
+				<div class="tab tab-pane fade" id="weather" role="tabpanel" aria-labelledby="nav-weather-tab">
+					<h2 class="mb-mb-4">Weather forecast in Smugglers' Notch</h2>
+					<div id="weather-widget-placeholder"></div>
+					<div class="weatherElement" id="days-since-last-rain">Loading days since last rain...</div>
+					<div class="weatherElement compareWeatherButtonContainer">
+						<a class="mb-btn mb-btn-secondary" href="/weather-forecast-comparator?default=smugglers-notch">
+							Compare with another area
+						</a>
+					</div>
+					<script>
+						$(document).ready(function() {
+							var rainText = {"days": "It has been {days} day(s) since it last rained.", "many": "It\u0027s been more than 3 days since it last rained."};
+							function updateDaysSinceRain() {
+								$('.weather-temperature').each(function() {
+									const openWeatherData = $(this).data('openWeather');
+									if (openWeatherData && typeof openWeatherData.checkDaysSinceRain === 'function') {
+										openWeatherData.checkDaysSinceRain(function(days) {
+											var message = days > 3 ? rainText.many : rainText.days.replace('{days}', days);
+											$('#days-since-last-rain').text(message);
+										});
+									}
+								});
+							}
+
+							function loadWeatherWidget() {
+								if ($('#weather-widget-placeholder').is(':empty')) {
+									$.ajax({
+										url: '/element/weather-widget.html',
+										type: 'GET',
+										data: {
+											lat: "44.555779",
+											lng: "-72.795998",
+											zone: "Smugglers\u0027 Notch",
+											zone_code: "smugglers-notch",
+											uniqueId: 'weather-widget-' + "smugglers-notch",
+											current_lang: "en"
+										},
+										success: function(data) {
+											$('#weather-widget-placeholder').html(data);
+											updateDaysSinceRain();
+										},
+										error: function(xhr, status, error) {
+											console.error("Error loading weather widget:", error);
+										}
+									});
+								}
+							}
+
+							$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+								var target = $(e.target).attr('href');
+								if (target === "#weather") {
+									loadWeatherWidget();
+								}
+							});
+
+							if (window.location.hash === "#weather") {
+								$('a[data-bs-toggle="tab"][href="#weather"]').tab('show');
+								loadWeatherWidget();
+							}
+						});
+					</script>
+				</div>
+
+				<!-- Map Tab -->
+				<div class="tab tab-pane fade" id="map" role="tabpanel" aria-labelledby="nav-map-tab">
+					<h2 class="mb-mb-4">Map of Smugglers' Notch</h2>
+					<div class="container">
+						<div style="position: relative; padding-top: 56%; border-radius: var(--radius-md); overflow: hidden;">
+							<iframe
+								title="Map of Smugglers' Notch"
+								src="/maps/smugglers-notch"
+								frameborder="0"
+								loading="lazy"
+								allowfullscreen
+								style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
+							</iframe>
+						</div>
+					</div>
+				</div>
+
 				<!-- Stats Tab -->
-				<div class="tab tab-pane fade" id="stats" role="tabpanel" aria-labelledby="stats">
-					<h2 class="mb-mb-4">Stats of Smugglers' Notch Boulder</h2>
+				<div class="tab tab-pane fade" id="stats" role="tabpanel" aria-labelledby="nav-stats-tab">
+					<h2 class="mb-mb-4">Stats of Smugglers' Notch</h2>
 					<div class="container">
 						<div id="zone-summary" class="row justify-content-center" style="gap: var(--space-4);">
 							
@@ -217,239 +596,19 @@
 					</div>
 				</div>
 
-				<!-- Weather Tab -->
-				<div class="tab tab-pane fade" id="weather" role="tabpanel" aria-labelledby="weather">
-					<h2 class="mb-mb-4">Weather Forecast in Smugglers' Notch Boulder</h2>
-					<div id="weather-widget-placeholder"></div>
-					<div class="weatherElement" id="days-since-last-rain">Loading days since last rain...</div>
-					<div class="weatherElement compareWeatherButtonContainer">
-						<a class="mb-btn mb-btn-secondary" href="/weather-forecast-comparator?default=smugglers-notch">
-							Compare with another Area
-						</a>
-					</div>
-					<script>
-						$(document).ready(function() {
-							function updateDaysSinceRain() {
-								$('.weather-temperature').each(function() {
-									const openWeatherData = $(this).data('openWeather');
-									if (openWeatherData && typeof openWeatherData.checkDaysSinceRain === 'function') {
-										openWeatherData.checkDaysSinceRain(function(days) {
-											let message;
-											if (days > 3) {
-												message = "It's been more than 3 days since it last rained.";
-											} else {
-												message = `It has been ${days} day(s) since it last rained.`;
-											}
-											$('#days-since-last-rain').text(message);
-										});
-									}
-								});
-							}
-
-							function loadWeatherWidget() {
-								if ($('#weather-widget-placeholder').is(':empty')) {
-									$.ajax({
-										url: '/element/weather-widget.html',
-										type: 'GET',
-										data: {
-											lat: '44.555779',
-											lng: '-72.795998',
-											zone: 'Smugglers' Notch',
-											zone_code: 'smugglers-notch',
-											uniqueId: 'weather-widget-' + 'smugglers-notch',
-											current_lang: 'en'
-										},
-										success: function(data) {
-											$('#weather-widget-placeholder').html(data);
-											updateDaysSinceRain();
-										},
-										error: function(xhr, status, error) {
-											console.error("Error loading weather widget:", error);
-										}
-									});
-								}
-							}
-
-							$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-								var target = $(e.target).attr('href');
-								if (target === "#weather") {
-									loadWeatherWidget();
-								}
-							});
-
-							if (window.location.hash === "#weather") {
-								$('a[data-bs-toggle="tab"][href="#weather"]').tab('show');
-								loadWeatherWidget();
-							}
-						});
-					</script>
-				</div>
-
-				<!-- Info Tab -->
-				<div class="tab tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="info">
-					<div class="row" style="margin-bottom: var(--space-5);">
-						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
-							<div id="area-thumbnail" title="Photo of Smugglers' Notch Boulder" style="border-radius: var(--radius-md); overflow: hidden;">
-								<picture>
-									<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/Hn-u-mtNDTk/maxresdefault.jpg">
-									<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/Hn-u-mtNDTk/sddefault.jpg">
-									<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/Hn-u-mtNDTk/hqdefault.jpg">
-									<img class="img-fluid d-block" src="https://i.ytimg.com/vi/Hn-u-mtNDTk/mqdefault.jpg" alt="Photo of Smugglers' Notch Boulder" style="border-radius: var(--radius-md);">
-								</picture>
-							</div>
-						</div>
-						<div class="col-md-6">
-							<div id="general-info" class="overflow-auto d-flex flex-column">
-								
-									<div id="features_info">
-										<h2>Bouldering in Smugglers' Notch</h2>
-										<p style="text-align: justify;"><p>Smuggler's Notch is a truly unique bouldering destination tucked away in Vermont's Green Mountains. The schist rock here is unlike anything you'll find in most other areas, offering a blend of crimps, jugs, and technical face climbs. It's a place where delicate footwork meets raw power, with problems ranging from beginner-friendly V0s to challenging V13s. This area isn't just about the climbing though; you're surrounded by stunning alpine scenery and a rich history that seeps from the very rocks.</p><p>The best times to climb in Smuggler's Notch are spring and fall when the temperatures are mild. Summers are cooler than other spots, but it can get crowded. Winter is possible, if you're willing to hike in with snowshoes and brave the cold; however, the schist is surprisingly dry even in winter. Remember to respect the seasonal closures, especially for raptor nesting, and always practice leave-no-trace ethics.</p></p>
-									</div>
-								
-								<div id="general_stats" class="mb-mt-3">
-									<div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-video" style="margin-right: 4px;"></i> 6 Videos</span>
-										
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-mountain" style="margin-right: 4px;"></i> Schist</span>
-										
-										
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-arrow-up" style="margin-right: 4px;"></i> 671m</span>
-										
-									</div>
-								</div>
-								{% if session['is_admin'] %}
-									<a href="/edit-area/smugglers-notch" class="mb-mt-3" style="font-size: var(--font-sm);">
-										Editar Zona
-									</a>
-								{% endif %}
-							</div>
-						</div>
-					</div>
-					
-					  <div style="margin-bottom: var(--space-4);">
-						<h2 class="mb-mb-3">Guidebooks of Smugglers' Notch Boulder</h2>
-						
-						  <div style="display: flex; flex-wrap: wrap; justify-content: space-around; gap: var(--space-3);">
-							
-							  <a class="text-bold" style="text-decoration: none; color: inherit;" href="https://gunksapps.com/smuggs.html" target="_blank">
-								<div class="mb-card" style="width: 200px;">
-								  <div style="padding-top: 60%; position: relative; overflow: hidden;">
-									<img loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;" src="https://gunksapps.com/img/cover/smuggsb.png" alt="Smugglers' Notch Bouldering Guide">
-								  </div>
-								  <div class="mb-card-body" style="padding: var(--space-2);">
-									<h6 class="mb-card-title" style="font-size: var(--font-sm);">Smugglers' Notch Bouldering Guide</h6>
-								  </div>
-								</div>
-							  </a>
-							
-						  </div>
-						
-						
-					  </div>
-					
-				</div>
-
-				<!-- Map Tab -->
-				<div class="tab tab-pane fade" id="map" role="tabpanel" aria-labelledby="map">
-					<h2 class="mb-mb-4">Map of Smugglers' Notch Boulder</h2>
-					<div class="container">
-						<div style="position: relative; padding-top: 56%; border-radius: var(--radius-md); overflow: hidden;">
-							<iframe
-								src="maps/smugglers-notch"
-								frameborder="0"
-								loading="lazy"
-								allowfullscreen
-								style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
-							</iframe>
-						</div>
-					</div>
-				</div>
-
-				<!-- Problems Tab (empty, content below) -->
-				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="problems">
-				</div>
-
-				<!-- Sectors Tab -->
-				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="sectors">
-					<h2 class="mb-mb-4">List of 1 Sectors of Smugglers' Notch Boulder</h2>
-					<div class="container">
-						<div class="mb-table-search">
-							<input id="search-sector" class="form-control" type="text" placeholder="Search sectors..." aria-label="Search sectors">
-						</div>
-						<table id="sectors-table" class="table table-hover">
-							<thead>
-								<tr>
-									
-									<th scope="col">{{ _("Name") }}</th>
-									<th scope="col">{{ _("Problems") }}</th>
-									
-								</tr>
-							</thead>
-							<tbody>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/smugglers-notch/unknown" class="table-row-name text-bold">Unknown</a>
-										</td>
-										<td class="text-center">6</td>
-									</tr>
-								
-							</tbody>
-						</table>
-						<script>
-							$(document).ready(function () {
-								$('#sectors-table').DataTable({
-									paging: false,
-									dom: 'tr'
-								});
-								$("#search-sector").trigger("keyup");
-
-								$("#search-sector").keyup(function() {
-									var search_query = $.trim($(this).val());
-									var items = $(".sector-row");
-									filter_items_by_query(search_query, items)
-								});
-							});
-						</script>
-					</div>
-				</div>
-
-				<!-- Playlists Tab -->
-				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="playlists">
-					<h2 class="mb-mb-4">List of Playlists from Smugglers' Notch Boulder</h2>
-					<div class="row justify-content-center">
-						<div class="col-md-8 col-lg-6">
-							<p class="text-center text-bold mb-2">
-								{{ _("Full") }}
-							</p>
-							<div style="position: relative; padding-top: 56.25%; border-radius: var(--radius-md); overflow: hidden;">
-								<iframe
-									src="https://www.youtube.com/embed/?listType=playlist&list=PLlwn5IhJiUnNtjgiiUNQ8VEFZZUovCgGw"
-									frameborder="0"
-									loading="lazy"
-									allowfullscreen
-									style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
-								</iframe>
-							</div>
-						</div>
-					</div>
-					
-				</div>
-			</div>
-
 				
 				<!-- Guidebooks Tab -->
-				<div class="tab tab-pane fade" id="guides" role="tabpanel" aria-labelledby="guides">
+				<div class="tab tab-pane fade" id="guides" role="tabpanel" aria-labelledby="nav-guides-tab">
 					<h2 class="mb-mb-4">Guidebooks for Smugglers' Notch</h2>
 					<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-4);">
 						
-						<a href="https://gunksapps.com/smuggs.html" target="_blank" rel="noopener" style="text-decoration: none; color: inherit;">
+						<a data-guide-click data-guide-name="Smugglers' Notch Bouldering Guide" href="https://gunksapps.com/smuggs.html" target="_blank" rel="noopener" style="text-decoration: none; color: inherit;">
 							<div class="mb-card" style="height: 100%; transition: transform 150ms ease, box-shadow 150ms ease;">
 								<div style="padding-top: 130%; position: relative; overflow: hidden; background: var(--color-bg-subtle, #f8f9fa);">
 									<img loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; padding: var(--space-2);" src="https://gunksapps.com/img/cover/smuggsb.png" alt="Smugglers' Notch Bouldering Guide">
 								</div>
 								<div class="mb-card-body" style="padding: var(--space-3);">
-									<h6 class="mb-card-title" style="font-size: var(--font-sm); margin: 0;">Smugglers' Notch Bouldering Guide</h6>
+									<h3 class="mb-card-title" style="font-size: var(--font-sm); margin: 0;">Smugglers' Notch Bouldering Guide</h3>
 									<span style="font-size: var(--font-xs); color: var(--color-primary); font-weight: 600; margin-top: var(--space-1); display: inline-block;">
 										<i class="fas fa-external-link-alt" style="margin-right: 4px;"></i> Get it
 									</span>
@@ -461,153 +620,10 @@
 					
 				</div>
 				
-
-			<!-- Mid Ads -->
-			<div style="display: flex; justify-content: center; margin: var(--space-5) 0;">
-				<div class="horizontal-ad-container mobile-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:block" data-ad-client="ca-pub-2946344276077058" data-ad-slot="5728767573" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-				<div class="horizontal-ad-container desktop-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="4665061365"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
 			</div>
 
-			<!-- Problems List -->
-			<h2 class="mb-mb-4">6 Boulder Problems with Video Beta in Smugglers' Notch</h2>
-			<div class="container">
-				<div class="mb-table-search">
-					<input id="search-problem" class="form-control" type="text" placeholder="Search problems..." aria-label="Search problems">
-				</div>
-				<table id="problems-table" class="table table-hover">
-					<thead>
-						<tr>
-							
-							<th scope="col">{{ _("Name") }}</th>
-							<th scope="col">{{ _("Grade") }}</th>
-							<th scope="col">{{ _("Sector") }}</th>
-							
-						</tr>
-					</thead>
-					<tbody style="vertical-align: middle;">
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Bloody Sunday, V10. Smugglers' Notch" href="/problems/smugglers-notch/bloody-sunday-v10">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Bloody Sunday, V10. Smugglers' Notch" src="https://img.youtube.com/vi/GrqLn3-ufIw/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/smugglers-notch/bloody-sunday-v10" class="table-row-name text-bold">Bloody Sunday</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V10</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Blunt, V11. Smugglers' Notch" href="/problems/smugglers-notch/blunt-v11">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Blunt, V11. Smugglers' Notch" src="https://img.youtube.com/vi/cUrG70ozJsA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/smugglers-notch/blunt-v11" class="table-row-name text-bold">Blunt</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V11</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Checkmate, V10. Smugglers' Notch" href="/problems/smugglers-notch/checkmate-v10">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Checkmate, V10. Smugglers' Notch" src="https://img.youtube.com/vi/j2jlT0xDquk/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/smugglers-notch/checkmate-v10" class="table-row-name text-bold">Checkmate</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V10</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Dojo Sit, V8. Smugglers'  Notch" href="/problems/smugglers-notch/dojo-sit-v8">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Dojo Sit, V8. Smugglers'  Notch" src="https://img.youtube.com/vi/0PX8ObJnIls/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/smugglers-notch/dojo-sit-v8" class="table-row-name text-bold">Dojo Sit</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V8</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Mind Stream, V11/12. Smugglers' Notch" href="/problems/smugglers-notch/mind-stream-v101-12">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Mind Stream, V11/12. Smugglers' Notch" src="https://img.youtube.com/vi/Hn-u-mtNDTk/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/smugglers-notch/mind-stream-v101-12" class="table-row-name text-bold">Mind Stream</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V101/12</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Penumbra, V10. Smugglers'  Notch" href="/problems/smugglers-notch/penumbra-v10">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Penumbra, V10. Smugglers'  Notch" src="https://img.youtube.com/vi/mHAVmNFDKZo/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/smugglers-notch/penumbra-v10" class="table-row-name text-bold">Penumbra</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V10</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-					</tbody>
-				</table>
-				<script>
-					$(document).ready(function () {
-						$('#problems-table').DataTable({
-							paging: false,
-							dom: 'tr',
-							columnDefs: [
-								{
-									targets: [1],
-									type: 'custom-grade',
-								},
-							],
-							order:[[1, 'desc']]
-						});
-
-						$("#search-problem").trigger("keyup");
-
-						$("#search-problem").keyup(function() {
-							var search_query = $.trim($(this).val());
-							var items = $(".problem-row");
-							filter_items_by_query(search_query, items)
-						});
-					});
-				</script>
-			</div>
+			<!-- Bottom Ad (the former "mid" placement, after the tab content) -->
+			<div class="mb-ad zone-ad zone-ad-bottom" data-mobile-slot="5728767573" data-desktop-slot="4665061365"></div>
         </div>
 	</main>
 	

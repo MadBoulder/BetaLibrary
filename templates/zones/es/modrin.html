@@ -2,6 +2,7 @@
 <html lang="es">
   <head>
 	
+	{% set content_group = 'zone' %}
 	{% include 'scripts/tracking-tools-scripts.html' %}
 	{% include 'elements/head-resources.html' %}
 	{% include 'scripts/cookie-scripts.html' %}
@@ -11,30 +12,45 @@
     <title>Boulder en Modřín | MadBoulder</title>
 	<meta name="description" content="Página sobre boulder en Modřín con lista de videos de los bloques, información sobre guías de bloque y previsión del tiempo">
 	
-    <!-- Weather Widget dependencies-->
-	<script async src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
-	<script async src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/locale/es.min.js"
+	<!-- Weather Widget dependencies -->
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/locale/es.min.js"
 	integrity="sha512-tgY2qswcbQir80Vp67s5ZdbKikl99YmVXp3V/C4Acthk4gI29ONbQ+MR8B5tpESkNoa0N1P7HnSuzC6nOflrwA=="
 	crossorigin="anonymous"></script>
 	
 	<script src="{{url_for('static', filename='js/openWeather.js')}}"></script>
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/weather-widget.css') }}" />
 
-	<!-- Table Widget dependencies-->
-	<link href="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.css" rel="stylesheet">
-	<script src="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.js"></script>
-	<script defer src="{{url_for('static', filename='js/tabledata-utils.js')}}"></script>
+	<!-- Zone page: problem list, practical header, lite YouTube players -->
+	<link rel="stylesheet" href="/static/css/zone-page.css?v=2" />
+	<link rel="stylesheet" href="/static/css/lite-youtube.css?v=1" />
+	<script defer src="/static/js/zone-problems.js?v=2"></script>
+	<script defer src="/static/js/yt-ga4.js"></script>
+	<script defer src="/static/js/lite-youtube.js?v=2"></script>
 	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
-	<link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}" />
 	
 	<link rel="canonical" href="https://www.madboulder.org/es/modrin">
 	<link rel="alternate" hreflang="en" href="https://www.madboulder.org/modrin">
 	<link rel="alternate" hreflang="es" href="https://www.madboulder.org/es/modrin">
-	<link href="/static/tabdrop/css/tabdrop.css" rel="stylesheet" >
-	<script src="/static/tabdrop/js/bootstrap-tabdrop.js" ></script>
+	<link rel="alternate" hreflang="x-default" href="https://www.madboulder.org/modrin">
+	<meta property="og:site_name" content="MadBoulder">
+	<meta property="og:type" content="website">
+	<meta property="og:locale" content="es_ES">
+	<meta property="og:locale:alternate" content="en_US">
+	<meta property="og:title" content="Boulder en Modřín | MadBoulder">
+	<meta property="og:description" content="Página sobre boulder en Modřín con lista de videos de los bloques, información sobre guías de bloque y previsión del tiempo">
+	<meta property="og:url" content="https://www.madboulder.org/es/modrin">
+	<meta name="twitter:title" content="Boulder en Modřín | MadBoulder">
+	<meta name="twitter:description" content="Página sobre boulder en Modřín con lista de videos de los bloques, información sobre guías de bloque y previsión del tiempo">
+	<meta property="og:image" content="https://i.ytimg.com/vi/crSxxcEDV1w/maxresdefault.jpg">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:image" content="https://i.ytimg.com/vi/crSxxcEDV1w/maxresdefault.jpg">
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "item": "https://www.madboulder.org/countries/es/czech-republic", "name": "Rep\u00fablica Checa", "position": 1}, {"@type": "ListItem", "item": "https://www.madboulder.org/es/modrin", "name": "Mod\u0159\u00edn", "position": 2}]}</script>
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Place", "containedInPlace": {"@type": "Country", "name": "Rep\u00fablica Checa"}, "geo": {"@type": "GeoCoordinates", "elevation": 577, "latitude": 50.777956, "longitude": 14.063463}, "name": "Mod\u0159\u00edn", "url": "https://www.madboulder.org/es/modrin"}</script>
 
-	<!-- Google Ads-->
+	<!-- Google Ads: adsbygoogle.js once; each .mb-ad placement is filled by ad-slot.js -->
 	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
+	<script defer src="/static/js/ad-slot.js"></script>
 	
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
 	
@@ -45,221 +61,530 @@
 	{% include 'elements/main-menu.html' %}
 	
     <main>
-		<div class="zone-header">
-		  <div class="container zone-header-tree">
-			<a href="/bouldering-areas-list" class="zone-header-tree-link">Todas las zonas</a>
-			> 
-			<a href="/countries/czech-republic" class="zone-header-tree-link">República Checa</a>
-			
+		<!-- Section Header with Breadcrumb, Title, and Tabs -->
+		<div class="mb-section-header" style="padding-bottom: 0;">
+		  <div class="container">
+			<nav aria-label="breadcrumb">
+				<ol class="mb-breadcrumb">
+					<li><a href="/bouldering-areas-list">Todas las zonas</a></li>
+					<li><a href="/countries/es/czech-republic">República Checa</a></li>
+					
+				</ol>
+			</nav>
+			<h1 class="mb-section-header-title" style="padding-bottom: var(--space-3);">
+				Modřín
+			</h1>
 		  </div>
-          <h1 class="zone-header-title text-bold">
-			Modřín
-          </h1>
 		  <nav>
-			  <div class="nav nav-tabs" id="nav-tab" role="tablist">
+			<div class="mb-tabs-wrapper">
+			<div class="mb-tabs" id="nav-tab" role="tablist">
 				<li class="nav-item">
-					<a class="nav-link text-bold" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" type="button" role="tab" aria-controls="info" aria-selected="true">
-						<i class="fas fa-info"></i>
-						Info
+					<a class="nav-link active" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
+						<i class="fas fa-info-circle"></i> Info
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link text-bold"  id="nav-problems-tab" href="#problems" data-bs-toggle="tab" data-bs-target="#problems" type="button" role="tab" aria-controls="problems" aria-selected="false">
-						<i class="fas fa-list"></i>
-						Bloques
+					<a class="nav-link" id="nav-problems-tab" href="#problems" data-bs-toggle="tab" data-bs-target="#problems" role="tab" aria-controls="problems" aria-selected="false">
+						<i class="fas fa-list"></i> Problemas <span class="mb-badge mb-badge-secondary">105</span>
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link text-bold" id="nav-sectors-tab" href="#sectors" data-bs-toggle="tab" data-bs-target="#sectors" type="button" role="tab" aria-controls="sectors" aria-selected="false">
-						<i class="fas fa-list"></i>
-						Sectores
+					<a class="nav-link" id="nav-sectors-tab" href="#sectors" data-bs-toggle="tab" data-bs-target="#sectors" role="tab" aria-controls="sectors" aria-selected="false">
+						<i class="fas fa-layer-group"></i> Sectores
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link text-bold" id="nav-playlists-tab" href="#playlists" data-bs-toggle="tab" data-bs-target="#playlists" type="button" role="tab" aria-controls="playlists" aria-selected="false">
-						<i class="fas fa-video-camera"></i>
-						Listas de Reproducción
+					<a class="nav-link" id="nav-playlists-tab" href="#playlists" data-bs-toggle="tab" data-bs-target="#playlists" role="tab" aria-controls="playlists" aria-selected="false">
+						<i class="fas fa-play-circle"></i> Listas de reproducción
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link text-bold" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" type="button" role="tab" aria-controls="weather" aria-selected="true">
-						<i class="fas fa-sun"></i>
-						Tiempo
+					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="false">
+						<i class="fas fa-cloud-sun"></i> Tiempo
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link text-bold" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" type="button" role="tab" aria-controls="map" aria-selected="true">
-						<i class="fas fa-map"></i>
-						Mapa
+					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="false">
+						<i class="fas fa-map-marked-alt"></i> Mapa
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link text-bold" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" type="button" role="tab" aria-controls="stats" aria-selected="true">
-						<i class="fa fa-chart-column"></i>
-						Estadísticas
+					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="false">
+						<i class="fas fa-chart-bar"></i> Estadísticas
 					</a>
 				</li>
 				
 				<li class="nav-item">
-					<a class="nav-link text-bold" id="nav-guides-tab" href="#guides" data-bs-toggle="tab" data-bs-target="#guides" role="tab" aria-controls="guides" aria-selected="false">
+					<a class="nav-link" id="nav-guides-tab" href="#guides" data-bs-toggle="tab" data-bs-target="#guides" role="tab" aria-controls="guides" aria-selected="false">
 						<i class="fas fa-book"></i> Guías
 					</a>
 				</li>
 				
-			  </div>
-			  <script>
+			</div>
+			</div><!-- .mb-tabs-wrapper -->
+			<script>
+				// Scroll fade indicator for tabs
+				(function() {
+					var wrapper = document.querySelector('.mb-tabs-wrapper');
+					var tabs = document.querySelector('.mb-tabs');
+					if (wrapper && tabs) {
+						function checkScroll() {
+							var canScrollRight = tabs.scrollWidth > tabs.clientWidth &&
+								(tabs.scrollLeft + tabs.clientWidth) < (tabs.scrollWidth - 5);
+							wrapper.classList.toggle('has-scroll-right', canScrollRight);
+						}
+						tabs.addEventListener('scroll', checkScroll);
+						window.addEventListener('resize', checkScroll);
+						setTimeout(checkScroll, 100);
+					}
+				})();
+
 				$(document).ready(function () {
 					checkHash();
-					$('.nav-tabs').tabdrop();
-					
+
 					window.addEventListener('hashchange', function() {
-						console.log("hashchange");
 						checkHash();
 					});
-					
+
 					function checkHash() {
-						console.log("checkHash");
 						var hash = window.location.hash;
-						if (hash) {
-							$('a[data-bs-toggle="tab"][href="' + hash + '"]').tab('show');
-							console.log("show tab: ", hash);
-						} 
-						else {
+						var tab = hash ? $('a[data-bs-toggle="tab"][href="' + hash + '"]') : $();
+						if (tab.length) {
+							tab.tab('show');
+						} else if (!hash) {
 							$('a[data-bs-toggle="tab"][data-default-tab]').tab('show');
-							console.log("show default tab");
 						}
 					}
 				});
-				
-				$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-					console.log("Tab shown:", e.target);
 
+				$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
 					e.preventDefault();
-					
 					var hash = $(e.target).attr('href');
 					history.pushState(null, null, hash);
+				});
+
+				// In-page links to a tab (e.g. "See all problems"): open the tab and bring it into view
+				$(document).on('click', 'a[data-open-tab]', function (e) {
+					var hash = $(this).attr('href');
+					var tab = $('a[data-bs-toggle="tab"][href="' + hash + '"]');
+					if (!tab.length) return;
+					e.preventDefault();
+					tab.tab('show');
+					document.getElementById('nav-tab').scrollIntoView({ behavior: 'smooth', block: 'start' });
 				});
 			</script>
 		  </nav>
         </div>
-        
+
         <div class="container" id="pageContent">
-			<!-- Top Ads -->
-			<div style="display: flex;justify-content: center;">
-				<div class="horizontal-ad-container mobile-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:300px;height:50px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="6780320321"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({}); </script>
-				</div>
-				<div class="horizontal-ad-container desktop-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="5515340112"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({}); </script>
-				</div>
-			</div>
+			<!-- Top Ad -->
+			<div class="mb-ad zone-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
+
 			<div class="tab-content" id="myTabContent">
-				<div class="tab tab-pane fade" id="stats" role="tabpanel" aria-labelledby="stats">
-					<h2>Estadísticas de Modřín Boulder</h2>
-					<div class="container" style="padding-top: 1rem;">
-						<div id="zone-summary" class="row justify-content-center">
-							
-							<div class="col-md-2 col-sm-2 stats-col">
-								<div class="card mx-sm-1 p-2">
-									<div class="card p-2 my-card" style="border-radius: 50%; align-self: baseline;">
-										<span class="fas fa-video-camera" aria-hidden="true"></span>
-									</div>
-									<div class="text-center mt-2">
-										<h5 class="stats-title">Videos</h5>
-									</div>
-									<div class="text-center mt-1 mb-0">
-										<h3 class="stats-content">105</h3>
+				<!-- Info Tab -->
+				<div class="tab tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="nav-info-tab">
+					<!-- Practical header: only data that exists for the zone -->
+					<section class="zone-practical" aria-label="Información práctica">
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">Información práctica</h2>
+							<dl class="zone-facts">
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-video" aria-hidden="true"></span>
+									<div>
+										<dt>Betas en vídeo</dt>
+										<dd><a href="#problems" data-open-tab>105</a></dd>
 									</div>
 								</div>
-							</div>
-							
-							<div class="col-md-2 col-sm-2 stats-col">
-								<div class="card mx-sm-1 p-2">
-									<div class="card p-2 my-card" style="border-radius: 50%; align-self: baseline;">
-										<span class="fas fa-eye" aria-hidden="true"></span>
-									</div>
-									<div class="text-center mt-2">
-										<h5 class="stats-title">Views</h5>
-									</div>
-									<div class="text-center mt-1 mb-0">
-										<h3 class="stats-content">21230</h3>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-mountain" aria-hidden="true"></span>
+									<div>
+										<dt>Roca</dt>
+										<dd>Arenisca</dd>
 									</div>
 								</div>
-							</div>
-							
-							<div class="col-md-2 col-sm-2 stats-col">
-								<div class="card mx-sm-1 p-2">
-									<div class="card p-2 my-card" style="border-radius: 50%; align-self: baseline;">
-										<span class="fas fa-user" aria-hidden="true"></span>
-									</div>
-									<div class="text-center mt-2">
-										<h5 class="stats-title">Contributors</h5>
-									</div>
-									<div class="text-center mt-1 mb-0">
-										<h3 class="stats-content">2</h3>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-arrow-up" aria-hidden="true"></span>
+									<div>
+										<dt>Altitud</dt>
+										<dd>577 m</dd>
 									</div>
 								</div>
-							</div>
-							
-							<div class="col-md-2 col-sm-2 stats-col">
-								<div class="card mx-sm-1 p-2">
-									<div class="card p-2 my-card" style="border-radius: 50%; align-self: baseline;">
-										<span class="fa fa-map-marked" aria-hidden="true"></span>
-									</div>
-									<div class="text-center mt-2">
-										<h5 class="stats-title">Sectors</h5>
-									</div>
-									<div class="text-center mt-1 mb-0">
-										<h3 class="stats-content">0</h3>
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-cloud-sun" aria-hidden="true"></span>
+									<div>
+										<dt>Lluvia reciente</dt>
+										<dd><a href="/es/comparador-pronostico-tiempo?default=modrin">Consulta el comparador del tiempo</a></dd>
 									</div>
 								</div>
-							</div>
+								
+								
+								<div class="zone-fact zone-fact-wide">
+									<span class="zone-fact-icon fas fa-book" aria-hidden="true"></span>
+									<div>
+										<dt>Guía</dt>
+										<dd class="zone-fact-links">
+											<a href="https://www.climbing-guide.eu/bouldering-guidebook-modrin-11937/" target="_blank" rel="noopener" data-guide-click data-guide-name="Modřín Bouldering Guidebook">Modřín Bouldering Guidebook</a>
+											
+										</dd>
+									</div>
+								</div>
+								
+							</dl>
+						</div>
+						
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">Problemas más vistos</h2>
+							<ol class="zone-top">
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/modrin/efedra-7c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/vmy8TxOohmw/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/modrin/efedra-7c">Efedra</a>
+										<span class="zone-top-meta">1.44k visualizaciones</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7C+</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/modrin/42-7b" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/DzK8Chwu8bY/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/modrin/42-7b">+42</a>
+										<span class="zone-top-meta">1.39k visualizaciones</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7B</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/modrin/stirad-7a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/WMypmUEiL3A/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/modrin/stirad-7a">Stirad</a>
+										<span class="zone-top-meta">1.17k visualizaciones</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7A</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/modrin/ticino-7a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/GU4JNkviezM/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/modrin/ticino-7a">Ticino</a>
+										<span class="zone-top-meta">1.01k visualizaciones</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7A</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/modrin/bezhrana-7a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/nDnncARvKzg/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/modrin/bezhrana-7a">Bezhrana</a>
+										<span class="zone-top-meta">985 visualizaciones</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7A</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/modrin/barrel-of-laughs-7b" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/_-PIskY2usg/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/modrin/barrel-of-laughs-7b">Barrel of Laughs</a>
+										<span class="zone-top-meta">979 visualizaciones</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7B</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/modrin/be-be-7b" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/xdpxZdSwXQo/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/modrin/be-be-7b">Bé-Bé</a>
+										<span class="zone-top-meta">975 visualizaciones</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7B</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/modrin/posledni-perla-8a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/FqkqkYjqabw/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/modrin/posledni-perla-8a">Poslední Perla</a>
+										<span class="zone-top-meta">950 visualizaciones</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8A</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/modrin/problem-1-6b" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/sa7zYt_OAlI/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/modrin/problem-1-6b">Problem 1</a>
+										<span class="zone-top-meta">947 visualizaciones</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">6B+</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/modrin/sunset-6c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/PqLU3r4xGB0/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/modrin/sunset-6c">Sunset</a>
+										<span class="zone-top-meta">890 visualizaciones</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">6C</span>
+								</li>
+								
+							</ol>
+							
+							<a class="zone-see-all" href="#problems" data-open-tab>Ver los 105 problemas &rarr;</a>
 							
 						</div>
+						
+					</section>
+					
+					<section class="zone-panel zone-sector-links">
+						<h2 class="zone-panel-title">Problemas por sector</h2>
+						<ul class="zone-chips">
+							
+							<li><a href="/sectors/modrin/unknown">Sin sector <span class="zone-chip-count">105</span></a></li>
+							
+						</ul>
+					</section>
+					
+
+					<div class="row" style="margin-bottom: var(--space-5);">
+						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
+							<div id="area-thumbnail" title="Foto de Modřín" style="border-radius: var(--radius-md); overflow: hidden;">
+								<picture>
+									<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/crSxxcEDV1w/maxresdefault.jpg">
+									<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/crSxxcEDV1w/sddefault.jpg">
+									<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/crSxxcEDV1w/hqdefault.jpg">
+									<img class="img-fluid d-block" src="https://i.ytimg.com/vi/crSxxcEDV1w/mqdefault.jpg" alt="Foto de Modřín" width="320" height="180" style="border-radius: var(--radius-md); width: 100%; height: auto;">
+								</picture>
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div id="general-info" class="overflow-auto d-flex flex-column">
+								
+									<div id="features_info">
+										<h2>Boulder en Modřín</h2>
+										<div style="text-align: justify;"><p>Modřín, situado en la región del Elba, se ha consolidado como uno de los destinos de boulder más importantes de la República Checa. Con más de mil problemas repartidos en siete sectores principales, ofrece de todo: placas técnicas, regletas exigentes, desplomes potentes y tsunamis que imponen respeto. La arenisca turoniana aquí es inusualmente dura y rugosa en comparación con otras zonas cercanas, lo que asegura un agarre excelente y una gran resistencia de la roca. Sectores como Rocklands y Buttermilk secan rápido tras la lluvia, mientras que Magic Hood, más sombreado, permite escalar en los días calurosos de verano.</p><p>La mejor época para visitar es el otoño, cuando el aire fresco garantiza máxima fricción y el bosque luce en todo su esplendor, aunque la temporada de boulder se extiende de marzo a noviembre. A pesar de su popularidad, la amplitud de la zona facilita encontrar sectores tranquilos, y el acceso sencillo lo convierte en un destino familiar y acogedor para todo tipo de escaladores. Es fundamental respetar las normas del lugar: nunca escalar en roca húmeda, usar poca magnesio y cepillar siempre las presas. Con guías actualizadas, servicios de alquiler y facilidades cercanas, Modřín combina escalada de nivel mundial con accesibilidad en un entorno natural único.</p></div>
+									</div>
+								
+								{% if session['is_admin'] %}
+									<a href="/edit-area/modrin" class="mb-mt-3" style="font-size: var(--font-sm);">
+										Editar Zona
+									</a>
+								{% endif %}
+							</div>
+						</div>
+					</div>
+					
+					  <div style="margin-bottom: var(--space-4);">
+						<h2 class="mb-mb-3">Guías de Modřín</h2>
+						
+						  <div style="display: flex; flex-wrap: wrap; justify-content: space-around; gap: var(--space-3);">
+							
+							  <a class="text-bold" style="text-decoration: none; color: inherit;" data-guide-click data-guide-name="Modřín Bouldering Guidebook" href="https://www.climbing-guide.eu/bouldering-guidebook-modrin-11937/" target="_blank" rel="noopener">
+								<div class="mb-card" style="width: 200px;">
+								  <div style="padding-top: 60%; position: relative; overflow: hidden;">
+									<img loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;" src="https://https://www.climbing-guide.eu/media/image/cd/09/5d/Boulderfuehrer-Modrin-Modrin-Kletterfuehrer-net.jpgwww.climbing-guide.eu/media/image/cd/09/5d/Boulderfuehrer-Modrin-Modrin-Kletterfuehrer-net.jpg" alt="Modřín Bouldering Guidebook">
+								  </div>
+								  <div class="mb-card-body" style="padding: var(--space-2);">
+									<h3 class="mb-card-title" style="font-size: var(--font-sm);">Modřín Bouldering Guidebook</h3>
+								  </div>
+								</div>
+							  </a>
+							
+						  </div>
+						
+						
+					  </div>
+					
+				</div>
+
+				<!-- Problems Tab: first page in the HTML, the rest from the zone's JSON (static/js/zone-problems.js) -->
+				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="nav-problems-tab">
+					<h2 class="mb-mb-4">105 problemas con vídeo de beta en Modřín</h2>
+					
+					<div class="zp" data-zp data-zone="modrin" data-src="/static/data/zone-problems/modrin.json?v=22d18696" data-total="105" data-page-size="30"
+						data-t-showing="Mostrando {shown} de {total} problemas" data-t-views="visualizaciones" data-t-nograde="Sin grado" data-t-error="No se ha podido cargar la lista completa. Vuelve a cargar la página.">
+						<div class="zp-controls zp-no-sector">
+							<div class="mb-table-search">
+								<label class="zp-field-label" for="search-problem">Buscar problemas</label>
+								<input id="search-problem" data-zp-search class="form-control" type="search" autocomplete="off" placeholder="Buscar problemas...">
+							</div>
+							<label class="zp-field-label" for="zp-grade">Grado</label>
+							<select id="zp-grade" data-zp-grade>
+								<option value="">Todos los grados</option>
+								
+								<option value="f-6">6A – 6C+</option>
+								
+								<option value="f-7">7A – 7C+</option>
+								
+								<option value="f-8">8A – 8C+</option>
+								
+							</select>
+							
+							<label class="zp-field-label" for="zp-sort">Ordenar por</label>
+							<select id="zp-sort" data-zp-sort>
+								<option value="views">Más vistos</option>
+								<option value="name">Nombre (A-Z)</option>
+								<option value="grade-desc">Más difíciles primero</option>
+								<option value="grade-asc">Más fáciles primero</option>
+							</select>
+						</div>
+						<p class="zp-count" aria-live="polite">Mostrando 30 de 105 problemas</p>
+						<ol class="zp-list">
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/efedra-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/vmy8TxOohmw/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/efedra-7c">Efedra</a><span class="zp-meta">1.44k visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">7C+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/42-7b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/DzK8Chwu8bY/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/42-7b">+42</a><span class="zp-meta">1.39k visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">7B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/stirad-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/WMypmUEiL3A/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/stirad-7a">Stirad</a><span class="zp-meta">1.17k visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">7A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/ticino-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/GU4JNkviezM/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/ticino-7a">Ticino</a><span class="zp-meta">1.01k visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">7A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/bezhrana-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/nDnncARvKzg/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/bezhrana-7a">Bezhrana</a><span class="zp-meta">985 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">7A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/barrel-of-laughs-7b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/_-PIskY2usg/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/barrel-of-laughs-7b">Barrel of Laughs</a><span class="zp-meta">979 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">7B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/be-be-7b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/xdpxZdSwXQo/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/be-be-7b">Bé-Bé</a><span class="zp-meta">975 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">7B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/posledni-perla-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/FqkqkYjqabw/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/posledni-perla-8a">Poslední Perla</a><span class="zp-meta">950 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">8A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/problem-1-6b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/sa7zYt_OAlI/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/problem-1-6b">Problem 1</a><span class="zp-meta">947 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">6B+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/sunset-6c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/PqLU3r4xGB0/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/sunset-6c">Sunset</a><span class="zp-meta">890 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">6C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/small-buttermilk-6b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/HjRJLZsdJhk/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/small-buttermilk-6b">Small Buttermilk</a><span class="zp-meta">889 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">6B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/pentagon-8a-a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/-wazLlO5xb8/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/pentagon-8a-a">Pentagon</a><span class="zp-meta">877 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">8A/A+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/tady-bude-6b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/nV1xWDR4J6Y/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/tady-bude-6b">Tady bude</a><span class="zp-meta">759 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">6B+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/ztracena-carka-6c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/6N0ub3b7k8Q/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/ztracena-carka-6c">Ztracená Čárka</a><span class="zp-meta">738 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">6C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/jump-do-police-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/2TaSx4Hqcx0/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/jump-do-police-7a">Jump Do Police</a><span class="zp-meta">730 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">7A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/problem-2-6a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/mDoYBwZWHlA/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/problem-2-6a">Problem 2</a><span class="zp-meta">514 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">6A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/f3000-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/CZc7dPc9JL0/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/f3000-8a">F3000</a><span class="zp-meta">256 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">8A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/fond-7b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/7xCwgyMcqWQ/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/fond-7b">Fond</a><span class="zp-meta">245 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">7B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/ring-lock-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/W_nznqUOn94/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/ring-lock-7c">Ring Lock</a><span class="zp-meta">167 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">7C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/comeback-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/4YPqo7zOJE8/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/comeback-7c">Comeback</a><span class="zp-meta">161 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">7C+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/big-game-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/WXynHRGziD8/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/big-game-8a">Big Game</a><span class="zp-meta">141 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">8A/+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/study-hard-8a-a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/zLmJauNaKsg/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/study-hard-8a-a">Study Hard</a><span class="zp-meta">134 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">8A/A+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/zivot-v-kride-7b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/f2nFbpsNIFQ/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/zivot-v-kride-7b">Život v křídě</a><span class="zp-meta">132 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">7B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/dmx-6b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/_qSQgzcLr_k/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/dmx-6b">DMX</a><span class="zp-meta">126 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">6B+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/umeni-boje-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/SLj7QjR4PtY/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/umeni-boje-7c">Umění Boje</a><span class="zp-meta">123 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">7C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/dyka-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/iZw5ea5XqV4/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/dyka-8a">Dýka</a><span class="zp-meta">122 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">8A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/silverstone-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/ioDW0eYANKo/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/silverstone-8a">Silverstone</a><span class="zp-meta">122 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">8A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/fox-racing-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/vbKU9BjYTjQ/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/fox-racing-7c">Fox Racing</a><span class="zp-meta">121 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">7C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/thai-box-7c-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/FO2kDUUzgpM/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/thai-box-7c-8a">Thai - Box</a><span class="zp-meta">119 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">7C+/8A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/modrin/veronika-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/257OV6McRuI/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/modrin/veronika-7c">Veronika</a><span class="zp-meta">119 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">7C</span></li>
+							
+						</ol>
+						<p class="zp-empty" hidden>Ningún problema coincide con estos filtros.</p>
+						
+						<button type="button" class="mb-btn mb-btn-secondary zp-more">Ver más</button>
+						
+					</div>
+					
+				</div>
+
+				<!-- Sectors Tab -->
+				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="nav-sectors-tab">
+					<h2 class="mb-mb-4">1 sectores en Modřín</h2>
+					<div class="container">
+						<div class="mb-table-search">
+							<label class="zp-field-label" for="search-sector">Buscar sectores</label>
+							<input id="search-sector" class="form-control" type="search" autocomplete="off" placeholder="Buscar sectores...">
+						</div>
+						<table id="sectors-table" class="table table-hover" data-zone="modrin">
+							<thead>
+								<tr>
+									<th scope="col" data-sort="text"><button type="button" class="zone-sort-btn">Nombre</button></th>
+									<th scope="col" data-sort="number" class="text-center"><button type="button" class="zone-sort-btn">Problemas</button></th>
+								</tr>
+							</thead>
+							<tbody>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/sectors/modrin/unknown" class="table-row-name text-bold">Sin sector</a>
+										</td>
+										<td class="text-center">105</td>
+									</tr>
+								
+							</tbody>
+						</table>
 					</div>
 				</div>
-				<div class="tab tab-pane fade" id="weather" role="tabpanel" aria-labelledby="weather">
-					<h2>Previsión del Tiempo en Modřín Boulder</h2>
+
+				<!-- Playlists Tab: thumbnails, the player loads on play (youtube-nocookie) -->
+				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="nav-playlists-tab">
+					<h2 class="mb-mb-4">Listas de reproducción de Modřín</h2>
+					
+					<div class="zone-playlist-main">
+						<p class="zone-playlist-title">Todos los problemas</p>
+						<lite-youtube playlistid="PLlwn5IhJiUnNYlYEwv8NFksoDGxQc44nS" title="Modřín">
+							<img src="https://i.ytimg.com/vi/crSxxcEDV1w/hqdefault.jpg" alt="" loading="lazy">
+							<a class="lty-playbtn" href="https://www.youtube.com/playlist?list=PLlwn5IhJiUnNYlYEwv8NFksoDGxQc44nS" target="_blank" rel="noopener"><span class="lty-label">Reproducir: Modřín</span></a>
+						</lite-youtube>
+					</div>
+					
+					
+				</div>
+
+				<!-- Weather Tab -->
+				<div class="tab tab-pane fade" id="weather" role="tabpanel" aria-labelledby="nav-weather-tab">
+					<h2 class="mb-mb-4">Previsión del tiempo en Modřín</h2>
 					<div id="weather-widget-placeholder"></div>
-					<div class="weatherElement" id="days-since-last-rain">Cargando los dias desde la última lluvia...</div>
+					<div class="weatherElement" id="days-since-last-rain">Cargando los días desde la última lluvia...</div>
 					<div class="weatherElement compareWeatherButtonContainer">
-						<a class="mad-button" href="/es/comparador-pronostico-tiempo?default=modrin">
+						<a class="mb-btn mb-btn-secondary" href="/es/comparador-pronostico-tiempo?default=modrin">
 							Compara con otra zona
 						</a>
 					</div>
 					<script>
 						$(document).ready(function() {
+							var rainText = {"days": "Ha pasado {days} d\u00eda(s) desde la \u00faltima lluvia.", "many": "Han pasado m\u00e1s de 3 d\u00edas desde la \u00faltima lluvia."};
 							function updateDaysSinceRain() {
 								$('.weather-temperature').each(function() {
 									const openWeatherData = $(this).data('openWeather');
 									if (openWeatherData && typeof openWeatherData.checkDaysSinceRain === 'function') {
 										openWeatherData.checkDaysSinceRain(function(days) {
-											let message;
-											if (days > 3) {
-												message = "Han pasado más de 3 días desde la última lluvia.";
-											} else {
-												message = `Ha pasado ${days} dia(s) desde la última lluvia.`;
-											}
+											var message = days > 3 ? rainText.many : rainText.days.replace('{days}', days);
 											$('#days-since-last-rain').text(message);
 										});
 									}
 								});
 							}
-							
+
 							function loadWeatherWidget() {
 								if ($('#weather-widget-placeholder').is(':empty')) {
 									$.ajax({
 										url: '/element/weather-widget.html',
 										type: 'GET',
 										data: {
-											lat: '50.777956',
-											lng: '14.063463',
-											zone: 'Modřín',
-											zone_code: 'modrin',
-											uniqueId: 'weather-widget-' + 'modrin',
-											current_lang: 'es'
+											lat: "50.777956",
+											lng: "14.063463",
+											zone: "Mod\u0159\u00edn",
+											zone_code: "modrin",
+											uniqueId: 'weather-widget-' + "modrin",
+											current_lang: "es"
 										},
 										success: function(data) {
 											$('#weather-widget-placeholder').html(data);
@@ -274,9 +599,8 @@
 
 							$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
 								var target = $(e.target).attr('href');
-								history.pushState(null, null, target);
 								if (target === "#weather") {
-								loadWeatherWidget();
+									loadWeatherWidget();
 								}
 							});
 
@@ -287,184 +611,95 @@
 						});
 					</script>
 				</div>
-				<div class="tab tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="info">
-					<div id="main" class="row" style="margin-bottom: 1rem;">
-						<div class="col-md-12">
-							<div class="tab-content ">
-								<div class="row">
-									<div class="col-md-6" style="align-self: center; margin-bottom: 1rem;">
-										<div id="area-thumbnail" title="Foto de Modřín Boulder" style="opacity: 1; filter: saturate(100%);">
-											<picture>
-												<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/crSxxcEDV1w/maxresdefault.jpg">
-												<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/crSxxcEDV1w/sddefault.jpg">
-												<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/crSxxcEDV1w/hqdefault.jpg">
-												<img class="img-fluid d-block" src="https://i.ytimg.com/vi/crSxxcEDV1w/mqdefault.jpg" alt="Foto de Modřín Boulder">
-											</picture>
-										</div>
-									</div>
-									<div class="col-md-6">
-										<div id="general-info" class="overflow-auto d-flex flex-column">
-											
-												<div id="features_info" class="position-relative">
-													<h2>Escalada en Modřín</h2>
-													<p style="text-align: justify;">Modřín, situado en la región del Elba, se ha consolidado como uno de los destinos de boulder más importantes de la República Checa. Con más de mil problemas repartidos en siete sectores principales, ofrece de todo: placas técnicas, regletas exigentes, desplomes potentes y tsunamis que imponen respeto. La arenisca turoniana aquí es inusualmente dura y rugosa en comparación con otras zonas cercanas, lo que asegura un agarre excelente y una gran resistencia de la roca. Sectores como Rocklands y Buttermilk secan rápido tras la lluvia, mientras que Magic Hood, más sombreado, permite escalar en los días calurosos de verano.<br><br>La mejor época para visitar es el otoño, cuando el aire fresco garantiza máxima fricción y el bosque luce en todo su esplendor, aunque la temporada de boulder se extiende de marzo a noviembre. A pesar de su popularidad, la amplitud de la zona facilita encontrar sectores tranquilos, y el acceso sencillo lo convierte en un destino familiar y acogedor para todo tipo de escaladores. Es fundamental respetar las normas del lugar: nunca escalar en roca húmeda, usar poca magnesio y cepillar siempre las presas. Con guías actualizadas, servicios de alquiler y facilidades cercanas, Modřín combina escalada de nivel mundial con accesibilidad en un entorno natural único.</p>
-												</div>
-											
-											<div id="general_stats">
-												<p style="background: rgba(0,0,0,.075);color: #555555;padding: 5px; margin-bottom: 0;">
-													<b>Videos</b> 107
-													
-														<br>
-														<b>Tipo de Roca</b> Sandstone
-													
-													
-														<br>
-														<b>Altitud</b> 577m
-													
-												</p>
-											</div>
-											{% if session['is_admin'] %}
-												<a href="/edit-area/modrin">
-													Edit Area
-												</a>
-											{% endif %}
-										</div>
-									</div>
-								</div>	
-							</div>
-						</div>
-					</div>
-					
-					  <div style="margin-bottom: 1rem;">
-						<h2>Guias de Modřín Boulder</h2>
-						
-						  <div class="pl-5 mb-3" style="display: flex; flex-wrap: wrap; justify-content: space-around;">
-							
-							  <div class="mr-2">
-								<a id="guide_link" class="text-bold" style="text-decoration: none; color: black;" href="https://www.climbing-guide.eu/bouldering-guidebook-modrin-11937/" target="_blank">
-								  <div class="card-body" style="background:none;box-shadow: none;">
-									<div class="card-body-image-container">
-									  <div class="card-body-image-container-container">
-										<img loading="lazy" class="card-body-image" style="object-fit: contain" src="https://https://www.climbing-guide.eu/media/image/cd/09/5d/Boulderfuehrer-Modrin-Modrin-Kletterfuehrer-net.jpgwww.climbing-guide.eu/media/image/cd/09/5d/Boulderfuehrer-Modrin-Modrin-Kletterfuehrer-net.jpg" alt="Modřín Bouldering Guidebook">
-									  </div>
-									</div>
-									<div class="card-body-title-container">
-									  <h6 class="text-bold card-title" style="text-align: center;">Modřín Bouldering Guidebook</h6>
-									</div>
-								  </div>
-								</a>
-							  </div>
-							
-						  </div>
-						
-						
-					  </div>
-					
-				</div>
-				<div class="tab tab-pane fade" id="map" role="tabpanel" aria-labelledby="map">
-					<h2>Mapa de Modřín Boulder</h2>
+
+				<!-- Map Tab -->
+				<div class="tab tab-pane fade" id="map" role="tabpanel" aria-labelledby="nav-map-tab">
+					<h2 class="mb-mb-4">Mapa de Modřín</h2>
 					<div class="container">
-						<div style="position: relative; padding-top: 56%;">
+						<div style="position: relative; padding-top: 56%; border-radius: var(--radius-md); overflow: hidden;">
 							<iframe
-								src="maps/modrin"
+								title="Mapa de Modřín"
+								src="/es/maps/modrin"
 								frameborder="0"
-							loading="lazy"
+								loading="lazy"
 								allowfullscreen
 								style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
 							</iframe>
 						</div>
 					</div>
 				</div>
-				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="problems">
-				</div>
-				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="sectors">
-					<h2>Lista de 1 Sectores de Modřín Boulder</h2>
+
+				<!-- Stats Tab -->
+				<div class="tab tab-pane fade" id="stats" role="tabpanel" aria-labelledby="nav-stats-tab">
+					<h2 class="mb-mb-4">Estadísticas de Modřín</h2>
 					<div class="container">
-						<input id="search-sector" class="form-control  mb-2" type="text" placeholder="Search" aria-label="Search" style="display: grid; align-self: center; border-color: black;">
-						<table id="sectors-table" class="table table-hover">
-							<thead>
-								<tr>
-									
-									<th scope="col" class="sorting">Nombre</th>
-									<th scope="col" class="sorting">Bloques</th>
-									
-								</tr>
-							</thead>
-							<tbody>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/modrin/unknown" class="table-row-name text-bold">Unknown</a>
-										</td>
-										<td class="text-center">105</td>
-									</tr>
-								
-							</tbody>
-						</table>
-						<script>
-							$(document).ready(function () {
-								$('#sectors-table').DataTable({
-									paging: false,
-									dom: 'tr'
-								});
-								$("#search-sector").trigger("keyup");
-									
-								$("#search-sector").keyup(function() {
-									var search_query = $.trim($(this).val());
-									var items = $(".sector-row");
-									filter_items_by_query(search_query, items)
-								});
-							});
-						</script>
+						<div id="zone-summary" class="row justify-content-center" style="gap: var(--space-4);">
+							
+							<div class="col-auto">
+								<div class="mb-stat-card">
+									<div class="mb-stat-icon">
+										<span class="fas fa-video-camera" aria-hidden="true"></span>
+									</div>
+									<div>
+										<div class="mb-stat-value">105</div>
+										<div class="mb-stat-label">Vídeos</div>
+									</div>
+								</div>
+							</div>
+							
+							<div class="col-auto">
+								<div class="mb-stat-card">
+									<div class="mb-stat-icon">
+										<span class="fas fa-eye" aria-hidden="true"></span>
+									</div>
+									<div>
+										<div class="mb-stat-value">21237</div>
+										<div class="mb-stat-label">Visualizaciones</div>
+									</div>
+								</div>
+							</div>
+							
+							<div class="col-auto">
+								<div class="mb-stat-card">
+									<div class="mb-stat-icon">
+										<span class="fas fa-user" aria-hidden="true"></span>
+									</div>
+									<div>
+										<div class="mb-stat-value">2</div>
+										<div class="mb-stat-label">Contribuidores</div>
+									</div>
+								</div>
+							</div>
+							
+							<div class="col-auto">
+								<div class="mb-stat-card">
+									<div class="mb-stat-icon">
+										<span class="fa fa-map-marked" aria-hidden="true"></span>
+									</div>
+									<div>
+										<div class="mb-stat-value">0</div>
+										<div class="mb-stat-label">Sectores</div>
+									</div>
+								</div>
+							</div>
+							
+						</div>
 					</div>
 				</div>
-				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="playlists">
-					<h2>Listas de Reproducción de Modřín Boulder</h2>
-					<div class="container">
-					<div class="row">
-						<div class="col-sm-3 col-md-3"></div>
-						<div class="col-sm-6 col-md-6">
-						<p class="text-center">
-							
-							<b>Completa</b>
-							
-						</p>
-						<div style="position: relative; padding-top: 56.25%;">
-							<iframe
-							src="https://www.youtube.com/embed/?listType=playlist&list=PLlwn5IhJiUnNYlYEwv8NFksoDGxQc44nS"
-							frameborder="0"
-							loading="lazy"
-							allowfullscreen
-							style="
-								position: absolute;
-								top: 0;
-								left: 0%;
-								width: 100%;
-								height: 100%;
-							"
-							>
-							</iframe>
-						</div>
-						</div>
-						<div class="col-sm-3 col-md-3"></div>
-					</div>
-					
-				</div>
-			</div>
 
 				
 				<!-- Guidebooks Tab -->
-				<div class="tab tab-pane fade" id="guides" role="tabpanel" aria-labelledby="guides">
-					<h2 class="mb-mb-4">Guías de escalada de Modřín</h2>
+				<div class="tab tab-pane fade" id="guides" role="tabpanel" aria-labelledby="nav-guides-tab">
+					<h2 class="mb-mb-4">Guías de Modřín</h2>
 					<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-4);">
 						
-						<a href="https://www.climbing-guide.eu/bouldering-guidebook-modrin-11937/" target="_blank" rel="noopener" style="text-decoration: none; color: inherit;">
+						<a data-guide-click data-guide-name="Modřín Bouldering Guidebook" href="https://www.climbing-guide.eu/bouldering-guidebook-modrin-11937/" target="_blank" rel="noopener" style="text-decoration: none; color: inherit;">
 							<div class="mb-card" style="height: 100%; transition: transform 150ms ease, box-shadow 150ms ease;">
 								<div style="padding-top: 130%; position: relative; overflow: hidden; background: var(--color-bg-subtle, #f8f9fa);">
 									<img loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; padding: var(--space-2);" src="https://https://www.climbing-guide.eu/media/image/cd/09/5d/Boulderfuehrer-Modrin-Modrin-Kletterfuehrer-net.jpgwww.climbing-guide.eu/media/image/cd/09/5d/Boulderfuehrer-Modrin-Modrin-Kletterfuehrer-net.jpg" alt="Modřín Bouldering Guidebook">
 								</div>
 								<div class="mb-card-body" style="padding: var(--space-3);">
-									<h6 class="mb-card-title" style="font-size: var(--font-sm); margin: 0;">Modřín Bouldering Guidebook</h6>
+									<h3 class="mb-card-title" style="font-size: var(--font-sm); margin: 0;">Modřín Bouldering Guidebook</h3>
 									<span style="font-size: var(--font-xs); color: var(--color-primary); font-weight: 600; margin-top: var(--space-1); display: inline-block;">
 										<i class="fas fa-external-link-alt" style="margin-right: 4px;"></i> Comprar
 									</span>
@@ -476,1634 +711,10 @@
 					
 				</div>
 				
+			</div>
 
-			<!-- Mid Ads -->
-			<div style="display: flex;justify-content: center;">
-				<div class="horizontal-ad-container mobile-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:300px;height:50px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="5728767573"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({}); </script>
-				</div>
-				<div class="horizontal-ad-container desktop-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="4665061365"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({}); </script>
-				</div>
-			</div>
-			<h2>Lista de 105 Bloques en Video de Modřín Boulder</h2>
-			<div class="container">
-				<input id="search-problem" class="form-control  mb-2" type="text" placeholder="Search" aria-label="Search" style="display: grid; align-self: center; border-color: black;">
-				<table id="problems-table" class="table table-hover">
-					<thead>
-						<tr>
-							
-							<th scope="col" class="sorting">Nombre</th>
-							<th scope="col" class="sorting">Grado</th>
-							<th scope="col" class="sorting">Sector</th>
-							
-						</tr>
-					</thead>
-					<tbody style="vertical-align: middle;">
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="+42, 7B. Modřín" href="/problems/modrin/42-7b" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de +42, 7B. Modřín" src="https://img.youtube.com/vi/DzK8Chwu8bY/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/42-7b" class="table-row-name text-bold">+42</a>
-						</div>
-								</td>
-								<td>7B</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Anální Prohlídka, 7A+. Modřín" href="/problems/modrin/analni-prohlidka-7a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Anální Prohlídka, 7A+. Modřín" src="https://img.youtube.com/vi/6OWm2nC8_pM/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/analni-prohlidka-7a" class="table-row-name text-bold">Anální Prohlídka</a>
-						</div>
-								</td>
-								<td>7A+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Barrack, 7A+. Modřín" href="/problems/modrin/barrack-7a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Barrack, 7A+. Modřín" src="https://img.youtube.com/vi/VBwBSm1SkKk/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/barrack-7a" class="table-row-name text-bold">Barrack</a>
-						</div>
-								</td>
-								<td>7A+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Barrel of Laughs, 7B. Modřín" href="/problems/modrin/barrel-of-laughs-7b" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Barrel of Laughs, 7B. Modřín" src="https://img.youtube.com/vi/_-PIskY2usg/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/barrel-of-laughs-7b" class="table-row-name text-bold">Barrel of Laughs</a>
-						</div>
-								</td>
-								<td>7B</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Belgie, 6C+. Modřín" href="/problems/modrin/belgie-6c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Belgie, 6C+. Modřín" src="https://img.youtube.com/vi/wpyc20j4heA/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/belgie-6c" class="table-row-name text-bold">Belgie</a>
-						</div>
-								</td>
-								<td>6C+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Bezhrana, 7A. Modřín" href="/problems/modrin/bezhrana-7a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Bezhrana, 7A. Modřín" src="https://img.youtube.com/vi/nDnncARvKzg/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/bezhrana-7a" class="table-row-name text-bold">Bezhrana</a>
-						</div>
-								</td>
-								<td>7A</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Big Game, 8A_8A+. Modřín" href="/problems/modrin/big-game-8a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Big Game, 8A_8A+. Modřín" src="https://img.youtube.com/vi/WXynHRGziD8/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/big-game-8a" class="table-row-name text-bold">Big Game</a>
-						</div>
-								</td>
-								<td>8A/+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Big Sur, 7C. Modřín" href="/problems/modrin/big-sur-7c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Big Sur, 7C. Modřín" src="https://img.youtube.com/vi/ITAoJ4vFR6U/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/big-sur-7c" class="table-row-name text-bold">Big Sur</a>
-						</div>
-								</td>
-								<td>7C</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Bizzaro, 7B+. Modřín" href="/problems/modrin/bizzaro-7b" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Bizzaro, 7B+. Modřín" src="https://img.youtube.com/vi/rR5kJMU2yIs/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/bizzaro-7b" class="table-row-name text-bold">Bizzaro</a>
-						</div>
-								</td>
-								<td>7B+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Black Bird, 8B_B+. Modřín" href="/problems/modrin/black-bird-8b-b" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Black Bird, 8B_B+. Modřín" src="https://img.youtube.com/vi/WA2zjqaFmLw/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/black-bird-8b-b" class="table-row-name text-bold">Black Bird</a>
-						</div>
-								</td>
-								<td>8B/B+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Boule, 7B. Modřín" href="/problems/modrin/boule-7b" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Boule, 7B. Modřín" src="https://img.youtube.com/vi/JoGrQMtdaqg/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/boule-7b" class="table-row-name text-bold">Boule</a>
-						</div>
-								</td>
-								<td>7B</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Bé-Bé, 7B. Modřín" href="/problems/modrin/be-be-7b" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Bé-Bé, 7B. Modřín" src="https://img.youtube.com/vi/xdpxZdSwXQo/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/be-be-7b" class="table-row-name text-bold">Bé-Bé</a>
-						</div>
-								</td>
-								<td>7B</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Comeback, 7C+. Modřín" href="/problems/modrin/comeback-7c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Comeback, 7C+. Modřín" src="https://img.youtube.com/vi/4YPqo7zOJE8/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/comeback-7c" class="table-row-name text-bold">Comeback</a>
-						</div>
-								</td>
-								<td>7C+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Cukhup, 6A. Modřín" href="/problems/modrin/cukhup-6a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Cukhup, 6A. Modřín" src="https://img.youtube.com/vi/I-mU5a2ybhg/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/cukhup-6a" class="table-row-name text-bold">Cukhup</a>
-						</div>
-								</td>
-								<td>6A</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Culdův Sen, 6C+. Modřín" href="/problems/modrin/culduv-sen-6c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Culdův Sen, 6C+. Modřín" src="https://img.youtube.com/vi/n_eT4EGwlm4/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/culduv-sen-6c" class="table-row-name text-bold">Culdův Sen</a>
-						</div>
-								</td>
-								<td>6C+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="DMX, 6B+. Modřín" href="/problems/modrin/dmx-6b" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de DMX, 6B+. Modřín" src="https://img.youtube.com/vi/_qSQgzcLr_k/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/dmx-6b" class="table-row-name text-bold">DMX</a>
-						</div>
-								</td>
-								<td>6B+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Dabér, 7A. Modřín" href="/problems/modrin/daber-7a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Dabér, 7A. Modřín" src="https://img.youtube.com/vi/lFis4c8W_o4/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/daber-7a" class="table-row-name text-bold">Dabér</a>
-						</div>
-								</td>
-								<td>7A</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Do Spáry Za Krystal, 6C+. Modřín" href="/problems/modrin/do-spary-za-krystal-6c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Do Spáry Za Krystal, 6C+. Modřín" src="https://img.youtube.com/vi/QrluRodyoyU/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/do-spary-za-krystal-6c" class="table-row-name text-bold">Do Spáry Za Krystal</a>
-						</div>
-								</td>
-								<td>6C+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Dýka, 8A. Modřín" href="/problems/modrin/dyka-8a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Dýka, 8A. Modřín" src="https://img.youtube.com/vi/iZw5ea5XqV4/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/dyka-8a" class="table-row-name text-bold">Dýka</a>
-						</div>
-								</td>
-								<td>8A</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Efedra, 7C+. Modřín" href="/problems/modrin/efedra-7c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Efedra, 7C+. Modřín" src="https://img.youtube.com/vi/vmy8TxOohmw/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/efedra-7c" class="table-row-name text-bold">Efedra</a>
-						</div>
-								</td>
-								<td>7C+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="F3000, 8A. Modřín" href="/problems/modrin/f3000-8a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de F3000, 8A. Modřín" src="https://img.youtube.com/vi/CZc7dPc9JL0/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/f3000-8a" class="table-row-name text-bold">F3000</a>
-						</div>
-								</td>
-								<td>8A</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Fenomén, 8A. Modřín" href="/problems/modrin/fenomen-8a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Fenomén, 8A. Modřín" src="https://img.youtube.com/vi/wWLtNXI-MSQ/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/fenomen-8a" class="table-row-name text-bold">Fenomén</a>
-						</div>
-								</td>
-								<td>8A</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Fond, 7B. Modřín" href="/problems/modrin/fond-7b" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Fond, 7B. Modřín" src="https://img.youtube.com/vi/7xCwgyMcqWQ/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/fond-7b" class="table-row-name text-bold">Fond</a>
-						</div>
-								</td>
-								<td>7B</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Fox Racing, 7C. Modřín" href="/problems/modrin/fox-racing-7c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Fox Racing, 7C. Modřín" src="https://img.youtube.com/vi/vbKU9BjYTjQ/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/fox-racing-7c" class="table-row-name text-bold">Fox Racing</a>
-						</div>
-								</td>
-								<td>7C</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Frankenjuraexpress, 7C. Modřín" href="/problems/modrin/frankenjuraexpress-7c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Frankenjuraexpress, 7C. Modřín" src="https://img.youtube.com/vi/ckDa0xW2AY0/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/frankenjuraexpress-7c" class="table-row-name text-bold">Frankenjuraexpress</a>
-						</div>
-								</td>
-								<td>7C</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Havana, 7B. Modřín" href="/problems/modrin/havana-7b" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Havana, 7B. Modřín" src="https://img.youtube.com/vi/5CgLb3ov8hM/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/havana-7b" class="table-row-name text-bold">Havana</a>
-						</div>
-								</td>
-								<td>7B</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Hollywood Kebap House II, 7C. Modřín" href="/problems/modrin/hollywood-kebap-house-ii-7c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Hollywood Kebap House II, 7C. Modřín" src="https://img.youtube.com/vi/CZpUGBO0GBg/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/hollywood-kebap-house-ii-7c" class="table-row-name text-bold">Hollywood Kebap House II</a>
-						</div>
-								</td>
-								<td>7C</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Holotrop, 6B+. Modřín" href="/problems/modrin/holotrop-6b" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Holotrop, 6B+. Modřín" src="https://img.youtube.com/vi/P8-M71GBIV0/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/holotrop-6b" class="table-row-name text-bold">Holotrop</a>
-						</div>
-								</td>
-								<td>6B+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Jack Hever, 7A. Modřín" href="/problems/modrin/jack-hever-7a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Jack Hever, 7A. Modřín" src="https://img.youtube.com/vi/Z7RwrEC433c/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/jack-hever-7a" class="table-row-name text-bold">Jack Hever</a>
-						</div>
-								</td>
-								<td>7A</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Jump Do Police, 7A. Modřín" href="/problems/modrin/jump-do-police-7a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Jump Do Police, 7A. Modřín" src="https://img.youtube.com/vi/2TaSx4Hqcx0/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/jump-do-police-7a" class="table-row-name text-bold">Jump Do Police</a>
-						</div>
-								</td>
-								<td>7A</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Kitkat, 7B+. Modřín" href="/problems/modrin/kitkat-7b" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Kitkat, 7B+. Modřín" src="https://img.youtube.com/vi/VQdC_5t18hs/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/kitkat-7b" class="table-row-name text-bold">Kitkat</a>
-						</div>
-								</td>
-								<td>7B+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Krmelec, 7B+. Modřín" href="/problems/modrin/krmelec-7b" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Krmelec, 7B+. Modřín" src="https://img.youtube.com/vi/UPEacfStb2c/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/krmelec-7b" class="table-row-name text-bold">Krmelec</a>
-						</div>
-								</td>
-								<td>7B+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Kvalitní Materiál, 7A. Modřín" href="/problems/modrin/kvalitni-material-7a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Kvalitní Materiál, 7A. Modřín" src="https://img.youtube.com/vi/eGCV4xc39rQ/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/kvalitni-material-7a" class="table-row-name text-bold">Kvalitní Materiál</a>
-						</div>
-								</td>
-								<td>7A</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="La Superba, 7B+. Modřín" href="/problems/modrin/la-superba-7b" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de La Superba, 7B+. Modřín" src="https://img.youtube.com/vi/1nAKa0HNWFk/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/la-superba-7b" class="table-row-name text-bold">La Superba</a>
-						</div>
-								</td>
-								<td>7B+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Leftovers, 7C+. Modřín" href="/problems/modrin/leftovers-7c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Leftovers, 7C+. Modřín" src="https://img.youtube.com/vi/UddjIK8v8Ik/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/leftovers-7c" class="table-row-name text-bold">Leftovers</a>
-						</div>
-								</td>
-								<td>7C+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Libůstka, 7C. Modřín" href="/problems/modrin/libustka-7c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Libůstka, 7C. Modřín" src="https://img.youtube.com/vi/fpDhmmq0MXc/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/libustka-7c" class="table-row-name text-bold">Libůstka</a>
-						</div>
-								</td>
-								<td>7C</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Lišák, 6A+. Modřín" href="/problems/modrin/lisak-6a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Lišák, 6A+. Modřín" src="https://img.youtube.com/vi/7XATAAEl2K0/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/lisak-6a" class="table-row-name text-bold">Lišák</a>
-						</div>
-								</td>
-								<td>6A+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Lomeňák, 7A. Modřín" href="/problems/modrin/lomenak-7a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Lomeňák, 7A. Modřín" src="https://img.youtube.com/vi/vQHgnNszxyc/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/lomenak-7a" class="table-row-name text-bold">Lomeňák</a>
-						</div>
-								</td>
-								<td>7A</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Malý Kotrmelec, 7A+. Modřín" href="/problems/modrin/maly-kotrmelec-7a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Malý Kotrmelec, 7A+. Modřín" src="https://img.youtube.com/vi/1RdAonntgPc/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/maly-kotrmelec-7a" class="table-row-name text-bold">Malý Kotrmelec</a>
-						</div>
-								</td>
-								<td>7A+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Malý drak, 7C. Modřín" href="/problems/modrin/maly-drak-7c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Malý drak, 7C. Modřín" src="https://img.youtube.com/vi/VggEtFGmTdw/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/maly-drak-7c" class="table-row-name text-bold">Malý drak</a>
-						</div>
-								</td>
-								<td>7C</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Mandragora Up, 8A+. Modřín" href="/problems/modrin/mandragora-up-8a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Mandragora Up, 8A+. Modřín" src="https://img.youtube.com/vi/l7U5ojtEtMM/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/mandragora-up-8a" class="table-row-name text-bold">Mandragora Up</a>
-						</div>
-								</td>
-								<td>8A+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Medvědice, 7C. Modřín" href="/problems/modrin/medvedice-7c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Medvědice, 7C. Modřín" src="https://img.youtube.com/vi/Aqnj_U81ceo/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/medvedice-7c" class="table-row-name text-bold">Medvědice</a>
-						</div>
-								</td>
-								<td>7C</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Mikrosvět, 7A. Modřín" href="/problems/modrin/mikrosvet-7a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Mikrosvět, 7A. Modřín" src="https://img.youtube.com/vi/HWw990QjIis/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/mikrosvet-7a" class="table-row-name text-bold">Mikrosvět</a>
-						</div>
-								</td>
-								<td>7A</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Mlhavý Les, 8B. Modřín" href="/problems/modrin/mlhavy-les-8b" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Mlhavý Les, 8B. Modřín" src="https://img.youtube.com/vi/l6aLKRh_KQA/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/mlhavy-les-8b" class="table-row-name text-bold">Mlhavý Les</a>
-						</div>
-								</td>
-								<td>8B</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Monoattack, 7C. Modřín" href="/problems/modrin/monoattack-7c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Monoattack, 7C. Modřín" src="https://img.youtube.com/vi/AYFHzIXrcA4/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/monoattack-7c" class="table-row-name text-bold">Monoattack</a>
-						</div>
-								</td>
-								<td>7C</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Mortal Kombat, 7A+. Modřín" href="/problems/modrin/mortal-kombat-7a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Mortal Kombat, 7A+. Modřín" src="https://img.youtube.com/vi/4lLmHMCD8Ds/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/mortal-kombat-7a" class="table-row-name text-bold">Mortal Kombat</a>
-						</div>
-								</td>
-								<td>7A+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Mrdoděj, 7C+. Modřín" href="/problems/modrin/mrdodej-7c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Mrdoděj, 7C+. Modřín" src="https://img.youtube.com/vi/wiWFQnUm2D0/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/mrdodej-7c" class="table-row-name text-bold">Mrdoděj</a>
-						</div>
-								</td>
-								<td>7C+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Na hraně hrany, 6B+. Modřín" href="/problems/modrin/na-hrane-hrany-6b" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Na hraně hrany, 6B+. Modřín" src="https://img.youtube.com/vi/ae-reeQcXBc/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/na-hrane-hrany-6b" class="table-row-name text-bold">Na hraně hrany</a>
-						</div>
-								</td>
-								<td>6B+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Naklápěčka, 7A. Modřín" href="/problems/modrin/naklapecka-7a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Naklápěčka, 7A. Modřín" src="https://img.youtube.com/vi/ALNZDcSGqYY/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/naklapecka-7a" class="table-row-name text-bold">Naklápěčka</a>
-						</div>
-								</td>
-								<td>7A</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="New Born, 6C. Modřín" href="/problems/modrin/new-born-6c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de New Born, 6C. Modřín" src="https://img.youtube.com/vi/bQWLkip1ToU/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/new-born-6c" class="table-row-name text-bold">New Born</a>
-						</div>
-								</td>
-								<td>6C</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Nymfa, 8A+. Modřín" href="/problems/modrin/nymfa-8a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Nymfa, 8A+. Modřín" src="https://img.youtube.com/vi/QS3UpdUgsQ0/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/nymfa-8a" class="table-row-name text-bold">Nymfa</a>
-						</div>
-								</td>
-								<td>8A+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Ostrá Jízda, 6C. Modřín" href="/problems/modrin/ostra-jizda-6c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Ostrá Jízda, 6C. Modřín" src="https://img.youtube.com/vi/A9MmRHLbB4M/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/ostra-jizda-6c" class="table-row-name text-bold">Ostrá Jízda</a>
-						</div>
-								</td>
-								<td>6C</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Panelák, 7B. Modřín" href="/problems/modrin/panelak-7b" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Panelák, 7B. Modřín" src="https://img.youtube.com/vi/zhY1ZDKgVZE/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/panelak-7b" class="table-row-name text-bold">Panelák</a>
-						</div>
-								</td>
-								<td>7B</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Papírový Kapesník, 7B. Modřín" href="/problems/modrin/papirovy-kapesnik-7b" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Papírový Kapesník, 7B. Modřín" src="https://img.youtube.com/vi/mrkQTE8g9kc/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/papirovy-kapesnik-7b" class="table-row-name text-bold">Papírový Kapesník</a>
-						</div>
-								</td>
-								<td>7B</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Paragon, 7C+. Modřín" href="/problems/modrin/paragon-7c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Paragon, 7C+. Modřín" src="https://img.youtube.com/vi/RN4UBYewPns/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/paragon-7c" class="table-row-name text-bold">Paragon</a>
-						</div>
-								</td>
-								<td>7C+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Parking space, 7A. Modřín" href="/problems/modrin/parking-space-7a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Parking space, 7A. Modřín" src="https://img.youtube.com/vi/dE6j1K3e4xc/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/parking-space-7a" class="table-row-name text-bold">Parking space</a>
-						</div>
-								</td>
-								<td>7A</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Patriot, 7C. Modřín" href="/problems/modrin/patriot-7c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Patriot, 7C. Modřín" src="https://img.youtube.com/vi/qUQrx7jN3T4/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/patriot-7c" class="table-row-name text-bold">Patriot</a>
-						</div>
-								</td>
-								<td>7C</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Pentagon, 8A/A+. Modřín" href="/problems/modrin/pentagon-8a-a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Pentagon, 8A/A+. Modřín" src="https://img.youtube.com/vi/-wazLlO5xb8/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/pentagon-8a-a" class="table-row-name text-bold">Pentagon</a>
-						</div>
-								</td>
-								<td>8A/A+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Plyšák, 7C. Modřín" href="/problems/modrin/plysak-7c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Plyšák, 7C. Modřín" src="https://img.youtube.com/vi/93PFjCX4toM/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/plysak-7c" class="table-row-name text-bold">Plyšák</a>
-						</div>
-								</td>
-								<td>7C</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Poslední Perla, 8A. Modřín" href="/problems/modrin/posledni-perla-8a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Poslední Perla, 8A. Modřín" src="https://img.youtube.com/vi/FqkqkYjqabw/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/posledni-perla-8a" class="table-row-name text-bold">Poslední Perla</a>
-						</div>
-								</td>
-								<td>8A</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Pravidelná Dávka Emocí, 7B. Modřín" href="/problems/modrin/pravidelna-davka-emoci-7b" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Pravidelná Dávka Emocí, 7B. Modřín" src="https://img.youtube.com/vi/9xn2dq1sqTU/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/pravidelna-davka-emoci-7b" class="table-row-name text-bold">Pravidelná Dávka Emocí</a>
-						</div>
-								</td>
-								<td>7B</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Pravidelná Dávka Emocí, 7C+. Modřín" href="/problems/modrin/pravidelna-davka-emoci-7c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Pravidelná Dávka Emocí, 7C+. Modřín" src="https://img.youtube.com/vi/BeFDoW-5BaI/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/pravidelna-davka-emoci-7c" class="table-row-name text-bold">Pravidelná Dávka Emocí</a>
-						</div>
-								</td>
-								<td>7C+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Pravěk, 7C+_8A. Modřín" href="/problems/modrin/pravek-7c-8a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Pravěk, 7C+_8A. Modřín" src="https://img.youtube.com/vi/8aR_JrC7hZ4/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/pravek-7c-8a" class="table-row-name text-bold">Pravěk</a>
-						</div>
-								</td>
-								<td>7C+_8A</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Pražská Mamba, 8A. Modřín" href="/problems/modrin/prazska-mamba-8a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Pražská Mamba, 8A. Modřín" src="https://img.youtube.com/vi/Ie2Ln1hSz24/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/prazska-mamba-8a" class="table-row-name text-bold">Pražská Mamba</a>
-						</div>
-								</td>
-								<td>8A</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Problem 1, 6B+. Modřín" href="/problems/modrin/problem-1-6b" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Problem 1, 6B+. Modřín" src="https://img.youtube.com/vi/sa7zYt_OAlI/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/problem-1-6b" class="table-row-name text-bold">Problem 1</a>
-						</div>
-								</td>
-								<td>6B+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Problem 2, 6A. Modřín" href="/problems/modrin/problem-2-6a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Problem 2, 6A. Modřín" src="https://img.youtube.com/vi/mDoYBwZWHlA/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/problem-2-6a" class="table-row-name text-bold">Problem 2</a>
-						</div>
-								</td>
-								<td>6A</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Problem 20, 7A. Modřín" href="/problems/modrin/problem-20-7a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Problem 20, 7A. Modřín" src="https://img.youtube.com/vi/m4E3_LsQXbg/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/problem-20-7a" class="table-row-name text-bold">Problem 20</a>
-						</div>
-								</td>
-								<td>7A</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Problem 21, 6C. Modřín" href="/problems/modrin/problem-21-6c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Problem 21, 6C. Modřín" src="https://img.youtube.com/vi/AxVXhmobGlA/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/problem-21-6c" class="table-row-name text-bold">Problem 21</a>
-						</div>
-								</td>
-								<td>6C</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Project Direkt, 7A+. Modřín" href="/problems/modrin/project-direkt-7a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Project Direkt, 7A+. Modřín" src="https://img.youtube.com/vi/v91D9-0VjSU/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/project-direkt-7a" class="table-row-name text-bold">Project Direkt</a>
-						</div>
-								</td>
-								<td>7A+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Prvotina SD, 7A. Modřín" href="/problems/modrin/prvotina-sd-7a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Prvotina SD, 7A. Modřín" src="https://img.youtube.com/vi/G6PuzJ9Ra1o/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/prvotina-sd-7a" class="table-row-name text-bold">Prvotina SD</a>
-						</div>
-								</td>
-								<td>7A</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Párty Hárd, 7C. Modřín" href="/problems/modrin/party-hard-7c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Párty Hárd, 7C. Modřín" src="https://img.youtube.com/vi/YXgBO8H5TO8/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/party-hard-7c" class="table-row-name text-bold">Párty Hárd</a>
-						</div>
-								</td>
-								<td>7C</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Ragnarok, 7C+. Modřín" href="/problems/modrin/ragnarok-7c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Ragnarok, 7C+. Modřín" src="https://img.youtube.com/vi/KFV2_ySlkSE/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/ragnarok-7c" class="table-row-name text-bold">Ragnarok</a>
-						</div>
-								</td>
-								<td>7C+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Ring Lock, 7C. Modřín" href="/problems/modrin/ring-lock-7c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Ring Lock, 7C. Modřín" src="https://img.youtube.com/vi/W_nznqUOn94/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/ring-lock-7c" class="table-row-name text-bold">Ring Lock</a>
-						</div>
-								</td>
-								<td>7C</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Rozpaž, 7B. Modřín" href="/problems/modrin/rozpaz-7b" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Rozpaž, 7B. Modřín" src="https://img.youtube.com/vi/bVbYFeaYJRk/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/rozpaz-7b" class="table-row-name text-bold">Rozpaž</a>
-						</div>
-								</td>
-								<td>7B</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Rychlý Úprk, 7C+. Modřín" href="/problems/modrin/rychly-uprk-7c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Rychlý Úprk, 7C+. Modřín" src="https://img.youtube.com/vi/b9aKz_s1mps/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/rychly-uprk-7c" class="table-row-name text-bold">Rychlý Úprk</a>
-						</div>
-								</td>
-								<td>7C+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Růžový kámoš, 7C+_8A. Modřín" href="/problems/modrin/ruzovy-kamos-7c-8a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Růžový kámoš, 7C+_8A. Modřín" src="https://img.youtube.com/vi/NUnm5Pk51y0/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/ruzovy-kamos-7c-8a" class="table-row-name text-bold">Růžový kámoš</a>
-						</div>
-								</td>
-								<td>7C+_8A</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Silverstone, 8A. Modřín" href="/problems/modrin/silverstone-8a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Silverstone, 8A. Modřín" src="https://img.youtube.com/vi/ioDW0eYANKo/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/silverstone-8a" class="table-row-name text-bold">Silverstone</a>
-						</div>
-								</td>
-								<td>8A</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Small Buttermilk, 6B. Modřín" href="/problems/modrin/small-buttermilk-6b" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Small Buttermilk, 6B. Modřín" src="https://img.youtube.com/vi/HjRJLZsdJhk/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/small-buttermilk-6b" class="table-row-name text-bold">Small Buttermilk</a>
-						</div>
-								</td>
-								<td>6B</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Stará Novinka, 7B. Modřín" href="/problems/modrin/stara-novinka-7b" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Stará Novinka, 7B. Modřín" src="https://img.youtube.com/vi/yZiBNocqZD0/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/stara-novinka-7b" class="table-row-name text-bold">Stará Novinka</a>
-						</div>
-								</td>
-								<td>7B</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Stirad, 7A. Modřín" href="/problems/modrin/stirad-7a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Stirad, 7A. Modřín" src="https://img.youtube.com/vi/WMypmUEiL3A/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/stirad-7a" class="table-row-name text-bold">Stirad</a>
-						</div>
-								</td>
-								<td>7A</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Study Hard, 8A/A+. Modřín" href="/problems/modrin/study-hard-8a-a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Study Hard, 8A/A+. Modřín" src="https://img.youtube.com/vi/zLmJauNaKsg/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/study-hard-8a-a" class="table-row-name text-bold">Study Hard</a>
-						</div>
-								</td>
-								<td>8A/A+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Sunset, 6C. Modřín" href="/problems/modrin/sunset-6c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Sunset, 6C. Modřín" src="https://img.youtube.com/vi/PqLU3r4xGB0/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/sunset-6c" class="table-row-name text-bold">Sunset</a>
-						</div>
-								</td>
-								<td>6C</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Tady bude, 6B+. Modřín" href="/problems/modrin/tady-bude-6b" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Tady bude, 6B+. Modřín" src="https://img.youtube.com/vi/nV1xWDR4J6Y/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/tady-bude-6b" class="table-row-name text-bold">Tady bude</a>
-						</div>
-								</td>
-								<td>6B+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Tenze, 7A. Modřín" href="/problems/modrin/tenze-7a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Tenze, 7A. Modřín" src="https://img.youtube.com/vi/q1UMdLWhFJU/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/tenze-7a" class="table-row-name text-bold">Tenze</a>
-						</div>
-								</td>
-								<td>7A</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Thai - Box, 7c+_8a. Modřín" href="/problems/modrin/thai-box-7c-8a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Thai - Box, 7c+_8a. Modřín" src="https://img.youtube.com/vi/FO2kDUUzgpM/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/thai-box-7c-8a" class="table-row-name text-bold">Thai - Box</a>
-						</div>
-								</td>
-								<td>7C+/8A</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Ticino, 7A. Modřín" href="/problems/modrin/ticino-7a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Ticino, 7A. Modřín" src="https://img.youtube.com/vi/GU4JNkviezM/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/ticino-7a" class="table-row-name text-bold">Ticino</a>
-						</div>
-								</td>
-								<td>7A</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Umyvadlo, 6C+. Modřín" href="/problems/modrin/umyvadlo-6c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Umyvadlo, 6C+. Modřín" src="https://img.youtube.com/vi/3LTEsDBY4qY/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/umyvadlo-6c" class="table-row-name text-bold">Umyvadlo</a>
-						</div>
-								</td>
-								<td>6C+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Umění Boje, 7C. Modřín" href="/problems/modrin/umeni-boje-7c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Umění Boje, 7C. Modřín" src="https://img.youtube.com/vi/SLj7QjR4PtY/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/umeni-boje-7c" class="table-row-name text-bold">Umění Boje</a>
-						</div>
-								</td>
-								<td>7C</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Uvědomění, 7B. Modřín" href="/problems/modrin/uvedomeni-7b" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Uvědomění, 7B. Modřín" src="https://img.youtube.com/vi/IvELICHxrak/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/uvedomeni-7b" class="table-row-name text-bold">Uvědomění</a>
-						</div>
-								</td>
-								<td>7B</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Velký Útěk, 7B. Modřín" href="/problems/modrin/velky-utek-7b" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Velký Útěk, 7B. Modřín" src="https://img.youtube.com/vi/vQTN5ffji-c/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/velky-utek-7b" class="table-row-name text-bold">Velký Útěk</a>
-						</div>
-								</td>
-								<td>7B</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Veronika, 7C. Modřín" href="/problems/modrin/veronika-7c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Veronika, 7C. Modřín" src="https://img.youtube.com/vi/257OV6McRuI/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/veronika-7c" class="table-row-name text-bold">Veronika</a>
-						</div>
-								</td>
-								<td>7C</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Vize, 8A/+. Modřín" href="/problems/modrin/vize-8a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Vize, 8A/+. Modřín" src="https://img.youtube.com/vi/4XHE84LEZUo/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/vize-8a" class="table-row-name text-bold">Vize</a>
-						</div>
-								</td>
-								<td>8A/+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Vlna Veder, 6A. Modřín" href="/problems/modrin/vlna-veder-6a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Vlna Veder, 6A. Modřín" src="https://img.youtube.com/vi/tNli3XtiLZE/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/vlna-veder-6a" class="table-row-name text-bold">Vlna Veder</a>
-						</div>
-								</td>
-								<td>6A</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Vítr V Plachtě, 7B+. Modřín" href="/problems/modrin/vitr-v-plachte-7b" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Vítr V Plachtě, 7B+. Modřín" src="https://img.youtube.com/vi/nOYcFqd0fXA/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/vitr-v-plachte-7b" class="table-row-name text-bold">Vítr V Plachtě</a>
-						</div>
-								</td>
-								<td>7B+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Výzva kafe, 6C. Modřín" href="/problems/modrin/vyzva-kafe-6c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Výzva kafe, 6C. Modřín" src="https://img.youtube.com/vi/8T0yVqU2JMI/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/vyzva-kafe-6c" class="table-row-name text-bold">Výzva kafe</a>
-						</div>
-								</td>
-								<td>6C</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Wendolové, 8B. Modřín" href="/problems/modrin/wendolove-8b" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Wendolové, 8B. Modřín" src="https://img.youtube.com/vi/crSxxcEDV1w/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/wendolove-8b" class="table-row-name text-bold">Wendolové</a>
-						</div>
-								</td>
-								<td>8B</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Zatím Do Police, 6C+. Modřín" href="/problems/modrin/zatim-do-police-6c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Zatím Do Police, 6C+. Modřín" src="https://img.youtube.com/vi/nJLZqBQZ9mU/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/zatim-do-police-6c" class="table-row-name text-bold">Zatím Do Police</a>
-						</div>
-								</td>
-								<td>6C+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Zdravotní Procházka, 7C+. Modřín" href="/problems/modrin/zdravotni-prochazka-7c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Zdravotní Procházka, 7C+. Modřín" src="https://img.youtube.com/vi/e3unebL4XOU/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/zdravotni-prochazka-7c" class="table-row-name text-bold">Zdravotní Procházka</a>
-						</div>
-								</td>
-								<td>7C+</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Ztracená Čárka, 6C. Modřín" href="/problems/modrin/ztracena-carka-6c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Ztracená Čárka, 6C. Modřín" src="https://img.youtube.com/vi/6N0ub3b7k8Q/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/ztracena-carka-6c" class="table-row-name text-bold">Ztracená Čárka</a>
-						</div>
-								</td>
-								<td>6C</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Ztráta paměti, 7B. Modřín" href="/problems/modrin/ztrata-pameti-7b" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Ztráta paměti, 7B. Modřín" src="https://img.youtube.com/vi/rvwP4C8XnQM/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/ztrata-pameti-7b" class="table-row-name text-bold">Ztráta paměti</a>
-						</div>
-								</td>
-								<td>7B</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Čaromág, 7C. Modřín" href="/problems/modrin/caromag-7c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Čaromág, 7C. Modřín" src="https://img.youtube.com/vi/_hiYnRpbxYA/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/caromag-7c" class="table-row-name text-bold">Čaromág</a>
-						</div>
-								</td>
-								<td>7C</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Čermiho Návrat, 7C. Modřín" href="/problems/modrin/cermiho-navrat-7c" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Čermiho Návrat, 7C. Modřín" src="https://img.youtube.com/vi/jDzyEiYLvAA/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/cermiho-navrat-7c" class="table-row-name text-bold">Čermiho Návrat</a>
-						</div>
-								</td>
-								<td>7C</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Černobílá Trikolora, 8A. Modřín" href="/problems/modrin/cernobila-trikolora-8a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Černobílá Trikolora, 8A. Modřín" src="https://img.youtube.com/vi/fToDYCAyyjQ/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/cernobila-trikolora-8a" class="table-row-name text-bold">Černobílá Trikolora</a>
-						</div>
-								</td>
-								<td>8A</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Červenobílá Trikolóra, 8A. Modřín" href="/problems/modrin/cervenobila-trikolora-8a" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Červenobílá Trikolóra, 8A. Modřín" src="https://img.youtube.com/vi/VUxhsmG5Ego/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/cervenobila-trikolora-8a" class="table-row-name text-bold">Červenobílá Trikolóra</a>
-						</div>
-								</td>
-								<td>8A</td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-						<div class="problem-thumbnail-cell">
-						<a aria-hidden="false" aria-label="Život v křídě, 7B. Modřín" href="/problems/modrin/zivot-v-kride-7b" tabindex="0" target="">
-							<div class="video-thumbnail-container">
-							<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail de Život v křídě, 7B. Modřín" src="https://img.youtube.com/vi/f2nFbpsNIFQ/mqdefault.jpg">
-							</div>
-						</a>
-						<a href="/problems/modrin/zivot-v-kride-7b" class="table-row-name text-bold">Život v křídě</a>
-						</div>
-								</td>
-								<td>7B</td>
-								<td>Unknown</td>
-							</tr>
-						
-					</tbody>
-				</table>
-				<script>
-					$(document).ready(function () {
-						$('#problems-table').DataTable({
-							paging: false,
-							dom: 'tr',
-							columnDefs: [
-								{
-									targets: [1],
-									type: 'custom-grade',
-								},
-							],
-							order:[[1, 'desc']]
-						});
-						
-						$("#search-problem").trigger("keyup");
-							
-						$("#search-problem").keyup(function() {
-							var search_query = $.trim($(this).val());
-							var items = $(".problem-row");
-							filter_items_by_query(search_query, items)
-						});
-					});
-				</script>
-			</div>
+			<!-- Bottom Ad (the former "mid" placement, after the tab content) -->
+			<div class="mb-ad zone-ad zone-ad-bottom" data-mobile-slot="5728767573" data-desktop-slot="4665061365"></div>
         </div>
 	</main>
 	

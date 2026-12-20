@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
 	
+	{% set content_group = 'zone' %}
 	{% include 'scripts/tracking-tools-scripts.html' %}
 	{% include 'elements/head-resources.html' %}
 	{% include 'scripts/cookie-scripts.html' %}
@@ -12,23 +13,42 @@
 	<meta name="description" content="Page about bouldering in Ahedo with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
 
 	<!-- Weather Widget dependencies -->
-	<script async src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
 	
 	<script src="{{url_for('static', filename='js/openWeather.js')}}"></script>
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/weather-widget.css') }}" />
 
-	<!-- Table Widget dependencies -->
-	<link href="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.css" rel="stylesheet">
-	<script src="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.js"></script>
-	<script defer src="{{url_for('static', filename='js/tabledata-utils.js')}}"></script>
+	<!-- Zone page: problem list, practical header, lite YouTube players -->
+	<link rel="stylesheet" href="/static/css/zone-page.css?v=2" />
+	<link rel="stylesheet" href="/static/css/lite-youtube.css?v=1" />
+	<script defer src="/static/js/zone-problems.js?v=2"></script>
+	<script defer src="/static/js/yt-ga4.js"></script>
+	<script defer src="/static/js/lite-youtube.js?v=2"></script>
 	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
 	
 	<link rel="canonical" href="https://www.madboulder.org/ahedo">
 	<link rel="alternate" hreflang="en" href="https://www.madboulder.org/ahedo">
 	<link rel="alternate" hreflang="es" href="https://www.madboulder.org/es/ahedo">
+	<link rel="alternate" hreflang="x-default" href="https://www.madboulder.org/ahedo">
+	<meta property="og:site_name" content="MadBoulder">
+	<meta property="og:type" content="website">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:locale:alternate" content="es_ES">
+	<meta property="og:title" content="Bouldering in Ahedo | MadBoulder">
+	<meta property="og:description" content="Page about bouldering in Ahedo with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
+	<meta property="og:url" content="https://www.madboulder.org/ahedo">
+	<meta name="twitter:title" content="Bouldering in Ahedo | MadBoulder">
+	<meta name="twitter:description" content="Page about bouldering in Ahedo with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
+	<meta property="og:image" content="https://i.ytimg.com/vi/TgxuSHTBgNU/maxresdefault.jpg">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:image" content="https://i.ytimg.com/vi/TgxuSHTBgNU/maxresdefault.jpg">
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "item": "https://www.madboulder.org/countries/spain", "name": "Spain", "position": 1}, {"@type": "ListItem", "item": "https://www.madboulder.org/states/cantabria", "name": "Cantabria", "position": 2}, {"@type": "ListItem", "item": "https://www.madboulder.org/ahedo", "name": "Ahedo", "position": 3}]}</script>
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Place", "containedInPlace": {"@type": "AdministrativeArea", "containedInPlace": {"@type": "Country", "name": "Spain"}, "name": "Cantabria"}, "geo": {"@type": "GeoCoordinates", "elevation": 925, "latitude": 43.038219, "longitude": -3.825742}, "name": "Ahedo", "url": "https://www.madboulder.org/ahedo"}</script>
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [{"@type": "ListItem", "name": "Ladrones de Sierrasecha", "position": 1, "url": "https://www.madboulder.org/sectors/ahedo/ladrones-de-sierrasecha"}, {"@type": "ListItem", "name": "Molino5 (Falange)", "position": 2, "url": "https://www.madboulder.org/sectors/ahedo/molino5-falange"}], "name": "Sectors of Ahedo", "numberOfItems": 2}</script>
 
-	<!-- Google Ads -->
+	<!-- Google Ads: adsbygoogle.js once; each .mb-ad placement is filled by ad-slot.js -->
 	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
+	<script defer src="/static/js/ad-slot.js"></script>
 	
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
 	
@@ -44,7 +64,7 @@
 		  <div class="container">
 			<nav aria-label="breadcrumb">
 				<ol class="mb-breadcrumb">
-					<li><a href="/bouldering-areas-list">{{ _("All Areas") }}</a></li>
+					<li><a href="/bouldering-areas-list">All Areas</a></li>
 					<li><a href="/countries/spain">Spain</a></li>
 					
 					<li><a href="/states/cantabria">Cantabria</a></li>
@@ -59,13 +79,13 @@
 			<div class="mb-tabs-wrapper">
 			<div class="mb-tabs" id="nav-tab" role="tablist">
 				<li class="nav-item">
-					<a class="nav-link" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
+					<a class="nav-link active" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
 						<i class="fas fa-info-circle"></i> Info
 					</a>
 				</li>
 				<li class="nav-item">
 					<a class="nav-link" id="nav-problems-tab" href="#problems" data-bs-toggle="tab" data-bs-target="#problems" role="tab" aria-controls="problems" aria-selected="false">
-						<i class="fas fa-list"></i> Problems
+						<i class="fas fa-list"></i> Problems <span class="mb-badge mb-badge-secondary">16</span>
 					</a>
 				</li>
 				<li class="nav-item">
@@ -79,17 +99,17 @@
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="true">
+					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="false">
 						<i class="fas fa-cloud-sun"></i> Weather
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="true">
+					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="false">
 						<i class="fas fa-map-marked-alt"></i> Map
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="true">
+					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="false">
 						<i class="fas fa-chart-bar"></i> Stats
 					</a>
 				</li>
@@ -128,9 +148,10 @@
 
 					function checkHash() {
 						var hash = window.location.hash;
-						if (hash) {
-							$('a[data-bs-toggle="tab"][href="' + hash + '"]').tab('show');
-						} else {
+						var tab = hash ? $('a[data-bs-toggle="tab"][href="' + hash + '"]') : $();
+						if (tab.length) {
+							tab.tab('show');
+						} else if (!hash) {
 							$('a[data-bs-toggle="tab"][data-default-tab]').tab('show');
 						}
 					}
@@ -141,27 +162,518 @@
 					var hash = $(e.target).attr('href');
 					history.pushState(null, null, hash);
 				});
+
+				// In-page links to a tab (e.g. "See all problems"): open the tab and bring it into view
+				$(document).on('click', 'a[data-open-tab]', function (e) {
+					var hash = $(this).attr('href');
+					var tab = $('a[data-bs-toggle="tab"][href="' + hash + '"]');
+					if (!tab.length) return;
+					e.preventDefault();
+					tab.tab('show');
+					document.getElementById('nav-tab').scrollIntoView({ behavior: 'smooth', block: 'start' });
+				});
 			</script>
 		  </nav>
         </div>
 
         <div class="container" id="pageContent">
-			<!-- Top Ads -->
-			<div style="display: flex; justify-content: center; margin-bottom: var(--space-4);">
-				<div class="horizontal-ad-container mobile-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:block" data-ad-client="ca-pub-2946344276077058" data-ad-slot="6780320321" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-				<div class="horizontal-ad-container desktop-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="5515340112"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-			</div>
+			<!-- Top Ad -->
+			<div class="mb-ad zone-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
 
 			<div class="tab-content" id="myTabContent">
+				<!-- Info Tab -->
+				<div class="tab tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="nav-info-tab">
+					<!-- Practical header: only data that exists for the zone -->
+					<section class="zone-practical" aria-label="Practical info">
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">Practical info</h2>
+							<dl class="zone-facts">
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-video" aria-hidden="true"></span>
+									<div>
+										<dt>Video betas</dt>
+										<dd><a href="#problems" data-open-tab>16</a></dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-mountain" aria-hidden="true"></span>
+									<div>
+										<dt>Rock</dt>
+										<dd>Sandstone</dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-arrow-up" aria-hidden="true"></span>
+									<div>
+										<dt>Altitude</dt>
+										<dd>925 m</dd>
+									</div>
+								</div>
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-cloud-sun" aria-hidden="true"></span>
+									<div>
+										<dt>Recent rain</dt>
+										<dd><a href="/weather-forecast-comparator?default=ahedo">Check the weather comparator</a></dd>
+									</div>
+								</div>
+								
+								<div class="zone-fact zone-fact-wide">
+									<span class="zone-fact-icon fas fa-parking" aria-hidden="true"></span>
+									<div>
+										<dt>Parking</dt>
+										<dd class="zone-fact-links">
+											
+											
+											<a href="https://www.google.com/maps/dir/?api=1&destination=43.037679,-3.825853" target="_blank" rel="noopener" aria-label="Directions to parking 1 in Google Maps">Parking 1</a>
+											
+											<a href="https://www.google.com/maps/dir/?api=1&destination=43.037541,-3.812197" target="_blank" rel="noopener" aria-label="Directions to parking 2 in Google Maps">Parking 2</a>
+											
+											
+										</dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact zone-fact-wide">
+									<span class="zone-fact-icon fas fa-book" aria-hidden="true"></span>
+									<div>
+										<dt>Guidebook</dt>
+										<dd class="zone-fact-links">
+											<a href="https://amzn.to/3UizeG0" target="_blank" rel="noopener" data-guide-click data-guide-name="Boulder en España">Boulder en España</a>
+											
+										</dd>
+									</div>
+								</div>
+								
+							</dl>
+						</div>
+						
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">Most viewed problems</h2>
+							<ol class="zone-top">
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/ahedo/talonario-direct-unknown" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/hURLiUDxyrA/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/ahedo/talonario-direct-unknown">Talonario Direct</a>
+										<span class="zone-top-meta">Ladrones de Sierrasecha · 3.37k views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">No grade</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/ahedo/confianza-4" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/BmlfI99Q7Kw/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/ahedo/confianza-4">Confianza</a>
+										<span class="zone-top-meta">Ladrones de Sierrasecha · 3.11k views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">4</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/ahedo/al-filo-6b" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/O9putZZiFf4/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/ahedo/al-filo-6b">Al filo</a>
+										<span class="zone-top-meta">Ladrones de Sierrasecha · 2.98k views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">6B</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/ahedo/nariz-aguilena-6a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/Mr8z7U4vAPA/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/ahedo/nariz-aguilena-6a">Nariz Aguileña</a>
+										<span class="zone-top-meta">Ladrones de Sierrasecha · 2.95k views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">6A</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/ahedo/beginners-3" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/4K_o30tvNpQ/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/ahedo/beginners-3">Beginners</a>
+										<span class="zone-top-meta">Ladrones de Sierrasecha · 2.84k views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">3</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/ahedo/fisura-luiscraspa-5" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/8r78hPpeD_4/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/ahedo/fisura-luiscraspa-5">Fisura Luiscraspa</a>
+										<span class="zone-top-meta">Ladrones de Sierrasecha · 2.69k views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">5</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/ahedo/nozijha-7b-sit" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/SI-aUqRcH_0/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/ahedo/nozijha-7b-sit">Nozijha</a>
+										<span class="zone-top-meta">1.33k views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7B (sit)</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/ahedo/fe-plena-6c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/KKhf0XatRVQ/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/ahedo/fe-plena-6c">Fe plena</a>
+										<span class="zone-top-meta">Ladrones de Sierrasecha · 641 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">6C</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/ahedo/la-luxure-6c-7a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/CDpAH9b9bdU/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/ahedo/la-luxure-6c-7a">La luxure</a>
+										<span class="zone-top-meta">622 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">6C/7A</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/ahedo/hojariodemente-5" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/8JO-vFPgwFw/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/ahedo/hojariodemente-5">Hojariodemente</a>
+										<span class="zone-top-meta">Ladrones de Sierrasecha · 620 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">5</span>
+								</li>
+								
+							</ol>
+							
+							<a class="zone-see-all" href="#problems" data-open-tab>See all 16 problems &rarr;</a>
+							
+						</div>
+						
+					</section>
+					
+					<section class="zone-panel zone-sector-links">
+						<h2 class="zone-panel-title">Problems by sector</h2>
+						<ul class="zone-chips">
+							
+							<li><a href="/sectors/ahedo/ladrones-de-sierrasecha">Ladrones de Sierrasecha <span class="zone-chip-count">10</span></a></li>
+							
+							<li><a href="/sectors/ahedo/molino5-falange">Molino5 (Falange) <span class="zone-chip-count">2</span></a></li>
+							
+							<li><a href="/sectors/ahedo/unknown">No sector <span class="zone-chip-count">4</span></a></li>
+							
+						</ul>
+					</section>
+					
+
+					<div class="row" style="margin-bottom: var(--space-5);">
+						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
+							<div id="area-thumbnail" title="Photo of Ahedo" style="border-radius: var(--radius-md); overflow: hidden;">
+								<picture>
+									<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/TgxuSHTBgNU/maxresdefault.jpg">
+									<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/TgxuSHTBgNU/sddefault.jpg">
+									<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/TgxuSHTBgNU/hqdefault.jpg">
+									<img class="img-fluid d-block" src="https://i.ytimg.com/vi/TgxuSHTBgNU/mqdefault.jpg" alt="Photo of Ahedo" width="320" height="180" style="border-radius: var(--radius-md); width: 100%; height: auto;">
+								</picture>
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div id="general-info" class="overflow-auto d-flex flex-column">
+								
+									<div id="features_info">
+										<h2>Bouldering in Ahedo</h2>
+										<div style="text-align: justify;"><p>Ahedo is a secluded bouldering area located in the province of Burgos, Spain. It is characterized by a collection of white limestone boulders scattered throughout a picturesque natural setting. The rock here offers a mix of technical problems, with crimps, edges and slopers that provide varied climbing challenges. Climbers of all levels can enjoy the diversity of routes available, from beginner-friendly slabs to more advanced overhangs and roof problems. The natural beauty of the surrounding area enhances the experience, making Ahedo not just a climbing destination but also a serene getaway for nature lovers.</p><p>The best time to visit Ahedo is during the spring and autumn months when the weather is cool, and the limestone provides optimal grip. While the area is relatively quiet, it is essential to respect the environment by practicing Leave No Trace principles. Ahedo remains a hidden gem in the bouldering community, offering a peaceful and rewarding experience for climbers looking to explore the less-frequented areas of Spain.</p></div>
+									</div>
+								
+								{% if session['is_admin'] %}
+									<a href="/edit-area/ahedo" class="mb-mt-3" style="font-size: var(--font-sm);">
+										Editar Zona
+									</a>
+								{% endif %}
+							</div>
+						</div>
+					</div>
+					
+					  <div style="margin-bottom: var(--space-4);">
+						<h2 class="mb-mb-3">Guidebooks of Ahedo</h2>
+						
+						  <div style="display: flex; flex-wrap: wrap; justify-content: space-around; gap: var(--space-3);">
+							
+							  <a class="text-bold" style="text-decoration: none; color: inherit;" data-guide-click data-guide-name="Boulder en España" href="https://amzn.to/3UizeG0" target="_blank" rel="noopener">
+								<div class="mb-card" style="width: 200px;">
+								  <div style="padding-top: 60%; position: relative; overflow: hidden;">
+									<img loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;" src="https://m.media-amazon.com/images/I/81UJX3rkGML._AC_UY218_.jpg" alt="Boulder en España">
+								  </div>
+								  <div class="mb-card-body" style="padding: var(--space-2);">
+									<h3 class="mb-card-title" style="font-size: var(--font-sm);">Boulder en España</h3>
+								  </div>
+								</div>
+							  </a>
+							
+						  </div>
+						
+						
+						  <div class="list-group mb-mt-3" style="border-radius: var(--radius-md); overflow: hidden;">
+							
+							  <a href="https://bulderahedo.blogspot.com/p/blog-page.html" target="_blank" rel="noopener" class="list-group-item list-group-item-action d-flex align-items-center" style="gap: var(--space-2);">
+								<i class="fas fa-book" style="color: var(--color-text-secondary);"></i>
+								<span class="text-bold">Bulder Ahedo</span>
+								
+								  <span class="mb-badge mb-badge-primary" style="margin-left: auto;">Free</span>
+								
+							  </a>
+							
+						  </div>
+						
+					  </div>
+					
+				</div>
+
+				<!-- Problems Tab: first page in the HTML, the rest from the zone's JSON (static/js/zone-problems.js) -->
+				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="nav-problems-tab">
+					<h2 class="mb-mb-4">16 boulder problems with video beta in Ahedo</h2>
+					
+					<div class="zp" data-zp data-zone="ahedo" data-src="/static/data/zone-problems/ahedo.json?v=dc5697af" data-total="16" data-page-size="30"
+						data-t-showing="Showing {shown} of {total} problems" data-t-views="views" data-t-nograde="No grade" data-t-error="The full list could not be loaded. Please reload the page.">
+						<div class="zp-controls">
+							<div class="mb-table-search">
+								<label class="zp-field-label" for="search-problem">Search problems</label>
+								<input id="search-problem" data-zp-search class="form-control" type="search" autocomplete="off" placeholder="Search problems...">
+							</div>
+							<label class="zp-field-label" for="zp-grade">Grade</label>
+							<select id="zp-grade" data-zp-grade>
+								<option value="">All grades</option>
+								
+								<option value="f-5">≤ 5+</option>
+								
+								<option value="f-6">6A – 6C+</option>
+								
+								<option value="f-7">7A – 7C+</option>
+								
+								<option value="none">No grade</option>
+								
+							</select>
+							
+							<label class="zp-field-label" for="zp-sector">Sector</label>
+							<select id="zp-sector" data-zp-sector>
+								<option value="">All sectors</option>
+								
+								<option value="ladrones-de-sierrasecha">Ladrones de Sierrasecha (10)</option>
+								
+								<option value="molino5-falange">Molino5 (Falange) (2)</option>
+								
+								<option value="unknown">No sector (4)</option>
+								
+							</select>
+							
+							<label class="zp-field-label" for="zp-sort">Sort by</label>
+							<select id="zp-sort" data-zp-sort>
+								<option value="views">Most viewed</option>
+								<option value="name">Name (A-Z)</option>
+								<option value="grade-desc">Hardest first</option>
+								<option value="grade-asc">Easiest first</option>
+							</select>
+						</div>
+						<p class="zp-count" aria-live="polite">Showing 16 of 16 problems</p>
+						<ol class="zp-list">
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/ahedo/talonario-direct-unknown" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/hURLiUDxyrA/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/ahedo/talonario-direct-unknown">Talonario Direct</a><span class="zp-meta">Ladrones de Sierrasecha · 3.37k views</span></div><span class="mb-badge mb-badge-grade zp-grade">No grade</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/ahedo/confianza-4" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/BmlfI99Q7Kw/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/ahedo/confianza-4">Confianza</a><span class="zp-meta">Ladrones de Sierrasecha · 3.11k views</span></div><span class="mb-badge mb-badge-grade zp-grade">4</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/ahedo/al-filo-6b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/O9putZZiFf4/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/ahedo/al-filo-6b">Al filo</a><span class="zp-meta">Ladrones de Sierrasecha · 2.98k views</span></div><span class="mb-badge mb-badge-grade zp-grade">6B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/ahedo/nariz-aguilena-6a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/Mr8z7U4vAPA/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/ahedo/nariz-aguilena-6a">Nariz Aguileña</a><span class="zp-meta">Ladrones de Sierrasecha · 2.95k views</span></div><span class="mb-badge mb-badge-grade zp-grade">6A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/ahedo/beginners-3" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/4K_o30tvNpQ/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/ahedo/beginners-3">Beginners</a><span class="zp-meta">Ladrones de Sierrasecha · 2.84k views</span></div><span class="mb-badge mb-badge-grade zp-grade">3</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/ahedo/fisura-luiscraspa-5" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/8r78hPpeD_4/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/ahedo/fisura-luiscraspa-5">Fisura Luiscraspa</a><span class="zp-meta">Ladrones de Sierrasecha · 2.69k views</span></div><span class="mb-badge mb-badge-grade zp-grade">5</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/ahedo/nozijha-7b-sit" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/SI-aUqRcH_0/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/ahedo/nozijha-7b-sit">Nozijha</a><span class="zp-meta">1.33k views</span></div><span class="mb-badge mb-badge-grade zp-grade">7B (sit)</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/ahedo/fe-plena-6c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/KKhf0XatRVQ/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/ahedo/fe-plena-6c">Fe plena</a><span class="zp-meta">Ladrones de Sierrasecha · 641 views</span></div><span class="mb-badge mb-badge-grade zp-grade">6C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/ahedo/la-luxure-6c-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/CDpAH9b9bdU/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/ahedo/la-luxure-6c-7a">La luxure</a><span class="zp-meta">622 views</span></div><span class="mb-badge mb-badge-grade zp-grade">6C/7A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/ahedo/hojariodemente-5" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/8JO-vFPgwFw/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/ahedo/hojariodemente-5">Hojariodemente</a><span class="zp-meta">Ladrones de Sierrasecha · 620 views</span></div><span class="mb-badge mb-badge-grade zp-grade">5</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/ahedo/romeria-6b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/oaYcOh0Xhv0/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/ahedo/romeria-6b">Romería</a><span class="zp-meta">Ladrones de Sierrasecha · 180 views</span></div><span class="mb-badge mb-badge-grade zp-grade">6B+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/ahedo/bale-urdina-derecha-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/uws-sm8s5E8/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/ahedo/bale-urdina-derecha-7a">Bale Urdina Derecha</a><span class="zp-meta">Molino5 (Falange) · 165 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/ahedo/talonario-6a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/TgxuSHTBgNU/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/ahedo/talonario-6a">Talonario</a><span class="zp-meta">Ladrones de Sierrasecha · 111 views</span></div><span class="mb-badge mb-badge-grade zp-grade">6A+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/ahedo/obnubili-6c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/7MvtRl6SKQs/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/ahedo/obnubili-6c">Obnubili</a><span class="zp-meta">Molino5 (Falange) · 101 views</span></div><span class="mb-badge mb-badge-grade zp-grade">6C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/ahedo/sin-nombre-unknown" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/RB6cYxgn1-k/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/ahedo/sin-nombre-unknown">Sin nombre</a><span class="zp-meta">48 views</span></div><span class="mb-badge mb-badge-grade zp-grade">No grade</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/ahedo/nozijha-unknown" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/T0q02sdTBfg/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/ahedo/nozijha-unknown">Nozijha</a><span class="zp-meta">37 views</span></div><span class="mb-badge mb-badge-grade zp-grade">No grade</span></li>
+							
+						</ol>
+						<p class="zp-empty" hidden>No problems match these filters.</p>
+						
+					</div>
+					
+				</div>
+
+				<!-- Sectors Tab -->
+				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="nav-sectors-tab">
+					<h2 class="mb-mb-4">3 sectors in Ahedo</h2>
+					<div class="container">
+						<div class="mb-table-search">
+							<label class="zp-field-label" for="search-sector">Search sectors</label>
+							<input id="search-sector" class="form-control" type="search" autocomplete="off" placeholder="Search sectors...">
+						</div>
+						<table id="sectors-table" class="table table-hover" data-zone="ahedo">
+							<thead>
+								<tr>
+									<th scope="col" data-sort="text"><button type="button" class="zone-sort-btn">Name</button></th>
+									<th scope="col" data-sort="number" class="text-center"><button type="button" class="zone-sort-btn">Problems</button></th>
+								</tr>
+							</thead>
+							<tbody>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/sectors/ahedo/ladrones-de-sierrasecha" class="table-row-name text-bold">Ladrones de Sierrasecha</a>
+										</td>
+										<td class="text-center">10</td>
+									</tr>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/sectors/ahedo/molino5-falange" class="table-row-name text-bold">Molino5 (Falange)</a>
+										</td>
+										<td class="text-center">2</td>
+									</tr>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/sectors/ahedo/unknown" class="table-row-name text-bold">No sector</a>
+										</td>
+										<td class="text-center">4</td>
+									</tr>
+								
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<!-- Playlists Tab: thumbnails, the player loads on play (youtube-nocookie) -->
+				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="nav-playlists-tab">
+					<h2 class="mb-mb-4">Playlists of Ahedo</h2>
+					
+					<div class="zone-playlist-main">
+						<p class="zone-playlist-title">All the problems</p>
+						<lite-youtube playlistid="PLlwn5IhJiUnPqlF739BYNm9Yv61suvdCA" title="Ahedo">
+							<img src="https://i.ytimg.com/vi/TgxuSHTBgNU/hqdefault.jpg" alt="" loading="lazy">
+							<a class="lty-playbtn" href="https://www.youtube.com/playlist?list=PLlwn5IhJiUnPqlF739BYNm9Yv61suvdCA" target="_blank" rel="noopener"><span class="lty-label">Play: Ahedo</span></a>
+						</lite-youtube>
+					</div>
+					
+					
+					<div class="zone-playlists">
+						
+						<div>
+							<p class="zone-playlist-title">Ladrones de Sierrasecha</p>
+							<lite-youtube playlistid="PLlwn5IhJiUnPxqlzz1GlqOm_F22mhTyF8" title="Ladrones de Sierrasecha">
+								<img src="https://i.ytimg.com/vi/BmlfI99Q7Kw/mqdefault.jpg" alt="" loading="lazy">
+								<a class="lty-playbtn" href="https://www.youtube.com/playlist?list=PLlwn5IhJiUnPxqlzz1GlqOm_F22mhTyF8" target="_blank" rel="noopener"><span class="lty-label">Play: Ladrones de Sierrasecha</span></a>
+							</lite-youtube>
+						</div>
+						
+					</div>
+					
+				</div>
+
+				<!-- Weather Tab -->
+				<div class="tab tab-pane fade" id="weather" role="tabpanel" aria-labelledby="nav-weather-tab">
+					<h2 class="mb-mb-4">Weather forecast in Ahedo</h2>
+					<div id="weather-widget-placeholder"></div>
+					<div class="weatherElement" id="days-since-last-rain">Loading days since last rain...</div>
+					<div class="weatherElement compareWeatherButtonContainer">
+						<a class="mb-btn mb-btn-secondary" href="/weather-forecast-comparator?default=ahedo">
+							Compare with another area
+						</a>
+					</div>
+					<script>
+						$(document).ready(function() {
+							var rainText = {"days": "It has been {days} day(s) since it last rained.", "many": "It\u0027s been more than 3 days since it last rained."};
+							function updateDaysSinceRain() {
+								$('.weather-temperature').each(function() {
+									const openWeatherData = $(this).data('openWeather');
+									if (openWeatherData && typeof openWeatherData.checkDaysSinceRain === 'function') {
+										openWeatherData.checkDaysSinceRain(function(days) {
+											var message = days > 3 ? rainText.many : rainText.days.replace('{days}', days);
+											$('#days-since-last-rain').text(message);
+										});
+									}
+								});
+							}
+
+							function loadWeatherWidget() {
+								if ($('#weather-widget-placeholder').is(':empty')) {
+									$.ajax({
+										url: '/element/weather-widget.html',
+										type: 'GET',
+										data: {
+											lat: "43.038219",
+											lng: "-3.825742",
+											zone: "Ahedo",
+											zone_code: "ahedo",
+											uniqueId: 'weather-widget-' + "ahedo",
+											current_lang: "en"
+										},
+										success: function(data) {
+											$('#weather-widget-placeholder').html(data);
+											updateDaysSinceRain();
+										},
+										error: function(xhr, status, error) {
+											console.error("Error loading weather widget:", error);
+										}
+									});
+								}
+							}
+
+							$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+								var target = $(e.target).attr('href');
+								if (target === "#weather") {
+									loadWeatherWidget();
+								}
+							});
+
+							if (window.location.hash === "#weather") {
+								$('a[data-bs-toggle="tab"][href="#weather"]').tab('show');
+								loadWeatherWidget();
+							}
+						});
+					</script>
+				</div>
+
+				<!-- Map Tab -->
+				<div class="tab tab-pane fade" id="map" role="tabpanel" aria-labelledby="nav-map-tab">
+					<h2 class="mb-mb-4">Map of Ahedo</h2>
+					<div class="container">
+						<div style="position: relative; padding-top: 56%; border-radius: var(--radius-md); overflow: hidden;">
+							<iframe
+								title="Map of Ahedo"
+								src="/maps/ahedo"
+								frameborder="0"
+								loading="lazy"
+								allowfullscreen
+								style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
+							</iframe>
+						</div>
+					</div>
+				</div>
+
 				<!-- Stats Tab -->
-				<div class="tab tab-pane fade" id="stats" role="tabpanel" aria-labelledby="stats">
-					<h2 class="mb-mb-4">Stats of Ahedo Boulder</h2>
+				<div class="tab tab-pane fade" id="stats" role="tabpanel" aria-labelledby="nav-stats-tab">
+					<h2 class="mb-mb-4">Stats of Ahedo</h2>
 					<div class="container">
 						<div id="zone-summary" class="row justify-content-center" style="gap: var(--space-4);">
 							
@@ -217,284 +729,19 @@
 					</div>
 				</div>
 
-				<!-- Weather Tab -->
-				<div class="tab tab-pane fade" id="weather" role="tabpanel" aria-labelledby="weather">
-					<h2 class="mb-mb-4">Weather Forecast in Ahedo Boulder</h2>
-					<div id="weather-widget-placeholder"></div>
-					<div class="weatherElement" id="days-since-last-rain">Loading days since last rain...</div>
-					<div class="weatherElement compareWeatherButtonContainer">
-						<a class="mb-btn mb-btn-secondary" href="/weather-forecast-comparator?default=ahedo">
-							Compare with another Area
-						</a>
-					</div>
-					<script>
-						$(document).ready(function() {
-							function updateDaysSinceRain() {
-								$('.weather-temperature').each(function() {
-									const openWeatherData = $(this).data('openWeather');
-									if (openWeatherData && typeof openWeatherData.checkDaysSinceRain === 'function') {
-										openWeatherData.checkDaysSinceRain(function(days) {
-											let message;
-											if (days > 3) {
-												message = "It's been more than 3 days since it last rained.";
-											} else {
-												message = `It has been ${days} day(s) since it last rained.`;
-											}
-											$('#days-since-last-rain').text(message);
-										});
-									}
-								});
-							}
-
-							function loadWeatherWidget() {
-								if ($('#weather-widget-placeholder').is(':empty')) {
-									$.ajax({
-										url: '/element/weather-widget.html',
-										type: 'GET',
-										data: {
-											lat: '43.038219',
-											lng: '-3.825742',
-											zone: 'Ahedo',
-											zone_code: 'ahedo',
-											uniqueId: 'weather-widget-' + 'ahedo',
-											current_lang: 'en'
-										},
-										success: function(data) {
-											$('#weather-widget-placeholder').html(data);
-											updateDaysSinceRain();
-										},
-										error: function(xhr, status, error) {
-											console.error("Error loading weather widget:", error);
-										}
-									});
-								}
-							}
-
-							$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-								var target = $(e.target).attr('href');
-								if (target === "#weather") {
-									loadWeatherWidget();
-								}
-							});
-
-							if (window.location.hash === "#weather") {
-								$('a[data-bs-toggle="tab"][href="#weather"]').tab('show');
-								loadWeatherWidget();
-							}
-						});
-					</script>
-				</div>
-
-				<!-- Info Tab -->
-				<div class="tab tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="info">
-					<div class="row" style="margin-bottom: var(--space-5);">
-						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
-							<div id="area-thumbnail" title="Photo of Ahedo Boulder" style="border-radius: var(--radius-md); overflow: hidden;">
-								<picture>
-									<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/TgxuSHTBgNU/maxresdefault.jpg">
-									<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/TgxuSHTBgNU/sddefault.jpg">
-									<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/TgxuSHTBgNU/hqdefault.jpg">
-									<img class="img-fluid d-block" src="https://i.ytimg.com/vi/TgxuSHTBgNU/mqdefault.jpg" alt="Photo of Ahedo Boulder" style="border-radius: var(--radius-md);">
-								</picture>
-							</div>
-						</div>
-						<div class="col-md-6">
-							<div id="general-info" class="overflow-auto d-flex flex-column">
-								
-									<div id="features_info">
-										<h2>Bouldering in Ahedo</h2>
-										<p style="text-align: justify;"><p>Ahedo is a secluded bouldering area located in the province of Burgos, Spain. It is characterized by a collection of white limestone boulders scattered throughout a picturesque natural setting. The rock here offers a mix of technical problems, with crimps, edges and slopers that provide varied climbing challenges. Climbers of all levels can enjoy the diversity of routes available, from beginner-friendly slabs to more advanced overhangs and roof problems. The natural beauty of the surrounding area enhances the experience, making Ahedo not just a climbing destination but also a serene getaway for nature lovers.</p><p>The best time to visit Ahedo is during the spring and autumn months when the weather is cool, and the limestone provides optimal grip. While the area is relatively quiet, it is essential to respect the environment by practicing Leave No Trace principles. Ahedo remains a hidden gem in the bouldering community, offering a peaceful and rewarding experience for climbers looking to explore the less-frequented areas of Spain.</p></p>
-									</div>
-								
-								<div id="general_stats" class="mb-mt-3">
-									<div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-video" style="margin-right: 4px;"></i> 16 Videos</span>
-										
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-mountain" style="margin-right: 4px;"></i> Sandstone</span>
-										
-										
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-arrow-up" style="margin-right: 4px;"></i> 925m</span>
-										
-									</div>
-								</div>
-								{% if session['is_admin'] %}
-									<a href="/edit-area/ahedo" class="mb-mt-3" style="font-size: var(--font-sm);">
-										Editar Zona
-									</a>
-								{% endif %}
-							</div>
-						</div>
-					</div>
-					
-					  <div style="margin-bottom: var(--space-4);">
-						<h2 class="mb-mb-3">Guidebooks of Ahedo Boulder</h2>
-						
-						  <div style="display: flex; flex-wrap: wrap; justify-content: space-around; gap: var(--space-3);">
-							
-							  <a class="text-bold" style="text-decoration: none; color: inherit;" href="https://amzn.to/3UizeG0" target="_blank">
-								<div class="mb-card" style="width: 200px;">
-								  <div style="padding-top: 60%; position: relative; overflow: hidden;">
-									<img loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;" src="https://m.media-amazon.com/images/I/81UJX3rkGML._AC_UY218_.jpg" alt="Boulder en España">
-								  </div>
-								  <div class="mb-card-body" style="padding: var(--space-2);">
-									<h6 class="mb-card-title" style="font-size: var(--font-sm);">Boulder en España</h6>
-								  </div>
-								</div>
-							  </a>
-							
-						  </div>
-						
-						
-						  <div class="list-group mb-mt-3" style="border-radius: var(--radius-md); overflow: hidden;">
-							
-							  <a href="https://bulderahedo.blogspot.com/p/blog-page.html" target="_blank" class="list-group-item list-group-item-action d-flex align-items-center" style="gap: var(--space-2);">
-								<i class="fas fa-book" style="color: var(--color-text-secondary);"></i>
-								<span class="text-bold">Bulder Ahedo</span>
-								
-								  <span class="mb-badge mb-badge-primary" style="margin-left: auto;">Free</span>
-								
-							  </a>
-							
-						  </div>
-						
-					  </div>
-					
-				</div>
-
-				<!-- Map Tab -->
-				<div class="tab tab-pane fade" id="map" role="tabpanel" aria-labelledby="map">
-					<h2 class="mb-mb-4">Map of Ahedo Boulder</h2>
-					<div class="container">
-						<div style="position: relative; padding-top: 56%; border-radius: var(--radius-md); overflow: hidden;">
-							<iframe
-								src="maps/ahedo"
-								frameborder="0"
-								loading="lazy"
-								allowfullscreen
-								style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
-							</iframe>
-						</div>
-					</div>
-				</div>
-
-				<!-- Problems Tab (empty, content below) -->
-				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="problems">
-				</div>
-
-				<!-- Sectors Tab -->
-				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="sectors">
-					<h2 class="mb-mb-4">List of 3 Sectors of Ahedo Boulder</h2>
-					<div class="container">
-						<div class="mb-table-search">
-							<input id="search-sector" class="form-control" type="text" placeholder="Search sectors..." aria-label="Search sectors">
-						</div>
-						<table id="sectors-table" class="table table-hover">
-							<thead>
-								<tr>
-									
-									<th scope="col">{{ _("Name") }}</th>
-									<th scope="col">{{ _("Problems") }}</th>
-									
-								</tr>
-							</thead>
-							<tbody>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/ahedo/ladrones-de-sierrasecha" class="table-row-name text-bold">Ladrones de Sierrasecha</a>
-										</td>
-										<td class="text-center">10</td>
-									</tr>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/ahedo/molino5-falange" class="table-row-name text-bold">Molino5 (Falange)</a>
-										</td>
-										<td class="text-center">2</td>
-									</tr>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/ahedo/unknown" class="table-row-name text-bold">Unknown</a>
-										</td>
-										<td class="text-center">4</td>
-									</tr>
-								
-							</tbody>
-						</table>
-						<script>
-							$(document).ready(function () {
-								$('#sectors-table').DataTable({
-									paging: false,
-									dom: 'tr'
-								});
-								$("#search-sector").trigger("keyup");
-
-								$("#search-sector").keyup(function() {
-									var search_query = $.trim($(this).val());
-									var items = $(".sector-row");
-									filter_items_by_query(search_query, items)
-								});
-							});
-						</script>
-					</div>
-				</div>
-
-				<!-- Playlists Tab -->
-				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="playlists">
-					<h2 class="mb-mb-4">List of Playlists from Ahedo Boulder</h2>
-					<div class="row justify-content-center">
-						<div class="col-md-8 col-lg-6">
-							<p class="text-center text-bold mb-2">
-								{{ _("Full") }}
-							</p>
-							<div style="position: relative; padding-top: 56.25%; border-radius: var(--radius-md); overflow: hidden;">
-								<iframe
-									src="https://www.youtube.com/embed/?listType=playlist&list=PLlwn5IhJiUnPqlF739BYNm9Yv61suvdCA"
-									frameborder="0"
-									loading="lazy"
-									allowfullscreen
-									style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
-								</iframe>
-							</div>
-						</div>
-					</div>
-					
-						
-						<div class="row justify-content-center mb-mt-5">
-							<div class="col-md-8 col-lg-6">
-								<p class="text-center text-bold mb-2">
-									Ladrones de Sierrasecha
-								</p>
-								<div style="position: relative; padding-top: 56.25%; border-radius: var(--radius-md); overflow: hidden;">
-									<iframe
-										src="https://www.youtube.com/embed/?listType=playlist&list=PLlwn5IhJiUnPxqlzz1GlqOm_F22mhTyF8"
-										frameborder="0"
-										loading="lazy"
-										allowfullscreen
-										style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
-									</iframe>
-								</div>
-							</div>
-						</div>
-						
-					
-				</div>
-			</div>
-
 				
 				<!-- Guidebooks Tab -->
-				<div class="tab tab-pane fade" id="guides" role="tabpanel" aria-labelledby="guides">
+				<div class="tab tab-pane fade" id="guides" role="tabpanel" aria-labelledby="nav-guides-tab">
 					<h2 class="mb-mb-4">Guidebooks for Ahedo</h2>
 					<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-4);">
 						
-						<a href="https://amzn.to/3UizeG0" target="_blank" rel="noopener" style="text-decoration: none; color: inherit;">
+						<a data-guide-click data-guide-name="Boulder en España" href="https://amzn.to/3UizeG0" target="_blank" rel="noopener" style="text-decoration: none; color: inherit;">
 							<div class="mb-card" style="height: 100%; transition: transform 150ms ease, box-shadow 150ms ease;">
 								<div style="padding-top: 130%; position: relative; overflow: hidden; background: var(--color-bg-subtle, #f8f9fa);">
 									<img loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; padding: var(--space-2);" src="https://m.media-amazon.com/images/I/81UJX3rkGML._AC_UY218_.jpg" alt="Boulder en España">
 								</div>
 								<div class="mb-card-body" style="padding: var(--space-3);">
-									<h6 class="mb-card-title" style="font-size: var(--font-sm); margin: 0;">Boulder en España</h6>
+									<h3 class="mb-card-title" style="font-size: var(--font-sm); margin: 0;">Boulder en España</h3>
 									<span style="font-size: var(--font-xs); color: var(--color-primary); font-weight: 600; margin-top: var(--space-1); display: inline-block;">
 										<i class="fas fa-external-link-alt" style="margin-right: 4px;"></i> Get it
 									</span>
@@ -504,10 +751,10 @@
 						
 					</div>
 					
-					<h3 class="mb-mt-5 mb-mb-3">Other Resources</h3>
+					<h3 class="mb-mt-5 mb-mb-3">Other resources</h3>
 					<div class="list-group" style="border-radius: var(--radius-md); overflow: hidden;">
 						
-						<a href="https://bulderahedo.blogspot.com/p/blog-page.html" target="_blank" class="list-group-item list-group-item-action d-flex align-items-center" style="gap: var(--space-2);">
+						<a href="https://bulderahedo.blogspot.com/p/blog-page.html" target="_blank" rel="noopener" class="list-group-item list-group-item-action d-flex align-items-center" style="gap: var(--space-2);">
 							<i class="fas fa-book" style="color: var(--color-text-secondary);"></i>
 							<span class="text-bold">Bulder Ahedo</span>
 							
@@ -519,303 +766,10 @@
 					
 				</div>
 				
-
-			<!-- Mid Ads -->
-			<div style="display: flex; justify-content: center; margin: var(--space-5) 0;">
-				<div class="horizontal-ad-container mobile-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:block" data-ad-client="ca-pub-2946344276077058" data-ad-slot="5728767573" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-				<div class="horizontal-ad-container desktop-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="4665061365"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
 			</div>
 
-			<!-- Problems List -->
-			<h2 class="mb-mb-4">16 Boulder Problems with Video Beta in Ahedo</h2>
-			<div class="container">
-				<div class="mb-table-search">
-					<input id="search-problem" class="form-control" type="text" placeholder="Search problems..." aria-label="Search problems">
-				</div>
-				<table id="problems-table" class="table table-hover">
-					<thead>
-						<tr>
-							
-							<th scope="col">{{ _("Name") }}</th>
-							<th scope="col">{{ _("Grade") }}</th>
-							<th scope="col">{{ _("Sector") }}</th>
-							
-						</tr>
-					</thead>
-					<tbody style="vertical-align: middle;">
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Al filo, 6b. Ahedo" href="/problems/ahedo/al-filo-6b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Al filo, 6b. Ahedo" src="https://img.youtube.com/vi/O9putZZiFf4/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/ahedo/al-filo-6b" class="table-row-name text-bold">Al filo</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6b</span></td>
-								<td>Ladrones de Sierrasecha</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Bale Urdina Derecha, 7a. Ahedo" href="/problems/ahedo/bale-urdina-derecha-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Bale Urdina Derecha, 7a. Ahedo" src="https://img.youtube.com/vi/uws-sm8s5E8/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/ahedo/bale-urdina-derecha-7a" class="table-row-name text-bold">Bale Urdina Derecha</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7a</span></td>
-								<td>Molino5 (Falange)</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Beginners, 3. Ahedo" href="/problems/ahedo/beginners-3">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Beginners, 3. Ahedo" src="https://img.youtube.com/vi/4K_o30tvNpQ/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/ahedo/beginners-3" class="table-row-name text-bold">Beginners</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">3</span></td>
-								<td>Ladrones de Sierrasecha</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Confianza, 4. Ahedo" href="/problems/ahedo/confianza-4">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Confianza, 4. Ahedo" src="https://img.youtube.com/vi/BmlfI99Q7Kw/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/ahedo/confianza-4" class="table-row-name text-bold">Confianza</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">4</span></td>
-								<td>Ladrones de Sierrasecha</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Fe plena, 6c. Ahedo" href="/problems/ahedo/fe-plena-6c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Fe plena, 6c. Ahedo" src="https://img.youtube.com/vi/KKhf0XatRVQ/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/ahedo/fe-plena-6c" class="table-row-name text-bold">Fe plena</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6c</span></td>
-								<td>Ladrones de Sierrasecha</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Fisura Luiscraspa, 5. Ahedo" href="/problems/ahedo/fisura-luiscraspa-5">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Fisura Luiscraspa, 5. Ahedo" src="https://img.youtube.com/vi/8r78hPpeD_4/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/ahedo/fisura-luiscraspa-5" class="table-row-name text-bold">Fisura Luiscraspa</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">5</span></td>
-								<td>Ladrones de Sierrasecha</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Hojariodemente, 5. Ahedo" href="/problems/ahedo/hojariodemente-5">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Hojariodemente, 5. Ahedo" src="https://img.youtube.com/vi/8JO-vFPgwFw/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/ahedo/hojariodemente-5" class="table-row-name text-bold">Hojariodemente</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">5</span></td>
-								<td>Ladrones de Sierrasecha</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="La luxure, 6c/7a. Ahedo" href="/problems/ahedo/la-luxure-6c-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of La luxure, 6c/7a. Ahedo" src="https://img.youtube.com/vi/CDpAH9b9bdU/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/ahedo/la-luxure-6c-7a" class="table-row-name text-bold">La luxure</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6c/7a</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Nariz Aguileña, 6a. Ahedo" href="/problems/ahedo/nariz-aguilena-6a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Nariz Aguileña, 6a. Ahedo" src="https://img.youtube.com/vi/Mr8z7U4vAPA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/ahedo/nariz-aguilena-6a" class="table-row-name text-bold">Nariz Aguileña</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6a</span></td>
-								<td>Ladrones de Sierrasecha</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Nozijha, 7b (sit). Ahedo" href="/problems/ahedo/nozijha-7b-sit">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Nozijha, 7b (sit). Ahedo" src="https://img.youtube.com/vi/SI-aUqRcH_0/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/ahedo/nozijha-7b-sit" class="table-row-name text-bold">Nozijha</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7b (sit)</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Nozijha. Ahedo" href="/problems/ahedo/nozijha-unknown">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Nozijha. Ahedo" src="https://img.youtube.com/vi/T0q02sdTBfg/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/ahedo/nozijha-unknown" class="table-row-name text-bold">Nozijha</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">Unknown</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Obnubili, 6c. Ahedo" href="/problems/ahedo/obnubili-6c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Obnubili, 6c. Ahedo" src="https://img.youtube.com/vi/7MvtRl6SKQs/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/ahedo/obnubili-6c" class="table-row-name text-bold">Obnubili</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6c</span></td>
-								<td>Molino5 (Falange)</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Romería, 6b+. Ahedo" href="/problems/ahedo/romeria-6b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Romería, 6b+. Ahedo" src="https://img.youtube.com/vi/oaYcOh0Xhv0/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/ahedo/romeria-6b" class="table-row-name text-bold">Romería</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6b+</span></td>
-								<td>Ladrones de Sierrasecha</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Sin nombre. Ahedo" href="/problems/ahedo/sin-nombre-unknown">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Sin nombre. Ahedo" src="https://img.youtube.com/vi/RB6cYxgn1-k/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/ahedo/sin-nombre-unknown" class="table-row-name text-bold">Sin nombre</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">Unknown</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Talonario, 6a+. Ahedo" href="/problems/ahedo/talonario-6a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Talonario, 6a+. Ahedo" src="https://img.youtube.com/vi/TgxuSHTBgNU/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/ahedo/talonario-6a" class="table-row-name text-bold">Talonario</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6a+</span></td>
-								<td>Ladrones de Sierrasecha</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Talonario Direct. Ahedo" href="/problems/ahedo/talonario-direct-unknown">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Talonario Direct. Ahedo" src="https://img.youtube.com/vi/hURLiUDxyrA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/ahedo/talonario-direct-unknown" class="table-row-name text-bold">Talonario Direct</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">Unknown</span></td>
-								<td>Ladrones de Sierrasecha</td>
-							</tr>
-						
-					</tbody>
-				</table>
-				<script>
-					$(document).ready(function () {
-						$('#problems-table').DataTable({
-							paging: false,
-							dom: 'tr',
-							columnDefs: [
-								{
-									targets: [1],
-									type: 'custom-grade',
-								},
-							],
-							order:[[1, 'desc']]
-						});
-
-						$("#search-problem").trigger("keyup");
-
-						$("#search-problem").keyup(function() {
-							var search_query = $.trim($(this).val());
-							var items = $(".problem-row");
-							filter_items_by_query(search_query, items)
-						});
-					});
-				</script>
-			</div>
+			<!-- Bottom Ad (the former "mid" placement, after the tab content) -->
+			<div class="mb-ad zone-ad zone-ad-bottom" data-mobile-slot="5728767573" data-desktop-slot="4665061365"></div>
         </div>
 	</main>
 	

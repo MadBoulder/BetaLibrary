@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
 	
+	{% set content_group = 'zone' %}
 	{% include 'scripts/tracking-tools-scripts.html' %}
 	{% include 'elements/head-resources.html' %}
 	{% include 'scripts/cookie-scripts.html' %}
@@ -12,23 +13,41 @@
 	<meta name="description" content="Page about bouldering in Labák with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
 
 	<!-- Weather Widget dependencies -->
-	<script async src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
 	
 	<script src="{{url_for('static', filename='js/openWeather.js')}}"></script>
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/weather-widget.css') }}" />
 
-	<!-- Table Widget dependencies -->
-	<link href="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.css" rel="stylesheet">
-	<script src="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.js"></script>
-	<script defer src="{{url_for('static', filename='js/tabledata-utils.js')}}"></script>
+	<!-- Zone page: problem list, practical header, lite YouTube players -->
+	<link rel="stylesheet" href="/static/css/zone-page.css?v=2" />
+	<link rel="stylesheet" href="/static/css/lite-youtube.css?v=1" />
+	<script defer src="/static/js/zone-problems.js?v=2"></script>
+	<script defer src="/static/js/yt-ga4.js"></script>
+	<script defer src="/static/js/lite-youtube.js?v=2"></script>
 	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
 	
 	<link rel="canonical" href="https://www.madboulder.org/labak">
 	<link rel="alternate" hreflang="en" href="https://www.madboulder.org/labak">
 	<link rel="alternate" hreflang="es" href="https://www.madboulder.org/es/labak">
+	<link rel="alternate" hreflang="x-default" href="https://www.madboulder.org/labak">
+	<meta property="og:site_name" content="MadBoulder">
+	<meta property="og:type" content="website">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:locale:alternate" content="es_ES">
+	<meta property="og:title" content="Bouldering in Labák | MadBoulder">
+	<meta property="og:description" content="Page about bouldering in Labák with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
+	<meta property="og:url" content="https://www.madboulder.org/labak">
+	<meta name="twitter:title" content="Bouldering in Labák | MadBoulder">
+	<meta name="twitter:description" content="Page about bouldering in Labák with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
+	<meta property="og:image" content="https://i.ytimg.com/vi/Hho332MngDE/maxresdefault.jpg">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:image" content="https://i.ytimg.com/vi/Hho332MngDE/maxresdefault.jpg">
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "item": "https://www.madboulder.org/countries/czech-republic", "name": "Czech Republic", "position": 1}, {"@type": "ListItem", "item": "https://www.madboulder.org/labak", "name": "Lab\u00e1k", "position": 2}]}</script>
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Place", "containedInPlace": {"@type": "Country", "name": "Czech Republic"}, "geo": {"@type": "GeoCoordinates", "elevation": 260, "latitude": 50.843526, "longitude": 14.213087}, "name": "Lab\u00e1k", "url": "https://www.madboulder.org/labak"}</script>
 
-	<!-- Google Ads -->
+	<!-- Google Ads: adsbygoogle.js once; each .mb-ad placement is filled by ad-slot.js -->
 	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
+	<script defer src="/static/js/ad-slot.js"></script>
 	
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
 	
@@ -44,7 +63,7 @@
 		  <div class="container">
 			<nav aria-label="breadcrumb">
 				<ol class="mb-breadcrumb">
-					<li><a href="/bouldering-areas-list">{{ _("All Areas") }}</a></li>
+					<li><a href="/bouldering-areas-list">All Areas</a></li>
 					<li><a href="/countries/czech-republic">Czech Republic</a></li>
 					
 				</ol>
@@ -57,13 +76,13 @@
 			<div class="mb-tabs-wrapper">
 			<div class="mb-tabs" id="nav-tab" role="tablist">
 				<li class="nav-item">
-					<a class="nav-link" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
+					<a class="nav-link active" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
 						<i class="fas fa-info-circle"></i> Info
 					</a>
 				</li>
 				<li class="nav-item">
 					<a class="nav-link" id="nav-problems-tab" href="#problems" data-bs-toggle="tab" data-bs-target="#problems" role="tab" aria-controls="problems" aria-selected="false">
-						<i class="fas fa-list"></i> Problems
+						<i class="fas fa-list"></i> Problems <span class="mb-badge mb-badge-secondary">78</span>
 					</a>
 				</li>
 				<li class="nav-item">
@@ -77,17 +96,17 @@
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="true">
+					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="false">
 						<i class="fas fa-cloud-sun"></i> Weather
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="true">
+					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="false">
 						<i class="fas fa-map-marked-alt"></i> Map
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="true">
+					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="false">
 						<i class="fas fa-chart-bar"></i> Stats
 					</a>
 				</li>
@@ -120,9 +139,10 @@
 
 					function checkHash() {
 						var hash = window.location.hash;
-						if (hash) {
-							$('a[data-bs-toggle="tab"][href="' + hash + '"]').tab('show');
-						} else {
+						var tab = hash ? $('a[data-bs-toggle="tab"][href="' + hash + '"]') : $();
+						if (tab.length) {
+							tab.tab('show');
+						} else if (!hash) {
 							$('a[data-bs-toggle="tab"][data-default-tab]').tab('show');
 						}
 					}
@@ -133,27 +153,444 @@
 					var hash = $(e.target).attr('href');
 					history.pushState(null, null, hash);
 				});
+
+				// In-page links to a tab (e.g. "See all problems"): open the tab and bring it into view
+				$(document).on('click', 'a[data-open-tab]', function (e) {
+					var hash = $(this).attr('href');
+					var tab = $('a[data-bs-toggle="tab"][href="' + hash + '"]');
+					if (!tab.length) return;
+					e.preventDefault();
+					tab.tab('show');
+					document.getElementById('nav-tab').scrollIntoView({ behavior: 'smooth', block: 'start' });
+				});
 			</script>
 		  </nav>
         </div>
 
         <div class="container" id="pageContent">
-			<!-- Top Ads -->
-			<div style="display: flex; justify-content: center; margin-bottom: var(--space-4);">
-				<div class="horizontal-ad-container mobile-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:block" data-ad-client="ca-pub-2946344276077058" data-ad-slot="6780320321" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-				<div class="horizontal-ad-container desktop-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="5515340112"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-			</div>
+			<!-- Top Ad -->
+			<div class="mb-ad zone-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
 
 			<div class="tab-content" id="myTabContent">
+				<!-- Info Tab -->
+				<div class="tab tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="nav-info-tab">
+					<!-- Practical header: only data that exists for the zone -->
+					<section class="zone-practical" aria-label="Practical info">
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">Practical info</h2>
+							<dl class="zone-facts">
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-video" aria-hidden="true"></span>
+									<div>
+										<dt>Video betas</dt>
+										<dd><a href="#problems" data-open-tab>78</a></dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-mountain" aria-hidden="true"></span>
+									<div>
+										<dt>Rock</dt>
+										<dd>Sandstone</dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-arrow-up" aria-hidden="true"></span>
+									<div>
+										<dt>Altitude</dt>
+										<dd>260 m</dd>
+									</div>
+								</div>
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-cloud-sun" aria-hidden="true"></span>
+									<div>
+										<dt>Recent rain</dt>
+										<dd><a href="/weather-forecast-comparator?default=labak">Check the weather comparator</a></dd>
+									</div>
+								</div>
+								
+								
+							</dl>
+						</div>
+						
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">Most viewed problems</h2>
+							<ol class="zone-top">
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/labak/escobar-8a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/UbfBQni-6_A/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/labak/escobar-8a">Escobar</a>
+										<span class="zone-top-meta">1.04k views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8A+</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/labak/crimp-it-shrimp-it-jump-it-7c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/3G7xFfx3xwo/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/labak/crimp-it-shrimp-it-jump-it-7c">Crimp it shrimp it jump it</a>
+										<span class="zone-top-meta">747 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7C+</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/labak/marylin-8a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/FK9YJJyVt4Y/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/labak/marylin-8a">Marylin</a>
+										<span class="zone-top-meta">678 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8A+</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/labak/digital-8a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/IHOmbfbZ4wU/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/labak/digital-8a">Digital</a>
+										<span class="zone-top-meta">407 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8A</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/labak/stratosphere-8a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/B-9S4rcpnAo/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/labak/stratosphere-8a">Stratosphere</a>
+										<span class="zone-top-meta">220 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8A</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/labak/toxicky-prase-8b" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/KA_iAH4F6uQ/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/labak/toxicky-prase-8b">Toxický prase</a>
+										<span class="zone-top-meta">126 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8B/+</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/labak/slunicko-hard-8b-b" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/NXPQEVtXWYg/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/labak/slunicko-hard-8b-b">Sluníčko Hard</a>
+										<span class="zone-top-meta">118 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8B/B+</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/labak/dlouhy-kour-7c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/kVaNgh1ZdsM/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/labak/dlouhy-kour-7c">Dlouhý Kouř</a>
+										<span class="zone-top-meta">114 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7C</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/labak/karate-kid-8b" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/ju3oXiig7Y0/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/labak/karate-kid-8b">Karate Kid</a>
+										<span class="zone-top-meta">108 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8B</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/labak/sundecker-8a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/siVLgm1r5jg/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/labak/sundecker-8a">Sundecker</a>
+										<span class="zone-top-meta">104 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8A+</span>
+								</li>
+								
+							</ol>
+							
+							<a class="zone-see-all" href="#problems" data-open-tab>See all 78 problems &rarr;</a>
+							
+						</div>
+						
+					</section>
+					
+					<section class="zone-panel zone-sector-links">
+						<h2 class="zone-panel-title">Problems by sector</h2>
+						<ul class="zone-chips">
+							
+							<li><a href="/sectors/labak/unknown">No sector <span class="zone-chip-count">78</span></a></li>
+							
+						</ul>
+					</section>
+					
+
+					<div class="row" style="margin-bottom: var(--space-5);">
+						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
+							<div id="area-thumbnail" title="Photo of Labák" style="border-radius: var(--radius-md); overflow: hidden;">
+								<picture>
+									<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/Hho332MngDE/maxresdefault.jpg">
+									<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/Hho332MngDE/sddefault.jpg">
+									<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/Hho332MngDE/hqdefault.jpg">
+									<img class="img-fluid d-block" src="https://i.ytimg.com/vi/Hho332MngDE/mqdefault.jpg" alt="Photo of Labák" width="320" height="180" style="border-radius: var(--radius-md); width: 100%; height: auto;">
+								</picture>
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div id="general-info" class="overflow-auto d-flex flex-column">
+								
+									<div id="features_info">
+										<h2>Bouldering in Labák</h2>
+										<div style="text-align: justify;"><p>While Labák is best known for its towering sandstone walls and traditional rope routes, it also offers a compelling bouldering experience. Here, climbers will find compact, high-friction sandstone blocks scattered through quiet pine forests, with problems featuring powerful overhangs. The best season for bouldering is from mid-April to late October, with autumn offering the driest and most reliable conditions for friction-dependent climbing.</p><p>What truly sets Labák apart is its rich climbing heritage and the strict ethics tied to the sandstone. The bold style and scenic surroundings make climbing here feel like stepping into a different era. Whether you're here for the classic routes or the quiet blocs in the forest, Labák delivers a distinctly Czech climbing experience.</p></div>
+									</div>
+								
+								{% if session['is_admin'] %}
+									<a href="/edit-area/labak" class="mb-mt-3" style="font-size: var(--font-sm);">
+										Editar Zona
+									</a>
+								{% endif %}
+							</div>
+						</div>
+					</div>
+					
+				</div>
+
+				<!-- Problems Tab: first page in the HTML, the rest from the zone's JSON (static/js/zone-problems.js) -->
+				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="nav-problems-tab">
+					<h2 class="mb-mb-4">78 boulder problems with video beta in Labák</h2>
+					
+					<div class="zp" data-zp data-zone="labak" data-src="/static/data/zone-problems/labak.json?v=5bcf7d3b" data-total="78" data-page-size="30"
+						data-t-showing="Showing {shown} of {total} problems" data-t-views="views" data-t-nograde="No grade" data-t-error="The full list could not be loaded. Please reload the page.">
+						<div class="zp-controls zp-no-sector">
+							<div class="mb-table-search">
+								<label class="zp-field-label" for="search-problem">Search problems</label>
+								<input id="search-problem" data-zp-search class="form-control" type="search" autocomplete="off" placeholder="Search problems...">
+							</div>
+							<label class="zp-field-label" for="zp-grade">Grade</label>
+							<select id="zp-grade" data-zp-grade>
+								<option value="">All grades</option>
+								
+								<option value="f-6">6A – 6C+</option>
+								
+								<option value="f-7">7A – 7C+</option>
+								
+								<option value="f-8">8A – 8C+</option>
+								
+							</select>
+							
+							<label class="zp-field-label" for="zp-sort">Sort by</label>
+							<select id="zp-sort" data-zp-sort>
+								<option value="views">Most viewed</option>
+								<option value="name">Name (A-Z)</option>
+								<option value="grade-desc">Hardest first</option>
+								<option value="grade-asc">Easiest first</option>
+							</select>
+						</div>
+						<p class="zp-count" aria-live="polite">Showing 30 of 78 problems</p>
+						<ol class="zp-list">
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/escobar-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/UbfBQni-6_A/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/escobar-8a">Escobar</a><span class="zp-meta">1.04k views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/crimp-it-shrimp-it-jump-it-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/3G7xFfx3xwo/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/crimp-it-shrimp-it-jump-it-7c">Crimp it shrimp it jump it</a><span class="zp-meta">747 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/marylin-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/FK9YJJyVt4Y/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/marylin-8a">Marylin</a><span class="zp-meta">678 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/digital-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/IHOmbfbZ4wU/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/digital-8a">Digital</a><span class="zp-meta">407 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/stratosphere-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/B-9S4rcpnAo/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/stratosphere-8a">Stratosphere</a><span class="zp-meta">220 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/toxicky-prase-8b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/KA_iAH4F6uQ/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/toxicky-prase-8b">Toxický prase</a><span class="zp-meta">126 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8B/+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/slunicko-hard-8b-b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/NXPQEVtXWYg/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/slunicko-hard-8b-b">Sluníčko Hard</a><span class="zp-meta">118 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8B/B+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/dlouhy-kour-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/kVaNgh1ZdsM/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/dlouhy-kour-7c">Dlouhý Kouř</a><span class="zp-meta">114 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/karate-kid-8b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/ju3oXiig7Y0/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/karate-kid-8b">Karate Kid</a><span class="zp-meta">108 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/sundecker-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/siVLgm1r5jg/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/sundecker-8a">Sundecker</a><span class="zp-meta">104 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/steve-prefountain-8b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/TH1sb395lhY/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/steve-prefountain-8b">Steve Prefountain</a><span class="zp-meta">96 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/dlouhej-kour-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/cxAdNJXxiMc/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/dlouhej-kour-7c">Dlouhej Kouř</a><span class="zp-meta">95 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C/+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/porta-bohemica-8b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/DgFyIN_o_1M/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/porta-bohemica-8b">Porta Bohemica</a><span class="zp-meta">94 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/campus-nad-labem-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/ztFBvjyH_CE/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/campus-nad-labem-7c">Campus nad Labem</a><span class="zp-meta">90 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/tam-a-zase-zpatky-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/Et2b9DzQSZk/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/tam-a-zase-zpatky-7c">Tam a zase zpátky</a><span class="zp-meta">90 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/analogova-varianta-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/wF0BOktIHmI/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/analogova-varianta-7c">Analogová Varianta</a><span class="zp-meta">88 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/borici-mytu-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/PGQlHBtmbts/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/borici-mytu-7c">Bořiči Mýtů</a><span class="zp-meta">87 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/dobrak-od-kosti-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/Y_ZPYhVyUy4/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/dobrak-od-kosti-8a">Dobrák od Kosti</a><span class="zp-meta">87 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/bezmoc-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/wx9oC0Uurtg/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/bezmoc-7a">Bezmoc</a><span class="zp-meta">79 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7A+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/dagr-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/mIoejLx1f2Y/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/dagr-8a">DAGR</a><span class="zp-meta">77 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/megalodon-low-8a-8b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/kuFGlrp5pZQ/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/megalodon-low-8a-8b">Megalodon Low</a><span class="zp-meta">72 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A+/8B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/shot-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/KcrZYxNphMs/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/shot-8a">Shot</a><span class="zp-meta">61 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/pekelne-se-soustred-mirecku-8b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/lns55X-XG6M/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/pekelne-se-soustred-mirecku-8b">Pekelně Se Soustřeď Mirečku</a><span class="zp-meta">59 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8B+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/groot-8a-b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/OCex6hA8d8Q/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/groot-8a-b">Groot</a><span class="zp-meta">57 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A+/B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/musinec-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/t7vhzvqlWG8/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/musinec-7c">Mušinec</a><span class="zp-meta">57 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/sundecker-hard-8b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/Hho332MngDE/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/sundecker-hard-8b">Sundecker Hard</a><span class="zp-meta">56 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/svalnatec-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/Xz1v2B9imlA/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/svalnatec-7c">Svalnatec</a><span class="zp-meta">54 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/reflexboy-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/h5bUnRvhCAg/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/reflexboy-7c">Reflexboy</a><span class="zp-meta">52 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/sicarios-extension-8b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/p69KUFd26rM/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/sicarios-extension-8b">Sicarios Extension</a><span class="zp-meta">51 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8B+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/labak/stroposkop-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/q_pDBzMaIIU/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/labak/stroposkop-7c">Stroposkop</a><span class="zp-meta">51 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C</span></li>
+							
+						</ol>
+						<p class="zp-empty" hidden>No problems match these filters.</p>
+						
+						<button type="button" class="mb-btn mb-btn-secondary zp-more">Show more</button>
+						
+					</div>
+					
+				</div>
+
+				<!-- Sectors Tab -->
+				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="nav-sectors-tab">
+					<h2 class="mb-mb-4">1 sectors in Labák</h2>
+					<div class="container">
+						<div class="mb-table-search">
+							<label class="zp-field-label" for="search-sector">Search sectors</label>
+							<input id="search-sector" class="form-control" type="search" autocomplete="off" placeholder="Search sectors...">
+						</div>
+						<table id="sectors-table" class="table table-hover" data-zone="labak">
+							<thead>
+								<tr>
+									<th scope="col" data-sort="text"><button type="button" class="zone-sort-btn">Name</button></th>
+									<th scope="col" data-sort="number" class="text-center"><button type="button" class="zone-sort-btn">Problems</button></th>
+								</tr>
+							</thead>
+							<tbody>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/sectors/labak/unknown" class="table-row-name text-bold">No sector</a>
+										</td>
+										<td class="text-center">78</td>
+									</tr>
+								
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<!-- Playlists Tab: thumbnails, the player loads on play (youtube-nocookie) -->
+				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="nav-playlists-tab">
+					<h2 class="mb-mb-4">Playlists of Labák</h2>
+					
+					<div class="zone-playlist-main">
+						<p class="zone-playlist-title">All the problems</p>
+						<lite-youtube playlistid="PLlwn5IhJiUnP8Hfa0nf1ieae-0d-FWaGG" title="Labák">
+							<img src="https://i.ytimg.com/vi/Hho332MngDE/hqdefault.jpg" alt="" loading="lazy">
+							<a class="lty-playbtn" href="https://www.youtube.com/playlist?list=PLlwn5IhJiUnP8Hfa0nf1ieae-0d-FWaGG" target="_blank" rel="noopener"><span class="lty-label">Play: Labák</span></a>
+						</lite-youtube>
+					</div>
+					
+					
+				</div>
+
+				<!-- Weather Tab -->
+				<div class="tab tab-pane fade" id="weather" role="tabpanel" aria-labelledby="nav-weather-tab">
+					<h2 class="mb-mb-4">Weather forecast in Labák</h2>
+					<div id="weather-widget-placeholder"></div>
+					<div class="weatherElement" id="days-since-last-rain">Loading days since last rain...</div>
+					<div class="weatherElement compareWeatherButtonContainer">
+						<a class="mb-btn mb-btn-secondary" href="/weather-forecast-comparator?default=labak">
+							Compare with another area
+						</a>
+					</div>
+					<script>
+						$(document).ready(function() {
+							var rainText = {"days": "It has been {days} day(s) since it last rained.", "many": "It\u0027s been more than 3 days since it last rained."};
+							function updateDaysSinceRain() {
+								$('.weather-temperature').each(function() {
+									const openWeatherData = $(this).data('openWeather');
+									if (openWeatherData && typeof openWeatherData.checkDaysSinceRain === 'function') {
+										openWeatherData.checkDaysSinceRain(function(days) {
+											var message = days > 3 ? rainText.many : rainText.days.replace('{days}', days);
+											$('#days-since-last-rain').text(message);
+										});
+									}
+								});
+							}
+
+							function loadWeatherWidget() {
+								if ($('#weather-widget-placeholder').is(':empty')) {
+									$.ajax({
+										url: '/element/weather-widget.html',
+										type: 'GET',
+										data: {
+											lat: "50.843526",
+											lng: "14.213087",
+											zone: "Lab\u00e1k",
+											zone_code: "labak",
+											uniqueId: 'weather-widget-' + "labak",
+											current_lang: "en"
+										},
+										success: function(data) {
+											$('#weather-widget-placeholder').html(data);
+											updateDaysSinceRain();
+										},
+										error: function(xhr, status, error) {
+											console.error("Error loading weather widget:", error);
+										}
+									});
+								}
+							}
+
+							$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+								var target = $(e.target).attr('href');
+								if (target === "#weather") {
+									loadWeatherWidget();
+								}
+							});
+
+							if (window.location.hash === "#weather") {
+								$('a[data-bs-toggle="tab"][href="#weather"]').tab('show');
+								loadWeatherWidget();
+							}
+						});
+					</script>
+				</div>
+
+				<!-- Map Tab -->
+				<div class="tab tab-pane fade" id="map" role="tabpanel" aria-labelledby="nav-map-tab">
+					<h2 class="mb-mb-4">Map of Labák</h2>
+					<div class="container">
+						<div style="position: relative; padding-top: 56%; border-radius: var(--radius-md); overflow: hidden;">
+							<iframe
+								title="Map of Labák"
+								src="/maps/labak"
+								frameborder="0"
+								loading="lazy"
+								allowfullscreen
+								style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
+							</iframe>
+						</div>
+					</div>
+				</div>
+
 				<!-- Stats Tab -->
-				<div class="tab tab-pane fade" id="stats" role="tabpanel" aria-labelledby="stats">
-					<h2 class="mb-mb-4">Stats of Labák Boulder</h2>
+				<div class="tab tab-pane fade" id="stats" role="tabpanel" aria-labelledby="nav-stats-tab">
+					<h2 class="mb-mb-4">Stats of Labák</h2>
 					<div class="container">
 						<div id="zone-summary" class="row justify-content-center" style="gap: var(--space-4);">
 							
@@ -175,7 +612,7 @@
 										<span class="fas fa-eye" aria-hidden="true"></span>
 									</div>
 									<div>
-										<div class="mb-stat-value">6605</div>
+										<div class="mb-stat-value">6606</div>
 										<div class="mb-stat-label">Views</div>
 									</div>
 								</div>
@@ -209,1433 +646,11 @@
 					</div>
 				</div>
 
-				<!-- Weather Tab -->
-				<div class="tab tab-pane fade" id="weather" role="tabpanel" aria-labelledby="weather">
-					<h2 class="mb-mb-4">Weather Forecast in Labák Boulder</h2>
-					<div id="weather-widget-placeholder"></div>
-					<div class="weatherElement" id="days-since-last-rain">Loading days since last rain...</div>
-					<div class="weatherElement compareWeatherButtonContainer">
-						<a class="mb-btn mb-btn-secondary" href="/weather-forecast-comparator?default=labak">
-							Compare with another Area
-						</a>
-					</div>
-					<script>
-						$(document).ready(function() {
-							function updateDaysSinceRain() {
-								$('.weather-temperature').each(function() {
-									const openWeatherData = $(this).data('openWeather');
-									if (openWeatherData && typeof openWeatherData.checkDaysSinceRain === 'function') {
-										openWeatherData.checkDaysSinceRain(function(days) {
-											let message;
-											if (days > 3) {
-												message = "It's been more than 3 days since it last rained.";
-											} else {
-												message = `It has been ${days} day(s) since it last rained.`;
-											}
-											$('#days-since-last-rain').text(message);
-										});
-									}
-								});
-							}
-
-							function loadWeatherWidget() {
-								if ($('#weather-widget-placeholder').is(':empty')) {
-									$.ajax({
-										url: '/element/weather-widget.html',
-										type: 'GET',
-										data: {
-											lat: '50.843526',
-											lng: '14.213087',
-											zone: 'Labák',
-											zone_code: 'labak',
-											uniqueId: 'weather-widget-' + 'labak',
-											current_lang: 'en'
-										},
-										success: function(data) {
-											$('#weather-widget-placeholder').html(data);
-											updateDaysSinceRain();
-										},
-										error: function(xhr, status, error) {
-											console.error("Error loading weather widget:", error);
-										}
-									});
-								}
-							}
-
-							$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-								var target = $(e.target).attr('href');
-								if (target === "#weather") {
-									loadWeatherWidget();
-								}
-							});
-
-							if (window.location.hash === "#weather") {
-								$('a[data-bs-toggle="tab"][href="#weather"]').tab('show');
-								loadWeatherWidget();
-							}
-						});
-					</script>
-				</div>
-
-				<!-- Info Tab -->
-				<div class="tab tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="info">
-					<div class="row" style="margin-bottom: var(--space-5);">
-						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
-							<div id="area-thumbnail" title="Photo of Labák Boulder" style="border-radius: var(--radius-md); overflow: hidden;">
-								<picture>
-									<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/Hho332MngDE/maxresdefault.jpg">
-									<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/Hho332MngDE/sddefault.jpg">
-									<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/Hho332MngDE/hqdefault.jpg">
-									<img class="img-fluid d-block" src="https://i.ytimg.com/vi/Hho332MngDE/mqdefault.jpg" alt="Photo of Labák Boulder" style="border-radius: var(--radius-md);">
-								</picture>
-							</div>
-						</div>
-						<div class="col-md-6">
-							<div id="general-info" class="overflow-auto d-flex flex-column">
-								
-									<div id="features_info">
-										<h2>Bouldering in Labák</h2>
-										<p style="text-align: justify;"><p>While Labák is best known for its towering sandstone walls and traditional rope routes, it also offers a compelling bouldering experience. Here, climbers will find compact, high-friction sandstone blocks scattered through quiet pine forests, with problems featuring powerful overhangs. The best season for bouldering is from mid-April to late October, with autumn offering the driest and most reliable conditions for friction-dependent climbing.</p><p>What truly sets Labák apart is its rich climbing heritage and the strict ethics tied to the sandstone. The bold style and scenic surroundings make climbing here feel like stepping into a different era. Whether you're here for the classic routes or the quiet blocs in the forest, Labák delivers a distinctly Czech climbing experience.</p></p>
-									</div>
-								
-								<div id="general_stats" class="mb-mt-3">
-									<div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-video" style="margin-right: 4px;"></i> 78 Videos</span>
-										
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-mountain" style="margin-right: 4px;"></i> Sandstone</span>
-										
-										
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-arrow-up" style="margin-right: 4px;"></i> 260m</span>
-										
-									</div>
-								</div>
-								{% if session['is_admin'] %}
-									<a href="/edit-area/labak" class="mb-mt-3" style="font-size: var(--font-sm);">
-										Editar Zona
-									</a>
-								{% endif %}
-							</div>
-						</div>
-					</div>
-					
-				</div>
-
-				<!-- Map Tab -->
-				<div class="tab tab-pane fade" id="map" role="tabpanel" aria-labelledby="map">
-					<h2 class="mb-mb-4">Map of Labák Boulder</h2>
-					<div class="container">
-						<div style="position: relative; padding-top: 56%; border-radius: var(--radius-md); overflow: hidden;">
-							<iframe
-								src="maps/labak"
-								frameborder="0"
-								loading="lazy"
-								allowfullscreen
-								style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
-							</iframe>
-						</div>
-					</div>
-				</div>
-
-				<!-- Problems Tab (empty, content below) -->
-				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="problems">
-				</div>
-
-				<!-- Sectors Tab -->
-				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="sectors">
-					<h2 class="mb-mb-4">List of 1 Sectors of Labák Boulder</h2>
-					<div class="container">
-						<div class="mb-table-search">
-							<input id="search-sector" class="form-control" type="text" placeholder="Search sectors..." aria-label="Search sectors">
-						</div>
-						<table id="sectors-table" class="table table-hover">
-							<thead>
-								<tr>
-									
-									<th scope="col">{{ _("Name") }}</th>
-									<th scope="col">{{ _("Problems") }}</th>
-									
-								</tr>
-							</thead>
-							<tbody>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/labak/unknown" class="table-row-name text-bold">Unknown</a>
-										</td>
-										<td class="text-center">78</td>
-									</tr>
-								
-							</tbody>
-						</table>
-						<script>
-							$(document).ready(function () {
-								$('#sectors-table').DataTable({
-									paging: false,
-									dom: 'tr'
-								});
-								$("#search-sector").trigger("keyup");
-
-								$("#search-sector").keyup(function() {
-									var search_query = $.trim($(this).val());
-									var items = $(".sector-row");
-									filter_items_by_query(search_query, items)
-								});
-							});
-						</script>
-					</div>
-				</div>
-
-				<!-- Playlists Tab -->
-				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="playlists">
-					<h2 class="mb-mb-4">List of Playlists from Labák Boulder</h2>
-					<div class="row justify-content-center">
-						<div class="col-md-8 col-lg-6">
-							<p class="text-center text-bold mb-2">
-								{{ _("Full") }}
-							</p>
-							<div style="position: relative; padding-top: 56.25%; border-radius: var(--radius-md); overflow: hidden;">
-								<iframe
-									src="https://www.youtube.com/embed/?listType=playlist&list=PLlwn5IhJiUnP8Hfa0nf1ieae-0d-FWaGG"
-									frameborder="0"
-									loading="lazy"
-									allowfullscreen
-									style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
-								</iframe>
-							</div>
-						</div>
-					</div>
-					
-				</div>
-			</div>
-
 				
-
-			<!-- Mid Ads -->
-			<div style="display: flex; justify-content: center; margin: var(--space-5) 0;">
-				<div class="horizontal-ad-container mobile-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:block" data-ad-client="ca-pub-2946344276077058" data-ad-slot="5728767573" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-				<div class="horizontal-ad-container desktop-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="4665061365"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
 			</div>
 
-			<!-- Problems List -->
-			<h2 class="mb-mb-4">78 Boulder Problems with Video Beta in Labák</h2>
-			<div class="container">
-				<div class="mb-table-search">
-					<input id="search-problem" class="form-control" type="text" placeholder="Search problems..." aria-label="Search problems">
-				</div>
-				<table id="problems-table" class="table table-hover">
-					<thead>
-						<tr>
-							
-							<th scope="col">{{ _("Name") }}</th>
-							<th scope="col">{{ _("Grade") }}</th>
-							<th scope="col">{{ _("Sector") }}</th>
-							
-						</tr>
-					</thead>
-					<tbody style="vertical-align: middle;">
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Analogová Varianta, 7C. Labák" href="/problems/labak/analogova-varianta-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Analogová Varianta, 7C. Labák" src="https://img.youtube.com/vi/wF0BOktIHmI/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/analogova-varianta-7c" class="table-row-name text-bold">Analogová Varianta</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Beat, 7B+. Labák" href="/problems/labak/beat-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Beat, 7B+. Labák" src="https://img.youtube.com/vi/CdlKrZc1KDo/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/beat-7b" class="table-row-name text-bold">Beat</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Bezmoc, 7A+. Labák" href="/problems/labak/bezmoc-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Bezmoc, 7A+. Labák" src="https://img.youtube.com/vi/wx9oC0Uurtg/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/bezmoc-7a" class="table-row-name text-bold">Bezmoc</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Black And Decker, 7C+. Labák" href="/problems/labak/black-and-decker-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Black And Decker, 7C+. Labák" src="https://img.youtube.com/vi/mxoDa6LM0IY/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/black-and-decker-7c" class="table-row-name text-bold">Black And Decker</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Blbeček, 7B+. Labák" href="/problems/labak/blbecek-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Blbeček, 7B+. Labák" src="https://img.youtube.com/vi/pHV8BcU0r3w/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/blbecek-7b" class="table-row-name text-bold">Blbeček</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Blutgeld, 7C. Labák" href="/problems/labak/blutgeld-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Blutgeld, 7C. Labák" src="https://img.youtube.com/vi/87qRyOxsKJg/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/blutgeld-7c" class="table-row-name text-bold">Blutgeld</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Bořiči Mýtů, 7C. Labák" href="/problems/labak/borici-mytu-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Bořiči Mýtů, 7C. Labák" src="https://img.youtube.com/vi/PGQlHBtmbts/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/borici-mytu-7c" class="table-row-name text-bold">Bořiči Mýtů</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Bílé Jaro, 7B. Labák" href="/problems/labak/bile-jaro-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Bílé Jaro, 7B. Labák" src="https://img.youtube.com/vi/1jPK4izi8-U/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/bile-jaro-7b" class="table-row-name text-bold">Bílé Jaro</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Bílý Traverz, 7C. Labák" href="/problems/labak/bily-traverz-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Bílý Traverz, 7C. Labák" src="https://img.youtube.com/vi/IVvlxlvYGsw/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/bily-traverz-7c" class="table-row-name text-bold">Bílý Traverz</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Campus nad Labem, 7C+. Labák" href="/problems/labak/campus-nad-labem-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Campus nad Labem, 7C+. Labák" src="https://img.youtube.com/vi/ztFBvjyH_CE/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/campus-nad-labem-7c" class="table-row-name text-bold">Campus nad Labem</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Crimp it shrimp it jump it, 7C+. Labák" href="/problems/labak/crimp-it-shrimp-it-jump-it-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Crimp it shrimp it jump it, 7C+. Labák" src="https://img.youtube.com/vi/3G7xFfx3xwo/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/crimp-it-shrimp-it-jump-it-7c" class="table-row-name text-bold">Crimp it shrimp it jump it</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="DAGR, 8A. Labák" href="/problems/labak/dagr-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of DAGR, 8A. Labák" src="https://img.youtube.com/vi/mIoejLx1f2Y/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/dagr-8a" class="table-row-name text-bold">DAGR</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Decent Fellow, 8B. Labák" href="/problems/labak/decent-fellow-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Decent Fellow, 8B. Labák" src="https://img.youtube.com/vi/89XTYjvZDJU/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/decent-fellow-8b" class="table-row-name text-bold">Decent Fellow</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Digital, 8A. Labák" href="/problems/labak/digital-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Digital, 8A. Labák" src="https://img.youtube.com/vi/IHOmbfbZ4wU/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/digital-8a" class="table-row-name text-bold">Digital</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Dlouhej Kouř, 7C_+. Labák" href="/problems/labak/dlouhej-kour-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Dlouhej Kouř, 7C_+. Labák" src="https://img.youtube.com/vi/cxAdNJXxiMc/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/dlouhej-kour-7c" class="table-row-name text-bold">Dlouhej Kouř</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C/+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Dlouhý Kouř, 7C. Labák" href="/problems/labak/dlouhy-kour-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Dlouhý Kouř, 7C. Labák" src="https://img.youtube.com/vi/kVaNgh1ZdsM/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/dlouhy-kour-7c" class="table-row-name text-bold">Dlouhý Kouř</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Dobrák od Kosti, 8A+. Labák" href="/problems/labak/dobrak-od-kosti-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Dobrák od Kosti, 8A+. Labák" src="https://img.youtube.com/vi/Y_ZPYhVyUy4/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/dobrak-od-kosti-8a" class="table-row-name text-bold">Dobrák od Kosti</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Ebola, 8A+. Labák" href="/problems/labak/ebola-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Ebola, 8A+. Labák" src="https://img.youtube.com/vi/w8xdswyCx7M/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/ebola-8a" class="table-row-name text-bold">Ebola</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Escobar, 8A+. Labák" href="/problems/labak/escobar-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Escobar, 8A+. Labák" src="https://img.youtube.com/vi/UbfBQni-6_A/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/escobar-8a" class="table-row-name text-bold">Escobar</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Faethon, 8C. Labák" href="/problems/labak/faethon-8c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Faethon, 8C. Labák" src="https://img.youtube.com/vi/sk7FiUGlezk/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/faethon-8c" class="table-row-name text-bold">Faethon</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Groot, 8A+/B. Labák" href="/problems/labak/groot-8a-b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Groot, 8A+/B. Labák" src="https://img.youtube.com/vi/OCex6hA8d8Q/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/groot-8a-b" class="table-row-name text-bold">Groot</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A+/B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Half of Toxic Avenger, 8A+. Labák" href="/problems/labak/half-of-toxic-avenger-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Half of Toxic Avenger, 8A+. Labák" src="https://img.youtube.com/vi/nNr1-Hntmdw/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/half-of-toxic-avenger-8a" class="table-row-name text-bold">Half of Toxic Avenger</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Hard Black Porn, 8A+/B. Labák" href="/problems/labak/hard-black-porn-8a-b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Hard Black Porn, 8A+/B. Labák" src="https://img.youtube.com/vi/6d6L_xXNJJM/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/hard-black-porn-8a-b" class="table-row-name text-bold">Hard Black Porn</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A+/B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Heartbeat, 8B. Labák" href="/problems/labak/heartbeat-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Heartbeat, 8B. Labák" src="https://img.youtube.com/vi/M0IZB6E5BRk/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/heartbeat-8b" class="table-row-name text-bold">Heartbeat</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Honey Bunny, 7C+. Labák" href="/problems/labak/honey-bunny-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Honey Bunny, 7C+. Labák" src="https://img.youtube.com/vi/L85hxNsVEXI/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/honey-bunny-7c" class="table-row-name text-bold">Honey Bunny</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Hvězdné Nebe, 7B+. Labák" href="/problems/labak/hvezdne-nebe-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Hvězdné Nebe, 7B+. Labák" src="https://img.youtube.com/vi/X2w1hX5fWQI/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/hvezdne-nebe-7b" class="table-row-name text-bold">Hvězdné Nebe</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Hélios, 8B+. Labák" href="/problems/labak/helios-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Hélios, 8B+. Labák" src="https://img.youtube.com/vi/DLg77Cf__Ok/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/helios-8b" class="table-row-name text-bold">Hélios</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Karate Kid, 8B. Labák" href="/problems/labak/karate-kid-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Karate Kid, 8B. Labák" src="https://img.youtube.com/vi/ju3oXiig7Y0/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/karate-kid-8b" class="table-row-name text-bold">Karate Kid</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Levá Spára, 6A. Labák" href="/problems/labak/leva-spara-6a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Levá Spára, 6A. Labák" src="https://img.youtube.com/vi/Bg6iKC36lgA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/leva-spara-6a" class="table-row-name text-bold">Levá Spára</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Marylin, 8A+. Labák" href="/problems/labak/marylin-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Marylin, 8A+. Labák" src="https://img.youtube.com/vi/FK9YJJyVt4Y/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/marylin-8a" class="table-row-name text-bold">Marylin</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Megalodon Low, 8A+/8B. Labák" href="/problems/labak/megalodon-low-8a-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Megalodon Low, 8A+/8B. Labák" src="https://img.youtube.com/vi/kuFGlrp5pZQ/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/megalodon-low-8a-8b" class="table-row-name text-bold">Megalodon Low</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A+/8B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Mireček, 8A. Labák" href="/problems/labak/mirecek-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Mireček, 8A. Labák" src="https://img.youtube.com/vi/k32enEsjG2g/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/mirecek-8a" class="table-row-name text-bold">Mireček</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Mrzák, 7C+. Labák" href="/problems/labak/mrzak-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Mrzák, 7C+. Labák" src="https://img.youtube.com/vi/Y4QDFJswZBE/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/mrzak-7c" class="table-row-name text-bold">Mrzák</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Mušinec, 7C. Labák" href="/problems/labak/musinec-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Mušinec, 7C. Labák" src="https://img.youtube.com/vi/t7vhzvqlWG8/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/musinec-7c" class="table-row-name text-bold">Mušinec</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Naděje, 6C+. Labák" href="/problems/labak/nadeje-6c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Naděje, 6C+. Labák" src="https://img.youtube.com/vi/hsMU4XLYwvg/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/nadeje-6c" class="table-row-name text-bold">Naděje</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6C+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Nefixuj pal to tam, 8A. Labák" href="/problems/labak/nefixuj-pal-to-tam-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Nefixuj pal to tam, 8A. Labák" src="https://img.youtube.com/vi/UOGlXfDwVIs/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/nefixuj-pal-to-tam-8a" class="table-row-name text-bold">Nefixuj pal to tam</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Nefixuj, pal to tam, 7C+. Labák" href="/problems/labak/nefixuj-pal-to-tam-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Nefixuj, pal to tam, 7C+. Labák" src="https://img.youtube.com/vi/3lHBVpr4sjI/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/nefixuj-pal-to-tam-7c" class="table-row-name text-bold">Nefixuj, pal to tam</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Pekelně Se Soustřeď Blbečku, 8B. Labák" href="/problems/labak/pekelne-se-soustred-blbecku-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Pekelně Se Soustřeď Blbečku, 8B. Labák" src="https://img.youtube.com/vi/RYl04IwBVBg/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/pekelne-se-soustred-blbecku-8b" class="table-row-name text-bold">Pekelně Se Soustřeď Blbečku</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Pekelně Se Soustřeď Mirečku, 8B+. Labák" href="/problems/labak/pekelne-se-soustred-mirecku-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Pekelně Se Soustřeď Mirečku, 8B+. Labák" src="https://img.youtube.com/vi/lns55X-XG6M/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/pekelne-se-soustred-mirecku-8b" class="table-row-name text-bold">Pekelně Se Soustřeď Mirečku</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Petsamo, 7A. Labák" href="/problems/labak/petsamo-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Petsamo, 7A. Labák" src="https://img.youtube.com/vi/-G4GLN5e0LU/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/petsamo-7a" class="table-row-name text-bold">Petsamo</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Pig Power Problem, 8A+. Labák" href="/problems/labak/pig-power-problem-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Pig Power Problem, 8A+. Labák" src="https://img.youtube.com/vi/MI38tWfd81A/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/pig-power-problem-8a" class="table-row-name text-bold">Pig Power Problem</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Porta Bohemica, 8B. Labák" href="/problems/labak/porta-bohemica-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Porta Bohemica, 8B. Labák" src="https://img.youtube.com/vi/DgFyIN_o_1M/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/porta-bohemica-8b" class="table-row-name text-bold">Porta Bohemica</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Pravá Spára, 6C+. Labák" href="/problems/labak/prava-spara-6c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Pravá Spára, 6C+. Labák" src="https://img.youtube.com/vi/RwcX96bm2rM/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/prava-spara-6c" class="table-row-name text-bold">Pravá Spára</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6C+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Pro slečinky, 8A. Labák" href="/problems/labak/pro-slecinky-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Pro slečinky, 8A. Labák" src="https://img.youtube.com/vi/1zpBJzXIahk/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/pro-slecinky-8a" class="table-row-name text-bold">Pro slečinky</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Pán pravého břehu, 8A. Labák" href="/problems/labak/pan-praveho-brehu-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Pán pravého břehu, 8A. Labák" src="https://img.youtube.com/vi/raCAhNGYi0Y/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/pan-praveho-brehu-8a" class="table-row-name text-bold">Pán pravého břehu</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Redpoint, 6C. Labák" href="/problems/labak/redpoint-6c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Redpoint, 6C. Labák" src="https://img.youtube.com/vi/X8nAFlRzbZI/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/redpoint-6c" class="table-row-name text-bold">Redpoint</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">6C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Reflexboy, 7C. Labák" href="/problems/labak/reflexboy-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Reflexboy, 7C. Labák" src="https://img.youtube.com/vi/h5bUnRvhCAg/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/reflexboy-7c" class="table-row-name text-bold">Reflexboy</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Rotace, 7C+/8A. Labák" href="/problems/labak/rotace-7c-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Rotace, 7C+/8A. Labák" src="https://img.youtube.com/vi/4KvSVQeWndU/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/rotace-7c-8a" class="table-row-name text-bold">Rotace</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C+/8A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Ruský Kanonýr, 8A+/8B.Labák" href="/problems/labak/rusky-kanonyr-8a-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Ruský Kanonýr, 8A+/8B.Labák" src="https://img.youtube.com/vi/EcyiQXrCsic/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/rusky-kanonyr-8a-8b" class="table-row-name text-bold">Ruský Kanonýr</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A+/8B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Rychtář, 7B. Labák" href="/problems/labak/rychtar-7b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Rychtář, 7B. Labák" src="https://img.youtube.com/vi/-SY8lObokm8/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/rychtar-7b" class="table-row-name text-bold">Rychtář</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Sběratel Kostí, 7C. Labák" href="/problems/labak/sberatel-kosti-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Sběratel Kostí, 7C. Labák" src="https://img.youtube.com/vi/GTP4mFWgZiE/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/sberatel-kosti-7c" class="table-row-name text-bold">Sběratel Kostí</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Shot, 8A. Labák" href="/problems/labak/shot-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Shot, 8A. Labák" src="https://img.youtube.com/vi/KcrZYxNphMs/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/shot-8a" class="table-row-name text-bold">Shot</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Sicarios Extension, 8B+. Labák" href="/problems/labak/sicarios-extension-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Sicarios Extension, 8B+. Labák" src="https://img.youtube.com/vi/p69KUFd26rM/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/sicarios-extension-8b" class="table-row-name text-bold">Sicarios Extension</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Sick of Sunshine, 8B+. Labák" href="/problems/labak/sick-of-sunshine-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Sick of Sunshine, 8B+. Labák" src="https://img.youtube.com/vi/sXeZ-N8HyQg/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/sick-of-sunshine-8b" class="table-row-name text-bold">Sick of Sunshine</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Sluníčko Hard, 8B/B+. Labák" href="/problems/labak/slunicko-hard-8b-b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Sluníčko Hard, 8B/B+. Labák" src="https://img.youtube.com/vi/NXPQEVtXWYg/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/slunicko-hard-8b-b" class="table-row-name text-bold">Sluníčko Hard</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B/B+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Steve Prefountain, 8B. Labák" href="/problems/labak/steve-prefountain-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Steve Prefountain, 8B. Labák" src="https://img.youtube.com/vi/TH1sb395lhY/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/steve-prefountain-8b" class="table-row-name text-bold">Steve Prefountain</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Stratosphere, 8A. Labák" href="/problems/labak/stratosphere-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Stratosphere, 8A. Labák" src="https://img.youtube.com/vi/B-9S4rcpnAo/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/stratosphere-8a" class="table-row-name text-bold">Stratosphere</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Stroposkop, 7C. Labák" href="/problems/labak/stroposkop-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Stroposkop, 7C. Labák" src="https://img.youtube.com/vi/q_pDBzMaIIU/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/stroposkop-7c" class="table-row-name text-bold">Stroposkop</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Sundance (hard), 8B. Labák" href="/problems/labak/sundance-hard-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Sundance (hard), 8B. Labák" src="https://img.youtube.com/vi/EZ1R5yZD2Do/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/sundance-hard-8b" class="table-row-name text-bold">Sundance (hard)</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Sundecker, 8A+. Labák" href="/problems/labak/sundecker-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Sundecker, 8A+. Labák" src="https://img.youtube.com/vi/siVLgm1r5jg/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/sundecker-8a" class="table-row-name text-bold">Sundecker</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Sundecker Hard, 8B. Labák" href="/problems/labak/sundecker-hard-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Sundecker Hard, 8B. Labák" src="https://img.youtube.com/vi/Hho332MngDE/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/sundecker-hard-8b" class="table-row-name text-bold">Sundecker Hard</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Svalnatec, 7C+. Labák" href="/problems/labak/svalnatec-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Svalnatec, 7C+. Labák" src="https://img.youtube.com/vi/Xz1v2B9imlA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/svalnatec-7c" class="table-row-name text-bold">Svalnatec</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Tam a zase zpátky, 7C+. Labák" href="/problems/labak/tam-a-zase-zpatky-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Tam a zase zpátky, 7C+. Labák" src="https://img.youtube.com/vi/Et2b9DzQSZk/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/tam-a-zase-zpatky-7c" class="table-row-name text-bold">Tam a zase zpátky</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Taneček, 7C. Labák" href="/problems/labak/tanecek-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Taneček, 7C. Labák" src="https://img.youtube.com/vi/CDHt3cZgGmg/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/tanecek-7c" class="table-row-name text-bold">Taneček</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Tančící Žížala, 7C+/8A. Labák" href="/problems/labak/tancici-zizala-7c-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Tančící Žížala, 7C+/8A. Labák" src="https://img.youtube.com/vi/k4aPC2-_bys/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/tancici-zizala-7c-8a" class="table-row-name text-bold">Tančící Žížala</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C+/8A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="The Wave, 8B. Labák" href="/problems/labak/the-wave-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of The Wave, 8B. Labák" src="https://img.youtube.com/vi/yNnHeiNJJfs/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/the-wave-8b" class="table-row-name text-bold">The Wave</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Tiumen, 8B. Labák" href="/problems/labak/tiumen-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Tiumen, 8B. Labák" src="https://img.youtube.com/vi/DeK4Acc7bxA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/tiumen-8b" class="table-row-name text-bold">Tiumen</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Torero, 8A+. Labák" href="/problems/labak/torero-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Torero, 8A+. Labák" src="https://img.youtube.com/vi/fXDKp5lzwUI/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/torero-8a" class="table-row-name text-bold">Torero</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Torero Extension, 8B. Labák" href="/problems/labak/torero-extension-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Torero Extension, 8B. Labák" src="https://img.youtube.com/vi/Uw03jEPGIkY/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/torero-extension-8b" class="table-row-name text-bold">Torero Extension</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Toxic Avenger, 8B. Labák" href="/problems/labak/toxic-avenger-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Toxic Avenger, 8B. Labák" src="https://img.youtube.com/vi/qe09LeRnWFY/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/toxic-avenger-8b" class="table-row-name text-bold">Toxic Avenger</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Toxický prase, 8B_8B+. Labák" href="/problems/labak/toxicky-prase-8b">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Toxický prase, 8B_8B+. Labák" src="https://img.youtube.com/vi/KA_iAH4F6uQ/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/toxicky-prase-8b" class="table-row-name text-bold">Toxický prase</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8B/+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Těžká půlka, 7C+. Labák" href="/problems/labak/tezka-pulka-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Těžká půlka, 7C+. Labák" src="https://img.youtube.com/vi/jIpc-O2eWYU/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/tezka-pulka-7c" class="table-row-name text-bold">Těžká půlka</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Varianta Analogu, 7A+. Labák" href="/problems/labak/varianta-analogu-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Varianta Analogu, 7A+. Labák" src="https://img.youtube.com/vi/NgRhWKbS6B0/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/varianta-analogu-7a" class="table-row-name text-bold">Varianta Analogu</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Velký Grc, 7C. Labák" href="/problems/labak/velky-grc-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Velký Grc, 7C. Labák" src="https://img.youtube.com/vi/a6VV2JJXQaQ/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/velky-grc-7c" class="table-row-name text-bold">Velký Grc</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Zahradní Slavnost, 7A. Labák" href="/problems/labak/zahradni-slavnost-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Zahradní Slavnost, 7A. Labák" src="https://img.youtube.com/vi/1_hXoxfz7J8/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/zahradni-slavnost-7a" class="table-row-name text-bold">Zahradní Slavnost</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Šikmák, 7A+. Labák" href="/problems/labak/sikmak-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Šikmák, 7A+. Labák" src="https://img.youtube.com/vi/2FkjVEPPK9E/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/sikmak-7a" class="table-row-name text-bold">Šikmák</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Šluk, 7C+. Labák" href="/problems/labak/sluk-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Šluk, 7C+. Labák" src="https://img.youtube.com/vi/I60z7jNT17A/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/sluk-7c" class="table-row-name text-bold">Šluk</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Šoulin, 7C+. Labák" href="/problems/labak/soulin-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Šoulin, 7C+. Labák" src="https://img.youtube.com/vi/q_3Ca6zYKfA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/labak/soulin-7c" class="table-row-name text-bold">Šoulin</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-					</tbody>
-				</table>
-				<script>
-					$(document).ready(function () {
-						$('#problems-table').DataTable({
-							paging: false,
-							dom: 'tr',
-							columnDefs: [
-								{
-									targets: [1],
-									type: 'custom-grade',
-								},
-							],
-							order:[[1, 'desc']]
-						});
-
-						$("#search-problem").trigger("keyup");
-
-						$("#search-problem").keyup(function() {
-							var search_query = $.trim($(this).val());
-							var items = $(".problem-row");
-							filter_items_by_query(search_query, items)
-						});
-					});
-				</script>
-			</div>
+			<!-- Bottom Ad (the former "mid" placement, after the tab content) -->
+			<div class="mb-ad zone-ad zone-ad-bottom" data-mobile-slot="5728767573" data-desktop-slot="4665061365"></div>
         </div>
 	</main>
 	

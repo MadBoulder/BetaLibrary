@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
 	
+	{% set content_group = 'zone' %}
 	{% include 'scripts/tracking-tools-scripts.html' %}
 	{% include 'elements/head-resources.html' %}
 	{% include 'scripts/cookie-scripts.html' %}
@@ -12,23 +13,41 @@
 	<meta name="description" content="Page about bouldering in Alcolea del Pinar with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
 
 	<!-- Weather Widget dependencies -->
-	<script async src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
 	
 	<script src="{{url_for('static', filename='js/openWeather.js')}}"></script>
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/weather-widget.css') }}" />
 
-	<!-- Table Widget dependencies -->
-	<link href="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.css" rel="stylesheet">
-	<script src="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.js"></script>
-	<script defer src="{{url_for('static', filename='js/tabledata-utils.js')}}"></script>
+	<!-- Zone page: problem list, practical header, lite YouTube players -->
+	<link rel="stylesheet" href="/static/css/zone-page.css?v=2" />
+	<link rel="stylesheet" href="/static/css/lite-youtube.css?v=1" />
+	<script defer src="/static/js/zone-problems.js?v=2"></script>
+	<script defer src="/static/js/yt-ga4.js"></script>
+	<script defer src="/static/js/lite-youtube.js?v=2"></script>
 	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
 	
 	<link rel="canonical" href="https://www.madboulder.org/alcolea-del-pinar">
 	<link rel="alternate" hreflang="en" href="https://www.madboulder.org/alcolea-del-pinar">
 	<link rel="alternate" hreflang="es" href="https://www.madboulder.org/es/alcolea-del-pinar">
+	<link rel="alternate" hreflang="x-default" href="https://www.madboulder.org/alcolea-del-pinar">
+	<meta property="og:site_name" content="MadBoulder">
+	<meta property="og:type" content="website">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:locale:alternate" content="es_ES">
+	<meta property="og:title" content="Bouldering in Alcolea del Pinar | MadBoulder">
+	<meta property="og:description" content="Page about bouldering in Alcolea del Pinar with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
+	<meta property="og:url" content="https://www.madboulder.org/alcolea-del-pinar">
+	<meta name="twitter:title" content="Bouldering in Alcolea del Pinar | MadBoulder">
+	<meta name="twitter:description" content="Page about bouldering in Alcolea del Pinar with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
+	<meta property="og:image" content="https://i.ytimg.com/vi/eeAE4HLSU-I/maxresdefault.jpg">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:image" content="https://i.ytimg.com/vi/eeAE4HLSU-I/maxresdefault.jpg">
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "item": "https://www.madboulder.org/countries/spain", "name": "Spain", "position": 1}, {"@type": "ListItem", "item": "https://www.madboulder.org/states/castilla-la-mancha", "name": "Castilla La Mancha", "position": 2}, {"@type": "ListItem", "item": "https://www.madboulder.org/alcolea-del-pinar", "name": "Alcolea del Pinar", "position": 3}]}</script>
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Place", "containedInPlace": {"@type": "AdministrativeArea", "containedInPlace": {"@type": "Country", "name": "Spain"}, "name": "Castilla La Mancha"}, "geo": {"@type": "GeoCoordinates", "elevation": 1206, "latitude": 41.033728, "longitude": -2.461546}, "name": "Alcolea del Pinar", "url": "https://www.madboulder.org/alcolea-del-pinar"}</script>
 
-	<!-- Google Ads -->
+	<!-- Google Ads: adsbygoogle.js once; each .mb-ad placement is filled by ad-slot.js -->
 	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
+	<script defer src="/static/js/ad-slot.js"></script>
 	
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
 	
@@ -44,7 +63,7 @@
 		  <div class="container">
 			<nav aria-label="breadcrumb">
 				<ol class="mb-breadcrumb">
-					<li><a href="/bouldering-areas-list">{{ _("All Areas") }}</a></li>
+					<li><a href="/bouldering-areas-list">All Areas</a></li>
 					<li><a href="/countries/spain">Spain</a></li>
 					
 					<li><a href="/states/castilla-la-mancha">Castilla La Mancha</a></li>
@@ -59,13 +78,13 @@
 			<div class="mb-tabs-wrapper">
 			<div class="mb-tabs" id="nav-tab" role="tablist">
 				<li class="nav-item">
-					<a class="nav-link" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
+					<a class="nav-link active" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
 						<i class="fas fa-info-circle"></i> Info
 					</a>
 				</li>
 				<li class="nav-item">
 					<a class="nav-link" id="nav-problems-tab" href="#problems" data-bs-toggle="tab" data-bs-target="#problems" role="tab" aria-controls="problems" aria-selected="false">
-						<i class="fas fa-list"></i> Problems
+						<i class="fas fa-list"></i> Problems <span class="mb-badge mb-badge-secondary">18</span>
 					</a>
 				</li>
 				<li class="nav-item">
@@ -79,17 +98,17 @@
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="true">
+					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="false">
 						<i class="fas fa-cloud-sun"></i> Weather
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="true">
+					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="false">
 						<i class="fas fa-map-marked-alt"></i> Map
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="true">
+					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="false">
 						<i class="fas fa-chart-bar"></i> Stats
 					</a>
 				</li>
@@ -122,9 +141,10 @@
 
 					function checkHash() {
 						var hash = window.location.hash;
-						if (hash) {
-							$('a[data-bs-toggle="tab"][href="' + hash + '"]').tab('show');
-						} else {
+						var tab = hash ? $('a[data-bs-toggle="tab"][href="' + hash + '"]') : $();
+						if (tab.length) {
+							tab.tab('show');
+						} else if (!hash) {
 							$('a[data-bs-toggle="tab"][data-default-tab]').tab('show');
 						}
 					}
@@ -135,27 +155,430 @@
 					var hash = $(e.target).attr('href');
 					history.pushState(null, null, hash);
 				});
+
+				// In-page links to a tab (e.g. "See all problems"): open the tab and bring it into view
+				$(document).on('click', 'a[data-open-tab]', function (e) {
+					var hash = $(this).attr('href');
+					var tab = $('a[data-bs-toggle="tab"][href="' + hash + '"]');
+					if (!tab.length) return;
+					e.preventDefault();
+					tab.tab('show');
+					document.getElementById('nav-tab').scrollIntoView({ behavior: 'smooth', block: 'start' });
+				});
 			</script>
 		  </nav>
         </div>
 
         <div class="container" id="pageContent">
-			<!-- Top Ads -->
-			<div style="display: flex; justify-content: center; margin-bottom: var(--space-4);">
-				<div class="horizontal-ad-container mobile-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:block" data-ad-client="ca-pub-2946344276077058" data-ad-slot="6780320321" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-				<div class="horizontal-ad-container desktop-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="5515340112"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-			</div>
+			<!-- Top Ad -->
+			<div class="mb-ad zone-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
 
 			<div class="tab-content" id="myTabContent">
+				<!-- Info Tab -->
+				<div class="tab tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="nav-info-tab">
+					<!-- Practical header: only data that exists for the zone -->
+					<section class="zone-practical" aria-label="Practical info">
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">Practical info</h2>
+							<dl class="zone-facts">
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-video" aria-hidden="true"></span>
+									<div>
+										<dt>Video betas</dt>
+										<dd><a href="#problems" data-open-tab>18</a></dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-mountain" aria-hidden="true"></span>
+									<div>
+										<dt>Rock</dt>
+										<dd>Sandstone</dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-arrow-up" aria-hidden="true"></span>
+									<div>
+										<dt>Altitude</dt>
+										<dd>1206 m</dd>
+									</div>
+								</div>
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-cloud-sun" aria-hidden="true"></span>
+									<div>
+										<dt>Recent rain</dt>
+										<dd><a href="/weather-forecast-comparator?default=alcolea-del-pinar">Check the weather comparator</a></dd>
+									</div>
+								</div>
+								
+								<div class="zone-fact zone-fact-wide">
+									<span class="zone-fact-icon fas fa-parking" aria-hidden="true"></span>
+									<div>
+										<dt>Parking</dt>
+										<dd class="zone-fact-links">
+											
+											<a href="https://www.google.com/maps/dir/?api=1&destination=41.033142,-2.465264" target="_blank" rel="noopener">Directions in Google Maps</a>
+											
+										</dd>
+									</div>
+								</div>
+								
+								
+							</dl>
+						</div>
+						
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">Most viewed problems</h2>
+							<ol class="zone-top">
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/alcolea-del-pinar/anunnakis-7c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/QPuJ3gSMQhA/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/alcolea-del-pinar/anunnakis-7c">Anunnakis</a>
+										<span class="zone-top-meta">3.09k views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7C+</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/alcolea-del-pinar/el-perezoso-unknown" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/_OSZGAYvmR8/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/alcolea-del-pinar/el-perezoso-unknown">El perezoso</a>
+										<span class="zone-top-meta">2.02k views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">No grade</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/alcolea-del-pinar/annunakis-8a-sit" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/_MnpwMGLTc4/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/alcolea-del-pinar/annunakis-8a-sit">Annunakis</a>
+										<span class="zone-top-meta">1.33k views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8A+ (sit)</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/alcolea-del-pinar/redes-suciales-8a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/YZes8lezkQ4/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/alcolea-del-pinar/redes-suciales-8a">Redes Suciales</a>
+										<span class="zone-top-meta">1.11k views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8A/+</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/alcolea-del-pinar/el-grinch-7a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/HX1xRHkwnVw/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/alcolea-del-pinar/el-grinch-7a">El Grinch</a>
+										<span class="zone-top-meta">1.05k views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7A+</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/alcolea-del-pinar/deivision-8a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/jVLGjIHH1NM/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/alcolea-del-pinar/deivision-8a">Deivisión</a>
+										<span class="zone-top-meta">793 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8A</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/alcolea-del-pinar/conciso-sit-7c-8a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/cf6uhOUrt5o/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/alcolea-del-pinar/conciso-sit-7c-8a">Conciso Sit</a>
+										<span class="zone-top-meta">777 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7C+/8A</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/alcolea-del-pinar/pintacaras-7c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/qOPACcQtLXc/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/alcolea-del-pinar/pintacaras-7c">Pintacaras</a>
+										<span class="zone-top-meta">663 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7C+</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/alcolea-del-pinar/le-chant-des-possibles-7c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/eeAE4HLSU-I/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/alcolea-del-pinar/le-chant-des-possibles-7c">Le Chant des Possibles</a>
+										<span class="zone-top-meta">466 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7C</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/alcolea-del-pinar/street-fighter-8a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/4aWiUVGzetU/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/alcolea-del-pinar/street-fighter-8a">Street fighter</a>
+										<span class="zone-top-meta">423 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8A+</span>
+								</li>
+								
+							</ol>
+							
+							<a class="zone-see-all" href="#problems" data-open-tab>See all 18 problems &rarr;</a>
+							
+						</div>
+						
+					</section>
+					
+					<section class="zone-panel zone-sector-links">
+						<h2 class="zone-panel-title">Problems by sector</h2>
+						<ul class="zone-chips">
+							
+							<li><a href="/sectors/alcolea-del-pinar/unknown">No sector <span class="zone-chip-count">18</span></a></li>
+							
+						</ul>
+					</section>
+					
+
+					<div class="row" style="margin-bottom: var(--space-5);">
+						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
+							<div id="area-thumbnail" title="Photo of Alcolea del Pinar" style="border-radius: var(--radius-md); overflow: hidden;">
+								<picture>
+									<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/eeAE4HLSU-I/maxresdefault.jpg">
+									<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/eeAE4HLSU-I/sddefault.jpg">
+									<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/eeAE4HLSU-I/hqdefault.jpg">
+									<img class="img-fluid d-block" src="https://i.ytimg.com/vi/eeAE4HLSU-I/mqdefault.jpg" alt="Photo of Alcolea del Pinar" width="320" height="180" style="border-radius: var(--radius-md); width: 100%; height: auto;">
+								</picture>
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div id="general-info" class="overflow-auto d-flex flex-column">
+								
+									<div id="features_info">
+										<h2>Bouldering in Alcolea del Pinar</h2>
+										<div style="text-align: justify;"><p>Alcolea del Pinar, located in the province of Guadalajara, Spain, offers quality sandstone bouldering just a short drive from the city. Though a smaller area, its variety of fun and rewarding climbs, ranging up to 6 meters, makes it a popular spot for local climbers. The boulders feature overhangs, edges, and slopers, providing challenges for all skill levels. Due to the soft nature of the rock, climbing after rain is discouraged. Its proximity to nature and easy access make it a great weekend destination.</p></div>
+									</div>
+								
+								{% if session['is_admin'] %}
+									<a href="/edit-area/alcolea-del-pinar" class="mb-mt-3" style="font-size: var(--font-sm);">
+										Editar Zona
+									</a>
+								{% endif %}
+							</div>
+						</div>
+					</div>
+					
+				</div>
+
+				<!-- Problems Tab: first page in the HTML, the rest from the zone's JSON (static/js/zone-problems.js) -->
+				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="nav-problems-tab">
+					<h2 class="mb-mb-4">18 boulder problems with video beta in Alcolea del Pinar</h2>
+					
+					<div class="zp" data-zp data-zone="alcolea-del-pinar" data-src="/static/data/zone-problems/alcolea-del-pinar.json?v=5cad4187" data-total="18" data-page-size="30"
+						data-t-showing="Showing {shown} of {total} problems" data-t-views="views" data-t-nograde="No grade" data-t-error="The full list could not be loaded. Please reload the page.">
+						<div class="zp-controls zp-no-sector">
+							<div class="mb-table-search">
+								<label class="zp-field-label" for="search-problem">Search problems</label>
+								<input id="search-problem" data-zp-search class="form-control" type="search" autocomplete="off" placeholder="Search problems...">
+							</div>
+							<label class="zp-field-label" for="zp-grade">Grade</label>
+							<select id="zp-grade" data-zp-grade>
+								<option value="">All grades</option>
+								
+								<option value="f-7">7A – 7C+</option>
+								
+								<option value="f-8">8A – 8C+</option>
+								
+								<option value="none">No grade</option>
+								
+							</select>
+							
+							<label class="zp-field-label" for="zp-sort">Sort by</label>
+							<select id="zp-sort" data-zp-sort>
+								<option value="views">Most viewed</option>
+								<option value="name">Name (A-Z)</option>
+								<option value="grade-desc">Hardest first</option>
+								<option value="grade-asc">Easiest first</option>
+							</select>
+						</div>
+						<p class="zp-count" aria-live="polite">Showing 18 of 18 problems</p>
+						<ol class="zp-list">
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/alcolea-del-pinar/anunnakis-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/QPuJ3gSMQhA/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/alcolea-del-pinar/anunnakis-7c">Anunnakis</a><span class="zp-meta">3.09k views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/alcolea-del-pinar/el-perezoso-unknown" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/_OSZGAYvmR8/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/alcolea-del-pinar/el-perezoso-unknown">El perezoso</a><span class="zp-meta">2.02k views</span></div><span class="mb-badge mb-badge-grade zp-grade">No grade</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/alcolea-del-pinar/annunakis-8a-sit" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/_MnpwMGLTc4/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/alcolea-del-pinar/annunakis-8a-sit">Annunakis</a><span class="zp-meta">1.33k views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A+ (sit)</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/alcolea-del-pinar/redes-suciales-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/YZes8lezkQ4/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/alcolea-del-pinar/redes-suciales-8a">Redes Suciales</a><span class="zp-meta">1.11k views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A/+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/alcolea-del-pinar/el-grinch-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/HX1xRHkwnVw/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/alcolea-del-pinar/el-grinch-7a">El Grinch</a><span class="zp-meta">1.05k views</span></div><span class="mb-badge mb-badge-grade zp-grade">7A+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/alcolea-del-pinar/deivision-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/jVLGjIHH1NM/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/alcolea-del-pinar/deivision-8a">Deivisión</a><span class="zp-meta">793 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/alcolea-del-pinar/conciso-sit-7c-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/cf6uhOUrt5o/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/alcolea-del-pinar/conciso-sit-7c-8a">Conciso Sit</a><span class="zp-meta">777 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C+/8A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/alcolea-del-pinar/pintacaras-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/qOPACcQtLXc/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/alcolea-del-pinar/pintacaras-7c">Pintacaras</a><span class="zp-meta">663 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/alcolea-del-pinar/le-chant-des-possibles-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/eeAE4HLSU-I/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/alcolea-del-pinar/le-chant-des-possibles-7c">Le Chant des Possibles</a><span class="zp-meta">466 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/alcolea-del-pinar/street-fighter-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/4aWiUVGzetU/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/alcolea-del-pinar/street-fighter-8a">Street fighter</a><span class="zp-meta">423 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/alcolea-del-pinar/dinamico-al-corazon-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/eQUMSSQmfZY/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/alcolea-del-pinar/dinamico-al-corazon-7a">Dinámico al corazón</a><span class="zp-meta">419 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/alcolea-del-pinar/sin-regletas-no-hay-paraiso-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/EIbaL2Xr3K8/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/alcolea-del-pinar/sin-regletas-no-hay-paraiso-8a">Sin regletas no hay paraíso</a><span class="zp-meta">407 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/alcolea-del-pinar/annunakis-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/NVEh8_xaA4U/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/alcolea-del-pinar/annunakis-8a">Annunakis</a><span class="zp-meta">258 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/alcolea-del-pinar/legio-ix-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/tFRDxwaUcms/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/alcolea-del-pinar/legio-ix-8a">Legio IX</a><span class="zp-meta">243 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/alcolea-del-pinar/legion-lobo-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/DZ0oQ1CowsM/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/alcolea-del-pinar/legion-lobo-8a">Legión Lobo</a><span class="zp-meta">227 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A/+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/alcolea-del-pinar/wolf-down-the-earth-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/fW-8K-s7SYc/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/alcolea-del-pinar/wolf-down-the-earth-7c">Wolf down the Earth</a><span class="zp-meta">219 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/alcolea-del-pinar/transi-low-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/4Quu1xH6DcY/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/alcolea-del-pinar/transi-low-8a">Transi-Low</a><span class="zp-meta">170 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/alcolea-del-pinar/caronte-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/dA4-T_4idgM/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/alcolea-del-pinar/caronte-8a">Caronte</a><span class="zp-meta">143 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A</span></li>
+							
+						</ol>
+						<p class="zp-empty" hidden>No problems match these filters.</p>
+						
+					</div>
+					
+				</div>
+
+				<!-- Sectors Tab -->
+				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="nav-sectors-tab">
+					<h2 class="mb-mb-4">1 sectors in Alcolea del Pinar</h2>
+					<div class="container">
+						<div class="mb-table-search">
+							<label class="zp-field-label" for="search-sector">Search sectors</label>
+							<input id="search-sector" class="form-control" type="search" autocomplete="off" placeholder="Search sectors...">
+						</div>
+						<table id="sectors-table" class="table table-hover" data-zone="alcolea-del-pinar">
+							<thead>
+								<tr>
+									<th scope="col" data-sort="text"><button type="button" class="zone-sort-btn">Name</button></th>
+									<th scope="col" data-sort="number" class="text-center"><button type="button" class="zone-sort-btn">Problems</button></th>
+								</tr>
+							</thead>
+							<tbody>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/sectors/alcolea-del-pinar/unknown" class="table-row-name text-bold">No sector</a>
+										</td>
+										<td class="text-center">18</td>
+									</tr>
+								
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<!-- Playlists Tab: thumbnails, the player loads on play (youtube-nocookie) -->
+				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="nav-playlists-tab">
+					<h2 class="mb-mb-4">Playlists of Alcolea del Pinar</h2>
+					
+					<div class="zone-playlist-main">
+						<p class="zone-playlist-title">All the problems</p>
+						<lite-youtube playlistid="PLlwn5IhJiUnNz4U4cJWiSOf5rgFtnDI13" title="Alcolea del Pinar">
+							<img src="https://i.ytimg.com/vi/eeAE4HLSU-I/hqdefault.jpg" alt="" loading="lazy">
+							<a class="lty-playbtn" href="https://www.youtube.com/playlist?list=PLlwn5IhJiUnNz4U4cJWiSOf5rgFtnDI13" target="_blank" rel="noopener"><span class="lty-label">Play: Alcolea del Pinar</span></a>
+						</lite-youtube>
+					</div>
+					
+					
+				</div>
+
+				<!-- Weather Tab -->
+				<div class="tab tab-pane fade" id="weather" role="tabpanel" aria-labelledby="nav-weather-tab">
+					<h2 class="mb-mb-4">Weather forecast in Alcolea del Pinar</h2>
+					<div id="weather-widget-placeholder"></div>
+					<div class="weatherElement" id="days-since-last-rain">Loading days since last rain...</div>
+					<div class="weatherElement compareWeatherButtonContainer">
+						<a class="mb-btn mb-btn-secondary" href="/weather-forecast-comparator?default=alcolea-del-pinar">
+							Compare with another area
+						</a>
+					</div>
+					<script>
+						$(document).ready(function() {
+							var rainText = {"days": "It has been {days} day(s) since it last rained.", "many": "It\u0027s been more than 3 days since it last rained."};
+							function updateDaysSinceRain() {
+								$('.weather-temperature').each(function() {
+									const openWeatherData = $(this).data('openWeather');
+									if (openWeatherData && typeof openWeatherData.checkDaysSinceRain === 'function') {
+										openWeatherData.checkDaysSinceRain(function(days) {
+											var message = days > 3 ? rainText.many : rainText.days.replace('{days}', days);
+											$('#days-since-last-rain').text(message);
+										});
+									}
+								});
+							}
+
+							function loadWeatherWidget() {
+								if ($('#weather-widget-placeholder').is(':empty')) {
+									$.ajax({
+										url: '/element/weather-widget.html',
+										type: 'GET',
+										data: {
+											lat: "41.033728",
+											lng: "-2.461546",
+											zone: "Alcolea del Pinar",
+											zone_code: "alcolea-del-pinar",
+											uniqueId: 'weather-widget-' + "alcolea-del-pinar",
+											current_lang: "en"
+										},
+										success: function(data) {
+											$('#weather-widget-placeholder').html(data);
+											updateDaysSinceRain();
+										},
+										error: function(xhr, status, error) {
+											console.error("Error loading weather widget:", error);
+										}
+									});
+								}
+							}
+
+							$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+								var target = $(e.target).attr('href');
+								if (target === "#weather") {
+									loadWeatherWidget();
+								}
+							});
+
+							if (window.location.hash === "#weather") {
+								$('a[data-bs-toggle="tab"][href="#weather"]').tab('show');
+								loadWeatherWidget();
+							}
+						});
+					</script>
+				</div>
+
+				<!-- Map Tab -->
+				<div class="tab tab-pane fade" id="map" role="tabpanel" aria-labelledby="nav-map-tab">
+					<h2 class="mb-mb-4">Map of Alcolea del Pinar</h2>
+					<div class="container">
+						<div style="position: relative; padding-top: 56%; border-radius: var(--radius-md); overflow: hidden;">
+							<iframe
+								title="Map of Alcolea del Pinar"
+								src="/maps/alcolea-del-pinar"
+								frameborder="0"
+								loading="lazy"
+								allowfullscreen
+								style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
+							</iframe>
+						</div>
+					</div>
+				</div>
+
 				<!-- Stats Tab -->
-				<div class="tab tab-pane fade" id="stats" role="tabpanel" aria-labelledby="stats">
-					<h2 class="mb-mb-4">Stats of Alcolea del Pinar Boulder</h2>
+				<div class="tab tab-pane fade" id="stats" role="tabpanel" aria-labelledby="nav-stats-tab">
+					<h2 class="mb-mb-4">Stats of Alcolea del Pinar</h2>
 					<div class="container">
 						<div id="zone-summary" class="row justify-content-center" style="gap: var(--space-4);">
 							
@@ -177,7 +600,7 @@
 										<span class="fas fa-eye" aria-hidden="true"></span>
 									</div>
 									<div>
-										<div class="mb-stat-value">13800</div>
+										<div class="mb-stat-value">13813</div>
 										<div class="mb-stat-label">Views</div>
 									</div>
 								</div>
@@ -211,533 +634,11 @@
 					</div>
 				</div>
 
-				<!-- Weather Tab -->
-				<div class="tab tab-pane fade" id="weather" role="tabpanel" aria-labelledby="weather">
-					<h2 class="mb-mb-4">Weather Forecast in Alcolea del Pinar Boulder</h2>
-					<div id="weather-widget-placeholder"></div>
-					<div class="weatherElement" id="days-since-last-rain">Loading days since last rain...</div>
-					<div class="weatherElement compareWeatherButtonContainer">
-						<a class="mb-btn mb-btn-secondary" href="/weather-forecast-comparator?default=alcolea-del-pinar">
-							Compare with another Area
-						</a>
-					</div>
-					<script>
-						$(document).ready(function() {
-							function updateDaysSinceRain() {
-								$('.weather-temperature').each(function() {
-									const openWeatherData = $(this).data('openWeather');
-									if (openWeatherData && typeof openWeatherData.checkDaysSinceRain === 'function') {
-										openWeatherData.checkDaysSinceRain(function(days) {
-											let message;
-											if (days > 3) {
-												message = "It's been more than 3 days since it last rained.";
-											} else {
-												message = `It has been ${days} day(s) since it last rained.`;
-											}
-											$('#days-since-last-rain').text(message);
-										});
-									}
-								});
-							}
-
-							function loadWeatherWidget() {
-								if ($('#weather-widget-placeholder').is(':empty')) {
-									$.ajax({
-										url: '/element/weather-widget.html',
-										type: 'GET',
-										data: {
-											lat: '41.033728',
-											lng: '-2.461546',
-											zone: 'Alcolea del Pinar',
-											zone_code: 'alcolea-del-pinar',
-											uniqueId: 'weather-widget-' + 'alcolea-del-pinar',
-											current_lang: 'en'
-										},
-										success: function(data) {
-											$('#weather-widget-placeholder').html(data);
-											updateDaysSinceRain();
-										},
-										error: function(xhr, status, error) {
-											console.error("Error loading weather widget:", error);
-										}
-									});
-								}
-							}
-
-							$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-								var target = $(e.target).attr('href');
-								if (target === "#weather") {
-									loadWeatherWidget();
-								}
-							});
-
-							if (window.location.hash === "#weather") {
-								$('a[data-bs-toggle="tab"][href="#weather"]').tab('show');
-								loadWeatherWidget();
-							}
-						});
-					</script>
-				</div>
-
-				<!-- Info Tab -->
-				<div class="tab tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="info">
-					<div class="row" style="margin-bottom: var(--space-5);">
-						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
-							<div id="area-thumbnail" title="Photo of Alcolea del Pinar Boulder" style="border-radius: var(--radius-md); overflow: hidden;">
-								<picture>
-									<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/eeAE4HLSU-I/maxresdefault.jpg">
-									<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/eeAE4HLSU-I/sddefault.jpg">
-									<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/eeAE4HLSU-I/hqdefault.jpg">
-									<img class="img-fluid d-block" src="https://i.ytimg.com/vi/eeAE4HLSU-I/mqdefault.jpg" alt="Photo of Alcolea del Pinar Boulder" style="border-radius: var(--radius-md);">
-								</picture>
-							</div>
-						</div>
-						<div class="col-md-6">
-							<div id="general-info" class="overflow-auto d-flex flex-column">
-								
-									<div id="features_info">
-										<h2>Bouldering in Alcolea del Pinar</h2>
-										<p style="text-align: justify;"><p>Alcolea del Pinar, located in the province of Guadalajara, Spain, offers quality sandstone bouldering just a short drive from the city. Though a smaller area, its variety of fun and rewarding climbs, ranging up to 6 meters, makes it a popular spot for local climbers. The boulders feature overhangs, edges, and slopers, providing challenges for all skill levels. Due to the soft nature of the rock, climbing after rain is discouraged. Its proximity to nature and easy access make it a great weekend destination.</p></p>
-									</div>
-								
-								<div id="general_stats" class="mb-mt-3">
-									<div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-video" style="margin-right: 4px;"></i> 18 Videos</span>
-										
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-mountain" style="margin-right: 4px;"></i> Sandstone</span>
-										
-										
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-arrow-up" style="margin-right: 4px;"></i> 1206m</span>
-										
-									</div>
-								</div>
-								{% if session['is_admin'] %}
-									<a href="/edit-area/alcolea-del-pinar" class="mb-mt-3" style="font-size: var(--font-sm);">
-										Editar Zona
-									</a>
-								{% endif %}
-							</div>
-						</div>
-					</div>
-					
-				</div>
-
-				<!-- Map Tab -->
-				<div class="tab tab-pane fade" id="map" role="tabpanel" aria-labelledby="map">
-					<h2 class="mb-mb-4">Map of Alcolea del Pinar Boulder</h2>
-					<div class="container">
-						<div style="position: relative; padding-top: 56%; border-radius: var(--radius-md); overflow: hidden;">
-							<iframe
-								src="maps/alcolea-del-pinar"
-								frameborder="0"
-								loading="lazy"
-								allowfullscreen
-								style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
-							</iframe>
-						</div>
-					</div>
-				</div>
-
-				<!-- Problems Tab (empty, content below) -->
-				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="problems">
-				</div>
-
-				<!-- Sectors Tab -->
-				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="sectors">
-					<h2 class="mb-mb-4">List of 1 Sectors of Alcolea del Pinar Boulder</h2>
-					<div class="container">
-						<div class="mb-table-search">
-							<input id="search-sector" class="form-control" type="text" placeholder="Search sectors..." aria-label="Search sectors">
-						</div>
-						<table id="sectors-table" class="table table-hover">
-							<thead>
-								<tr>
-									
-									<th scope="col">{{ _("Name") }}</th>
-									<th scope="col">{{ _("Problems") }}</th>
-									
-								</tr>
-							</thead>
-							<tbody>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/alcolea-del-pinar/unknown" class="table-row-name text-bold">Unknown</a>
-										</td>
-										<td class="text-center">18</td>
-									</tr>
-								
-							</tbody>
-						</table>
-						<script>
-							$(document).ready(function () {
-								$('#sectors-table').DataTable({
-									paging: false,
-									dom: 'tr'
-								});
-								$("#search-sector").trigger("keyup");
-
-								$("#search-sector").keyup(function() {
-									var search_query = $.trim($(this).val());
-									var items = $(".sector-row");
-									filter_items_by_query(search_query, items)
-								});
-							});
-						</script>
-					</div>
-				</div>
-
-				<!-- Playlists Tab -->
-				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="playlists">
-					<h2 class="mb-mb-4">List of Playlists from Alcolea del Pinar Boulder</h2>
-					<div class="row justify-content-center">
-						<div class="col-md-8 col-lg-6">
-							<p class="text-center text-bold mb-2">
-								{{ _("Full") }}
-							</p>
-							<div style="position: relative; padding-top: 56.25%; border-radius: var(--radius-md); overflow: hidden;">
-								<iframe
-									src="https://www.youtube.com/embed/?listType=playlist&list=PLlwn5IhJiUnNz4U4cJWiSOf5rgFtnDI13"
-									frameborder="0"
-									loading="lazy"
-									allowfullscreen
-									style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
-								</iframe>
-							</div>
-						</div>
-					</div>
-					
-				</div>
-			</div>
-
 				
-
-			<!-- Mid Ads -->
-			<div style="display: flex; justify-content: center; margin: var(--space-5) 0;">
-				<div class="horizontal-ad-container mobile-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:block" data-ad-client="ca-pub-2946344276077058" data-ad-slot="5728767573" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-				<div class="horizontal-ad-container desktop-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="4665061365"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
 			</div>
 
-			<!-- Problems List -->
-			<h2 class="mb-mb-4">18 Boulder Problems with Video Beta in Alcolea del Pinar</h2>
-			<div class="container">
-				<div class="mb-table-search">
-					<input id="search-problem" class="form-control" type="text" placeholder="Search problems..." aria-label="Search problems">
-				</div>
-				<table id="problems-table" class="table table-hover">
-					<thead>
-						<tr>
-							
-							<th scope="col">{{ _("Name") }}</th>
-							<th scope="col">{{ _("Grade") }}</th>
-							<th scope="col">{{ _("Sector") }}</th>
-							
-						</tr>
-					</thead>
-					<tbody style="vertical-align: middle;">
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Annunakis, 8A. Alcolea del Pinar" href="/problems/alcolea-del-pinar/annunakis-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Annunakis, 8A. Alcolea del Pinar" src="https://img.youtube.com/vi/NVEh8_xaA4U/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/alcolea-del-pinar/annunakis-8a" class="table-row-name text-bold">Annunakis</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Annunakis, 8A+ (sit). Alcolea del Pinar" href="/problems/alcolea-del-pinar/annunakis-8a-sit">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Annunakis, 8A+ (sit). Alcolea del Pinar" src="https://img.youtube.com/vi/_MnpwMGLTc4/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/alcolea-del-pinar/annunakis-8a-sit" class="table-row-name text-bold">Annunakis</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A+ (sit)</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Anunnakis, 7C+. Alcolea del Pinar" href="/problems/alcolea-del-pinar/anunnakis-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Anunnakis, 7C+. Alcolea del Pinar" src="https://img.youtube.com/vi/QPuJ3gSMQhA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/alcolea-del-pinar/anunnakis-7c" class="table-row-name text-bold">Anunnakis</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Caronte, 8A. Alcolea del Pinar" href="/problems/alcolea-del-pinar/caronte-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Caronte, 8A. Alcolea del Pinar" src="https://img.youtube.com/vi/dA4-T_4idgM/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/alcolea-del-pinar/caronte-8a" class="table-row-name text-bold">Caronte</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Conciso Sit, 7C+/8A. Alcolea del Pinar" href="/problems/alcolea-del-pinar/conciso-sit-7c-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Conciso Sit, 7C+/8A. Alcolea del Pinar" src="https://img.youtube.com/vi/cf6uhOUrt5o/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/alcolea-del-pinar/conciso-sit-7c-8a" class="table-row-name text-bold">Conciso Sit</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C+/8A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Deivisión, 8A. Alcolea del Pinar" href="/problems/alcolea-del-pinar/deivision-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Deivisión, 8A. Alcolea del Pinar" src="https://img.youtube.com/vi/jVLGjIHH1NM/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/alcolea-del-pinar/deivision-8a" class="table-row-name text-bold">Deivisión</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Dinámico al corazón, 7A. Alcolea del Pinar" href="/problems/alcolea-del-pinar/dinamico-al-corazon-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Dinámico al corazón, 7A. Alcolea del Pinar" src="https://img.youtube.com/vi/eQUMSSQmfZY/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/alcolea-del-pinar/dinamico-al-corazon-7a" class="table-row-name text-bold">Dinámico al corazón</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="El Grinch, 7A+. Alcolea del Pinar" href="/problems/alcolea-del-pinar/el-grinch-7a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of El Grinch, 7A+. Alcolea del Pinar" src="https://img.youtube.com/vi/HX1xRHkwnVw/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/alcolea-del-pinar/el-grinch-7a" class="table-row-name text-bold">El Grinch</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="El perezoso. Alcolea del pinar" href="/problems/alcolea-del-pinar/el-perezoso-unknown">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of El perezoso. Alcolea del pinar" src="https://img.youtube.com/vi/_OSZGAYvmR8/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/alcolea-del-pinar/el-perezoso-unknown" class="table-row-name text-bold">El perezoso</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">Unknown</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Le Chant des Possibles, 7C. Alcolea del Pinar" href="/problems/alcolea-del-pinar/le-chant-des-possibles-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Le Chant des Possibles, 7C. Alcolea del Pinar" src="https://img.youtube.com/vi/eeAE4HLSU-I/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/alcolea-del-pinar/le-chant-des-possibles-7c" class="table-row-name text-bold">Le Chant des Possibles</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7C</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Legio IX, 8A. Alcolea del Pinar" href="/problems/alcolea-del-pinar/legio-ix-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Legio IX, 8A. Alcolea del Pinar" src="https://img.youtube.com/vi/tFRDxwaUcms/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/alcolea-del-pinar/legio-ix-8a" class="table-row-name text-bold">Legio IX</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Legión Lobo, 8A/+. Alcolea del Pinar" href="/problems/alcolea-del-pinar/legion-lobo-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Legión Lobo, 8A/+. Alcolea del Pinar" src="https://img.youtube.com/vi/DZ0oQ1CowsM/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/alcolea-del-pinar/legion-lobo-8a" class="table-row-name text-bold">Legión Lobo</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A/+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Pintacaras, 7c+. Alcolea del Pinar" href="/problems/alcolea-del-pinar/pintacaras-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Pintacaras, 7c+. Alcolea del Pinar" src="https://img.youtube.com/vi/qOPACcQtLXc/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/alcolea-del-pinar/pintacaras-7c" class="table-row-name text-bold">Pintacaras</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7c+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Redes Suciales, 8A/+. Alcolea del Pinar" href="/problems/alcolea-del-pinar/redes-suciales-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Redes Suciales, 8A/+. Alcolea del Pinar" src="https://img.youtube.com/vi/YZes8lezkQ4/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/alcolea-del-pinar/redes-suciales-8a" class="table-row-name text-bold">Redes Suciales</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A/+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Sin regletas no hay paraíso, 8A. Alcolea del Pinar" href="/problems/alcolea-del-pinar/sin-regletas-no-hay-paraiso-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Sin regletas no hay paraíso, 8A. Alcolea del Pinar" src="https://img.youtube.com/vi/EIbaL2Xr3K8/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/alcolea-del-pinar/sin-regletas-no-hay-paraiso-8a" class="table-row-name text-bold">Sin regletas no hay paraíso</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Street fighter, 8A+. Alcolea del Pinar" href="/problems/alcolea-del-pinar/street-fighter-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Street fighter, 8A+. Alcolea del Pinar" src="https://img.youtube.com/vi/4aWiUVGzetU/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/alcolea-del-pinar/street-fighter-8a" class="table-row-name text-bold">Street fighter</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Transi-Low, 8A+. Alcolea del Pinar" href="/problems/alcolea-del-pinar/transi-low-8a">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Transi-Low, 8A+. Alcolea del Pinar" src="https://img.youtube.com/vi/4Quu1xH6DcY/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/alcolea-del-pinar/transi-low-8a" class="table-row-name text-bold">Transi-Low</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">8A+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Wolf down the Earth, 7c+. Alcolea del Pinar" href="/problems/alcolea-del-pinar/wolf-down-the-earth-7c">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Wolf down the Earth, 7c+. Alcolea del Pinar" src="https://img.youtube.com/vi/fW-8K-s7SYc/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/alcolea-del-pinar/wolf-down-the-earth-7c" class="table-row-name text-bold">Wolf down the Earth</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">7c+</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-					</tbody>
-				</table>
-				<script>
-					$(document).ready(function () {
-						$('#problems-table').DataTable({
-							paging: false,
-							dom: 'tr',
-							columnDefs: [
-								{
-									targets: [1],
-									type: 'custom-grade',
-								},
-							],
-							order:[[1, 'desc']]
-						});
-
-						$("#search-problem").trigger("keyup");
-
-						$("#search-problem").keyup(function() {
-							var search_query = $.trim($(this).val());
-							var items = $(".problem-row");
-							filter_items_by_query(search_query, items)
-						});
-					});
-				</script>
-			</div>
+			<!-- Bottom Ad (the former "mid" placement, after the tab content) -->
+			<div class="mb-ad zone-ad zone-ad-bottom" data-mobile-slot="5728767573" data-desktop-slot="4665061365"></div>
         </div>
 	</main>
 	

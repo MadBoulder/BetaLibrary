@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
 	
+	{% set content_group = 'zone' %}
 	{% include 'scripts/tracking-tools-scripts.html' %}
 	{% include 'elements/head-resources.html' %}
 	{% include 'scripts/cookie-scripts.html' %}
@@ -12,23 +13,42 @@
 	<meta name="description" content="Page about bouldering in Poudre Canyon with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
 
 	<!-- Weather Widget dependencies -->
-	<script async src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
 	
 	<script src="{{url_for('static', filename='js/openWeather.js')}}"></script>
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/weather-widget.css') }}" />
 
-	<!-- Table Widget dependencies -->
-	<link href="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.css" rel="stylesheet">
-	<script src="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.js"></script>
-	<script defer src="{{url_for('static', filename='js/tabledata-utils.js')}}"></script>
+	<!-- Zone page: problem list, practical header, lite YouTube players -->
+	<link rel="stylesheet" href="/static/css/zone-page.css?v=2" />
+	<link rel="stylesheet" href="/static/css/lite-youtube.css?v=1" />
+	<script defer src="/static/js/zone-problems.js?v=2"></script>
+	<script defer src="/static/js/yt-ga4.js"></script>
+	<script defer src="/static/js/lite-youtube.js?v=2"></script>
 	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
 	
 	<link rel="canonical" href="https://www.madboulder.org/poudre-canyon">
 	<link rel="alternate" hreflang="en" href="https://www.madboulder.org/poudre-canyon">
 	<link rel="alternate" hreflang="es" href="https://www.madboulder.org/es/poudre-canyon">
+	<link rel="alternate" hreflang="x-default" href="https://www.madboulder.org/poudre-canyon">
+	<meta property="og:site_name" content="MadBoulder">
+	<meta property="og:type" content="website">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:locale:alternate" content="es_ES">
+	<meta property="og:title" content="Bouldering in Poudre Canyon | MadBoulder">
+	<meta property="og:description" content="Page about bouldering in Poudre Canyon with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
+	<meta property="og:url" content="https://www.madboulder.org/poudre-canyon">
+	<meta name="twitter:title" content="Bouldering in Poudre Canyon | MadBoulder">
+	<meta name="twitter:description" content="Page about bouldering in Poudre Canyon with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
+	<meta property="og:image" content="https://i.ytimg.com/vi/VkZJm3D8pBg/sddefault.jpg">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:image" content="https://i.ytimg.com/vi/VkZJm3D8pBg/sddefault.jpg">
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "item": "https://www.madboulder.org/countries/united-states-of-america", "name": "United States of America", "position": 1}, {"@type": "ListItem", "item": "https://www.madboulder.org/states/colorado", "name": "Colorado", "position": 2}, {"@type": "ListItem", "item": "https://www.madboulder.org/poudre-canyon", "name": "Poudre Canyon", "position": 3}]}</script>
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Place", "containedInPlace": {"@type": "AdministrativeArea", "containedInPlace": {"@type": "Country", "name": "United States of America"}, "name": "Colorado"}, "geo": {"@type": "GeoCoordinates", "elevation": 1720, "latitude": 40.690079, "longitude": -105.292833}, "name": "Poudre Canyon", "url": "https://www.madboulder.org/poudre-canyon"}</script>
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [{"@type": "ListItem", "name": "420s", "position": 1, "url": "https://www.madboulder.org/sectors/poudre-canyon/420s"}, {"@type": "ListItem", "name": "Bog talus", "position": 2, "url": "https://www.madboulder.org/sectors/poudre-canyon/bog-talus"}, {"@type": "ListItem", "name": "Hideaway", "position": 3, "url": "https://www.madboulder.org/sectors/poudre-canyon/hideaway"}, {"@type": "ListItem", "name": "Narrows", "position": 4, "url": "https://www.madboulder.org/sectors/poudre-canyon/narrows"}, {"@type": "ListItem", "name": "Pine Vu", "position": 5, "url": "https://www.madboulder.org/sectors/poudre-canyon/pine-vu"}, {"@type": "ListItem", "name": "Prione", "position": 6, "url": "https://www.madboulder.org/sectors/poudre-canyon/prione"}], "name": "Sectors of Poudre Canyon", "numberOfItems": 6}</script>
 
-	<!-- Google Ads -->
+	<!-- Google Ads: adsbygoogle.js once; each .mb-ad placement is filled by ad-slot.js -->
 	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
+	<script defer src="/static/js/ad-slot.js"></script>
 	
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
 	
@@ -44,7 +64,7 @@
 		  <div class="container">
 			<nav aria-label="breadcrumb">
 				<ol class="mb-breadcrumb">
-					<li><a href="/bouldering-areas-list">{{ _("All Areas") }}</a></li>
+					<li><a href="/bouldering-areas-list">All Areas</a></li>
 					<li><a href="/countries/united-states-of-america">United States of America</a></li>
 					
 					<li><a href="/states/colorado">Colorado</a></li>
@@ -59,13 +79,13 @@
 			<div class="mb-tabs-wrapper">
 			<div class="mb-tabs" id="nav-tab" role="tablist">
 				<li class="nav-item">
-					<a class="nav-link" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
+					<a class="nav-link active" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
 						<i class="fas fa-info-circle"></i> Info
 					</a>
 				</li>
 				<li class="nav-item">
 					<a class="nav-link" id="nav-problems-tab" href="#problems" data-bs-toggle="tab" data-bs-target="#problems" role="tab" aria-controls="problems" aria-selected="false">
-						<i class="fas fa-list"></i> Problems
+						<i class="fas fa-list"></i> Problems <span class="mb-badge mb-badge-secondary">46</span>
 					</a>
 				</li>
 				<li class="nav-item">
@@ -79,17 +99,17 @@
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="true">
+					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="false">
 						<i class="fas fa-cloud-sun"></i> Weather
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="true">
+					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="false">
 						<i class="fas fa-map-marked-alt"></i> Map
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="true">
+					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="false">
 						<i class="fas fa-chart-bar"></i> Stats
 					</a>
 				</li>
@@ -128,9 +148,10 @@
 
 					function checkHash() {
 						var hash = window.location.hash;
-						if (hash) {
-							$('a[data-bs-toggle="tab"][href="' + hash + '"]').tab('show');
-						} else {
+						var tab = hash ? $('a[data-bs-toggle="tab"][href="' + hash + '"]') : $();
+						if (tab.length) {
+							tab.tab('show');
+						} else if (!hash) {
 							$('a[data-bs-toggle="tab"][data-default-tab]').tab('show');
 						}
 					}
@@ -141,27 +162,564 @@
 					var hash = $(e.target).attr('href');
 					history.pushState(null, null, hash);
 				});
+
+				// In-page links to a tab (e.g. "See all problems"): open the tab and bring it into view
+				$(document).on('click', 'a[data-open-tab]', function (e) {
+					var hash = $(this).attr('href');
+					var tab = $('a[data-bs-toggle="tab"][href="' + hash + '"]');
+					if (!tab.length) return;
+					e.preventDefault();
+					tab.tab('show');
+					document.getElementById('nav-tab').scrollIntoView({ behavior: 'smooth', block: 'start' });
+				});
 			</script>
 		  </nav>
         </div>
 
         <div class="container" id="pageContent">
-			<!-- Top Ads -->
-			<div style="display: flex; justify-content: center; margin-bottom: var(--space-4);">
-				<div class="horizontal-ad-container mobile-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:block" data-ad-client="ca-pub-2946344276077058" data-ad-slot="6780320321" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-				<div class="horizontal-ad-container desktop-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="5515340112"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-			</div>
+			<!-- Top Ad -->
+			<div class="mb-ad zone-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
 
 			<div class="tab-content" id="myTabContent">
+				<!-- Info Tab -->
+				<div class="tab tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="nav-info-tab">
+					<!-- Practical header: only data that exists for the zone -->
+					<section class="zone-practical" aria-label="Practical info">
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">Practical info</h2>
+							<dl class="zone-facts">
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-video" aria-hidden="true"></span>
+									<div>
+										<dt>Video betas</dt>
+										<dd><a href="#problems" data-open-tab>46</a></dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-mountain" aria-hidden="true"></span>
+									<div>
+										<dt>Rock</dt>
+										<dd>Granite</dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-arrow-up" aria-hidden="true"></span>
+									<div>
+										<dt>Altitude</dt>
+										<dd>1720 m</dd>
+									</div>
+								</div>
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-cloud-sun" aria-hidden="true"></span>
+									<div>
+										<dt>Recent rain</dt>
+										<dd><a href="/weather-forecast-comparator?default=poudre-canyon">Check the weather comparator</a></dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact zone-fact-wide">
+									<span class="zone-fact-icon fas fa-book" aria-hidden="true"></span>
+									<div>
+										<dt>Guidebook</dt>
+										<dd class="zone-fact-links">
+											<a href="https://climb-europe.com/products/colorado-bouldering-front-range-guidebook?bg_ref=CcTfpUnP2J" target="_blank" rel="noopener" data-guide-click data-guide-name="Colorado Bouldering Front Range Guidebook">Colorado Bouldering Front Range Guidebook</a>
+											
+										</dd>
+									</div>
+								</div>
+								
+							</dl>
+						</div>
+						
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">Most viewed problems</h2>
+							<ol class="zone-top">
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/poudre-canyon/the-swell-v9" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/zpNYW0A4Pkc/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/poudre-canyon/the-swell-v9">The Swell</a>
+										<span class="zone-top-meta">5.69k views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V9</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/poudre-canyon/ignition-v11" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/COfxdWMIdTI/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/poudre-canyon/ignition-v11">Ignition</a>
+										<span class="zone-top-meta">2.25k views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V11</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/poudre-canyon/blank-stare-v10" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/nFSwDxHTuJU/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/poudre-canyon/blank-stare-v10">Blank Stare</a>
+										<span class="zone-top-meta">1.84k views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V10</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/poudre-canyon/depth-charge-v10-11" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/JJx8dle-sDI/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/poudre-canyon/depth-charge-v10-11">Depth Charge</a>
+										<span class="zone-top-meta">1.68k views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V10/11</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/poudre-canyon/natural-mystic-v11" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/vF0WiSbLoJ8/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/poudre-canyon/natural-mystic-v11">Natural Mystic</a>
+										<span class="zone-top-meta">1.01k views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V11</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/poudre-canyon/the-crescent-v9" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/61Iqr2auy9w/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/poudre-canyon/the-crescent-v9">The Crescent</a>
+										<span class="zone-top-meta">955 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V9</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/poudre-canyon/the-custodian-v10" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/VIPgFDUmiTY/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/poudre-canyon/the-custodian-v10">The Custodian</a>
+										<span class="zone-top-meta">701 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V10</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/poudre-canyon/blue-feather-v6" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/iK5DkgSSNc4/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/poudre-canyon/blue-feather-v6">Blue Feather</a>
+										<span class="zone-top-meta">412 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V6</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/poudre-canyon/cloudwalker-v10" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/SKdchn4QtkU/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/poudre-canyon/cloudwalker-v10">Cloudwalker</a>
+										<span class="zone-top-meta">420s · 207 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V10</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/poudre-canyon/deliverance-v10" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/Z-xTRT2s9WA/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/poudre-canyon/deliverance-v10">Deliverance</a>
+										<span class="zone-top-meta">186 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V10</span>
+								</li>
+								
+							</ol>
+							
+							<a class="zone-see-all" href="#problems" data-open-tab>See all 46 problems &rarr;</a>
+							
+						</div>
+						
+					</section>
+					
+					<section class="zone-panel zone-sector-links">
+						<h2 class="zone-panel-title">Problems by sector</h2>
+						<ul class="zone-chips">
+							
+							<li><a href="/sectors/poudre-canyon/420s">420s <span class="zone-chip-count">3</span></a></li>
+							
+							<li><a href="/sectors/poudre-canyon/bog-talus">Bog talus <span class="zone-chip-count">1</span></a></li>
+							
+							<li><a href="/sectors/poudre-canyon/hideaway">Hideaway <span class="zone-chip-count">1</span></a></li>
+							
+							<li><a href="/sectors/poudre-canyon/narrows">Narrows <span class="zone-chip-count">4</span></a></li>
+							
+							<li><a href="/sectors/poudre-canyon/pine-vu">Pine Vu <span class="zone-chip-count">2</span></a></li>
+							
+							<li><a href="/sectors/poudre-canyon/prione">Prione <span class="zone-chip-count">1</span></a></li>
+							
+							<li><a href="/sectors/poudre-canyon/unknown">No sector <span class="zone-chip-count">34</span></a></li>
+							
+						</ul>
+					</section>
+					
+
+					<div class="row" style="margin-bottom: var(--space-5);">
+						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
+							<div id="area-thumbnail" title="Photo of Poudre Canyon" style="border-radius: var(--radius-md); overflow: hidden;">
+								<picture>
+									<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/VkZJm3D8pBg/sddefault.jpg">
+									<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/VkZJm3D8pBg/sddefault.jpg">
+									<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/VkZJm3D8pBg/hqdefault.jpg">
+									<img class="img-fluid d-block" src="https://i.ytimg.com/vi/VkZJm3D8pBg/mqdefault.jpg" alt="Photo of Poudre Canyon" width="320" height="180" style="border-radius: var(--radius-md); width: 100%; height: auto;">
+								</picture>
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div id="general-info" class="overflow-auto d-flex flex-column">
+								
+									<div id="features_info">
+										<h2>Bouldering in Poudre Canyon</h2>
+										<div style="text-align: justify;"><p>Poudre Canyon offers a rugged and scenic bouldering experience, with its striking granite and gneiss formations nestled within the canyon walls. While the area is better known for sport and trad climbing, dedicated boulderers will find quality problems scattered throughout, especially near riverbed outcroppings and isolated blocks. The best season to visit is late spring through early fall, as winter conditions can make access difficult. The most distinctive feature of bouldering here is the mix of technical crimping and powerful overhangs on the solid, often bullet-hard rock, requiring both precision and strength.</p><p>For those venturing into Poudre Canyon, it's important to respect seasonal closures, as parts of the area are protected for wildlife conservation. The canyon’s remote feel and wild beauty make it an ideal destination for those who enjoy a more adventurous and exploratory style of bouldering. Many boulders are found along pullouts on Highway 14, offering quick access to problems with scenic river views. Camping is available along the canyon, but sites can be limited in peak season.</p></div>
+									</div>
+								
+								{% if session['is_admin'] %}
+									<a href="/edit-area/poudre-canyon" class="mb-mt-3" style="font-size: var(--font-sm);">
+										Editar Zona
+									</a>
+								{% endif %}
+							</div>
+						</div>
+					</div>
+					
+					  <div style="margin-bottom: var(--space-4);">
+						<h2 class="mb-mb-3">Guidebooks of Poudre Canyon</h2>
+						
+						  <div style="display: flex; flex-wrap: wrap; justify-content: space-around; gap: var(--space-3);">
+							
+							  <a class="text-bold" style="text-decoration: none; color: inherit;" data-guide-click data-guide-name="Colorado Bouldering Front Range Guidebook" href="https://climb-europe.com/products/colorado-bouldering-front-range-guidebook?bg_ref=CcTfpUnP2J" target="_blank" rel="noopener">
+								<div class="mb-card" style="width: 200px;">
+								  <div style="padding-top: 60%; position: relative; overflow: hidden;">
+									<img loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;" src="http://climb-europe.com/cdn/shop/files/colorado-bouldering-front-range-guidebook_3bc01d4d-2c9d-4774-b9f0-713c6b20029d.jpg?v=1749646326" alt="Colorado Bouldering Front Range Guidebook">
+								  </div>
+								  <div class="mb-card-body" style="padding: var(--space-2);">
+									<h3 class="mb-card-title" style="font-size: var(--font-sm);">Colorado Bouldering Front Range Guidebook</h3>
+								  </div>
+								</div>
+							  </a>
+							
+						  </div>
+						
+						
+						  <div class="list-group mb-mt-3" style="border-radius: var(--radius-md); overflow: hidden;">
+							
+							  <a href="https://www.nococlimbing.com/shop/p/poudre-canyon-bouldering-guide" target="_blank" rel="noopener" class="list-group-item list-group-item-action d-flex align-items-center" style="gap: var(--space-2);">
+								<i class="fas fa-book" style="color: var(--color-text-secondary);"></i>
+								<span class="text-bold">Poudre Canyon Bouldering Guide</span>
+								
+								  <span class="mb-badge mb-badge-primary" style="margin-left: auto;">Free</span>
+								
+							  </a>
+							
+						  </div>
+						
+					  </div>
+					
+				</div>
+
+				<!-- Problems Tab: first page in the HTML, the rest from the zone's JSON (static/js/zone-problems.js) -->
+				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="nav-problems-tab">
+					<h2 class="mb-mb-4">46 boulder problems with video beta in Poudre Canyon</h2>
+					
+					<div class="zp" data-zp data-zone="poudre-canyon" data-src="/static/data/zone-problems/poudre-canyon.json?v=61fa1afc" data-total="46" data-page-size="30"
+						data-t-showing="Showing {shown} of {total} problems" data-t-views="views" data-t-nograde="No grade" data-t-error="The full list could not be loaded. Please reload the page.">
+						<div class="zp-controls">
+							<div class="mb-table-search">
+								<label class="zp-field-label" for="search-problem">Search problems</label>
+								<input id="search-problem" data-zp-search class="form-control" type="search" autocomplete="off" placeholder="Search problems...">
+							</div>
+							<label class="zp-field-label" for="zp-grade">Grade</label>
+							<select id="zp-grade" data-zp-grade>
+								<option value="">All grades</option>
+								
+								<option value="v-0">V0 – V2</option>
+								
+								<option value="v-6">V6 – V8</option>
+								
+								<option value="v-9">V9 – V11</option>
+								
+								<option value="v-12">V12 +</option>
+								
+							</select>
+							
+							<label class="zp-field-label" for="zp-sector">Sector</label>
+							<select id="zp-sector" data-zp-sector>
+								<option value="">All sectors</option>
+								
+								<option value="420s">420s (3)</option>
+								
+								<option value="bog-talus">Bog talus (1)</option>
+								
+								<option value="hideaway">Hideaway (1)</option>
+								
+								<option value="narrows">Narrows (4)</option>
+								
+								<option value="pine-vu">Pine Vu (2)</option>
+								
+								<option value="prione">Prione (1)</option>
+								
+								<option value="unknown">No sector (34)</option>
+								
+							</select>
+							
+							<label class="zp-field-label" for="zp-sort">Sort by</label>
+							<select id="zp-sort" data-zp-sort>
+								<option value="views">Most viewed</option>
+								<option value="name">Name (A-Z)</option>
+								<option value="grade-desc">Hardest first</option>
+								<option value="grade-asc">Easiest first</option>
+							</select>
+						</div>
+						<p class="zp-count" aria-live="polite">Showing 30 of 46 problems</p>
+						<ol class="zp-list">
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/the-swell-v9" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/zpNYW0A4Pkc/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/the-swell-v9">The Swell</a><span class="zp-meta">5.69k views</span></div><span class="mb-badge mb-badge-grade zp-grade">V9</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/ignition-v11" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/COfxdWMIdTI/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/ignition-v11">Ignition</a><span class="zp-meta">2.25k views</span></div><span class="mb-badge mb-badge-grade zp-grade">V11</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/blank-stare-v10" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/nFSwDxHTuJU/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/blank-stare-v10">Blank Stare</a><span class="zp-meta">1.84k views</span></div><span class="mb-badge mb-badge-grade zp-grade">V10</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/depth-charge-v10-11" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/JJx8dle-sDI/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/depth-charge-v10-11">Depth Charge</a><span class="zp-meta">1.68k views</span></div><span class="mb-badge mb-badge-grade zp-grade">V10/11</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/natural-mystic-v11" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/vF0WiSbLoJ8/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/natural-mystic-v11">Natural Mystic</a><span class="zp-meta">1.01k views</span></div><span class="mb-badge mb-badge-grade zp-grade">V11</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/the-crescent-v9" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/61Iqr2auy9w/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/the-crescent-v9">The Crescent</a><span class="zp-meta">955 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V9</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/the-custodian-v10" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/VIPgFDUmiTY/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/the-custodian-v10">The Custodian</a><span class="zp-meta">701 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V10</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/blue-feather-v6" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/iK5DkgSSNc4/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/blue-feather-v6">Blue Feather</a><span class="zp-meta">412 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V6</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/cloudwalker-v10" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/SKdchn4QtkU/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/cloudwalker-v10">Cloudwalker</a><span class="zp-meta">420s · 207 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V10</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/deliverance-v10" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/Z-xTRT2s9WA/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/deliverance-v10">Deliverance</a><span class="zp-meta">186 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V10</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/arkenstone-v12" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/QdjqmEIrTBo/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/arkenstone-v12">Arkenstone</a><span class="zp-meta">139 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V12</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/rude-beauty-v8" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/fg-tlDykoHo/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/rude-beauty-v8">Rude Beauty</a><span class="zp-meta">121 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V8</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/thread-the-kneedle-v9" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/SlFMJpVYxLM/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/thread-the-kneedle-v9">Thread the kneedle</a><span class="zp-meta">117 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V9</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/hell-or-high-water-v8" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/RublUDu9jeI/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/hell-or-high-water-v8">Hell or High Water</a><span class="zp-meta">Narrows · 113 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V8</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/cosmogram-v14" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/q1KKsxRSdmg/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/cosmogram-v14">Cosmogram</a><span class="zp-meta">100 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V14</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/classified-v11" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/uWSi9N47UbM/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/classified-v11">Classified</a><span class="zp-meta">Hideaway · 89 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V11</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/tilt-v8" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/77hk7oZnaNg/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/tilt-v8">Tilt</a><span class="zp-meta">420s · 88 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V8</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/cloudwalker-low-v11-12" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/-1UsAWi39ok/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/cloudwalker-low-v11-12">Cloudwalker Low</a><span class="zp-meta">420s · 86 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V11/12</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/castaway-v11" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/IYJu8Qhf0MA/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/castaway-v11">Castaway</a><span class="zp-meta">Bog talus · 85 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V11</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/maybe-baby-v10" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/nwhjp27Aht8/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/maybe-baby-v10">Maybe Baby</a><span class="zp-meta">85 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V10</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/twilight-v10" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/jbS1DFDQQA8/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/twilight-v10">Twilight</a><span class="zp-meta">Narrows · 71 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V10</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/boogie-nights-v11" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/lCK-OuePSnk/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/boogie-nights-v11">Boogie Nights</a><span class="zp-meta">70 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V11</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/megatron-v12" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/6SLJd0QOGrY/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/megatron-v12">Megatron</a><span class="zp-meta">70 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V12</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/critical-mass-v12" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/V8xylHo_0SM/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/critical-mass-v12">Critical Mass</a><span class="zp-meta">67 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V12</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/calypso-v13" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/R6Akz72XDXY/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/calypso-v13">Calypso</a><span class="zp-meta">63 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V13</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/canopener-v11" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/hdPfaD26Bhg/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/canopener-v11">Canopener</a><span class="zp-meta">56 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V11</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/polychrome-v11" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/MFD-9XJkmSc/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/polychrome-v11">Polychrome</a><span class="zp-meta">53 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V11</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/black-swan-v12" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/z8qm3Io6Un8/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/black-swan-v12">Black Swan</a><span class="zp-meta">50 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V12</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/executive-residence-v11" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/l5ECMHemoAk/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/executive-residence-v11">Executive Residence</a><span class="zp-meta">50 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V11</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/poudre-canyon/dihedral-with-an-undercling-v12" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/LCxOV63FG34/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/poudre-canyon/dihedral-with-an-undercling-v12">Dihedral with an Undercling</a><span class="zp-meta">48 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V12</span></li>
+							
+						</ol>
+						<p class="zp-empty" hidden>No problems match these filters.</p>
+						
+						<button type="button" class="mb-btn mb-btn-secondary zp-more">Show more</button>
+						
+					</div>
+					
+				</div>
+
+				<!-- Sectors Tab -->
+				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="nav-sectors-tab">
+					<h2 class="mb-mb-4">7 sectors in Poudre Canyon</h2>
+					<div class="container">
+						<div class="mb-table-search">
+							<label class="zp-field-label" for="search-sector">Search sectors</label>
+							<input id="search-sector" class="form-control" type="search" autocomplete="off" placeholder="Search sectors...">
+						</div>
+						<table id="sectors-table" class="table table-hover" data-zone="poudre-canyon">
+							<thead>
+								<tr>
+									<th scope="col" data-sort="text"><button type="button" class="zone-sort-btn">Name</button></th>
+									<th scope="col" data-sort="number" class="text-center"><button type="button" class="zone-sort-btn">Problems</button></th>
+								</tr>
+							</thead>
+							<tbody>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/sectors/poudre-canyon/420s" class="table-row-name text-bold">420s</a>
+										</td>
+										<td class="text-center">3</td>
+									</tr>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/sectors/poudre-canyon/bog-talus" class="table-row-name text-bold">Bog talus</a>
+										</td>
+										<td class="text-center">1</td>
+									</tr>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/sectors/poudre-canyon/hideaway" class="table-row-name text-bold">Hideaway</a>
+										</td>
+										<td class="text-center">1</td>
+									</tr>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/sectors/poudre-canyon/narrows" class="table-row-name text-bold">Narrows</a>
+										</td>
+										<td class="text-center">4</td>
+									</tr>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/sectors/poudre-canyon/pine-vu" class="table-row-name text-bold">Pine Vu</a>
+										</td>
+										<td class="text-center">2</td>
+									</tr>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/sectors/poudre-canyon/prione" class="table-row-name text-bold">Prione</a>
+										</td>
+										<td class="text-center">1</td>
+									</tr>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/sectors/poudre-canyon/unknown" class="table-row-name text-bold">No sector</a>
+										</td>
+										<td class="text-center">34</td>
+									</tr>
+								
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<!-- Playlists Tab: thumbnails, the player loads on play (youtube-nocookie) -->
+				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="nav-playlists-tab">
+					<h2 class="mb-mb-4">Playlists of Poudre Canyon</h2>
+					
+					<div class="zone-playlist-main">
+						<p class="zone-playlist-title">All the problems</p>
+						<lite-youtube playlistid="PLlwn5IhJiUnNkYj1ANf0uc0CJnKWQ35xr" title="Poudre Canyon">
+							<img src="https://i.ytimg.com/vi/VkZJm3D8pBg/hqdefault.jpg" alt="" loading="lazy">
+							<a class="lty-playbtn" href="https://www.youtube.com/playlist?list=PLlwn5IhJiUnNkYj1ANf0uc0CJnKWQ35xr" target="_blank" rel="noopener"><span class="lty-label">Play: Poudre Canyon</span></a>
+						</lite-youtube>
+					</div>
+					
+					
+				</div>
+
+				<!-- Weather Tab -->
+				<div class="tab tab-pane fade" id="weather" role="tabpanel" aria-labelledby="nav-weather-tab">
+					<h2 class="mb-mb-4">Weather forecast in Poudre Canyon</h2>
+					<div id="weather-widget-placeholder"></div>
+					<div class="weatherElement" id="days-since-last-rain">Loading days since last rain...</div>
+					<div class="weatherElement compareWeatherButtonContainer">
+						<a class="mb-btn mb-btn-secondary" href="/weather-forecast-comparator?default=poudre-canyon">
+							Compare with another area
+						</a>
+					</div>
+					<script>
+						$(document).ready(function() {
+							var rainText = {"days": "It has been {days} day(s) since it last rained.", "many": "It\u0027s been more than 3 days since it last rained."};
+							function updateDaysSinceRain() {
+								$('.weather-temperature').each(function() {
+									const openWeatherData = $(this).data('openWeather');
+									if (openWeatherData && typeof openWeatherData.checkDaysSinceRain === 'function') {
+										openWeatherData.checkDaysSinceRain(function(days) {
+											var message = days > 3 ? rainText.many : rainText.days.replace('{days}', days);
+											$('#days-since-last-rain').text(message);
+										});
+									}
+								});
+							}
+
+							function loadWeatherWidget() {
+								if ($('#weather-widget-placeholder').is(':empty')) {
+									$.ajax({
+										url: '/element/weather-widget.html',
+										type: 'GET',
+										data: {
+											lat: "40.690079",
+											lng: "-105.292833",
+											zone: "Poudre Canyon",
+											zone_code: "poudre-canyon",
+											uniqueId: 'weather-widget-' + "poudre-canyon",
+											current_lang: "en"
+										},
+										success: function(data) {
+											$('#weather-widget-placeholder').html(data);
+											updateDaysSinceRain();
+										},
+										error: function(xhr, status, error) {
+											console.error("Error loading weather widget:", error);
+										}
+									});
+								}
+							}
+
+							$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+								var target = $(e.target).attr('href');
+								if (target === "#weather") {
+									loadWeatherWidget();
+								}
+							});
+
+							if (window.location.hash === "#weather") {
+								$('a[data-bs-toggle="tab"][href="#weather"]').tab('show');
+								loadWeatherWidget();
+							}
+						});
+					</script>
+				</div>
+
+				<!-- Map Tab -->
+				<div class="tab tab-pane fade" id="map" role="tabpanel" aria-labelledby="nav-map-tab">
+					<h2 class="mb-mb-4">Map of Poudre Canyon</h2>
+					<div class="container">
+						<div style="position: relative; padding-top: 56%; border-radius: var(--radius-md); overflow: hidden;">
+							<iframe
+								title="Map of Poudre Canyon"
+								src="/maps/poudre-canyon"
+								frameborder="0"
+								loading="lazy"
+								allowfullscreen
+								style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
+							</iframe>
+						</div>
+					</div>
+				</div>
+
 				<!-- Stats Tab -->
-				<div class="tab tab-pane fade" id="stats" role="tabpanel" aria-labelledby="stats">
-					<h2 class="mb-mb-4">Stats of Poudre Canyon Boulder</h2>
+				<div class="tab tab-pane fade" id="stats" role="tabpanel" aria-labelledby="nav-stats-tab">
+					<h2 class="mb-mb-4">Stats of Poudre Canyon</h2>
 					<div class="container">
 						<div id="zone-summary" class="row justify-content-center" style="gap: var(--space-4);">
 							
@@ -217,293 +775,19 @@
 					</div>
 				</div>
 
-				<!-- Weather Tab -->
-				<div class="tab tab-pane fade" id="weather" role="tabpanel" aria-labelledby="weather">
-					<h2 class="mb-mb-4">Weather Forecast in Poudre Canyon Boulder</h2>
-					<div id="weather-widget-placeholder"></div>
-					<div class="weatherElement" id="days-since-last-rain">Loading days since last rain...</div>
-					<div class="weatherElement compareWeatherButtonContainer">
-						<a class="mb-btn mb-btn-secondary" href="/weather-forecast-comparator?default=poudre-canyon">
-							Compare with another Area
-						</a>
-					</div>
-					<script>
-						$(document).ready(function() {
-							function updateDaysSinceRain() {
-								$('.weather-temperature').each(function() {
-									const openWeatherData = $(this).data('openWeather');
-									if (openWeatherData && typeof openWeatherData.checkDaysSinceRain === 'function') {
-										openWeatherData.checkDaysSinceRain(function(days) {
-											let message;
-											if (days > 3) {
-												message = "It's been more than 3 days since it last rained.";
-											} else {
-												message = `It has been ${days} day(s) since it last rained.`;
-											}
-											$('#days-since-last-rain').text(message);
-										});
-									}
-								});
-							}
-
-							function loadWeatherWidget() {
-								if ($('#weather-widget-placeholder').is(':empty')) {
-									$.ajax({
-										url: '/element/weather-widget.html',
-										type: 'GET',
-										data: {
-											lat: '40.690079',
-											lng: '-105.292833',
-											zone: 'Poudre Canyon',
-											zone_code: 'poudre-canyon',
-											uniqueId: 'weather-widget-' + 'poudre-canyon',
-											current_lang: 'en'
-										},
-										success: function(data) {
-											$('#weather-widget-placeholder').html(data);
-											updateDaysSinceRain();
-										},
-										error: function(xhr, status, error) {
-											console.error("Error loading weather widget:", error);
-										}
-									});
-								}
-							}
-
-							$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-								var target = $(e.target).attr('href');
-								if (target === "#weather") {
-									loadWeatherWidget();
-								}
-							});
-
-							if (window.location.hash === "#weather") {
-								$('a[data-bs-toggle="tab"][href="#weather"]').tab('show');
-								loadWeatherWidget();
-							}
-						});
-					</script>
-				</div>
-
-				<!-- Info Tab -->
-				<div class="tab tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="info">
-					<div class="row" style="margin-bottom: var(--space-5);">
-						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
-							<div id="area-thumbnail" title="Photo of Poudre Canyon Boulder" style="border-radius: var(--radius-md); overflow: hidden;">
-								<picture>
-									<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/VkZJm3D8pBg/sddefault.jpg">
-									<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/VkZJm3D8pBg/sddefault.jpg">
-									<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/VkZJm3D8pBg/hqdefault.jpg">
-									<img class="img-fluid d-block" src="https://i.ytimg.com/vi/VkZJm3D8pBg/mqdefault.jpg" alt="Photo of Poudre Canyon Boulder" style="border-radius: var(--radius-md);">
-								</picture>
-							</div>
-						</div>
-						<div class="col-md-6">
-							<div id="general-info" class="overflow-auto d-flex flex-column">
-								
-									<div id="features_info">
-										<h2>Bouldering in Poudre Canyon</h2>
-										<p style="text-align: justify;"><p>Poudre Canyon offers a rugged and scenic bouldering experience, with its striking granite and gneiss formations nestled within the canyon walls. While the area is better known for sport and trad climbing, dedicated boulderers will find quality problems scattered throughout, especially near riverbed outcroppings and isolated blocks. The best season to visit is late spring through early fall, as winter conditions can make access difficult. The most distinctive feature of bouldering here is the mix of technical crimping and powerful overhangs on the solid, often bullet-hard rock, requiring both precision and strength.</p><p>For those venturing into Poudre Canyon, it's important to respect seasonal closures, as parts of the area are protected for wildlife conservation. The canyon’s remote feel and wild beauty make it an ideal destination for those who enjoy a more adventurous and exploratory style of bouldering. Many boulders are found along pullouts on Highway 14, offering quick access to problems with scenic river views. Camping is available along the canyon, but sites can be limited in peak season.</p></p>
-									</div>
-								
-								<div id="general_stats" class="mb-mt-3">
-									<div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-video" style="margin-right: 4px;"></i> 46 Videos</span>
-										
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-mountain" style="margin-right: 4px;"></i> Granite</span>
-										
-										
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-arrow-up" style="margin-right: 4px;"></i> 1720m</span>
-										
-									</div>
-								</div>
-								{% if session['is_admin'] %}
-									<a href="/edit-area/poudre-canyon" class="mb-mt-3" style="font-size: var(--font-sm);">
-										Editar Zona
-									</a>
-								{% endif %}
-							</div>
-						</div>
-					</div>
-					
-					  <div style="margin-bottom: var(--space-4);">
-						<h2 class="mb-mb-3">Guidebooks of Poudre Canyon Boulder</h2>
-						
-						  <div style="display: flex; flex-wrap: wrap; justify-content: space-around; gap: var(--space-3);">
-							
-							  <a class="text-bold" style="text-decoration: none; color: inherit;" href="https://climb-europe.com/products/colorado-bouldering-front-range-guidebook?bg_ref=CcTfpUnP2J" target="_blank">
-								<div class="mb-card" style="width: 200px;">
-								  <div style="padding-top: 60%; position: relative; overflow: hidden;">
-									<img loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;" src="http://climb-europe.com/cdn/shop/files/colorado-bouldering-front-range-guidebook_3bc01d4d-2c9d-4774-b9f0-713c6b20029d.jpg?v=1749646326" alt="Colorado Bouldering Front Range Guidebook">
-								  </div>
-								  <div class="mb-card-body" style="padding: var(--space-2);">
-									<h6 class="mb-card-title" style="font-size: var(--font-sm);">Colorado Bouldering Front Range Guidebook</h6>
-								  </div>
-								</div>
-							  </a>
-							
-						  </div>
-						
-						
-						  <div class="list-group mb-mt-3" style="border-radius: var(--radius-md); overflow: hidden;">
-							
-							  <a href="https://www.nococlimbing.com/shop/p/poudre-canyon-bouldering-guide" target="_blank" class="list-group-item list-group-item-action d-flex align-items-center" style="gap: var(--space-2);">
-								<i class="fas fa-book" style="color: var(--color-text-secondary);"></i>
-								<span class="text-bold">Poudre Canyon Bouldering Guide</span>
-								
-								  <span class="mb-badge mb-badge-primary" style="margin-left: auto;">Free</span>
-								
-							  </a>
-							
-						  </div>
-						
-					  </div>
-					
-				</div>
-
-				<!-- Map Tab -->
-				<div class="tab tab-pane fade" id="map" role="tabpanel" aria-labelledby="map">
-					<h2 class="mb-mb-4">Map of Poudre Canyon Boulder</h2>
-					<div class="container">
-						<div style="position: relative; padding-top: 56%; border-radius: var(--radius-md); overflow: hidden;">
-							<iframe
-								src="maps/poudre-canyon"
-								frameborder="0"
-								loading="lazy"
-								allowfullscreen
-								style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
-							</iframe>
-						</div>
-					</div>
-				</div>
-
-				<!-- Problems Tab (empty, content below) -->
-				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="problems">
-				</div>
-
-				<!-- Sectors Tab -->
-				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="sectors">
-					<h2 class="mb-mb-4">List of 7 Sectors of Poudre Canyon Boulder</h2>
-					<div class="container">
-						<div class="mb-table-search">
-							<input id="search-sector" class="form-control" type="text" placeholder="Search sectors..." aria-label="Search sectors">
-						</div>
-						<table id="sectors-table" class="table table-hover">
-							<thead>
-								<tr>
-									
-									<th scope="col">{{ _("Name") }}</th>
-									<th scope="col">{{ _("Problems") }}</th>
-									
-								</tr>
-							</thead>
-							<tbody>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/poudre-canyon/420s" class="table-row-name text-bold">420s</a>
-										</td>
-										<td class="text-center">3</td>
-									</tr>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/poudre-canyon/bog-talus" class="table-row-name text-bold">Bog talus</a>
-										</td>
-										<td class="text-center">1</td>
-									</tr>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/poudre-canyon/hideaway" class="table-row-name text-bold">Hideaway</a>
-										</td>
-										<td class="text-center">1</td>
-									</tr>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/poudre-canyon/narrows" class="table-row-name text-bold">Narrows</a>
-										</td>
-										<td class="text-center">4</td>
-									</tr>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/poudre-canyon/pine-vu" class="table-row-name text-bold">Pine Vu</a>
-										</td>
-										<td class="text-center">2</td>
-									</tr>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/poudre-canyon/prione" class="table-row-name text-bold">Prione</a>
-										</td>
-										<td class="text-center">1</td>
-									</tr>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/poudre-canyon/unknown" class="table-row-name text-bold">Unknown</a>
-										</td>
-										<td class="text-center">34</td>
-									</tr>
-								
-							</tbody>
-						</table>
-						<script>
-							$(document).ready(function () {
-								$('#sectors-table').DataTable({
-									paging: false,
-									dom: 'tr'
-								});
-								$("#search-sector").trigger("keyup");
-
-								$("#search-sector").keyup(function() {
-									var search_query = $.trim($(this).val());
-									var items = $(".sector-row");
-									filter_items_by_query(search_query, items)
-								});
-							});
-						</script>
-					</div>
-				</div>
-
-				<!-- Playlists Tab -->
-				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="playlists">
-					<h2 class="mb-mb-4">List of Playlists from Poudre Canyon Boulder</h2>
-					<div class="row justify-content-center">
-						<div class="col-md-8 col-lg-6">
-							<p class="text-center text-bold mb-2">
-								{{ _("Full") }}
-							</p>
-							<div style="position: relative; padding-top: 56.25%; border-radius: var(--radius-md); overflow: hidden;">
-								<iframe
-									src="https://www.youtube.com/embed/?listType=playlist&list=PLlwn5IhJiUnNkYj1ANf0uc0CJnKWQ35xr"
-									frameborder="0"
-									loading="lazy"
-									allowfullscreen
-									style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
-								</iframe>
-							</div>
-						</div>
-					</div>
-					
-				</div>
-			</div>
-
 				
 				<!-- Guidebooks Tab -->
-				<div class="tab tab-pane fade" id="guides" role="tabpanel" aria-labelledby="guides">
+				<div class="tab tab-pane fade" id="guides" role="tabpanel" aria-labelledby="nav-guides-tab">
 					<h2 class="mb-mb-4">Guidebooks for Poudre Canyon</h2>
 					<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-4);">
 						
-						<a href="https://climb-europe.com/products/colorado-bouldering-front-range-guidebook?bg_ref=CcTfpUnP2J" target="_blank" rel="noopener" style="text-decoration: none; color: inherit;">
+						<a data-guide-click data-guide-name="Colorado Bouldering Front Range Guidebook" href="https://climb-europe.com/products/colorado-bouldering-front-range-guidebook?bg_ref=CcTfpUnP2J" target="_blank" rel="noopener" style="text-decoration: none; color: inherit;">
 							<div class="mb-card" style="height: 100%; transition: transform 150ms ease, box-shadow 150ms ease;">
 								<div style="padding-top: 130%; position: relative; overflow: hidden; background: var(--color-bg-subtle, #f8f9fa);">
 									<img loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; padding: var(--space-2);" src="http://climb-europe.com/cdn/shop/files/colorado-bouldering-front-range-guidebook_3bc01d4d-2c9d-4774-b9f0-713c6b20029d.jpg?v=1749646326" alt="Colorado Bouldering Front Range Guidebook">
 								</div>
 								<div class="mb-card-body" style="padding: var(--space-3);">
-									<h6 class="mb-card-title" style="font-size: var(--font-sm); margin: 0;">Colorado Bouldering Front Range Guidebook</h6>
+									<h3 class="mb-card-title" style="font-size: var(--font-sm); margin: 0;">Colorado Bouldering Front Range Guidebook</h3>
 									<span style="font-size: var(--font-xs); color: var(--color-primary); font-weight: 600; margin-top: var(--space-1); display: inline-block;">
 										<i class="fas fa-external-link-alt" style="margin-right: 4px;"></i> Get it
 									</span>
@@ -513,10 +797,10 @@
 						
 					</div>
 					
-					<h3 class="mb-mt-5 mb-mb-3">Other Resources</h3>
+					<h3 class="mb-mt-5 mb-mb-3">Other resources</h3>
 					<div class="list-group" style="border-radius: var(--radius-md); overflow: hidden;">
 						
-						<a href="https://www.nococlimbing.com/shop/p/poudre-canyon-bouldering-guide" target="_blank" class="list-group-item list-group-item-action d-flex align-items-center" style="gap: var(--space-2);">
+						<a href="https://www.nococlimbing.com/shop/p/poudre-canyon-bouldering-guide" target="_blank" rel="noopener" class="list-group-item list-group-item-action d-flex align-items-center" style="gap: var(--space-2);">
 							<i class="fas fa-book" style="color: var(--color-text-secondary);"></i>
 							<span class="text-bold">Poudre Canyon Bouldering Guide</span>
 							
@@ -528,753 +812,10 @@
 					
 				</div>
 				
-
-			<!-- Mid Ads -->
-			<div style="display: flex; justify-content: center; margin: var(--space-5) 0;">
-				<div class="horizontal-ad-container mobile-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:block" data-ad-client="ca-pub-2946344276077058" data-ad-slot="5728767573" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-				<div class="horizontal-ad-container desktop-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="4665061365"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
 			</div>
 
-			<!-- Problems List -->
-			<h2 class="mb-mb-4">46 Boulder Problems with Video Beta in Poudre Canyon</h2>
-			<div class="container">
-				<div class="mb-table-search">
-					<input id="search-problem" class="form-control" type="text" placeholder="Search problems..." aria-label="Search problems">
-				</div>
-				<table id="problems-table" class="table table-hover">
-					<thead>
-						<tr>
-							
-							<th scope="col">{{ _("Name") }}</th>
-							<th scope="col">{{ _("Grade") }}</th>
-							<th scope="col">{{ _("Sector") }}</th>
-							
-						</tr>
-					</thead>
-					<tbody style="vertical-align: middle;">
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Aesop, V9. Poudre Canyon" href="/problems/poudre-canyon/aesop-v9">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Aesop, V9. Poudre Canyon" src="https://img.youtube.com/vi/7Gq2ASflCUY/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/aesop-v9" class="table-row-name text-bold">Aesop</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V9</span></td>
-								<td>Narrows</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Apollo 13, V6. Poudre Canyon" href="/problems/poudre-canyon/apollo-13-v6">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Apollo 13, V6. Poudre Canyon" src="https://img.youtube.com/vi/VkZJm3D8pBg/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/apollo-13-v6" class="table-row-name text-bold">Apollo 13</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V6</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Arkenstone, V12. Poudre Canyon" href="/problems/poudre-canyon/arkenstone-v12">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Arkenstone, V12. Poudre Canyon" src="https://img.youtube.com/vi/QdjqmEIrTBo/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/arkenstone-v12" class="table-row-name text-bold">Arkenstone</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V12</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Black Swan, V12. Poudre Canyon" href="/problems/poudre-canyon/black-swan-v12">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Black Swan, V12. Poudre Canyon" src="https://img.youtube.com/vi/z8qm3Io6Un8/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/black-swan-v12" class="table-row-name text-bold">Black Swan</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V12</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Blank Stare, V10. Poudre Canyon" href="/problems/poudre-canyon/blank-stare-v10">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Blank Stare, V10. Poudre Canyon" src="https://img.youtube.com/vi/nFSwDxHTuJU/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/blank-stare-v10" class="table-row-name text-bold">Blank Stare</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V10</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Blue Feather, V6. Poudre Canyon" href="/problems/poudre-canyon/blue-feather-v6">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Blue Feather, V6. Poudre Canyon" src="https://img.youtube.com/vi/iK5DkgSSNc4/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/blue-feather-v6" class="table-row-name text-bold">Blue Feather</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V6</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Boogie Nights, V11. Poudre Canyon" href="/problems/poudre-canyon/boogie-nights-v11">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Boogie Nights, V11. Poudre Canyon" src="https://img.youtube.com/vi/lCK-OuePSnk/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/boogie-nights-v11" class="table-row-name text-bold">Boogie Nights</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V11</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Calypso, V13. Poudre Canyon" href="/problems/poudre-canyon/calypso-v13">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Calypso, V13. Poudre Canyon" src="https://img.youtube.com/vi/R6Akz72XDXY/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/calypso-v13" class="table-row-name text-bold">Calypso</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V13</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Canopener, V11. Poudre Canyon" href="/problems/poudre-canyon/canopener-v11">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Canopener, V11. Poudre Canyon" src="https://img.youtube.com/vi/hdPfaD26Bhg/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/canopener-v11" class="table-row-name text-bold">Canopener</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V11</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Castaway, V11. Poudre Canyon" href="/problems/poudre-canyon/castaway-v11">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Castaway, V11. Poudre Canyon" src="https://img.youtube.com/vi/IYJu8Qhf0MA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/castaway-v11" class="table-row-name text-bold">Castaway</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V11</span></td>
-								<td>Bog talus</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Classified, V11. Poudre Canyon" href="/problems/poudre-canyon/classified-v11">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Classified, V11. Poudre Canyon" src="https://img.youtube.com/vi/uWSi9N47UbM/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/classified-v11" class="table-row-name text-bold">Classified</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V11</span></td>
-								<td>Hideaway</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Cloudwalker, V10. Poudre Canyon" href="/problems/poudre-canyon/cloudwalker-v10">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Cloudwalker, V10. Poudre Canyon" src="https://img.youtube.com/vi/SKdchn4QtkU/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/cloudwalker-v10" class="table-row-name text-bold">Cloudwalker</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V10</span></td>
-								<td>420s</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Cloudwalker Low, V11/12. Poudre Canyon" href="/problems/poudre-canyon/cloudwalker-low-v11-12">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Cloudwalker Low, V11/12. Poudre Canyon" src="https://img.youtube.com/vi/-1UsAWi39ok/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/cloudwalker-low-v11-12" class="table-row-name text-bold">Cloudwalker Low</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V11/12</span></td>
-								<td>420s</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Cosmogram, V13. Poudre Canyon" href="/problems/poudre-canyon/cosmogram-v13">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Cosmogram, V13. Poudre Canyon" src="https://img.youtube.com/vi/gddRYh-vRxk/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/cosmogram-v13" class="table-row-name text-bold">Cosmogram</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V13+</span></td>
-								<td>Pine Vu</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Cosmogram, V14. Poudre Canyon" href="/problems/poudre-canyon/cosmogram-v14">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Cosmogram, V14. Poudre Canyon" src="https://img.youtube.com/vi/q1KKsxRSdmg/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/cosmogram-v14" class="table-row-name text-bold">Cosmogram</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V14</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Critical Mass, V12. Poudre Canyon" href="/problems/poudre-canyon/critical-mass-v12">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Critical Mass, V12. Poudre Canyon" src="https://img.youtube.com/vi/V8xylHo_0SM/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/critical-mass-v12" class="table-row-name text-bold">Critical Mass</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V12</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Deliverance, V10. Poudre Canyon" href="/problems/poudre-canyon/deliverance-v10">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Deliverance, V10. Poudre Canyon" src="https://img.youtube.com/vi/Z-xTRT2s9WA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/deliverance-v10" class="table-row-name text-bold">Deliverance</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V10</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Depth Charge, V10_11. Poudre Canyon" href="/problems/poudre-canyon/depth-charge-v10-11">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Depth Charge, V10_11. Poudre Canyon" src="https://img.youtube.com/vi/JJx8dle-sDI/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/depth-charge-v10-11" class="table-row-name text-bold">Depth Charge</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V10/11</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Dihedral with an Undercling, V12. Poudre Canyon" href="/problems/poudre-canyon/dihedral-with-an-undercling-v12">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Dihedral with an Undercling, V12. Poudre Canyon" src="https://img.youtube.com/vi/LCxOV63FG34/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/dihedral-with-an-undercling-v12" class="table-row-name text-bold">Dihedral with an Undercling</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V12</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Executive Residence, V11. Poudre Canyon" href="/problems/poudre-canyon/executive-residence-v11">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Executive Residence, V11. Poudre Canyon" src="https://img.youtube.com/vi/l5ECMHemoAk/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/executive-residence-v11" class="table-row-name text-bold">Executive Residence</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V11</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Freaky Friday, V2. Poudre Canyon" href="/problems/poudre-canyon/freaky-friday-v2">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Freaky Friday, V2. Poudre Canyon" src="https://img.youtube.com/vi/qYgKzDnOYtI/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/freaky-friday-v2" class="table-row-name text-bold">Freaky Friday</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V2</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Gypsies Tramps and Thieves, V11. Poudre Canyon" href="/problems/poudre-canyon/gypsies-tramps-and-thieves-v11">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Gypsies Tramps and Thieves, V11. Poudre Canyon" src="https://img.youtube.com/vi/UaMQOkTH2ZY/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/gypsies-tramps-and-thieves-v11" class="table-row-name text-bold">Gypsies Tramps and Thieves</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V11</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Hell or High Water, V8. Poudre Canyon" href="/problems/poudre-canyon/hell-or-high-water-v8">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Hell or High Water, V8. Poudre Canyon" src="https://img.youtube.com/vi/RublUDu9jeI/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/hell-or-high-water-v8" class="table-row-name text-bold">Hell or High Water</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V8</span></td>
-								<td>Narrows</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Hippo Hoedown, V8. Poudre Canyon" href="/problems/poudre-canyon/hippo-hoedown-v8">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Hippo Hoedown, V8. Poudre Canyon" src="https://img.youtube.com/vi/eBWt3dGoGcI/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/hippo-hoedown-v8" class="table-row-name text-bold">Hippo Hoedown</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V8</span></td>
-								<td>Narrows</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Ignition, V11. Poudre Canyon" href="/problems/poudre-canyon/ignition-v11">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Ignition, V11. Poudre Canyon" src="https://img.youtube.com/vi/COfxdWMIdTI/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/ignition-v11" class="table-row-name text-bold">Ignition</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V11</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Kaleidoscope, V9. Poudre Canyon" href="/problems/poudre-canyon/kaleidoscope-v9">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Kaleidoscope, V9. Poudre Canyon" src="https://img.youtube.com/vi/RApKvXp4zHQ/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/kaleidoscope-v9" class="table-row-name text-bold">Kaleidoscope</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V9</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Matching Set, V9. Poudre Canyon" href="/problems/poudre-canyon/matching-set-v9">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Matching Set, V9. Poudre Canyon" src="https://img.youtube.com/vi/aICzzbfjDA4/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/matching-set-v9" class="table-row-name text-bold">Matching Set</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V9</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Maybe Baby, V10. Poudre Canyon" href="/problems/poudre-canyon/maybe-baby-v10">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Maybe Baby, V10. Poudre Canyon" src="https://img.youtube.com/vi/nwhjp27Aht8/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/maybe-baby-v10" class="table-row-name text-bold">Maybe Baby</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V10</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Megatron, V12. Poudre Canyon" href="/problems/poudre-canyon/megatron-v12">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Megatron, V12. Poudre Canyon" src="https://img.youtube.com/vi/6SLJd0QOGrY/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/megatron-v12" class="table-row-name text-bold">Megatron</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V12</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Natural Mystic, V11. Poudre Canyon" href="/problems/poudre-canyon/natural-mystic-v11">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Natural Mystic, V11. Poudre Canyon" src="https://img.youtube.com/vi/vF0WiSbLoJ8/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/natural-mystic-v11" class="table-row-name text-bold">Natural Mystic</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V11</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Palindrome, V8. Poudre Canyon" href="/problems/poudre-canyon/palindrome-v8">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Palindrome, V8. Poudre Canyon" src="https://img.youtube.com/vi/lZogDs-IqRI/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/palindrome-v8" class="table-row-name text-bold">Palindrome</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V8</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Polychrome, V11. Poudre Canyon" href="/problems/poudre-canyon/polychrome-v11">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Polychrome, V11. Poudre Canyon" src="https://img.youtube.com/vi/MFD-9XJkmSc/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/polychrome-v11" class="table-row-name text-bold">Polychrome</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V11</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Rude Beauty, V8. Poudre Canyon" href="/problems/poudre-canyon/rude-beauty-v8">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Rude Beauty, V8. Poudre Canyon" src="https://img.youtube.com/vi/fg-tlDykoHo/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/rude-beauty-v8" class="table-row-name text-bold">Rude Beauty</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V8</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Sage, V7. Poudre Canyon" href="/problems/poudre-canyon/sage-v7">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Sage, V7. Poudre Canyon" src="https://img.youtube.com/vi/gVGx3W9vFh0/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/sage-v7" class="table-row-name text-bold">Sage</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V7</span></td>
-								<td>Prione</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Sonic Alchemist, V9. Poudre Canyon" href="/problems/poudre-canyon/sonic-alchemist-v9">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Sonic Alchemist, V9. Poudre Canyon" src="https://img.youtube.com/vi/yk-8H2VdN1A/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/sonic-alchemist-v9" class="table-row-name text-bold">Sonic Alchemist</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V9</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Stranded, V12. Poudre Canyon" href="/problems/poudre-canyon/stranded-v12">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Stranded, V12. Poudre Canyon" src="https://img.youtube.com/vi/jEqUOwlHIBo/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/stranded-v12" class="table-row-name text-bold">Stranded</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V12</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="The Crescent, V9. Poudre Canyon" href="/problems/poudre-canyon/the-crescent-v9">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of The Crescent, V9. Poudre Canyon" src="https://img.youtube.com/vi/61Iqr2auy9w/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/the-crescent-v9" class="table-row-name text-bold">The Crescent</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V9</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="The Custodian, V10. Poudre Canyon" href="/problems/poudre-canyon/the-custodian-v10">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of The Custodian, V10. Poudre Canyon" src="https://img.youtube.com/vi/VIPgFDUmiTY/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/the-custodian-v10" class="table-row-name text-bold">The Custodian</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V10</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="The Oracle, V10. Poudre Canyon" href="/problems/poudre-canyon/the-oracle-v10">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of The Oracle, V10. Poudre Canyon" src="https://img.youtube.com/vi/eKpKpHMuV7o/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/the-oracle-v10" class="table-row-name text-bold">The Oracle</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V10</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="The Swell, V9. Poudre Canyon" href="/problems/poudre-canyon/the-swell-v9">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of The Swell, V9. Poudre Canyon" src="https://img.youtube.com/vi/zpNYW0A4Pkc/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/the-swell-v9" class="table-row-name text-bold">The Swell</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V9</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Thread the kneedle, V9. Poudre Canyon" href="/problems/poudre-canyon/thread-the-kneedle-v9">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Thread the kneedle, V9. Poudre Canyon" src="https://img.youtube.com/vi/SlFMJpVYxLM/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/thread-the-kneedle-v9" class="table-row-name text-bold">Thread the kneedle</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V9</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Tiger King, V11. Poudre Canyon" href="/problems/poudre-canyon/tiger-king-v11">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Tiger King, V11. Poudre Canyon" src="https://img.youtube.com/vi/6AMAyDUrxg4/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/tiger-king-v11" class="table-row-name text-bold">Tiger King</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V11</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Tilt, V8. Poudre Canyon" href="/problems/poudre-canyon/tilt-v8">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Tilt, V8. Poudre Canyon" src="https://img.youtube.com/vi/77hk7oZnaNg/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/tilt-v8" class="table-row-name text-bold">Tilt</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V8</span></td>
-								<td>420s</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Twilight, V10. Poudre Canyon" href="/problems/poudre-canyon/twilight-v10">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Twilight, V10. Poudre Canyon" src="https://img.youtube.com/vi/jbS1DFDQQA8/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/twilight-v10" class="table-row-name text-bold">Twilight</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V10</span></td>
-								<td>Narrows</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Uncorked, V11. Poudre Canyon" href="/problems/poudre-canyon/uncorked-v11">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Uncorked, V11. Poudre Canyon" src="https://img.youtube.com/vi/st-r7GKlu7Y/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/uncorked-v11" class="table-row-name text-bold">Uncorked</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V11</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Zodiac, V12/13. Poudre Canyon" href="/problems/poudre-canyon/zodiac-v12-13">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Zodiac, V12/13. Poudre Canyon" src="https://img.youtube.com/vi/v6a8Y8HL278/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/poudre-canyon/zodiac-v12-13" class="table-row-name text-bold">Zodiac</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V12/13</span></td>
-								<td>Pine Vu</td>
-							</tr>
-						
-					</tbody>
-				</table>
-				<script>
-					$(document).ready(function () {
-						$('#problems-table').DataTable({
-							paging: false,
-							dom: 'tr',
-							columnDefs: [
-								{
-									targets: [1],
-									type: 'custom-grade',
-								},
-							],
-							order:[[1, 'desc']]
-						});
-
-						$("#search-problem").trigger("keyup");
-
-						$("#search-problem").keyup(function() {
-							var search_query = $.trim($(this).val());
-							var items = $(".problem-row");
-							filter_items_by_query(search_query, items)
-						});
-					});
-				</script>
-			</div>
+			<!-- Bottom Ad (the former "mid" placement, after the tab content) -->
+			<div class="mb-ad zone-ad zone-ad-bottom" data-mobile-slot="5728767573" data-desktop-slot="4665061365"></div>
         </div>
 	</main>
 	

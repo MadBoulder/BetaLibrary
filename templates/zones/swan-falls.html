@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
 	
+	{% set content_group = 'zone' %}
 	{% include 'scripts/tracking-tools-scripts.html' %}
 	{% include 'elements/head-resources.html' %}
 	{% include 'scripts/cookie-scripts.html' %}
@@ -12,23 +13,42 @@
 	<meta name="description" content="Page about bouldering in Swan Falls with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
 
 	<!-- Weather Widget dependencies -->
-	<script async src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
 	
 	<script src="{{url_for('static', filename='js/openWeather.js')}}"></script>
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/weather-widget.css') }}" />
 
-	<!-- Table Widget dependencies -->
-	<link href="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.css" rel="stylesheet">
-	<script src="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.js"></script>
-	<script defer src="{{url_for('static', filename='js/tabledata-utils.js')}}"></script>
+	<!-- Zone page: problem list, practical header, lite YouTube players -->
+	<link rel="stylesheet" href="/static/css/zone-page.css?v=2" />
+	<link rel="stylesheet" href="/static/css/lite-youtube.css?v=1" />
+	<script defer src="/static/js/zone-problems.js?v=2"></script>
+	<script defer src="/static/js/yt-ga4.js"></script>
+	<script defer src="/static/js/lite-youtube.js?v=2"></script>
 	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
 	
 	<link rel="canonical" href="https://www.madboulder.org/swan-falls">
 	<link rel="alternate" hreflang="en" href="https://www.madboulder.org/swan-falls">
 	<link rel="alternate" hreflang="es" href="https://www.madboulder.org/es/swan-falls">
+	<link rel="alternate" hreflang="x-default" href="https://www.madboulder.org/swan-falls">
+	<meta property="og:site_name" content="MadBoulder">
+	<meta property="og:type" content="website">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:locale:alternate" content="es_ES">
+	<meta property="og:title" content="Bouldering in Swan Falls | MadBoulder">
+	<meta property="og:description" content="Page about bouldering in Swan Falls with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
+	<meta property="og:url" content="https://www.madboulder.org/swan-falls">
+	<meta name="twitter:title" content="Bouldering in Swan Falls | MadBoulder">
+	<meta name="twitter:description" content="Page about bouldering in Swan Falls with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
+	<meta property="og:image" content="https://i.ytimg.com/vi/u8V85ZgXBls/maxresdefault.jpg">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:image" content="https://i.ytimg.com/vi/u8V85ZgXBls/maxresdefault.jpg">
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "item": "https://www.madboulder.org/countries/united-states-of-america", "name": "United States of America", "position": 1}, {"@type": "ListItem", "item": "https://www.madboulder.org/states/idaho", "name": "Idaho", "position": 2}, {"@type": "ListItem", "item": "https://www.madboulder.org/swan-falls", "name": "Swan Falls", "position": 3}]}</script>
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Place", "containedInPlace": {"@type": "AdministrativeArea", "containedInPlace": {"@type": "Country", "name": "United States of America"}, "name": "Idaho"}, "geo": {"@type": "GeoCoordinates", "elevation": 700, "latitude": 43.255418, "longitude": -116.388411}, "name": "Swan Falls", "url": "https://www.madboulder.org/swan-falls"}</script>
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [{"@type": "ListItem", "name": "Black Slabbath", "position": 1, "url": "https://www.madboulder.org/sectors/swan-falls/black-slabbath"}], "name": "Sectors of Swan Falls", "numberOfItems": 1}</script>
 
-	<!-- Google Ads -->
+	<!-- Google Ads: adsbygoogle.js once; each .mb-ad placement is filled by ad-slot.js -->
 	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
+	<script defer src="/static/js/ad-slot.js"></script>
 	
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
 	
@@ -44,7 +64,7 @@
 		  <div class="container">
 			<nav aria-label="breadcrumb">
 				<ol class="mb-breadcrumb">
-					<li><a href="/bouldering-areas-list">{{ _("All Areas") }}</a></li>
+					<li><a href="/bouldering-areas-list">All Areas</a></li>
 					<li><a href="/countries/united-states-of-america">United States of America</a></li>
 					
 					<li><a href="/states/idaho">Idaho</a></li>
@@ -59,13 +79,13 @@
 			<div class="mb-tabs-wrapper">
 			<div class="mb-tabs" id="nav-tab" role="tablist">
 				<li class="nav-item">
-					<a class="nav-link" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
+					<a class="nav-link active" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
 						<i class="fas fa-info-circle"></i> Info
 					</a>
 				</li>
 				<li class="nav-item">
 					<a class="nav-link" id="nav-problems-tab" href="#problems" data-bs-toggle="tab" data-bs-target="#problems" role="tab" aria-controls="problems" aria-selected="false">
-						<i class="fas fa-list"></i> Problems
+						<i class="fas fa-list"></i> Problems <span class="mb-badge mb-badge-secondary">20</span>
 					</a>
 				</li>
 				<li class="nav-item">
@@ -79,17 +99,17 @@
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="true">
+					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="false">
 						<i class="fas fa-cloud-sun"></i> Weather
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="true">
+					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="false">
 						<i class="fas fa-map-marked-alt"></i> Map
 					</a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="true">
+					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="false">
 						<i class="fas fa-chart-bar"></i> Stats
 					</a>
 				</li>
@@ -128,9 +148,10 @@
 
 					function checkHash() {
 						var hash = window.location.hash;
-						if (hash) {
-							$('a[data-bs-toggle="tab"][href="' + hash + '"]').tab('show');
-						} else {
+						var tab = hash ? $('a[data-bs-toggle="tab"][href="' + hash + '"]') : $();
+						if (tab.length) {
+							tab.tab('show');
+						} else if (!hash) {
 							$('a[data-bs-toggle="tab"][data-default-tab]').tab('show');
 						}
 					}
@@ -141,27 +162,475 @@
 					var hash = $(e.target).attr('href');
 					history.pushState(null, null, hash);
 				});
+
+				// In-page links to a tab (e.g. "See all problems"): open the tab and bring it into view
+				$(document).on('click', 'a[data-open-tab]', function (e) {
+					var hash = $(this).attr('href');
+					var tab = $('a[data-bs-toggle="tab"][href="' + hash + '"]');
+					if (!tab.length) return;
+					e.preventDefault();
+					tab.tab('show');
+					document.getElementById('nav-tab').scrollIntoView({ behavior: 'smooth', block: 'start' });
+				});
 			</script>
 		  </nav>
         </div>
 
         <div class="container" id="pageContent">
-			<!-- Top Ads -->
-			<div style="display: flex; justify-content: center; margin-bottom: var(--space-4);">
-				<div class="horizontal-ad-container mobile-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:block" data-ad-client="ca-pub-2946344276077058" data-ad-slot="6780320321" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-				<div class="horizontal-ad-container desktop-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="5515340112"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-			</div>
+			<!-- Top Ad -->
+			<div class="mb-ad zone-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
 
 			<div class="tab-content" id="myTabContent">
+				<!-- Info Tab -->
+				<div class="tab tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="nav-info-tab">
+					<!-- Practical header: only data that exists for the zone -->
+					<section class="zone-practical" aria-label="Practical info">
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">Practical info</h2>
+							<dl class="zone-facts">
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-video" aria-hidden="true"></span>
+									<div>
+										<dt>Video betas</dt>
+										<dd><a href="#problems" data-open-tab>20</a></dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-mountain" aria-hidden="true"></span>
+									<div>
+										<dt>Rock</dt>
+										<dd>Basalt</dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-arrow-up" aria-hidden="true"></span>
+									<div>
+										<dt>Altitude</dt>
+										<dd>700 m</dd>
+									</div>
+								</div>
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-cloud-sun" aria-hidden="true"></span>
+									<div>
+										<dt>Recent rain</dt>
+										<dd><a href="/weather-forecast-comparator?default=swan-falls">Check the weather comparator</a></dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact zone-fact-wide">
+									<span class="zone-fact-icon fas fa-book" aria-hidden="true"></span>
+									<div>
+										<dt>Guidebook</dt>
+										<dd class="zone-fact-links">
+											<a href="https://nextascent.com/swan-falls-bouldering-guidebook/" target="_blank" rel="noopener" data-guide-click data-guide-name="Swan Falls Bouldering Guidebook">Swan Falls Bouldering Guidebook</a>
+											
+										</dd>
+									</div>
+								</div>
+								
+							</dl>
+						</div>
+						
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">Most viewed problems</h2>
+							<ol class="zone-top">
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/swan-falls/death-proof-v10" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/eKbhJC5_WTc/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/swan-falls/death-proof-v10">Death Proof</a>
+										<span class="zone-top-meta">1.36k views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V10</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/swan-falls/mondster-v9" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/lyA72ySFemc/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/swan-falls/mondster-v9">Mondster</a>
+										<span class="zone-top-meta">888 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V9</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/swan-falls/power-man-v8-v9" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/fvuRQIz8Zpc/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/swan-falls/power-man-v8-v9">Power Man</a>
+										<span class="zone-top-meta">426 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V8-V9</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/swan-falls/follicle-v7" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/uiRrpkaqbXQ/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/swan-falls/follicle-v7">Follicle</a>
+										<span class="zone-top-meta">261 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V7</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/swan-falls/mike-s-roof-unknown" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/yxauPjBc8Iw/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/swan-falls/mike-s-roof-unknown">Mike's Roof</a>
+										<span class="zone-top-meta">89 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">No grade</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/swan-falls/gutterball-v7" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/1nw_QEcgsJ8/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/swan-falls/gutterball-v7">Gutterball</a>
+										<span class="zone-top-meta">78 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V7</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/swan-falls/funky-monks-low-v10" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/oNq9LamD3AE/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/swan-falls/funky-monks-low-v10">Funky Monks Low</a>
+										<span class="zone-top-meta">74 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V10</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/swan-falls/rabbit-hole-v6" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/T3rJqNTuSUE/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/swan-falls/rabbit-hole-v6">Rabbit Hole</a>
+										<span class="zone-top-meta">45 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V6</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/swan-falls/d-o-a-v11" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/Bd6G3J5yxHM/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/swan-falls/d-o-a-v11">D.O.A.</a>
+										<span class="zone-top-meta">44 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V11</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/swan-falls/tooth-decay-v4" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/Gs24G0XDtGU/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/swan-falls/tooth-decay-v4">Tooth Decay</a>
+										<span class="zone-top-meta">Black Slabbath · 44 views</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">V4</span>
+								</li>
+								
+							</ol>
+							
+							<a class="zone-see-all" href="#problems" data-open-tab>See all 20 problems &rarr;</a>
+							
+						</div>
+						
+					</section>
+					
+					<section class="zone-panel zone-sector-links">
+						<h2 class="zone-panel-title">Problems by sector</h2>
+						<ul class="zone-chips">
+							
+							<li><a href="/sectors/swan-falls/black-slabbath">Black Slabbath <span class="zone-chip-count">1</span></a></li>
+							
+							<li><a href="/sectors/swan-falls/unknown">No sector <span class="zone-chip-count">19</span></a></li>
+							
+						</ul>
+					</section>
+					
+
+					<div class="row" style="margin-bottom: var(--space-5);">
+						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
+							<div id="area-thumbnail" title="Photo of Swan Falls" style="border-radius: var(--radius-md); overflow: hidden;">
+								<picture>
+									<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/u8V85ZgXBls/maxresdefault.jpg">
+									<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/u8V85ZgXBls/sddefault.jpg">
+									<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/u8V85ZgXBls/hqdefault.jpg">
+									<img class="img-fluid d-block" src="https://i.ytimg.com/vi/u8V85ZgXBls/mqdefault.jpg" alt="Photo of Swan Falls" width="320" height="180" style="border-radius: var(--radius-md); width: 100%; height: auto;">
+								</picture>
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div id="general-info" class="overflow-auto d-flex flex-column">
+								
+									<div id="features_info">
+										<h2>Bouldering in Swan Falls</h2>
+										<div style="text-align: justify;"><p>Swan Falls, perched on the banks of the Snake River near Kuna, Idaho, offers one of the most accessible yet peaceful bouldering experiences in the region. The bulletproof basalt here has created more than 100 problems, ranging from beginner-friendly slabs to high-end testpieces. The climbing style is as varied as the rock formations—technical aretes, powerful overhangs, and solid faces all make their appearance across distinct sectors like the Black Slabbath Area and Hairpin Boulders. With easy approaches of 5 to 15 minutes from the parking near the dam, family-friendly trails, and nearby facilities, Swan Falls delivers quality climbing without the hassle.</p><p>The best season for bouldering here is spring, autumn, and winter, with early summer mornings also providing good conditions thanks to the eastern cliffs that keep the sun at bay. The lack of tree shade makes midsummer days too hot, but during cooler months the rock offers ideal friction. What sets Swan Falls apart is its uncrowded atmosphere—unlike many popular U.S. bouldering spots, climbers here can often enjoy entire sectors to themselves. Combined with its pristine setting in the Snake River Birds of Prey Natural Area and a detailed 2023 guidebook by Mike McClure, Swan Falls has become a must-visit destination for locals and traveling boulderers alike.</p></div>
+									</div>
+								
+								{% if session['is_admin'] %}
+									<a href="/edit-area/swan-falls" class="mb-mt-3" style="font-size: var(--font-sm);">
+										Editar Zona
+									</a>
+								{% endif %}
+							</div>
+						</div>
+					</div>
+					
+					  <div style="margin-bottom: var(--space-4);">
+						<h2 class="mb-mb-3">Guidebooks of Swan Falls</h2>
+						
+						  <div style="display: flex; flex-wrap: wrap; justify-content: space-around; gap: var(--space-3);">
+							
+							  <a class="text-bold" style="text-decoration: none; color: inherit;" data-guide-click data-guide-name="Swan Falls Bouldering Guidebook" href="https://nextascent.com/swan-falls-bouldering-guidebook/" target="_blank" rel="noopener">
+								<div class="mb-card" style="width: 200px;">
+								  <div style="padding-top: 60%; position: relative; overflow: hidden;">
+									<img loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;" src="https://nextascent.com/wp-content/uploads/2023/08/Swan-Jul1-3.png" alt="Swan Falls Bouldering Guidebook">
+								  </div>
+								  <div class="mb-card-body" style="padding: var(--space-2);">
+									<h3 class="mb-card-title" style="font-size: var(--font-sm);">Swan Falls Bouldering Guidebook</h3>
+								  </div>
+								</div>
+							  </a>
+							
+						  </div>
+						
+						
+					  </div>
+					
+				</div>
+
+				<!-- Problems Tab: first page in the HTML, the rest from the zone's JSON (static/js/zone-problems.js) -->
+				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="nav-problems-tab">
+					<h2 class="mb-mb-4">20 boulder problems with video beta in Swan Falls</h2>
+					
+					<div class="zp" data-zp data-zone="swan-falls" data-src="/static/data/zone-problems/swan-falls.json?v=9caa792b" data-total="20" data-page-size="30"
+						data-t-showing="Showing {shown} of {total} problems" data-t-views="views" data-t-nograde="No grade" data-t-error="The full list could not be loaded. Please reload the page.">
+						<div class="zp-controls">
+							<div class="mb-table-search">
+								<label class="zp-field-label" for="search-problem">Search problems</label>
+								<input id="search-problem" data-zp-search class="form-control" type="search" autocomplete="off" placeholder="Search problems...">
+							</div>
+							<label class="zp-field-label" for="zp-grade">Grade</label>
+							<select id="zp-grade" data-zp-grade>
+								<option value="">All grades</option>
+								
+								<option value="v-3">V3 – V5</option>
+								
+								<option value="v-6">V6 – V8</option>
+								
+								<option value="v-9">V9 – V11</option>
+								
+								<option value="none">No grade</option>
+								
+							</select>
+							
+							<label class="zp-field-label" for="zp-sector">Sector</label>
+							<select id="zp-sector" data-zp-sector>
+								<option value="">All sectors</option>
+								
+								<option value="black-slabbath">Black Slabbath (1)</option>
+								
+								<option value="unknown">No sector (19)</option>
+								
+							</select>
+							
+							<label class="zp-field-label" for="zp-sort">Sort by</label>
+							<select id="zp-sort" data-zp-sort>
+								<option value="views">Most viewed</option>
+								<option value="name">Name (A-Z)</option>
+								<option value="grade-desc">Hardest first</option>
+								<option value="grade-asc">Easiest first</option>
+							</select>
+						</div>
+						<p class="zp-count" aria-live="polite">Showing 20 of 20 problems</p>
+						<ol class="zp-list">
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/swan-falls/death-proof-v10" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/eKbhJC5_WTc/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/swan-falls/death-proof-v10">Death Proof</a><span class="zp-meta">1.36k views</span></div><span class="mb-badge mb-badge-grade zp-grade">V10</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/swan-falls/mondster-v9" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/lyA72ySFemc/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/swan-falls/mondster-v9">Mondster</a><span class="zp-meta">888 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V9</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/swan-falls/power-man-v8-v9" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/fvuRQIz8Zpc/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/swan-falls/power-man-v8-v9">Power Man</a><span class="zp-meta">426 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V8-V9</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/swan-falls/follicle-v7" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/uiRrpkaqbXQ/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/swan-falls/follicle-v7">Follicle</a><span class="zp-meta">261 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V7</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/swan-falls/mike-s-roof-unknown" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/yxauPjBc8Iw/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/swan-falls/mike-s-roof-unknown">Mike's Roof</a><span class="zp-meta">89 views</span></div><span class="mb-badge mb-badge-grade zp-grade">No grade</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/swan-falls/gutterball-v7" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/1nw_QEcgsJ8/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/swan-falls/gutterball-v7">Gutterball</a><span class="zp-meta">78 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V7</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/swan-falls/funky-monks-low-v10" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/oNq9LamD3AE/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/swan-falls/funky-monks-low-v10">Funky Monks Low</a><span class="zp-meta">74 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V10</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/swan-falls/rabbit-hole-v6" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/T3rJqNTuSUE/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/swan-falls/rabbit-hole-v6">Rabbit Hole</a><span class="zp-meta">45 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V6</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/swan-falls/d-o-a-v11" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/Bd6G3J5yxHM/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/swan-falls/d-o-a-v11">D.O.A.</a><span class="zp-meta">44 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V11</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/swan-falls/tooth-decay-v4" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/Gs24G0XDtGU/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/swan-falls/tooth-decay-v4">Tooth Decay</a><span class="zp-meta">Black Slabbath · 44 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V4</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/swan-falls/gutterball-unknown" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/u8V85ZgXBls/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/swan-falls/gutterball-unknown">Gutterball</a><span class="zp-meta">41 views</span></div><span class="mb-badge mb-badge-grade zp-grade">No grade</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/swan-falls/the-mayor-of-swan-falls-v10" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/EwHvmmLyqyI/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/swan-falls/the-mayor-of-swan-falls-v10">The Mayor of Swan Falls</a><span class="zp-meta">40 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V10</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/swan-falls/face-off-v5" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/xydbkO6FQ1w/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/swan-falls/face-off-v5">Face Off</a><span class="zp-meta">32 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V5</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/swan-falls/california-love-v9" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/o87cnhVjKAE/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/swan-falls/california-love-v9">California Love</a><span class="zp-meta">30 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V9</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/swan-falls/dark-heart-news-v10" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/LqlqYpUCOVM/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/swan-falls/dark-heart-news-v10">Dark Heart News</a><span class="zp-meta">26 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V10</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/swan-falls/tessellate-unknown" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/2Ow8FIJuk0M/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/swan-falls/tessellate-unknown">Tessellate</a><span class="zp-meta">25 views</span></div><span class="mb-badge mb-badge-grade zp-grade">No grade</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/swan-falls/juan-corona-v8" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/eBG8BZqrjFo/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/swan-falls/juan-corona-v8">Juan Corona</a><span class="zp-meta">24 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V8</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/swan-falls/toro-v7" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/tEC-w8Cozw0/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/swan-falls/toro-v7">Toro</a><span class="zp-meta">20 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V7</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/swan-falls/backside-traverse-v3" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/YL3qoPz1UkA/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/swan-falls/backside-traverse-v3">Backside Traverse</a><span class="zp-meta">18 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V3</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/swan-falls/surgery-v7" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/s0AD7ka854w/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/swan-falls/surgery-v7">Surgery</a><span class="zp-meta">17 views</span></div><span class="mb-badge mb-badge-grade zp-grade">V7</span></li>
+							
+						</ol>
+						<p class="zp-empty" hidden>No problems match these filters.</p>
+						
+					</div>
+					
+				</div>
+
+				<!-- Sectors Tab -->
+				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="nav-sectors-tab">
+					<h2 class="mb-mb-4">2 sectors in Swan Falls</h2>
+					<div class="container">
+						<div class="mb-table-search">
+							<label class="zp-field-label" for="search-sector">Search sectors</label>
+							<input id="search-sector" class="form-control" type="search" autocomplete="off" placeholder="Search sectors...">
+						</div>
+						<table id="sectors-table" class="table table-hover" data-zone="swan-falls">
+							<thead>
+								<tr>
+									<th scope="col" data-sort="text"><button type="button" class="zone-sort-btn">Name</button></th>
+									<th scope="col" data-sort="number" class="text-center"><button type="button" class="zone-sort-btn">Problems</button></th>
+								</tr>
+							</thead>
+							<tbody>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/sectors/swan-falls/black-slabbath" class="table-row-name text-bold">Black Slabbath</a>
+										</td>
+										<td class="text-center">1</td>
+									</tr>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/sectors/swan-falls/unknown" class="table-row-name text-bold">No sector</a>
+										</td>
+										<td class="text-center">19</td>
+									</tr>
+								
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<!-- Playlists Tab: thumbnails, the player loads on play (youtube-nocookie) -->
+				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="nav-playlists-tab">
+					<h2 class="mb-mb-4">Playlists of Swan Falls</h2>
+					
+					<div class="zone-playlist-main">
+						<p class="zone-playlist-title">All the problems</p>
+						<lite-youtube playlistid="PLlwn5IhJiUnMsyDHT3DXFixbivZViFmjp" title="Swan Falls">
+							<img src="https://i.ytimg.com/vi/u8V85ZgXBls/hqdefault.jpg" alt="" loading="lazy">
+							<a class="lty-playbtn" href="https://www.youtube.com/playlist?list=PLlwn5IhJiUnMsyDHT3DXFixbivZViFmjp" target="_blank" rel="noopener"><span class="lty-label">Play: Swan Falls</span></a>
+						</lite-youtube>
+					</div>
+					
+					
+				</div>
+
+				<!-- Weather Tab -->
+				<div class="tab tab-pane fade" id="weather" role="tabpanel" aria-labelledby="nav-weather-tab">
+					<h2 class="mb-mb-4">Weather forecast in Swan Falls</h2>
+					<div id="weather-widget-placeholder"></div>
+					<div class="weatherElement" id="days-since-last-rain">Loading days since last rain...</div>
+					<div class="weatherElement compareWeatherButtonContainer">
+						<a class="mb-btn mb-btn-secondary" href="/weather-forecast-comparator?default=swan-falls">
+							Compare with another area
+						</a>
+					</div>
+					<script>
+						$(document).ready(function() {
+							var rainText = {"days": "It has been {days} day(s) since it last rained.", "many": "It\u0027s been more than 3 days since it last rained."};
+							function updateDaysSinceRain() {
+								$('.weather-temperature').each(function() {
+									const openWeatherData = $(this).data('openWeather');
+									if (openWeatherData && typeof openWeatherData.checkDaysSinceRain === 'function') {
+										openWeatherData.checkDaysSinceRain(function(days) {
+											var message = days > 3 ? rainText.many : rainText.days.replace('{days}', days);
+											$('#days-since-last-rain').text(message);
+										});
+									}
+								});
+							}
+
+							function loadWeatherWidget() {
+								if ($('#weather-widget-placeholder').is(':empty')) {
+									$.ajax({
+										url: '/element/weather-widget.html',
+										type: 'GET',
+										data: {
+											lat: "43.255418",
+											lng: "-116.388411",
+											zone: "Swan Falls",
+											zone_code: "swan-falls",
+											uniqueId: 'weather-widget-' + "swan-falls",
+											current_lang: "en"
+										},
+										success: function(data) {
+											$('#weather-widget-placeholder').html(data);
+											updateDaysSinceRain();
+										},
+										error: function(xhr, status, error) {
+											console.error("Error loading weather widget:", error);
+										}
+									});
+								}
+							}
+
+							$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+								var target = $(e.target).attr('href');
+								if (target === "#weather") {
+									loadWeatherWidget();
+								}
+							});
+
+							if (window.location.hash === "#weather") {
+								$('a[data-bs-toggle="tab"][href="#weather"]').tab('show');
+								loadWeatherWidget();
+							}
+						});
+					</script>
+				</div>
+
+				<!-- Map Tab -->
+				<div class="tab tab-pane fade" id="map" role="tabpanel" aria-labelledby="nav-map-tab">
+					<h2 class="mb-mb-4">Map of Swan Falls</h2>
+					<div class="container">
+						<div style="position: relative; padding-top: 56%; border-radius: var(--radius-md); overflow: hidden;">
+							<iframe
+								title="Map of Swan Falls"
+								src="/maps/swan-falls"
+								frameborder="0"
+								loading="lazy"
+								allowfullscreen
+								style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
+							</iframe>
+						</div>
+					</div>
+				</div>
+
 				<!-- Stats Tab -->
-				<div class="tab tab-pane fade" id="stats" role="tabpanel" aria-labelledby="stats">
-					<h2 class="mb-mb-4">Stats of Swan Falls Boulder</h2>
+				<div class="tab tab-pane fade" id="stats" role="tabpanel" aria-labelledby="nav-stats-tab">
+					<h2 class="mb-mb-4">Stats of Swan Falls</h2>
 					<div class="container">
 						<div id="zone-summary" class="row justify-content-center" style="gap: var(--space-4);">
 							
@@ -217,246 +686,19 @@
 					</div>
 				</div>
 
-				<!-- Weather Tab -->
-				<div class="tab tab-pane fade" id="weather" role="tabpanel" aria-labelledby="weather">
-					<h2 class="mb-mb-4">Weather Forecast in Swan Falls Boulder</h2>
-					<div id="weather-widget-placeholder"></div>
-					<div class="weatherElement" id="days-since-last-rain">Loading days since last rain...</div>
-					<div class="weatherElement compareWeatherButtonContainer">
-						<a class="mb-btn mb-btn-secondary" href="/weather-forecast-comparator?default=swan-falls">
-							Compare with another Area
-						</a>
-					</div>
-					<script>
-						$(document).ready(function() {
-							function updateDaysSinceRain() {
-								$('.weather-temperature').each(function() {
-									const openWeatherData = $(this).data('openWeather');
-									if (openWeatherData && typeof openWeatherData.checkDaysSinceRain === 'function') {
-										openWeatherData.checkDaysSinceRain(function(days) {
-											let message;
-											if (days > 3) {
-												message = "It's been more than 3 days since it last rained.";
-											} else {
-												message = `It has been ${days} day(s) since it last rained.`;
-											}
-											$('#days-since-last-rain').text(message);
-										});
-									}
-								});
-							}
-
-							function loadWeatherWidget() {
-								if ($('#weather-widget-placeholder').is(':empty')) {
-									$.ajax({
-										url: '/element/weather-widget.html',
-										type: 'GET',
-										data: {
-											lat: '43.255418',
-											lng: '-116.388411',
-											zone: 'Swan Falls',
-											zone_code: 'swan-falls',
-											uniqueId: 'weather-widget-' + 'swan-falls',
-											current_lang: 'en'
-										},
-										success: function(data) {
-											$('#weather-widget-placeholder').html(data);
-											updateDaysSinceRain();
-										},
-										error: function(xhr, status, error) {
-											console.error("Error loading weather widget:", error);
-										}
-									});
-								}
-							}
-
-							$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-								var target = $(e.target).attr('href');
-								if (target === "#weather") {
-									loadWeatherWidget();
-								}
-							});
-
-							if (window.location.hash === "#weather") {
-								$('a[data-bs-toggle="tab"][href="#weather"]').tab('show');
-								loadWeatherWidget();
-							}
-						});
-					</script>
-				</div>
-
-				<!-- Info Tab -->
-				<div class="tab tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="info">
-					<div class="row" style="margin-bottom: var(--space-5);">
-						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
-							<div id="area-thumbnail" title="Photo of Swan Falls Boulder" style="border-radius: var(--radius-md); overflow: hidden;">
-								<picture>
-									<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/u8V85ZgXBls/maxresdefault.jpg">
-									<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/u8V85ZgXBls/sddefault.jpg">
-									<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/u8V85ZgXBls/hqdefault.jpg">
-									<img class="img-fluid d-block" src="https://i.ytimg.com/vi/u8V85ZgXBls/mqdefault.jpg" alt="Photo of Swan Falls Boulder" style="border-radius: var(--radius-md);">
-								</picture>
-							</div>
-						</div>
-						<div class="col-md-6">
-							<div id="general-info" class="overflow-auto d-flex flex-column">
-								
-									<div id="features_info">
-										<h2>Bouldering in Swan Falls</h2>
-										<p style="text-align: justify;"><p>Swan Falls, perched on the banks of the Snake River near Kuna, Idaho, offers one of the most accessible yet peaceful bouldering experiences in the region. The bulletproof basalt here has created more than 100 problems, ranging from beginner-friendly slabs to high-end testpieces. The climbing style is as varied as the rock formations—technical aretes, powerful overhangs, and solid faces all make their appearance across distinct sectors like the Black Slabbath Area and Hairpin Boulders. With easy approaches of 5 to 15 minutes from the parking near the dam, family-friendly trails, and nearby facilities, Swan Falls delivers quality climbing without the hassle.</p><p>The best season for bouldering here is spring, autumn, and winter, with early summer mornings also providing good conditions thanks to the eastern cliffs that keep the sun at bay. The lack of tree shade makes midsummer days too hot, but during cooler months the rock offers ideal friction. What sets Swan Falls apart is its uncrowded atmosphere—unlike many popular U.S. bouldering spots, climbers here can often enjoy entire sectors to themselves. Combined with its pristine setting in the Snake River Birds of Prey Natural Area and a detailed 2023 guidebook by Mike McClure, Swan Falls has become a must-visit destination for locals and traveling boulderers alike.</p></p>
-									</div>
-								
-								<div id="general_stats" class="mb-mt-3">
-									<div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-video" style="margin-right: 4px;"></i> 20 Videos</span>
-										
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-mountain" style="margin-right: 4px;"></i> Basalt</span>
-										
-										
-										<span class="mb-badge mb-badge-secondary"><i class="fas fa-arrow-up" style="margin-right: 4px;"></i> 700m</span>
-										
-									</div>
-								</div>
-								{% if session['is_admin'] %}
-									<a href="/edit-area/swan-falls" class="mb-mt-3" style="font-size: var(--font-sm);">
-										Editar Zona
-									</a>
-								{% endif %}
-							</div>
-						</div>
-					</div>
-					
-					  <div style="margin-bottom: var(--space-4);">
-						<h2 class="mb-mb-3">Guidebooks of Swan Falls Boulder</h2>
-						
-						  <div style="display: flex; flex-wrap: wrap; justify-content: space-around; gap: var(--space-3);">
-							
-							  <a class="text-bold" style="text-decoration: none; color: inherit;" href="https://nextascent.com/swan-falls-bouldering-guidebook/" target="_blank">
-								<div class="mb-card" style="width: 200px;">
-								  <div style="padding-top: 60%; position: relative; overflow: hidden;">
-									<img loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;" src="https://nextascent.com/wp-content/uploads/2023/08/Swan-Jul1-3.png" alt="Swan Falls Bouldering Guidebook">
-								  </div>
-								  <div class="mb-card-body" style="padding: var(--space-2);">
-									<h6 class="mb-card-title" style="font-size: var(--font-sm);">Swan Falls Bouldering Guidebook</h6>
-								  </div>
-								</div>
-							  </a>
-							
-						  </div>
-						
-						
-					  </div>
-					
-				</div>
-
-				<!-- Map Tab -->
-				<div class="tab tab-pane fade" id="map" role="tabpanel" aria-labelledby="map">
-					<h2 class="mb-mb-4">Map of Swan Falls Boulder</h2>
-					<div class="container">
-						<div style="position: relative; padding-top: 56%; border-radius: var(--radius-md); overflow: hidden;">
-							<iframe
-								src="maps/swan-falls"
-								frameborder="0"
-								loading="lazy"
-								allowfullscreen
-								style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
-							</iframe>
-						</div>
-					</div>
-				</div>
-
-				<!-- Problems Tab (empty, content below) -->
-				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="problems">
-				</div>
-
-				<!-- Sectors Tab -->
-				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="sectors">
-					<h2 class="mb-mb-4">List of 2 Sectors of Swan Falls Boulder</h2>
-					<div class="container">
-						<div class="mb-table-search">
-							<input id="search-sector" class="form-control" type="text" placeholder="Search sectors..." aria-label="Search sectors">
-						</div>
-						<table id="sectors-table" class="table table-hover">
-							<thead>
-								<tr>
-									
-									<th scope="col">{{ _("Name") }}</th>
-									<th scope="col">{{ _("Problems") }}</th>
-									
-								</tr>
-							</thead>
-							<tbody>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/swan-falls/black-slabbath" class="table-row-name text-bold">Black Slabbath</a>
-										</td>
-										<td class="text-center">1</td>
-									</tr>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/swan-falls/unknown" class="table-row-name text-bold">Unknown</a>
-										</td>
-										<td class="text-center">19</td>
-									</tr>
-								
-							</tbody>
-						</table>
-						<script>
-							$(document).ready(function () {
-								$('#sectors-table').DataTable({
-									paging: false,
-									dom: 'tr'
-								});
-								$("#search-sector").trigger("keyup");
-
-								$("#search-sector").keyup(function() {
-									var search_query = $.trim($(this).val());
-									var items = $(".sector-row");
-									filter_items_by_query(search_query, items)
-								});
-							});
-						</script>
-					</div>
-				</div>
-
-				<!-- Playlists Tab -->
-				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="playlists">
-					<h2 class="mb-mb-4">List of Playlists from Swan Falls Boulder</h2>
-					<div class="row justify-content-center">
-						<div class="col-md-8 col-lg-6">
-							<p class="text-center text-bold mb-2">
-								{{ _("Full") }}
-							</p>
-							<div style="position: relative; padding-top: 56.25%; border-radius: var(--radius-md); overflow: hidden;">
-								<iframe
-									src="https://www.youtube.com/embed/?listType=playlist&list=PLlwn5IhJiUnMsyDHT3DXFixbivZViFmjp"
-									frameborder="0"
-									loading="lazy"
-									allowfullscreen
-									style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
-								</iframe>
-							</div>
-						</div>
-					</div>
-					
-				</div>
-			</div>
-
 				
 				<!-- Guidebooks Tab -->
-				<div class="tab tab-pane fade" id="guides" role="tabpanel" aria-labelledby="guides">
+				<div class="tab tab-pane fade" id="guides" role="tabpanel" aria-labelledby="nav-guides-tab">
 					<h2 class="mb-mb-4">Guidebooks for Swan Falls</h2>
 					<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-4);">
 						
-						<a href="https://nextascent.com/swan-falls-bouldering-guidebook/" target="_blank" rel="noopener" style="text-decoration: none; color: inherit;">
+						<a data-guide-click data-guide-name="Swan Falls Bouldering Guidebook" href="https://nextascent.com/swan-falls-bouldering-guidebook/" target="_blank" rel="noopener" style="text-decoration: none; color: inherit;">
 							<div class="mb-card" style="height: 100%; transition: transform 150ms ease, box-shadow 150ms ease;">
 								<div style="padding-top: 130%; position: relative; overflow: hidden; background: var(--color-bg-subtle, #f8f9fa);">
 									<img loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; padding: var(--space-2);" src="https://nextascent.com/wp-content/uploads/2023/08/Swan-Jul1-3.png" alt="Swan Falls Bouldering Guidebook">
 								</div>
 								<div class="mb-card-body" style="padding: var(--space-3);">
-									<h6 class="mb-card-title" style="font-size: var(--font-sm); margin: 0;">Swan Falls Bouldering Guidebook</h6>
+									<h3 class="mb-card-title" style="font-size: var(--font-sm); margin: 0;">Swan Falls Bouldering Guidebook</h3>
 									<span style="font-size: var(--font-xs); color: var(--color-primary); font-weight: 600; margin-top: var(--space-1); display: inline-block;">
 										<i class="fas fa-external-link-alt" style="margin-right: 4px;"></i> Get it
 									</span>
@@ -468,363 +710,10 @@
 					
 				</div>
 				
-
-			<!-- Mid Ads -->
-			<div style="display: flex; justify-content: center; margin: var(--space-5) 0;">
-				<div class="horizontal-ad-container mobile-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:block" data-ad-client="ca-pub-2946344276077058" data-ad-slot="5728767573" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
-				<div class="horizontal-ad-container desktop-only">
-					<ins class="adsbygoogle horizontal-ad" style="display:inline-block;width:728px;height:90px" data-ad-client="ca-pub-2946344276077058" data-ad-slot="4665061365"></ins>
-					<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-				</div>
 			</div>
 
-			<!-- Problems List -->
-			<h2 class="mb-mb-4">20 Boulder Problems with Video Beta in Swan Falls</h2>
-			<div class="container">
-				<div class="mb-table-search">
-					<input id="search-problem" class="form-control" type="text" placeholder="Search problems..." aria-label="Search problems">
-				</div>
-				<table id="problems-table" class="table table-hover">
-					<thead>
-						<tr>
-							
-							<th scope="col">{{ _("Name") }}</th>
-							<th scope="col">{{ _("Grade") }}</th>
-							<th scope="col">{{ _("Sector") }}</th>
-							
-						</tr>
-					</thead>
-					<tbody style="vertical-align: middle;">
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Backside Traverse, V3. Swan Falls" href="/problems/swan-falls/backside-traverse-v3">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Backside Traverse, V3. Swan Falls" src="https://img.youtube.com/vi/YL3qoPz1UkA/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/swan-falls/backside-traverse-v3" class="table-row-name text-bold">Backside Traverse</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V3</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="California Love, V9. Swan Falls" href="/problems/swan-falls/california-love-v9">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of California Love, V9. Swan Falls" src="https://img.youtube.com/vi/o87cnhVjKAE/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/swan-falls/california-love-v9" class="table-row-name text-bold">California Love</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V9</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="D.O.A., V11. Swan Falls" href="/problems/swan-falls/d-o-a-v11">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of D.O.A., V11. Swan Falls" src="https://img.youtube.com/vi/Bd6G3J5yxHM/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/swan-falls/d-o-a-v11" class="table-row-name text-bold">D.O.A.</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V11</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Dark Heart News, V10. Swan Falls" href="/problems/swan-falls/dark-heart-news-v10">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Dark Heart News, V10. Swan Falls" src="https://img.youtube.com/vi/LqlqYpUCOVM/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/swan-falls/dark-heart-news-v10" class="table-row-name text-bold">Dark Heart News</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V10</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Death Proof, V10. Swan Falls" href="/problems/swan-falls/death-proof-v10">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Death Proof, V10. Swan Falls" src="https://img.youtube.com/vi/eKbhJC5_WTc/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/swan-falls/death-proof-v10" class="table-row-name text-bold">Death Proof</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V10</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Face Off, V5. Swan Falls" href="/problems/swan-falls/face-off-v5">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Face Off, V5. Swan Falls" src="https://img.youtube.com/vi/xydbkO6FQ1w/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/swan-falls/face-off-v5" class="table-row-name text-bold">Face Off</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V5</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Follicle, V7. Swan Falls" href="/problems/swan-falls/follicle-v7">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Follicle, V7. Swan Falls" src="https://img.youtube.com/vi/uiRrpkaqbXQ/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/swan-falls/follicle-v7" class="table-row-name text-bold">Follicle</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V7</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Funky Monks Low, V10. Swan Falls" href="/problems/swan-falls/funky-monks-low-v10">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Funky Monks Low, V10. Swan Falls" src="https://img.youtube.com/vi/oNq9LamD3AE/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/swan-falls/funky-monks-low-v10" class="table-row-name text-bold">Funky Monks Low</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V10</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Gutterball. Swan Falls" href="/problems/swan-falls/gutterball-unknown">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Gutterball. Swan Falls" src="https://img.youtube.com/vi/u8V85ZgXBls/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/swan-falls/gutterball-unknown" class="table-row-name text-bold">Gutterball</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">Unknown</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Gutterball, V7. Swan Falls" href="/problems/swan-falls/gutterball-v7">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Gutterball, V7. Swan Falls" src="https://img.youtube.com/vi/1nw_QEcgsJ8/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/swan-falls/gutterball-v7" class="table-row-name text-bold">Gutterball</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V7</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Juan Corona, V8. Swan Falls" href="/problems/swan-falls/juan-corona-v8">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Juan Corona, V8. Swan Falls" src="https://img.youtube.com/vi/eBG8BZqrjFo/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/swan-falls/juan-corona-v8" class="table-row-name text-bold">Juan Corona</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V8</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Mike's Roof. Swan Falls" href="/problems/swan-falls/mike-s-roof-unknown">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Mike's Roof. Swan Falls" src="https://img.youtube.com/vi/yxauPjBc8Iw/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/swan-falls/mike-s-roof-unknown" class="table-row-name text-bold">Mike's Roof</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">Unknown</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Mondster, V9. Swan Falls" href="/problems/swan-falls/mondster-v9">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Mondster, V9. Swan Falls" src="https://img.youtube.com/vi/lyA72ySFemc/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/swan-falls/mondster-v9" class="table-row-name text-bold">Mondster</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V9</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Power Man, V8/V9. Swan Falls" href="/problems/swan-falls/power-man-v8-v9">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Power Man, V8/V9. Swan Falls" src="https://img.youtube.com/vi/fvuRQIz8Zpc/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/swan-falls/power-man-v8-v9" class="table-row-name text-bold">Power Man</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V8-V9</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Rabbit Hole, V6. Swan Falls" href="/problems/swan-falls/rabbit-hole-v6">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Rabbit Hole, V6. Swan Falls" src="https://img.youtube.com/vi/T3rJqNTuSUE/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/swan-falls/rabbit-hole-v6" class="table-row-name text-bold">Rabbit Hole</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V6</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Surgery, V7. Swan Falls" href="/problems/swan-falls/surgery-v7">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Surgery, V7. Swan Falls" src="https://img.youtube.com/vi/s0AD7ka854w/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/swan-falls/surgery-v7" class="table-row-name text-bold">Surgery</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V7</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Tessellate. Swan Falls" href="/problems/swan-falls/tessellate-unknown">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Tessellate. Swan Falls" src="https://img.youtube.com/vi/2Ow8FIJuk0M/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/swan-falls/tessellate-unknown" class="table-row-name text-bold">Tessellate</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">Unknown</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="The Mayor of Swan Falls, V10. Swan Falls" href="/problems/swan-falls/the-mayor-of-swan-falls-v10">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of The Mayor of Swan Falls, V10. Swan Falls" src="https://img.youtube.com/vi/EwHvmmLyqyI/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/swan-falls/the-mayor-of-swan-falls-v10" class="table-row-name text-bold">The Mayor of Swan Falls</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V10</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Tooth Decay, V4. Swan Falls" href="/problems/swan-falls/tooth-decay-v4">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Tooth Decay, V4. Swan Falls" src="https://img.youtube.com/vi/Gs24G0XDtGU/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/swan-falls/tooth-decay-v4" class="table-row-name text-bold">Tooth Decay</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V4</span></td>
-								<td>Black Slabbath</td>
-							</tr>
-						
-							<tr class="problem-row">
-								<td>
-									<div class="problem-thumbnail-cell">
-										<a aria-label="Toro, V7. Swan Falls" href="/problems/swan-falls/toro-v7">
-											<div class="video-thumbnail-container">
-												<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of Toro, V7. Swan Falls" src="https://img.youtube.com/vi/tEC-w8Cozw0/mqdefault.jpg">
-											</div>
-										</a>
-										<a href="/problems/swan-falls/toro-v7" class="table-row-name text-bold">Toro</a>
-									</div>
-								</td>
-								<td><span class="mb-badge mb-badge-grade">V7</span></td>
-								<td>Unknown</td>
-							</tr>
-						
-					</tbody>
-				</table>
-				<script>
-					$(document).ready(function () {
-						$('#problems-table').DataTable({
-							paging: false,
-							dom: 'tr',
-							columnDefs: [
-								{
-									targets: [1],
-									type: 'custom-grade',
-								},
-							],
-							order:[[1, 'desc']]
-						});
-
-						$("#search-problem").trigger("keyup");
-
-						$("#search-problem").keyup(function() {
-							var search_query = $.trim($(this).val());
-							var items = $(".problem-row");
-							filter_items_by_query(search_query, items)
-						});
-					});
-				</script>
-			</div>
+			<!-- Bottom Ad (the former "mid" placement, after the tab content) -->
+			<div class="mb-ad zone-ad zone-ad-bottom" data-mobile-slot="5728767573" data-desktop-slot="4665061365"></div>
         </div>
 	</main>
 	
