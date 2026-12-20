@@ -1,70 +1,93 @@
 {% if session['uid'] %}
 	<script type="module" src="/static/js/firebaseInit.js"></script>
-	<script type="module"> 
-		import { getAuth, signOut, onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js' 
-	 
+	<script type="module">
+		import { getAuth, signOut, onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js'
+
 		window.getAuth = getAuth;
 		window.signOut = signOut;
-	</script> 
+	</script>
 {% endif %}
-<div class="homeTopnav sticky" id="myTopnav">
-	<a id="logo" class="madboulder-logo" href="/">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main-menu.css', v='1') }}" />
+{% set nav_path = request.path %}
+{% set nav_lang = current_lang if current_lang in ['en', 'es'] else 'en' %}
+<div class="mb-topnav" id="myTopnav">
+	<a id="logo" class="madboulder-logo" href="{{ '/es' if nav_lang == 'es' else '/' }}">
 		<img
-			title="MadBoulder | Climbing Videos | Bouldering"
+			title="MadBoulder | Bouldering beta videos"
 			src="{{url_for('static', filename='images/logo-white.webp')}}"
-			alt="MadBoulder | Climbing Videos | Bouldering"
+			alt="MadBoulder"
 			width="104"
 			height="40"
-			loading="lazy"
 		/>
 	</a>
 
+	{% if not hide_menu_search %}
 	<div id="searchElement">
-		<form id="menuSearchForm" class="justify-content-center" method="post" action="/area-problem-finder">
-			<input id="searchInput" class="form-control nav-search-input" type="text" placeholder="Find areas, problems.." name="searchterm" autocomplete="off">
-			<div class="input-group-append">
-				<button class="btn btn-transparent nav-search-btn" type="submit" aria-label="Search in madboulder.org">
-					<i class="fa fa-search"></i>
-				</button>
-			</div>
+		<form id="menuSearchForm" class="justify-content-center" method="post" action="/area-problem-finder" role="search">
+			<input id="menuSearchInput" class="form-control mb-topnav-search-input" type="search" placeholder="{{ _('Search areas and problems') }}" name="searchterm" autocomplete="off" aria-label="{{ _('Search areas and problems') }}">
+			<button class="btn btn-transparent mb-topnav-search-btn" type="submit" aria-label="{{ _('Search areas and problems') }}">
+				<i class="fa fa-search" aria-hidden="true"></i>
+			</button>
 		</form>
 		<div id="searchResultsContainer" class="search-container">
 		</div>
 	</div>
+	{% endif %}
 
-	<div id="links">
-		<div class="menuLink">
-			<a href="/bouldering-areas-map">{{ _("MAP") }}</a>
-		</div>
-		<div class="menuLink">
-			<a href="/bouldering-areas-list">{{ _("AREAS") }}</a>
-		</div>
-		<div class="menuLink">
-			<a href="/video-uploader">{{ _("UPLOAD") }}</a>
-		</div>
-		<div class="menuLink">
-			<a href="https://www.blog.madboulder.org/" target="_blank">{{ _("BLOG") }}</a>
-		</div>
-		<div class="menuLink">
-			<a href="/about-us">{{ _("ABOUT US") }}</a>
-		</div>
-		<!--<div class="menuLink">
-			<a href="https://shop.madboulder.org/" target="_blank">{{ _("SHOP") }}</a>
-		</div>-->
-		{% if not session['uid'] %}
-			<div class="menuLink">
-				<a href="{{ url_for('login', caller_url=request.url) }}">{{ _("LOG IN") }}</a>
-			</div>
-		{% endif %}
-	</div>
-	<div class="nav-actions">
-		{% if session['uid'] %}
-			<button id="userMenuButton" class="icon" onclick="loadUserDialog()" type="button" aria-label="User menu">
-				<i class="fa fa-user"></i>
-			</button>
-		{% endif %}
-		<button class="icon icon-show-small" onclick="loadMenu()" type="button" aria-label="Open menu">
-			<i class="fa fa-bars"></i>
+	<nav id="mainNav" class="nav-links" aria-label="MadBoulder">
+		<ul class="nav-list">
+			<li class="nav-item nav-item--areas{% if nav_path.startswith('/bouldering-areas') %} is-current{% endif %}">
+				<a class="nav-link-main" href="/bouldering-areas-list">{{ _("Areas") }}</a>
+				<button class="nav-sub-toggle" type="button" aria-expanded="false" aria-controls="navAreasSub" aria-label="{{ _('Areas') }}: {{ _('Map') }}">
+					<i class="fas fa-chevron-down" aria-hidden="true"></i>
+				</button>
+				<ul class="nav-sub" id="navAreasSub">
+					<li>
+						<a href="/bouldering-areas-list"{% if nav_path == '/bouldering-areas-list' %} aria-current="page"{% endif %}>
+							<i class="fas fa-list-ul" aria-hidden="true"></i> {{ _("List of Areas") }}
+						</a>
+					</li>
+					<li>
+						<a href="/bouldering-areas-map"{% if nav_path == '/bouldering-areas-map' %} aria-current="page"{% endif %}>
+							<i class="fas fa-map-marked-alt" aria-hidden="true"></i> {{ _("Map") }}
+						</a>
+					</li>
+				</ul>
+			</li>
+			<li class="nav-item">
+				<a class="nav-link-main" href="/weather-forecast-comparator"{% if 'weather' in nav_path or 'pronostico' in nav_path %} aria-current="page"{% endif %}>{{ _('Conditions') }}</a>
+			</li>
+			<li class="nav-item">
+				<a class="nav-link-main" href="/guidebooks"{% if nav_path == '/guidebooks' %} aria-current="page"{% endif %}>{{ _("Guidebooks") }}</a>
+			</li>
+			<li class="nav-item nav-item--upload">
+				<a class="nav-link-main nav-upload" href="/video-uploader"{% if nav_path in ['/upload', '/video-uploader'] %} aria-current="page"{% endif %}>
+					<i class="fas fa-upload" aria-hidden="true"></i> {{ _('Upload beta') }}
+				</a>
+			</li>
+			<li class="nav-item nav-item--lang">
+				<div class="nav-lang" role="group" aria-label="{{ _('English') }} / {{ _('Spanish') }}">
+					<a href="/language/en" hreflang="en" lang="en" title="English"{% if nav_lang == 'en' %} aria-current="true"{% endif %}>EN</a>
+					<a href="/language/es" hreflang="es" lang="es" title="Español"{% if nav_lang == 'es' %} aria-current="true"{% endif %}>ES</a>
+				</div>
+			</li>
+			<li class="nav-item nav-item--account">
+				{% if session['uid'] %}
+					<button id="userMenuButton" class="nav-link-main nav-account" onclick="loadUserDialog()" type="button" aria-haspopup="dialog">
+						<i class="fas fa-user-circle" aria-hidden="true"></i> {{ _("Account") }}
+					</button>
+				{% else %}
+					<a class="nav-link-main nav-account" href="{{ url_for('login', caller_url=request.url) }}">
+						<i class="fas fa-user-circle" aria-hidden="true"></i> {{ _("Log in") }}
+					</a>
+				{% endif %}
+			</li>
+		</ul>
+	</nav>
+	<div class="mb-topnav-actions">
+		<button id="navToggle" class="icon icon-show-small" onclick="loadMenu()" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mainNav">
+			<span class="mb-topnav-icon-open" aria-hidden="true"><i class="fa fa-bars"></i></span>
+			<span class="mb-topnav-icon-close" aria-hidden="true"><i class="fa fa-times"></i></span>
 		</button>
 	</div>
 	{% if session['uid'] %}
@@ -101,9 +124,9 @@
 								</a>
 							</li>
 							<li class="ActionListItem">
-								<a href="/upload" class="ActionListContent">
+								<a href="/video-uploader" class="ActionListContent">
 									<span class="ActionListItem-icon"><i class="fas fa-upload"></i></span>
-									<span class="ActionListItem-label">{{ _("Upload") }}</span>
+									<span class="ActionListItem-label">{{ _('Upload beta') }}</span>
 								</a>
 							</li>
 							<li class="ActionListItem">
@@ -145,25 +168,51 @@
 	</div>
 </div>
 <script>
-	function loadMenu() {
-		var x = document.getElementById("myTopnav");
-		if (!x.classList.contains("responsive")) {
-		x.className += " responsive";
-		} else {
-		if (x.classList.contains("sticky")) {
-			x.className = "homeTopnav sticky";
-		} else {
-			x.className = "homeTopnav";
-		}
-		}
+	/* ---------- Mobile menu ---------- */
+	function loadMenu(forceClose) {
+		var nav = document.getElementById("myTopnav");
+		var toggle = document.getElementById("navToggle");
+		var open = forceClose ? false : !nav.classList.contains("responsive");
+		nav.classList.toggle("responsive", open);
+		toggle.setAttribute("aria-expanded", open ? "true" : "false");
 	}
-	
+
+	/* ---------- Areas submenu (list / map) ---------- */
+	(function () {
+		var item = document.querySelector('.nav-item--areas');
+		var toggle = item.querySelector('.nav-sub-toggle');
+		function setOpen(open) {
+			item.classList.toggle('is-open', open);
+			toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+		}
+		toggle.addEventListener('click', function (event) {
+			event.stopPropagation();
+			setOpen(!item.classList.contains('is-open'));
+		});
+		document.addEventListener('click', function (event) {
+			if (!item.contains(event.target)) setOpen(false);
+		});
+		document.addEventListener('keydown', function (event) {
+			if (event.key !== 'Escape') return;
+			if (item.classList.contains('is-open')) {
+				setOpen(false);
+				toggle.focus();
+			} else if (document.getElementById('myTopnav').classList.contains('responsive')) {
+				loadMenu(true);
+				document.getElementById('navToggle').focus();
+			}
+		});
+	})();
+
+	function showFadedBackground(show) {
+		document.getElementById('faded-background').style.display = show ? 'block' : 'none';
+	}
+
 	function loadUserDialog() {
 		var dialog = document.getElementById("userMenuDialog");
 		dialog.show();
 		dialog.classList.add('above-faded-background');
-		const fadedBackground = document.getElementById('faded-background');
-		fadedBackground.style.display = 'block';
+		showFadedBackground(true);
 
 		const auth = window.getAuth();
 		const user = auth.currentUser;
@@ -174,197 +223,193 @@
 			if (emailEl) emailEl.textContent = user.email || '';
 		}
 	}
-	
+
 	function closeUserDialog() {
-		console.log("closeUserDialog");
 		var dialog = document.getElementById("userMenuDialog");
+		if (!dialog) return;
 		dialog.close();
 		dialog.classList.remove('above-faded-background');
-		const fadedBackground = document.getElementById('faded-background');
-		fadedBackground.style.display = 'none';
+		showFadedBackground(false);
 	}
-  
-	const inputSearchElement = document.getElementById('searchInput');
-	inputSearchElement.addEventListener('focus', function () {
+
+	/* ---------- Menu search with live results ---------- */
+	(function () {
+		const inputSearchElement = document.getElementById('menuSearchInput');
+		if (!inputSearchElement) return;
+
 		const searchElement = document.getElementById('searchElement');
-		searchElement.classList.add('above-faded-background');
-		const fadedBackground = document.getElementById('faded-background');
-		fadedBackground.style.display = 'block';
-	});
+		const searchContainerResults = document.querySelector('#searchResultsContainer');
+		const labels = {
+			problems: {{ _("Problems")|tojson }},
+			areas: {{ _("Areas")|tojson }},
+			searching: {{ _("Searching...")|tojson }},
+			showAll: {{ _("Show all %(count)s results for “%(query)s”", count="__COUNT__", query="__QUERY__")|tojson }},
+			noResults: {{ _("No results found")|tojson }},
+		};
 
-	document.addEventListener('click', function(event) {
-		const searchResultsContainer = document.querySelector('.search-container');
-		const fadedBackground = document.getElementById('faded-background');
+		inputSearchElement.addEventListener('focus', function () {
+			searchElement.classList.add('above-faded-background');
+			showFadedBackground(true);
+		});
 
-		// Check if the click was outside of the input and the search results container
-		if (!inputSearchElement.contains(event.target) && !searchResultsContainer.contains(event.target)) {
-			const searchElement = document.getElementById('searchElement');
-			searchElement.classList.remove('above-faded-background');
-			const fadedBackground = document.getElementById('faded-background');
-			fadedBackground.style.display = 'none';
-			
-			const searchContainerResults = document.querySelector('.search-container');
-			searchContainerResults.innerHTML = ''; 
-		}
-	});
+		document.addEventListener('click', function (event) {
+			if (!inputSearchElement.contains(event.target) && !searchContainerResults.contains(event.target)) {
+				searchElement.classList.remove('above-faded-background');
+				showFadedBackground(false);
+				searchContainerResults.innerHTML = '';
+			}
+		});
 
-	let debounceTimer;
-    const debounceDelay = 300;
-    const searchContainerResults = document.querySelector('.search-container');
-	let lastQuery = '';
-	inputSearchElement.addEventListener('input', function() {
-        clearTimeout(debounceTimer);
-        const currentQuery = this.value;
-        const queryLength = currentQuery.length;
-        const lastQueryLength = lastQuery.length;
-		if (queryLength >= 4 && (queryLength > lastQueryLength)) {
-			debounceTimer = setTimeout(() => {    
-				searchResults = document.querySelector('.search-results');
-				if(!searchResults){
-					const searchResults = document.createElement('div');
-					searchResults.classList.add('search-results');
-					searchContainerResults.append(searchResults)
-				}
-				showLoading();
+		let debounceTimer;
+		const debounceDelay = 300;
+		let lastQuery = '';
+		let controller;
 
-				performSearch(currentQuery);
-            }, debounceDelay);
-        }
-		lastQuery = currentQuery;
-    });
-	let controller;
-	let signal;
-
-	function performSearch(query) {
-		if (controller) {
-			controller.abort();
-		}
-		
-		controller = new AbortController();
-		signal = controller.signal;
-		
-        fetch(`/search-api?query=${encodeURIComponent(query)}`, { signal })
-            .then(response => response.json())
-            .then(data => {
-                hideLoading();
-                displayResults(query, data.areas, data.problems);
-            })
-			
-            .catch(error => {
-				if (error.name === 'AbortError') {
-					console.log('Fetch aborted:', error);
-					// Optionally handle the abort, for example by setting a flag or updating the UI
-				} else {
-					console.error('Error fetching search results:', error);
-                	hideLoading();
-				}
-            });
-    }
-
-	inputSearchElement.addEventListener('keyup', function(event) {
-		if (event.key === "Enter") {
+		inputSearchElement.addEventListener('input', function () {
 			clearTimeout(debounceTimer);
-			if (controller) {
-				controller.abort();
+			const currentQuery = this.value;
+			if (currentQuery.length >= 4 && currentQuery.length > lastQuery.length) {
+				debounceTimer = setTimeout(() => {
+					if (!searchContainerResults.querySelector('.search-results')) {
+						const searchResults = document.createElement('div');
+						searchResults.classList.add('search-results');
+						searchContainerResults.append(searchResults);
+					}
+					showLoading();
+					performSearch(currentQuery);
+				}, debounceDelay);
 			}
-			event.preventDefault();
-		}
-	});
+			lastQuery = currentQuery;
+		});
 
-	function showLoading() {
-		searchResults = document.querySelector('.search-results');
-		searchResults.innerHTML = '';
-		
-		loadingContainer = document.createElement('div');
-		loadingContainer.className = 'loading';
-		loadingElement = document.createElement('div');
-		loadingElement.classList.add('spinner-border')
-		loadingElement.classList.add('text-primary')
-        loadingElement.innerHTML = '<span class="sr-only">Loading...</span>';
-		loadingContainer.append(loadingElement)
-		searchResults.append(loadingContainer)
-	}
+		function performSearch(query) {
+			if (controller) controller.abort();
+			controller = new AbortController();
 
-	function hideLoading() {
-		searchResults = document.querySelector('.search-results');
-		searchResults.innerHTML = '';
-	}
-
-	function highlightMatch(text, query) {
-		const idx = text.toLowerCase().indexOf(query.toLowerCase());
-		if (idx === -1) return text;  // If no match, return original text
-		const endIdx = idx + query.length;
-		return text.slice(0, idx) + '<strong>' + text.slice(idx, endIdx) + '</strong>' + text.slice(endIdx);
-	}
-
-	function displayResults(currentQuery, areas, problems) {
-		searchResults = document.querySelector('.search-results');
-		searchResults.innerHTML = '';
-		const maxItemsToShow = 4;
-		if(problems.length > 0 || areas.length > 0){
-			if (problems.length > 0) {
-				const problemsSection = document.createElement('div');
-				problemsSection.className = 'search-section';
-				problemsSection.textContent = 'Problems';
-				searchResults.appendChild(problemsSection);
-
-				problems.slice(0, maxItemsToShow).forEach(([problemId, problem]) => { 
-					const problemElement = document.createElement('a');
-					problemElement.className = 'search-result';
-					problemElement.href = `/problems/${problem.secure_slug}`;
-					problemElement.innerHTML = `
-						${highlightMatch(problem.name, currentQuery)}
-						<div class="grade">${problem.grade}</div>
-						<div class="description">${problem.zone}</div>
-					`;
-					searchResults.appendChild(problemElement);
+			fetch(`/search-api?query=${encodeURIComponent(query)}`, { signal: controller.signal })
+				.then(response => response.json())
+				.then(data => {
+					hideLoading();
+					displayResults(query, data.areas, data.problems);
+				})
+				.catch(error => {
+					if (error.name !== 'AbortError') {
+						console.error('Error fetching search results:', error);
+						hideLoading();
+					}
 				});
-			}
-
-			if (areas.length > 0) {
-				const areasSection = document.createElement('div');
-				areasSection.className = 'search-section';
-				areasSection.textContent = 'Areas';
-				searchResults.appendChild(areasSection);
-
-				areas.slice(0, maxItemsToShow).forEach(([areaId, area]) => {
-					const areElement = document.createElement('a');
-					areElement.className = 'search-result';
-					areElement.href = `/${areaId}`;
-					areElement.innerHTML = `
-						${highlightMatch(area.name, currentQuery)}
-						<div class="description	">${area.country}</div>
-					`;
-					searchResults.appendChild(areElement);
-				});
-			}
-			const findMoreElement = document.createElement('a');
-			findMoreElement.className = 'show-more btn btn-primary-madboulder text-bold';
-			findMoreElement.href = `/area-problem-finder?search_query=${currentQuery}`;
-			totalresults= problems.length + areas.length
-			findMoreElement.innerHTML = `Show all ${totalresults} results for "${currentQuery}"`;
-
-			searchResults.appendChild(findMoreElement)
-
-		}else{
-			const noResultsContainer = document.createElement('div');
-			noResultsContainer.className = 'text-center'
-			const noResultsText = document.createElement('p');
-			noResultsText.className = 'mt-3 text-bold';
-			noResultsText.innerHTML = 'No results found..';
-			noResultsContainer.appendChild(noResultsText)
-			searchResults.appendChild(noResultsContainer);
 		}
-	}
-	
-	$('#menuSearchForm').submit(function(event) {
-		const searchElement = document.getElementById('searchElement');
-		searchElement.classList.add('above-faded-background');
-		const fadedBackground = document.getElementById('faded-background');
-		fadedBackground.style.display = 'block';
-			
-		$("#searchingModal").show();
-	});
+
+		inputSearchElement.addEventListener('keyup', function (event) {
+			if (event.key === "Enter") {
+				clearTimeout(debounceTimer);
+				if (controller) controller.abort();
+				event.preventDefault();
+			}
+		});
+
+		function resultsBox() {
+			return searchContainerResults.querySelector('.search-results');
+		}
+
+		function showLoading() {
+			const searchResults = resultsBox();
+			searchResults.innerHTML = '';
+			const loadingContainer = document.createElement('div');
+			loadingContainer.className = 'loading';
+			const loadingElement = document.createElement('div');
+			loadingElement.classList.add('spinner-border', 'text-primary');
+			loadingElement.setAttribute('role', 'status');
+			loadingElement.innerHTML = '<span class="visually-hidden"></span>';
+			loadingElement.firstChild.textContent = labels.searching;
+			loadingContainer.append(loadingElement);
+			searchResults.append(loadingContainer);
+		}
+
+		function hideLoading() {
+			const searchResults = resultsBox();
+			if (searchResults) searchResults.innerHTML = '';
+		}
+
+		function escapeHtml(text) {
+			const div = document.createElement('div');
+			div.textContent = text == null ? '' : String(text);
+			return div.innerHTML;
+		}
+
+		function highlightMatch(text, query) {
+			const idx = text.toLowerCase().indexOf(query.toLowerCase());
+			if (idx === -1) return escapeHtml(text);
+			const endIdx = idx + query.length;
+			return escapeHtml(text.slice(0, idx)) + '<strong>' + escapeHtml(text.slice(idx, endIdx)) + '</strong>' + escapeHtml(text.slice(endIdx));
+		}
+
+		function displayResults(currentQuery, areas, problems) {
+			const searchResults = resultsBox();
+			if (!searchResults) return;
+			searchResults.innerHTML = '';
+			const maxItemsToShow = 4;
+			if (problems.length > 0 || areas.length > 0) {
+				if (problems.length > 0) {
+					const problemsSection = document.createElement('div');
+					problemsSection.className = 'search-section';
+					problemsSection.textContent = labels.problems;
+					searchResults.appendChild(problemsSection);
+
+					problems.slice(0, maxItemsToShow).forEach(([problemId, problem]) => {
+						const problemElement = document.createElement('a');
+						problemElement.className = 'search-result';
+						problemElement.href = `/problems/${problem.secure_slug}`;
+						problemElement.innerHTML = `
+							${highlightMatch(problem.name, currentQuery)}
+							<div class="grade">${escapeHtml(problem.grade)}</div>
+							<div class="description">${escapeHtml(problem.zone)}</div>
+						`;
+						searchResults.appendChild(problemElement);
+					});
+				}
+
+				if (areas.length > 0) {
+					const areasSection = document.createElement('div');
+					areasSection.className = 'search-section';
+					areasSection.textContent = labels.areas;
+					searchResults.appendChild(areasSection);
+
+					areas.slice(0, maxItemsToShow).forEach(([areaId, area]) => {
+						const areaElement = document.createElement('a');
+						areaElement.className = 'search-result';
+						areaElement.href = `/${areaId}`;
+						areaElement.innerHTML = `
+							${highlightMatch(area.name, currentQuery)}
+							<div class="description">${escapeHtml(area.country)}</div>
+						`;
+						searchResults.appendChild(areaElement);
+					});
+				}
+				const findMoreElement = document.createElement('a');
+				findMoreElement.className = 'show-more btn btn-primary-madboulder text-bold';
+				findMoreElement.href = `/area-problem-finder?search_query=${encodeURIComponent(currentQuery)}`;
+				findMoreElement.textContent = labels.showAll
+					.replace('__COUNT__', problems.length + areas.length)
+					.replace('__QUERY__', currentQuery);
+				searchResults.appendChild(findMoreElement);
+			} else {
+				const noResultsContainer = document.createElement('div');
+				noResultsContainer.className = 'text-center';
+				const noResultsText = document.createElement('p');
+				noResultsText.className = 'mt-3 text-bold';
+				noResultsText.textContent = labels.noResults;
+				noResultsContainer.appendChild(noResultsText);
+				searchResults.appendChild(noResultsContainer);
+			}
+		}
+
+		document.getElementById('menuSearchForm').addEventListener('submit', function () {
+			searchElement.classList.add('above-faded-background');
+			showFadedBackground(true);
+			document.getElementById('searchingModal').style.display = 'block';
+		});
+	})();
 
 	document.getElementById('faded-background').addEventListener('click', function() {
 		closeUserDialog();
@@ -379,7 +424,7 @@
 			});
 		}
 	});
-	
+
 	function logout() {
 		fetch('/logout', {
 			method: 'POST',
@@ -387,11 +432,8 @@
 		})
 		.then(response => {
 			if (response.ok) {
-				console.log("Session cleared on server.");
-				//Sign out from Firebase
 				const auth = getAuth();
 				signOut(auth).then(() => {
-					console.log("Sign-out successful.");
 					window.location.reload();
 				}).catch((error) => {
 					console.error("An error happened during Firebase sign-out.", error);
@@ -407,16 +449,11 @@
 
 	function showUserMenu(){
 		const userMenuButton = document.getElementById('userMenuButton');
-		userMenuButton.style.display = 'block';
-		//Disabled for now to avoid having to retrieve the user element
-		//if (user.displayName) {
-			//document.getElementById("userMenuDialogName").textContent = user.displayName;
-		//}
+		if (userMenuButton) userMenuButton.style.display = '';
 	}
 
 	function hideUserMenu(){
 		const userMenuButton = document.getElementById('userMenuButton');
-		userMenuButton.style.display = 'none';
+		if (userMenuButton) userMenuButton.style.display = 'none';
 	}
-
 </script>

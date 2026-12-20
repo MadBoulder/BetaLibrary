@@ -3,8 +3,12 @@
     <head>
 	{% set content_group = 'home' %}
 	{% include 'scripts/tracking-tools-scripts.html' %}
-		<title>{{ _("Rock climbing accessible for everyone") }} | MadBoulder</title>
-		<meta name="description" content="Explore our available climbing areas and get all the information you need for your next climbing trip | MadBoulder">
+	{# Rounded figures, refreshed daily by generate_home_stats.py #}
+	{% set STAT_PROBLEMS_ROUNDED = "16,000" %}
+	{% set STAT_AREAS_ROUNDED = "350" %}
+	{% set hide_menu_search = true %}
+		<title>{{ _("Bouldering beta videos: %(problems)s+ problems in %(areas)s+ areas", problems=STAT_PROBLEMS_ROUNDED, areas=STAT_AREAS_ROUNDED) }} | MadBoulder</title>
+		<meta name="description" content="{{ _('Watch the beta for %(problems)s+ boulder problems in %(areas)s+ bouldering areas around the world. Search an area or problem, check the conditions and plan your next bouldering trip.', problems=STAT_PROBLEMS_ROUNDED, areas=STAT_AREAS_ROUNDED) }}">
 		<meta charset="UTF-8">
 		<link rel="canonical" href="https://www.madboulder.org/">
 		<link rel="alternate" hreflang="en" href="https://www.madboulder.org">
@@ -14,6 +18,7 @@
 		<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
 		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 		<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}" />
+		<link rel="stylesheet" href="{{ url_for('static', filename='css/home-search.css', v='1') }}" />
 		<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
 
 		<script src="https://www.google.com/recaptcha/enterprise.js?render=6LcVBLIpAAAAAJZUryjl1eqk9x_QhBmOGoIpVSGa"></script>
@@ -23,22 +28,36 @@
 		{% include 'elements/main-menu.html' %}
 		<main>
 			<!-- Hero -->
-			<header class="home-hero" id="masthead">
+			<header class="home-hero home-hero--search" id="masthead">
 				<div class="home-hero-bg">
 					<img src="{{ url_for('static', filename='images/home/hero-background-1920.webp') }}"
 					     srcset="{{ url_for('static', filename='images/home/hero-background-960.webp') }} 960w, {{ url_for('static', filename='images/home/hero-background-1920.webp') }} 1920w"
 					     sizes="100vw" fetchpriority="high" alt="Bouldering landscape">
 				</div>
 				<div class="home-hero-content">
-					<p class="home-hero-eyebrow">{{ _("The World's Bouldering Library") }}</p>
-					<h1 class="home-hero-heading">{{ _("Rock Climbing") }}<br><em>{{ _("Accessible") }}</em> {{ _("for everyone") }}</h1>
-					<p class="home-hero-sub">{{ _("Explore our available climbing areas and get all the information you need for your next climbing trip") }}</p>
+					<h1 class="home-hero-heading">{{ _("Bouldering beta videos") }}</h1>
+					<p class="home-hero-sub">{{ _("<strong>%(problems)s+ problems</strong> in <strong>%(areas)s+ areas</strong> around the world, each one with its beta on video.", problems=STAT_PROBLEMS_ROUNDED, areas=STAT_AREAS_ROUNDED) }}</p>
+					<form class="home-search" method="get" action="/area-problem-finder" role="search">
+						<label class="visually-hidden" for="homeSearchInput">{{ _("Search areas and problems") }}</label>
+						<span class="home-search-icon" aria-hidden="true"><i class="fas fa-search"></i></span>
+						<input id="homeSearchInput" class="home-search-input" type="search" name="search_query" placeholder="{{ _('Area or problem name') }}" autocomplete="off" required>
+						<button class="home-btn home-btn-primary" type="submit">
+							<i class="fas fa-search" aria-hidden="true"></i><span class="home-btn-label">{{ _("Search") }}</span>
+						</button>
+					</form>
+					<ul class="home-popular">
+						<li class="home-popular-label">{{ _("Popular:") }}</li>
+						<li><a href="/fontainebleau">Fontainebleau</a></li>
+						<li><a href="/albarracin">Albarracín</a></li>
+						<li><a href="/magic-wood">Magic Wood</a></li>
+						<li><a href="/rocklands">Rocklands</a></li>
+					</ul>
 					<div class="home-hero-actions">
-						<a class="home-btn home-btn-primary" href="/bouldering-areas-map">
-							<i class="fas fa-map-marked-alt"></i> {{ _("Explore map") }}
-						</a>
 						<a class="home-btn home-btn-outline" href="/bouldering-areas-list">
-							{{ _("Browse areas") }}
+							<i class="fas fa-list-ul" aria-hidden="true"></i> {{ _("Browse areas") }}
+						</a>
+						<a class="home-btn home-btn-outline" href="/bouldering-areas-map">
+							<i class="fas fa-map-marked-alt" aria-hidden="true"></i> {{ _("Explore map") }}
 						</a>
 					</div>
 				</div>
@@ -53,16 +72,16 @@
 				<div class="home-container">
 					<div class="home-section-header reveal">
 						<p class="home-section-eyebrow">{{ _("The Project") }}</p>
-						<h2 class="home-section-title">{{ _("Built by climbers,") }}<br>{{ _("for climbers") }}</h2>
+						<h2 class="home-section-title">{{ _("Built by boulderers,") }}<br>{{ _("for boulderers") }}</h2>
 						<span class="home-accent-line home-accent-line--center"></span>
-						<p class="home-section-subtitle" style="margin-top: 16px;">{{ _("Making climbing accessible and sustainable for everyone.") }}</p>
+						<p class="home-section-subtitle" style="margin-top: 16px;">{{ _("Free beta videos, filmed and shared by the bouldering community.") }}</p>
 					</div>
 					<div class="home-about-grid">
 						<div class="home-about-card reveal reveal-delay-1">
 							<div class="home-about-card-icon"><i class="fas fa-map-marked-alt"></i></div>
 							<h3>{{ _("Explore") }}</h3>
 							<p>{{ _("Discover bouldering destinations worldwide with detailed topos, videos, and community insights.") }}</p>
-							<div class="home-about-card-stat"><!-- STAT_AREAS -->247+ {{ _("areas") }}</div>
+							<div class="home-about-card-stat"><!-- STAT_AREAS -->356+ {{ _("areas") }}</div>
 						</div>
 						<div class="home-about-card reveal reveal-delay-2">
 							<div class="home-about-card-icon"><i class="fas fa-play-circle"></i></div>
@@ -73,7 +92,7 @@
 						<div class="home-about-card reveal reveal-delay-3">
 							<div class="home-about-card-icon"><i class="fas fa-users"></i></div>
 							<h3>{{ _("Connect") }}</h3>
-							<p>{{ _("Join a passionate community of climbers sharing their experiences and supporting sustainable climbing.") }}</p>
+							<p>{{ _("Join a community of boulderers who film their sends, share their beta and look after the boulders.") }}</p>
 							<div class="home-about-card-stat"><!-- STAT_CONTRIBUTORS -->788+ {{ _("contributors") }}</div>
 						</div>
 					</div>
@@ -174,14 +193,14 @@
 				<div class="home-upload-bg">
 					<img src="{{ url_for('static', filename='images/home/upload-background-1920.webp') }}"
 					     srcset="{{ url_for('static', filename='images/home/upload-background-960.webp') }} 960w, {{ url_for('static', filename='images/home/upload-background-1920.webp') }} 1920w"
-					     sizes="100vw" loading="lazy" alt="Climbing background">
+					     sizes="100vw" loading="lazy" alt="Bouldering background">
 				</div>
 				<div class="home-upload-card reveal">
 					<div class="home-upload-icon"><i class="fas fa-cloud-upload-alt"></i></div>
-					<h2>{{ _("Upload Your Beta") }}</h2>
-					<p>{{ _("Do you want to help us in our journey? Upload your beta and contribute to the project.") }}</p>
-					<a class="home-btn home-btn-primary" href="/upload">
-						<i class="fas fa-upload"></i> {{ _("Uploader") }}
+					<h2>{{ _("Is a problem missing its beta?") }}</h2>
+					<p>{{ _("Each problem on MadBoulder has one beta video. If you have sent a problem that has no video yet, upload yours and it becomes the beta for that problem.") }}</p>
+					<a class="home-btn home-btn-primary" href="/video-uploader">
+						<i class="fas fa-upload"></i> {{ _("Upload beta") }}
 					</a>
 				</div>
 			</section>

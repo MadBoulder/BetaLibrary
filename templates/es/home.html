@@ -3,8 +3,12 @@
     <head>
 	{% set content_group = 'home' %}
 	{% include 'scripts/tracking-tools-scripts.html' %}
-		<title>Escalada accesible para todos | MadBoulder</title>
-		<meta name="description" content="Explora zonas de escalada en bloque y toma toda la información que necesitas para tu próximo viaje de escalada | MadBoulder">
+	{# Cifras redondeadas, actualizadas a diario por generate_home_stats.py #}
+	{% set STAT_PROBLEMS_ROUNDED = "16.000" %}
+	{% set STAT_AREAS_ROUNDED = "350" %}
+	{% set hide_menu_search = true %}
+		<title>Vídeos de beta de boulder: más de {{ STAT_PROBLEMS_ROUNDED }} problemas en más de {{ STAT_AREAS_ROUNDED }} zonas | MadBoulder</title>
+		<meta name="description" content="Mira la beta de más de {{ STAT_PROBLEMS_ROUNDED }} problemas de boulder en más de {{ STAT_AREAS_ROUNDED }} zonas de todo el mundo. Busca una zona o un problema, consulta las condiciones y prepara tu próximo viaje de boulder.">
 		<meta charset="UTF-8">
 		<link rel="canonical" href="https://www.madboulder.org/es">
 		<link rel="alternate" hreflang="en" href="https://www.madboulder.org">
@@ -14,6 +18,7 @@
 		<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
 		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 		<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}" />
+		<link rel="stylesheet" href="{{ url_for('static', filename='css/home-search.css', v='1') }}" />
 
 		<script src="https://www.google.com/recaptcha/enterprise.js?render=6LcVBLIpAAAAAJZUryjl1eqk9x_QhBmOGoIpVSGa"></script>
 		{% include 'scripts/cookie-scripts.html' %}
@@ -22,22 +27,36 @@
 		{% include 'elements/main-menu.html' %}
 		<main>
 			<!-- Hero -->
-			<header class="home-hero" id="masthead">
+			<header class="home-hero home-hero--search" id="masthead">
 				<div class="home-hero-bg">
 					<img src="{{ url_for('static', filename='images/home/hero-background-1920.webp') }}"
 					     srcset="{{ url_for('static', filename='images/home/hero-background-960.webp') }} 960w, {{ url_for('static', filename='images/home/hero-background-1920.webp') }} 1920w"
 					     sizes="100vw" fetchpriority="high" alt="Paisaje de escalada en bloque">
 				</div>
 				<div class="home-hero-content">
-					<p class="home-hero-eyebrow">La Biblioteca Mundial de Boulder</p>
-					<h1 class="home-hero-heading">Escalada<br><em>Accesible</em> para todos</h1>
-					<p class="home-hero-sub">Explora zonas de escalada en bloque y encuentra toda la información que necesitas para tu próximo viaje</p>
+					<h1 class="home-hero-heading">Vídeos de beta de boulder</h1>
+					<p class="home-hero-sub">Más de <strong>{{ STAT_PROBLEMS_ROUNDED }} problemas</strong> en más de <strong>{{ STAT_AREAS_ROUNDED }} zonas</strong> de todo el mundo, cada uno con su beta en vídeo.</p>
+					<form class="home-search" method="get" action="/area-problem-finder" role="search">
+						<label class="visually-hidden" for="homeSearchInput">Busca zonas y problemas</label>
+						<span class="home-search-icon" aria-hidden="true"><i class="fas fa-search"></i></span>
+						<input id="homeSearchInput" class="home-search-input" type="search" name="search_query" placeholder="Nombre de zona o problema" autocomplete="off" required>
+						<button class="home-btn home-btn-primary" type="submit">
+							<i class="fas fa-search" aria-hidden="true"></i><span class="home-btn-label">Buscar</span>
+						</button>
+					</form>
+					<ul class="home-popular">
+						<li class="home-popular-label">Populares:</li>
+						<li><a href="/es/albarracin">Albarracín</a></li>
+						<li><a href="/es/la-pedriza">La Pedriza</a></li>
+						<li><a href="/es/targasonne">Targasonne</a></li>
+						<li><a href="/es/fontainebleau">Fontainebleau</a></li>
+					</ul>
 					<div class="home-hero-actions">
-						<a class="home-btn home-btn-primary" href="/bouldering-areas-map">
-							<i class="fas fa-map-marked-alt"></i> Explorar mapa
-						</a>
 						<a class="home-btn home-btn-outline" href="/bouldering-areas-list">
-							Ver zonas
+							<i class="fas fa-list-ul" aria-hidden="true"></i> Ver zonas
+						</a>
+						<a class="home-btn home-btn-outline" href="/bouldering-areas-map">
+							<i class="fas fa-map-marked-alt" aria-hidden="true"></i> Explorar mapa
 						</a>
 					</div>
 				</div>
@@ -52,16 +71,16 @@
 				<div class="home-container">
 					<div class="home-section-header reveal">
 						<p class="home-section-eyebrow">El Proyecto</p>
-						<h2 class="home-section-title">Hecho por escaladores,<br>para escaladores</h2>
+						<h2 class="home-section-title">Hecho por bloqueros,<br>para bloqueros</h2>
 						<span class="home-accent-line home-accent-line--center"></span>
-						<p class="home-section-subtitle" style="margin-top: 16px;">Haciendo la escalada accesible y sostenible para todos.</p>
+						<p class="home-section-subtitle" style="margin-top: 16px;">Vídeos de beta gratuitos, grabados y compartidos por la comunidad del boulder.</p>
 					</div>
 					<div class="home-about-grid">
 						<div class="home-about-card reveal reveal-delay-1">
 							<div class="home-about-card-icon"><i class="fas fa-map-marked-alt"></i></div>
 							<h3>Explora</h3>
 							<p>Descubre destinos de boulder en todo el mundo con topos detallados, vídeos e información de la comunidad.</p>
-							<div class="home-about-card-stat"><!-- STAT_AREAS -->247+ zonas</div>
+							<div class="home-about-card-stat"><!-- STAT_AREAS -->356+ zonas</div>
 						</div>
 						<div class="home-about-card reveal reveal-delay-2">
 							<div class="home-about-card-icon"><i class="fas fa-play-circle"></i></div>
@@ -72,7 +91,7 @@
 						<div class="home-about-card reveal reveal-delay-3">
 							<div class="home-about-card-icon"><i class="fas fa-users"></i></div>
 							<h3>Conecta</h3>
-							<p>Únete a una comunidad apasionada de escaladores que comparten sus experiencias y apoyan la escalada sostenible.</p>
+							<p>Únete a una comunidad de bloqueros que graban sus encadenes, comparten su beta y cuidan los bloques.</p>
 							<div class="home-about-card-stat"><!-- STAT_CONTRIBUTORS -->788+ colaboradores</div>
 						</div>
 					</div>
@@ -158,14 +177,14 @@
 				<div class="home-upload-bg">
 					<img src="{{ url_for('static', filename='images/home/upload-background-1920.webp') }}"
 					     srcset="{{ url_for('static', filename='images/home/upload-background-960.webp') }} 960w, {{ url_for('static', filename='images/home/upload-background-1920.webp') }} 1920w"
-					     sizes="100vw" loading="lazy" alt="Fondo de escalada">
+					     sizes="100vw" loading="lazy" alt="Fondo de boulder">
 				</div>
 				<div class="home-upload-card reveal">
 					<div class="home-upload-icon"><i class="fas fa-cloud-upload-alt"></i></div>
-					<h2>Sube Tu Beta</h2>
-					<p>¿Quieres ayudarnos en nuestro camino? Sube tu beta y contribuye al proyecto.</p>
-					<a class="home-btn home-btn-primary" href="/upload">
-						<i class="fas fa-upload"></i> Subir
+					<h2>¿Le falta la beta a algún problema?</h2>
+					<p>Cada problema de MadBoulder tiene un único vídeo de beta. Si has encadenado un problema que aún no tiene vídeo, sube el tuyo y será su beta.</p>
+					<a class="home-btn home-btn-primary" href="/video-uploader">
+						<i class="fas fa-upload"></i> Subir beta
 					</a>
 				</div>
 			</section>
