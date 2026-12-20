@@ -205,19 +205,117 @@ def generateFilterBoxElement(template_env):
         template.write(output)
 
 def generateAreasListPage(template_env, areas, playlists):
+    """
+    Areas list page (/bouldering-areas-list) and the static GeoJSON the areas map (/map) loads.
+    Both are generated from the same list of areas, so they always show the same areas.
+    """
     country_data = utils.MadBoulderDatabase.getCountriesData()
     rockTypes_data = utils.zone_helpers.getRockTypeList()
     templatePageList = template_env.get_template('templates/templates/areas_list_page_template.html')
 
-    output = templatePageList.render(
-        zones=areas,
-        playlists=playlists,
-        country_data=country_data,
-        rockTypes_data=rockTypes_data
+    area_items = areasIndexItems(areas, playlists, country_data)
+    used_countries = sorted({item['country'] for item in area_items if item['country']},
+                            key=lambda code: areaCountryName(country_data, code, 0))
+    used_rocks = [code for code in rockTypes_data if any(item['rock'] == code for item in area_items)]
 
+    output = templatePageList.render(
+        areas=area_items,
+        countries=[{'code': code,
+                    'name_en': areaCountryName(country_data, code, 0),
+                    'name_es': areaCountryName(country_data, code, 1)} for code in used_countries],
+        rocks=[{'code': code, 'name': rockTypes_data[code]} for code in used_rocks],
     )
     with open('templates/bouldering-areas-list.html', 'w', encoding='utf-8') as template:
         template.write(output)
+
+    generateAreasGeoJSON(area_items, country_data, used_countries)
+
+
+# Rock codes stored in the area data that are spellings of a code in utils.zone_helpers.getRockTypeList()
+AREAS_INDEX_ROCK_ALIASES = {'granite': 'gran', 'aren': 'sand'}
+AREAS_GEOJSON_PATH = 'static/data/areas.geojson'
+
+
+def areaCountryName(country_data, country_code, lang_index):
+    """Country name in English (0) or Spanish (1); the stored name is [en, es] or a plain string."""
+    name = (country_data or {}).get(country_code, {}).get('name', country_code)
+    if isinstance(name, list):
+        return name[lang_index] if len(name) > lang_index else name[0]
+    return name
+
+
+def areaThumbnail(playlist, size):
+    """YouTube thumbnail of the area's playlist: 'medium' is 320x180, 'high' is 480x360."""
+    thumbnails = (playlist or {}).get('thumbnails', {}) or {}
+    return thumbnails.get(size) or thumbnails.get('medium') or thumbnails.get('high') or thumbnails.get('default') or ''
+
+
+def areasIndexItems(areas, playlists, country_data):
+    """One entry per area with what the areas list and the areas map show, sorted by name."""
+    import unicodedata
+    items = []
+    for zone_code, area in (areas or {}).items():
+        playlist = (playlists or {}).get(zone_code)
+        if not playlist:
+            # Same rule as the previous list: an area without a playlist has no videos to show yet
+            continue
+        rock = str(area.get(ROCK_TYPE_FIELD, '') or '').lower()
+        rock = AREAS_INDEX_ROCK_ALIASES.get(rock, rock)
+        items.append({
+            'code': zone_code,
+            'name': area.get(NAME_FIELD, zone_code),
+            'country': area.get(COUNTRY_CODE_FIELD, '') or '',
+            'rock': rock,
+            'problems': int(playlist.get('video_count', 0) or 0),
+            'altitude': area.get(ALTITUDE_FIELD),
+            'lat': area.get(LATITUDE_FIELD),
+            'lng': area.get(LONGITUDE_FIELD),
+            'thumb_320': areaThumbnail(playlist, 'medium'),
+            'thumb_480': areaThumbnail(playlist, 'high'),
+        })
+    def sort_key(item):
+        # Accents folded; names in other scripts ("恵那笠置山 (Ena Kasagiyama)") sort by their Latin part
+        folded = unicodedata.normalize('NFKD', item['name']).encode('ascii', 'ignore').decode().lower()
+        return folded.lstrip(' ()-.,\'"') or item['name'].lower()
+    items.sort(key=sort_key)
+    return items
+
+
+def generateAreasGeoJSON(area_items, country_data, used_countries):
+    """
+    Static GeoJSON of all the areas for the areas map, regenerated with the areas list every day.
+    Besides the features it carries "countries": {code: [English name, Spanish name]} for the filters.
+    """
+    features = []
+    for item in area_items:
+        try:
+            lat = round(float(item['lat']), 5)
+            lng = round(float(item['lng']), 5)
+        except (TypeError, ValueError):
+            continue
+        features.append({
+            'type': 'Feature',
+            'geometry': {'type': 'Point', 'coordinates': [lng, lat]},
+            'properties': {
+                'code': item['code'],
+                'name': item['name'],
+                'url_en': '/' + item['code'],
+                'url_es': '/es/' + item['code'],
+                'country': item['country'],
+                'rock': item['rock'],
+                'problems': item['problems'],
+                'thumb': item['thumb_320'],
+            },
+        })
+    collection = {
+        'type': 'FeatureCollection',
+        'countries': {code: [areaCountryName(country_data, code, 0), areaCountryName(country_data, code, 1)]
+                      for code in used_countries},
+        'features': features,
+    }
+    os.makedirs(os.path.dirname(AREAS_GEOJSON_PATH), exist_ok=True)
+    with open(AREAS_GEOJSON_PATH, 'w', encoding='utf-8') as geojson_file:
+        json.dump(collection, geojson_file, ensure_ascii=False, separators=(',', ':'))
 
 def generateAreaStatistics(problems, playlists):
     views_count = utils.zone_helpers.get_view_count_from_problems(problems)
