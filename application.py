@@ -28,7 +28,7 @@ import requests
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from flask_talisman import Talisman
-import utils.searchManager
+import utils.site_search
 from types import SimpleNamespace
 from bs4 import BeautifulSoup
 
@@ -139,8 +139,6 @@ recaptcha_client = recaptchaenterprise_v1.RecaptchaEnterpriseServiceClient(crede
 current_progress = 0
 
 mail = EmailProvider(app)
-
-search_manager = utils.searchManager.SearchManager()
 
 def _get_seconds_to_next_time(hour, minute, second):
     """Get seconds until next occurrence of the specified time"""
@@ -452,55 +450,94 @@ def zones():
     return render_template('bouldering-areas-list.html')
 
 
+@app.before_request
+def warm_up_search_index():
+    # the first request of the process starts building the search index in the background
+    utils.site_search.warm_up()
+
+
 @app.route('/area-problem-finder', methods=['GET', 'POST'])
 def search():
-    query = ""
-    
     if request.method == 'POST':
-        query = request.form.get('searchterm', '')
-        if not query:
-            query = request.form.get('searchterm-small', '')
-        return redirect(url_for('search', search_query=query))
-    elif request.method == 'GET':
-        query = request.args.get('search_query', '')
-        
-    print(f"Search request: {query}")
-    if query:
-        session_id = session.get('session_id')
-        if not session_id:
-            session_id = session['session_id'] = str(uuid.uuid4().hex)
+        # the menu's search form posts; results always live at a GET URL that can be shared
+        query = (request.form.get('searchterm') or request.form.get('searchterm-small') or '').strip()
+        return redirect(url_for('search', search_query=query) if query else url_for('search'), code=303)
 
-        max_score = 0.01
-        results = search_manager.search(session_id, query, max_score)
-        return render_template(
-            'area-problem-finder.html',
-            areas=results.get('areas', []),
-            problems=results.get('problems', []),
-            search_term=query,
-        )
+    try:
+        params = utils.site_search.parse_params(request.args)
+        index = utils.site_search.get_index()
+    except utils.site_search.SearchUnavailable:
+        abort(503)
+    results = index.search(
+        params['search_query'], params['country'] or None, utils.site_search.grade_range(params))
+    totals = {kind: len(items) for kind, items in results.items()}
+    total = sum(totals.values())
+    has_filters = bool(params['country'] or params['grade_min'] or params['grade_max'])
+    searched = bool(params['search_query'] or has_filters)
+
+    # the "all" view shows the first results of each type; the view of one type, a page of it
+    kind, page = params['type'], params['page']
+    if kind:
+        pages = max(1, -(-totals[kind] // utils.site_search.PAGE_SIZE))
+        page = min(page, pages)
+        start = (page - 1) * utils.site_search.PAGE_SIZE
+        shown = {kind: results[kind][start:start + utils.site_search.PAGE_SIZE]}
+    else:
+        pages = 1
+        shown = {k: results[k][:utils.site_search.PREVIEW_SIZE[k]] for k in utils.site_search.TYPES}
+    suggestions = index.suggestions(params['search_query']) if (params['search_query'] and not total) else []
+
+    def search_url(**changes):
+        """URL of this search with some parameters changed (None or '' removes one)."""
+        args = {k: v for k, v in params.items() if k != 'page'}
+        args.update(changes)
+        return url_for('search', **{k: v for k, v in args.items() if v and not (k == 'page' and v == 1)})
+
     return render_template(
-        'area-problem-finder.html', areas=[], videos=[], search_term='')
+        'area-problem-finder.html',
+        search_term=params['search_query'],
+        params=params,
+        results=shown,
+        totals=totals,
+        total=total,
+        searched=searched,
+        has_filters=has_filters,
+        view_type=kind,
+        page=page,
+        pages=pages,
+        suggestions=suggestions,
+        grade_options=utils.site_search.grade_options(),
+        country_options=utils.site_search.country_options(localized),
+        country_name=lambda code: utils.site_search.country_name(code, localized),
+        search_url=search_url,
+    )
 
 
 @app.route('/search-api', methods=['GET'])
 @limiter.limit("30 per minute")
 def search_api():
-    query = request.args.get('query', '')
-    print(f"Search API request: {query}")
-    if query:
-        session_id = session.get('session_id')
-        if not session_id:
-            session_id = session['session_id'] = str(uuid.uuid4().hex)
-
-        max_score = 0.01
-        results = search_manager.search(session_id, query, max_score)
-        if results:
-            return jsonify({
-                'areas': results.get('areas', []),
-                'problems': results.get('problems', [])
-            })
-
-    return jsonify({'areas': [], 'problems': []})
+    """
+    Live results of the menu's search box: the first API_LIMIT items of each type as [[id, item]]
+    lists, and in totals how many there are of each type.
+    """
+    query = (request.args.get('query') or '').strip()[:utils.site_search.MAX_QUERY_LENGTH]
+    empty = {'areas': [], 'sectors': [], 'problems': [], 'totals': {'areas': 0, 'sectors': 0, 'problems': 0}}
+    if not query:
+        return jsonify(empty)
+    try:
+        results = utils.site_search.get_index().search(query)
+    except utils.site_search.SearchUnavailable:
+        return jsonify(empty), 503
+    limit = utils.site_search.API_LIMIT
+    return jsonify({
+        'areas': [[a['code'], {'name': a['name'], 'country': utils.site_search.country_name(a['country'], localized)}]
+                  for a in results['areas'][:limit]],
+        'sectors': [['%s/%s' % (s['zone_code'], s['code']), {'name': s['name'], 'zone': s['zone'], 'url': s['url']}]
+                    for s in results['sectors'][:limit]],
+        'problems': [[p['secure_slug'], {'name': p['name'], 'grade': p['grade'], 'zone': p['zone'], 'secure_slug': p['secure_slug']}]
+                     for p in results['problems'][:limit]],
+        'totals': {kind: len(items) for kind, items in results.items()},
+    })
 
 
 @app.route('/video-uploader-not-working', methods=['GET', 'POST'])

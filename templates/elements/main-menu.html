@@ -244,6 +244,7 @@
 		const labels = {
 			problems: {{ _("Problems")|tojson }},
 			areas: {{ _("Areas")|tojson }},
+			sectors: {{ _("Sectors")|tojson }},
 			searching: {{ _("Searching...")|tojson }},
 			showAll: {{ _("Show all %(count)s results for “%(query)s”", count="__COUNT__", query="__QUERY__")|tojson }},
 			noResults: {{ _("No results found")|tojson }},
@@ -294,7 +295,7 @@
 				.then(response => response.json())
 				.then(data => {
 					hideLoading();
-					displayResults(query, data.areas, data.problems);
+					displayResults(query, data.areas || [], data.sectors || [], data.problems || [], data.totals);
 				})
 				.catch(error => {
 					if (error.name !== 'AbortError') {
@@ -348,12 +349,16 @@
 			return escapeHtml(text.slice(0, idx)) + '<strong>' + escapeHtml(text.slice(idx, endIdx)) + '</strong>' + escapeHtml(text.slice(endIdx));
 		}
 
-		function displayResults(currentQuery, areas, problems) {
+		function displayResults(currentQuery, areas, sectors, problems, totals) {
 			const searchResults = resultsBox();
 			if (!searchResults) return;
 			searchResults.innerHTML = '';
 			const maxItemsToShow = 4;
-			if (problems.length > 0 || areas.length > 0) {
+			// the API sends the first items of each type and, in totals, how many there are
+			const totalCount = totals
+				? (totals.areas || 0) + (totals.sectors || 0) + (totals.problems || 0)
+				: areas.length + sectors.length + problems.length;
+			if (totalCount > 0) {
 				if (problems.length > 0) {
 					const problemsSection = document.createElement('div');
 					problemsSection.className = 'search-section';
@@ -390,11 +395,29 @@
 						searchResults.appendChild(areaElement);
 					});
 				}
+
+				if (sectors.length > 0) {
+					const sectorsSection = document.createElement('div');
+					sectorsSection.className = 'search-section';
+					sectorsSection.textContent = labels.sectors;
+					searchResults.appendChild(sectorsSection);
+
+					sectors.slice(0, maxItemsToShow).forEach(([sectorId, sector]) => {
+						const sectorElement = document.createElement('a');
+						sectorElement.className = 'search-result';
+						sectorElement.href = `${langPrefix}${sector.url}`;
+						sectorElement.innerHTML = `
+							${highlightMatch(sector.name, currentQuery)}
+							<div class="description">${escapeHtml(sector.zone)}</div>
+						`;
+						searchResults.appendChild(sectorElement);
+					});
+				}
 				const findMoreElement = document.createElement('a');
 				findMoreElement.className = 'show-more btn btn-primary-madboulder text-bold';
 				findMoreElement.href = `/area-problem-finder?search_query=${encodeURIComponent(currentQuery)}`;
 				findMoreElement.textContent = labels.showAll
-					.replace('__COUNT__', problems.length + areas.length)
+					.replace('__COUNT__', totalCount)
 					.replace('__QUERY__', currentQuery);
 				searchResults.appendChild(findMoreElement);
 			} else {
