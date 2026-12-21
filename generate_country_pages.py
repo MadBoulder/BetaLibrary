@@ -1,9 +1,35 @@
+import json
 from collections import Counter
 import utils.zone_helpers
 import utils.helpers
 import handle_channel_data
 from slugify import slugify
 from generate_pages import zonePageEnvironment
+
+REGION_INTROS_FILE = 'data/region_intros.json'
+
+
+def load_region_intros():
+    """Own intro texts for region pages, by state code: {'en', 'es', 'meta_en', 'meta_es', 'areas'}."""
+    with open(REGION_INTROS_FILE, encoding='utf-8') as intros_file:
+        intros = json.load(intros_file)
+    intros = {code: intro for code, intro in intros.items() if not code.startswith('_')}
+    # The texts go into a page that Flask renders again as a Jinja template, where { and } would break it.
+    for code, intro in intros.items():
+        for field in ('en', 'es', 'meta_en', 'meta_es'):
+            if '{' in intro.get(field, '') or '}' in intro.get(field, ''):
+                raise ValueError(f"{REGION_INTROS_FILE}: '{code}' {field} has {{ or }}, which the page template cannot take")
+    return intros
+
+
+def region_intro(intros, state_code, lang):
+    """The intro of a region in one language, or None if it has no own text in that language."""
+    intro = intros.get(state_code)
+    if not intro or not intro.get(lang):
+        return None
+    return {'paragraphs': [p.strip() for p in intro[lang].split('\n\n') if p.strip()],
+            'meta': intro.get('meta_' + lang, ''),
+            'areas': intro.get('areas', [])}
 
 
 def main():
@@ -19,6 +45,7 @@ def main():
     country_data = utils.MadBoulderDatabase.getCountriesData()
     playlists = utils.MadBoulderDatabase.getPlaylistsData()
     areasData = utils.MadBoulderDatabase.getAreasData()
+    region_intros = load_region_intros()
 
     # One template per page type for both languages; _() translates when the page is generated,
     # so there is one environment per language (as for the zone pages).
@@ -88,7 +115,8 @@ def main():
                 state_name=state_name,
                 areas=state_areas,
                 playlists=playlists,
-                overview=state_overview_en
+                overview=state_overview_en,
+                intro=region_intro(region_intros, state_code, 'en')
             )
 
             with open(f'templates/states/{state_code}.html', 'w', encoding='utf-8') as state_template_file:
@@ -102,7 +130,8 @@ def main():
                 state_name=state_name_es,
                 areas=state_areas,
                 playlists=playlists,
-                overview=state_overview_es
+                overview=state_overview_es,
+                intro=region_intro(region_intros, state_code, 'es')
             )
 
             with open(f'templates/states/es/{state_code}.html', 'w', encoding='utf-8') as state_template_es_file:

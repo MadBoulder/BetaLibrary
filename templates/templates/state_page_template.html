@@ -8,7 +8,11 @@
 <html lang="{{ lang }}">
   <head>
     <title>{{ _("Bouldering Areas in %(name)s", name=state_name ~ ', ' ~ country_name)|e }} | MadBoulder</title>
+	{%- if intro %}
+	<meta name="description" content="{{ (intro.meta or intro.paragraphs[0]|truncate(155, False, '…', 0))|e }}">
+	{%- else %}
 	<meta name="description" content="{{ _('List of bouldering areas in %(name)s', name=state_name ~ ', ' ~ country_name)|e }} | MadBoulder">
+	{%- endif %}
 	<link rel="canonical" href="{{ site_url }}{{ lang_prefix }}/states/{{state_code}}">
 	<link rel="alternate" hreflang="en" href="{{ site_url }}/states/{{state_code}}">
 	<link rel="alternate" hreflang="es" href="{{ site_url }}/es/states/{{state_code}}">
@@ -56,7 +60,22 @@
 			<div style="display: flex; justify-content: center; margin-bottom: var(--space-4);">
 				<div class="horizontal-ad-container mb-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
 			</div>
-			{% if overview %}
+			{% if intro %}
+			{#- Own text for the region, from data/region_intros.json: shown whole, instead of the Firebase overview. #}
+			<section class="region-intro" aria-labelledby="region-intro-title">
+				<h2 id="region-intro-title">{{ _("Bouldering in %(name)s", name=state_name) }}</h2>
+				{% for paragraph in intro.paragraphs %}
+				<p>{{ paragraph|e }}</p>
+				{% endfor %}
+				{% set intro_areas = intro.areas|select('in', areas)|list %}
+				{% if intro_areas %}
+				<p class="region-intro-areas">
+					<strong>{{ _("Areas to start with:") }}</strong>
+					{% for code in intro_areas %}<a href="{{ lang_prefix }}/{{ code }}">{{ areas[code].name }}</a>{{ ", " if not loop.last }}{% endfor %}
+				</p>
+				{% endif %}
+			</section>
+			{% elif overview %}
 			<div class="container">
 				<h2>{{ _("Bouldering in %(name)s", name=state_name) }}</h2>
 				<p class="country-overview" id="overview">
