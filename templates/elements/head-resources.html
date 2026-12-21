@@ -11,7 +11,11 @@
   content="width=device-width, initial-scale=1.0, shrink-to-fit=no"
 />
 
-<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet"> 
+{#- Raleway is one variable font file per subset: the 400..700 range covers every weight the CSS uses
+    (400 normal, 500 medium, 600 semibold, 700 bold; 800/900 fall back to 700) in one rule per subset. #}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400..700&display=swap" rel="stylesheet">
 <link href="/static/bootstrap/css/bootstrap.min.css" rel="stylesheet" >
 <link rel="stylesheet" href="{{ url_for('static', filename='css/design-system.css') }}" />
 <link rel="stylesheet" href="{{ url_for('static', filename='css/madboulder.css') }}" />
@@ -31,6 +35,34 @@
 <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/logo/favicon-32x32.png') }}/">
 <link rel="icon" type="image/png" sizes="96x96" href="{{ url_for('static', filename='images/logo/favicon-96x96.png') }}/">
 
+{#- jQuery, Popper and Bootstrap JS.
+    A template that sets defer_base_js (set tag, before this include) gets them with defer, so they no longer
+    block the first paint. Such a template must load every script that needs jQuery with defer too, after this
+    include, and run inline jQuery code from $(fn) / $(document).ready(fn) or on DOMContentLoaded: the small
+    queue below holds those ready handlers until jQuery is in.
+    Pages without the flag keep the blocking scripts: the generated pages already on disk (zones, countries,
+    regions...) have inline jQuery and are only rewritten by the daily job. #}
+{%- if defer_base_js %}
+<script>
+(function (w, d) {
+	var queue = [];
+	function hold(fn) {
+		if (typeof fn === 'function') queue.push(fn);
+		return { ready: function (f) { if (typeof f === 'function') queue.push(f); return this; } };
+	}
+	w.$ = w.jQuery = hold;
+	d.addEventListener('DOMContentLoaded', function () {
+		// jQuery never loaded (blocked or offline): drop the placeholder so checks like `window.jQuery && ...` skip cleanly.
+		if (w.jQuery === hold) { w.$ = w.jQuery = undefined; return; }
+		for (var i = 0; i < queue.length; i++) w.jQuery(queue[i]);
+	});
+})(window, document);
+</script>
+<script defer src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
+<script defer src="/static/bootstrap/js/bootstrap.min.js"></script>
+{%- else %}
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
-<script src="/static/bootstrap/js/bootstrap.min.js" ></script>
+<script src="/static/bootstrap/js/bootstrap.min.js"></script>
+{%- endif %}

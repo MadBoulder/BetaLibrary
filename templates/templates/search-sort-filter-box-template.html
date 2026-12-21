@@ -1,10 +1,10 @@
 {% raw %}
 <link rel="stylesheet" href="https://code.jquery.com/ui/1.14.0/themes/base/jquery-ui.css">
-<script src="https://code.jquery.com/ui/1.14.0/jquery-ui.js"></script>
-<script src="/static/js/jquery.translate.js"></script>
-<script src="/static/js/slider.js"></script>
+<script defer src="https://code.jquery.com/ui/1.14.0/jquery-ui.js"></script>
+<script defer src="/static/js/jquery.translate.js"></script>
+<script defer src="/static/js/slider.js"></script>
 <link href="/static/css/select2.min.css" rel="stylesheet" />
-<script src="/static/js/select2.min.js"></script>
+<script defer src="/static/js/select2.min.js"></script>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/filter.css') }}" />
 {% endraw %}
 
@@ -259,26 +259,29 @@
 	var currentSortOrder = true; // true = asc
 	var currentSortCriteria = "alph";
 
-	$(".mb-sort-pill").on("click", function() {
-		var criteria = $(this).data("sort");
+	// jQuery may be deferred: bind once the DOM and jQuery are ready
+	$(function () {
+		$(".mb-sort-pill").on("click", function() {
+			var criteria = $(this).data("sort");
 
-		if (criteria === currentSortCriteria) {
-			// Toggle direction on re-click
-			currentSortOrder = !currentSortOrder;
-		} else {
-			currentSortCriteria = criteria;
-			currentSortOrder = true;
-			$(".mb-sort-pill").removeClass("active");
-			$(this).addClass("active");
-		}
+			if (criteria === currentSortCriteria) {
+				// Toggle direction on re-click
+				currentSortOrder = !currentSortOrder;
+			} else {
+				currentSortCriteria = criteria;
+				currentSortOrder = true;
+				$(".mb-sort-pill").removeClass("active");
+				$(this).addClass("active");
+			}
 
-		// Update arrow indicator
-		$(this).find(".mb-sort-arrow").remove();
-		var arrow = currentSortOrder ? ' <i class="fas fa-arrow-up mb-sort-arrow"></i>' : ' <i class="fas fa-arrow-down mb-sort-arrow"></i>';
-		$(this).append(arrow);
-		$(".mb-sort-pill").not(this).find(".mb-sort-arrow").remove();
+			// Update arrow indicator
+			$(this).find(".mb-sort-arrow").remove();
+			var arrow = currentSortOrder ? ' <i class="fas fa-arrow-up mb-sort-arrow"></i>' : ' <i class="fas fa-arrow-down mb-sort-arrow"></i>';
+			$(this).append(arrow);
+			$(".mb-sort-pill").not(this).find(".mb-sort-arrow").remove();
 
-		Sort(currentSortOrder);
+			Sort(currentSortOrder);
+		});
 	});
 
     function Sort(asc) {

@@ -147,7 +147,7 @@
 	}
 
 	var userRating = document.getElementById('userRating');
-	if (userRating && window.jQuery && jQuery.fn.rateYo) {
+	if (userRating && window.jQuery && jQuery.fn && jQuery.fn.rateYo) {
 		var hasRated = userRating.getAttribute('data-has-rated') === '1';
 		var ratingTextEl = jQuery('#rating-text');
 		var trash = document.getElementById('trashRating');
