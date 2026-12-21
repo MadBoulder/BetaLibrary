@@ -3,8 +3,19 @@
   <head>
 	{% set content_group = 'tool' %}
 	{% include 'scripts/tracking-tools-scripts.html' %}
-    <title>{{ _("Search Results") }} | MadBoulder</title>
-	<meta name="description" content="Search for bouldering areas or sectors, boulder problems and bouldering videos | MadBoulder">
+	{%- if search_term -%}
+		{%- set page_heading = _("Search results for “%(term)s”", term=search_term) -%}
+	{%- elif searched -%}
+		{%- set page_heading = _("Search results") -%}
+	{%- else -%}
+		{%- set page_heading = _("Search bouldering areas, sectors and problems") -%}
+	{%- endif %}
+    <title>{{ page_heading }} | MadBoulder</title>
+	<meta name="description" content="{{ _('Search bouldering areas, sectors and boulder problems by name, and filter the problems by grade and country.') }}">
+	{%- if searched %}
+	<!-- result pages: one per query and filter, not for search engines -->
+	<meta name="robots" content="noindex, follow">
+	{%- endif %}
 	<link rel="canonical" href="https://www.madboulder.org/area-problem-finder">
 	{% include 'elements/head-resources.html' %}
 	{% include 'scripts/cookie-scripts.html' %}
@@ -12,10 +23,11 @@
 	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
 	<script defer src="/static/js/ad-slot.js"></script>
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/page-title.css', v='1') }}" />
 	<style>
 	.finder-search-container {
-		margin-bottom: var(--space-5);
-		padding-top: var(--space-4);
+		margin-bottom: var(--space-4);
+		padding-top: var(--space-2);
 	}
 	.finder-search-box {
 		display: flex;
@@ -38,6 +50,7 @@
 	}
 	.finder-search-input {
 		flex: 1;
+		min-width: 0;
 		border: none;
 		outline: none;
 		font-size: var(--font-md);
@@ -49,8 +62,54 @@
 	.finder-search-input::placeholder {
 		color: var(--color-text-muted);
 	}
+	.finder-filters {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		gap: var(--space-3);
+		margin-top: var(--space-3);
+	}
+	.finder-filter {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+		min-width: 0;
+	}
+	.finder-filter label {
+		font-size: var(--font-xs);
+		font-weight: var(--font-weight-semibold);
+		color: var(--color-text-secondary);
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+	}
+	.finder-filter select {
+		font-family: var(--font-family);
+		font-size: var(--font-sm);
+		color: var(--color-text);
+		background-color: var(--color-bg);
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-sm);
+		padding: var(--space-2) var(--space-3);
+		min-height: 40px;
+	}
+	.finder-filter-country select { min-width: 12rem; }
+	.finder-filter-grade { flex-direction: row; align-items: flex-end; gap: var(--space-2); }
+	.finder-filter-grade > div { display: flex; flex-direction: column; gap: var(--space-1); }
+	.finder-filter-grade .finder-grade-dash { padding-bottom: var(--space-2); color: var(--color-text-muted); }
+	.finder-filter-actions { display: flex; align-items: center; gap: var(--space-3); min-height: 40px; }
+	.finder-clear-link {
+		font-size: var(--font-sm);
+		color: var(--color-text-secondary);
+		text-decoration: underline;
+	}
+	.finder-summary {
+		color: var(--color-text-secondary);
+		font-size: var(--font-sm);
+		margin-bottom: var(--space-3);
+	}
 	.finder-filter-tabs {
 		display: flex;
+		flex-wrap: wrap;
 		gap: var(--space-2);
 		margin-bottom: var(--space-5);
 		padding-bottom: var(--space-3);
@@ -64,8 +123,7 @@
 		color: var(--color-text-secondary);
 		font-size: var(--font-sm);
 		font-weight: var(--font-weight-semibold);
-		font-family: var(--font-family);
-		cursor: pointer;
+		text-decoration: none;
 		transition: all var(--transition-fast);
 	}
 	.finder-filter-btn:hover {
@@ -76,34 +134,31 @@
 		background: var(--color-primary);
 		border-color: var(--color-primary);
 		color: var(--color-text);
-		box-shadow: 0 0 8px rgba(255, 200, 0, 0.2);
 	}
 	.finder-filter-count {
-		background: rgba(0,0,0,0.1);
+		background: rgba(0,0,0,0.08);
 		padding: 1px 6px;
 		border-radius: var(--radius-full);
 		font-size: var(--font-xs);
 		margin-left: var(--space-1);
 	}
-	.finder-filter-btn.active .finder-filter-count {
-		background: rgba(0,0,0,0.15);
-	}
 	.finder-results-section {
-		margin-bottom: var(--space-5);
+		margin-bottom: var(--space-6);
 	}
 	.finder-section-title {
 		font-size: var(--font-lg);
 		font-weight: var(--font-weight-bold);
 		color: var(--color-text);
-		margin-bottom: var(--space-3);
+		margin-bottom: var(--space-2);
 		padding-bottom: var(--space-2);
 		border-bottom: 2px solid var(--color-primary);
 		display: inline-block;
 	}
+	.finder-result-list { list-style: none; margin: 0; padding: 0; }
 	.finder-result-item {
 		display: flex;
 		align-items: center;
-		padding: var(--space-3) var(--space-4);
+		padding: var(--space-3) var(--space-2);
 		border-bottom: 1px solid var(--color-border);
 		text-decoration: none;
 		color: var(--color-text);
@@ -112,40 +167,97 @@
 	}
 	.finder-result-item:hover {
 		background-color: var(--color-bg-subtle);
+		color: var(--color-text);
 	}
 	.finder-result-item:hover .finder-result-arrow {
-		color: var(--color-primary);
+		color: var(--color-text);
 		transform: translateX(3px);
 	}
 	.finder-result-main {
 		display: flex;
-		align-items: center;
+		flex-direction: column;
 		flex: 1;
 		min-width: 0;
+		gap: 2px;
+	}
+	.finder-result-title {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: var(--space-2);
 	}
 	.finder-result-name {
 		font-weight: var(--font-weight-semibold);
 		font-size: var(--font-base);
+		overflow-wrap: anywhere;
 	}
 	.finder-result-meta {
 		color: var(--color-text-secondary);
 		font-size: var(--font-sm);
-		white-space: nowrap;
 	}
 	.finder-result-arrow {
 		color: var(--color-text-muted);
 		transition: color var(--transition-fast), transform var(--transition-fast);
 		flex-shrink: 0;
 	}
-	.finder-no-results {
+	.finder-see-all {
+		display: inline-block;
+		margin-top: var(--space-3);
+		font-weight: var(--font-weight-semibold);
+		color: var(--color-text);
+		text-decoration: underline;
+		text-decoration-color: var(--color-primary);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 3px;
+	}
+	.finder-pagination {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+		margin: var(--space-4) 0 var(--space-6);
+		font-size: var(--font-sm);
 		color: var(--color-text-secondary);
-		padding: var(--space-4);
-		text-align: center;
+	}
+	.finder-empty {
+		padding: var(--space-5) var(--space-4);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		background: var(--color-bg-subtle);
+		margin-bottom: var(--space-6);
+	}
+	.finder-empty h2 { font-size: var(--font-lg); font-weight: var(--font-weight-bold); margin-bottom: var(--space-2); }
+	.finder-empty p { color: var(--color-text-secondary); margin-bottom: var(--space-3); }
+	.finder-suggestions { list-style: none; padding: 0; margin: 0 0 var(--space-4); display: flex; flex-wrap: wrap; gap: var(--space-2); }
+	.finder-suggestions a {
+		display: inline-block;
+		padding: var(--space-1) var(--space-3);
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-full);
+		background: var(--color-bg);
+		color: var(--color-text);
+		text-decoration: none;
+		font-size: var(--font-sm);
+	}
+	.finder-suggestions a:hover { border-color: var(--color-text); }
+	.finder-suggestions .finder-suggestion-kind { color: var(--color-text-secondary); }
+	.finder-empty-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+	.finder-hint { color: var(--color-text-secondary); margin: var(--space-4) 0 var(--space-6); }
+	#searchingElement { display: none; text-align: center; padding: var(--space-8) 0; }
+	.finder-is-searching #searchingElement { display: block; }
+	.finder-is-searching .finder-results { display: none; }
+	@media (max-width: 575.98px) {
+		.finder-search-box { padding: var(--space-1) var(--space-2); gap: var(--space-2); }
+		.finder-search-box .mb-btn { padding-left: var(--space-3); padding-right: var(--space-3); }
+		.finder-filter-country, .finder-filter-country select { width: 100%; min-width: 0; }
+		.finder-filter-grade { width: 100%; }
+		.finder-filter-grade > div { flex: 1; }
+		.finder-filter-grade select { width: 100%; }
+		.finder-filter-btn { padding: var(--space-1) var(--space-3); }
 	}
 	</style>
   </head>
   <body>
-	<div id="current-language" hidden>{{ current_lang }}</div>
 	{% include 'elements/main-menu.html' %}
 	<main>
         <div class="container" style="max-width: 900px;">
@@ -154,144 +266,205 @@
 				<div class="horizontal-ad-container mb-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
 			</div>
 
-			<link rel="stylesheet" href="{{ url_for('static', filename='css/page-title.css', v='1') }}" />
-			<h1 class="mb-page-title">{{ _("Search Results") }}{% if search_term %}: <span class="mb-page-title-query">{{ search_term }}</span>{% endif %}</h1>
+			<h1 class="mb-page-title">{% if search_term %}{{ _("Search results for") }} <span class="mb-page-title-query">“{{ search_term }}”</span>{% else %}{{ page_heading }}{% endif %}</h1>
 
-			<!-- Search Bar -->
+			<!-- Search and filters: a GET form, so every search has its own URL (share it, go back to it) -->
 			<div class="finder-search-container">
-				<form id="searchForm" method="post" action="/area-problem-finder">
+				<form id="searchForm" method="get" action="{{ url_for('search') }}" role="search" autocomplete="off">
 					<div class="finder-search-box">
-						<i class="fa fa-search finder-search-icon"></i>
-						<input id="searchInput" class="finder-search-input" type="text" placeholder="{{ _('Search areas, sectors, problems...') }}" name="searchterm" value="{{ search_term }}" autocomplete="off">
+						<i class="fa fa-search finder-search-icon" aria-hidden="true"></i>
+						<label class="visually-hidden" for="searchInput">{{ _("Search areas, sectors and problems") }}</label>
+						<input id="searchInput" class="finder-search-input" type="search" placeholder="{{ _('Search areas, sectors, problems...') }}" name="search_query" value="{{ search_term }}" autocomplete="off" maxlength="100">
 						<button class="mb-btn mb-btn-primary" type="submit">{{ _("Search") }}</button>
+					</div>
+					{%- if view_type %}<input type="hidden" name="type" value="{{ view_type }}">{% endif %}
+					<div class="finder-filters">
+						<div class="finder-filter finder-filter-country">
+							<label for="filterCountry">{{ _("Country") }}</label>
+							<select id="filterCountry" name="country" class="finder-autosubmit">
+								<option value="">{{ _("All countries") }}</option>
+								{%- for code, name in country_options %}
+								<option value="{{ code }}"{% if code == params.country %} selected{% endif %}>{{ name }}</option>
+								{%- endfor %}
+							</select>
+						</div>
+						<div class="finder-filter finder-filter-grade" role="group" aria-label="{{ _('Grade of the problems') }}">
+							<div>
+								<label for="filterGradeMin">{{ _("Grade from") }}</label>
+								<select id="filterGradeMin" name="grade_min" class="finder-autosubmit">
+									<option value="">{{ _("Any") }}</option>
+									{%- for value, label in grade_options %}
+									<option value="{{ value }}"{% if value == params.grade_min %} selected{% endif %}>{{ label }}</option>
+									{%- endfor %}
+								</select>
+							</div>
+							<span class="finder-grade-dash" aria-hidden="true">–</span>
+							<div>
+								<label for="filterGradeMax">{{ _("to") }}</label>
+								<select id="filterGradeMax" name="grade_max" class="finder-autosubmit">
+									<option value="">{{ _("Any") }}</option>
+									{%- for value, label in grade_options %}
+									<option value="{{ value }}"{% if value == params.grade_max %} selected{% endif %}>{{ label }}</option>
+									{%- endfor %}
+								</select>
+							</div>
+						</div>
+						<noscript><div class="finder-filter-actions"><button class="mb-btn mb-btn-secondary mb-btn-sm" type="submit">{{ _("Apply filters") }}</button></div></noscript>
+						{%- if has_filters %}
+						<div class="finder-filter-actions">
+							<a class="finder-clear-link" href="{{ search_url(country=None, grade_min=None, grade_max=None) }}">{{ _("Clear filters") }}</a>
+						</div>
+						{%- endif %}
 					</div>
 				</form>
 			</div>
 
-			<!-- Filter Tabs -->
-			<div id="search_filter_container" class="finder-filter-tabs">
-				<button class="finder-filter-btn active" data-filter="all">
-					{{ _("All results") }}
-				</button>
-				<button class="finder-filter-btn" data-filter="zone">
-					{{ _("Areas") }} <span class="finder-filter-count">{{areas|length}}</span>
-				</button>
-				<button class="finder-filter-btn" data-filter="problem">
-					{{ _("Problems") }} <span class="finder-filter-count">{{problems|length}}</span>
-				</button>
-			</div>
-
-			<!-- Areas Results -->
-			<div id="zone_results" class="finder-results-section">
-				<h2 class="finder-section-title">{{ _("Areas") }}</h2>
-				{% for area in areas %}
-					<a id="{{ area[0] }}_{{ area[1]['country'] }}" href="{{ lang_prefix }}/{{ area[0] }}" class="finder-result-item">
-						<div class="finder-result-main">
-							<span class="finder-result-name">{{ area[1]["name"] }}</span>
-							<span class="finder-result-meta result-item-description-container">{{ area[1]["country"] }}</span>
-						</div>
-						<i class="fas fa-angle-right finder-result-arrow"></i>
-					</a>
-				{% endfor %}
-				{%- if not areas -%}
-					<p class="finder-no-results">{{ _("No results found.") }}</p>
-				{%- endif -%}
-			</div>
-
-			<!-- Problems Results -->
-			<div id="problem_results" class="finder-results-section">
-				<h2 class="finder-section-title">{{ _("Problems") }}</h2>
-				{% for problem in problems %}
-					<a href="{{ lang_prefix }}/problems/{{ problem[1]['secure_slug'] }}" class="finder-result-item">
-						<div class="finder-result-main">
-							<span class="finder-result-name">{{ problem[1]["name"] }}</span>
-							<span class="mb-badge mb-badge-grade" style="margin-left: var(--space-2);">{{ problem[1]["grade"]|format_grade }}</span>
-						</div>
-						<span class="finder-result-meta">{{ problem[1]["zone"] }}</span>
-						<i class="fas fa-angle-right finder-result-arrow"></i>
-					</a>
-				{% endfor %}
-				{%- if not problems -%}
-					<p class="finder-no-results">{{ _("No results found.") }}</p>
-				{%- endif -%}
-			</div>
-
-			<!-- Loading State -->
-			<div style="display: none" id="searchingElement">
-				<div style="text-align: center; padding: var(--space-8) 0;">
-					<div class="spinner-border" style="color: var(--color-primary);" role="status">
-						<span class="visually-hidden">Loading...</span>
+			<div class="finder-results" id="searchResults">
+			{%- if not searched %}
+				<p class="finder-hint">{{ _("Type the name of an area, a sector or a problem, or pick a country or a grade range to list its problems.") }}</p>
+			{%- elif total == 0 %}
+				<!-- Nothing found: closest names, how to widen the search, and the ways to browse -->
+				<section class="finder-empty" aria-live="polite">
+					<h2>{% if search_term %}{{ _("No areas, sectors or problems match “%(term)s”", term=search_term) }}{% else %}{{ _("No problems match these filters") }}{% endif %}</h2>
+					{%- if suggestions %}
+					<p>{{ _("Did you mean:") }}</p>
+					<ul class="finder-suggestions">
+						{%- for kind, item in suggestions %}
+						<li><a href="{{ lang_prefix }}{{ item.url }}">{{ item.name }}{% if kind != 'areas' %} <span class="finder-suggestion-kind">· {{ item.zone }}</span>{% endif %}</a></li>
+						{%- endfor %}
+					</ul>
+					{%- endif %}
+					<p>{% if has_filters %}{{ _("Try another spelling, or remove a filter.") }}{% else %}{{ _("Check the spelling or search for the area name. You can also browse every area:") }}{% endif %}</p>
+					<div class="finder-empty-actions">
+						{%- if has_filters %}
+						<a class="mb-btn mb-btn-primary mb-btn-sm" href="{{ search_url(country=None, grade_min=None, grade_max=None) }}">{{ _("Clear filters") }}</a>
+						{%- endif %}
+						<a class="mb-btn mb-btn-secondary mb-btn-sm" href="/bouldering-areas-list">{{ _("List of areas") }}</a>
+						<a class="mb-btn mb-btn-secondary mb-btn-sm" href="/bouldering-areas-map">{{ _("Map of areas") }}</a>
 					</div>
-					<p class="mb-mt-3" style="color: var(--color-text-secondary);">{{ _("Searching...") }}</p>
-				</div>
+				</section>
+			{%- else %}
+				<p class="finder-summary" aria-live="polite">{{ ngettext("%(num)s result", "%(num)s results", total) }}</p>
+
+				<!-- Result types: links, so each one has its own URL -->
+				<nav class="finder-filter-tabs" aria-label="{{ _('Result types') }}">
+					<a class="finder-filter-btn{% if not view_type %} active{% endif %}" href="{{ search_url(type=None) }}"{% if not view_type %} aria-current="page"{% endif %}>{{ _("All results") }}</a>
+					{%- for kind, label in [('areas', _('Areas')), ('sectors', _('Sectors')), ('problems', _('Problems'))] %}
+					{%- if totals[kind] %}
+					<a class="finder-filter-btn{% if view_type == kind %} active{% endif %}" href="{{ search_url(type=kind) }}"{% if view_type == kind %} aria-current="page"{% endif %}>{{ label }} <span class="finder-filter-count">{{ totals[kind] }}</span></a>
+					{%- endif %}
+					{%- endfor %}
+				</nav>
+
+				{%- for kind in ['areas', 'sectors', 'problems'] %}
+				{%- set items = results.get(kind, []) %}
+				{%- if items %}
+				<section id="{{ kind }}_results" class="finder-results-section" aria-labelledby="{{ kind }}_title">
+					<h2 id="{{ kind }}_title" class="finder-section-title">{% if kind == 'areas' %}{{ _("Areas") }}{% elif kind == 'sectors' %}{{ _("Sectors") }}{% else %}{{ _("Problems") }}{% endif %}</h2>
+					<ul class="finder-result-list">
+					{%- for item in items %}
+						<li>
+							<a href="{{ lang_prefix }}{{ item.url }}" class="finder-result-item">
+								<div class="finder-result-main">
+									<div class="finder-result-title">
+										<span class="finder-result-name">{{ item.name }}</span>
+										{%- if kind == 'problems' and item.grade and item.grade|lower != 'unknown' %}
+										<span class="mb-badge mb-badge-grade">{{ item.grade }}</span>
+										{%- endif %}
+									</div>
+									<span class="finder-result-meta">
+									{%- if kind == 'areas' -%}
+										{{ country_name(item.country) }}
+									{%- elif kind == 'sectors' -%}
+										{{ item.zone }}{% if item.country %}, {{ country_name(item.country) }}{% endif %} · {{ ngettext("%(num)s problem", "%(num)s problems", item.count) }}
+									{%- else -%}
+										{{ item.zone }}{% if item.sector %} · {{ item.sector }}{% endif %}{% if item.country %} · {{ country_name(item.country) }}{% endif %}
+									{%- endif -%}
+									</span>
+								</div>
+								<i class="fas fa-angle-right finder-result-arrow" aria-hidden="true"></i>
+							</a>
+						</li>
+					{%- endfor %}
+					</ul>
+					{%- if not view_type and totals[kind] > items|length %}
+					<a class="finder-see-all" href="{{ search_url(type=kind) }}">
+						{%- if kind == 'areas' %}{{ _("See all %(num)s areas", num=totals[kind]) }}{% elif kind == 'sectors' %}{{ _("See all %(num)s sectors", num=totals[kind]) }}{% else %}{{ _("See all %(num)s problems", num=totals[kind]) }}{% endif %} →</a>
+					{%- endif %}
+				</section>
+				{%- endif %}
+				{%- endfor %}
+
+				{%- if view_type and pages > 1 %}
+				<nav class="finder-pagination" aria-label="{{ _('Pages') }}">
+					{%- if page > 1 %}<a class="mb-btn mb-btn-secondary mb-btn-sm" href="{{ search_url(page=page - 1) }}" rel="prev">← {{ _("Previous") }}</a>{% else %}<span></span>{% endif %}
+					<span>{{ _("Page %(page)s of %(pages)s", page=page, pages=pages) }}</span>
+					{%- if page < pages %}<a class="mb-btn mb-btn-secondary mb-btn-sm" href="{{ search_url(page=page + 1) }}" rel="next">{{ _("Next") }} →</a>{% else %}<span></span>{% endif %}
+				</nav>
+				{%- endif %}
+			{%- endif %}
+			</div>
+
+			<!-- Loading state while the next search loads -->
+			<div id="searchingElement" role="status">
+				<div class="spinner-border" style="color: var(--color-primary);"></div>
+				<p class="mb-mt-3" style="color: var(--color-text-secondary);">{{ _("Searching...") }}</p>
 			</div>
         </div>
 	</main>
 	{% include 'elements/footer.html' %}
 	<script>
-	$(document).ready(function() {
-		$(".finder-filter-btn[data-filter='all']").addClass("active");
-
-		$(".finder-filter-btn").on("click", function() {
-			if ($(this).hasClass("active") && $(this).data("filter") !== "all") {
-				$(this).removeClass("active");
-				$(".finder-filter-btn[data-filter='all']").addClass("active");
-				$(".finder-results-section").show();
-			}
-			else {
-				$(".finder-filter-btn").removeClass("active");
-				$(this).addClass("active");
-
-				var filter = $(this).data("filter");
-				if(filter === "all"){
-					$(".finder-results-section").show();
-				}
-				else {
-					var show_container_id = "#" + filter + "_results";
-					$(".finder-results-section").hide();
-					$(show_container_id).show();
-				}
-			}
-		});
-	});
-
-	fetch('/countries.json')
-		.then((response) => response.json())
-		.then((data) => {
-			const countryItems = data.items;
-			document.querySelectorAll('.result-item-description-container').forEach((descriptionContainer) => {
-				const countryCode = descriptionContainer.textContent.trim();
-				const countryItem = countryItems.find((item) => item.reduced_code === countryCode);
-				if (countryItem) {
-					var current_lang = $("#current-language")[0].childNodes[0].nodeValue;
-					const localizedCountryName = countryItem.name[current_lang === "en" ? 0 : 1];
-					if (localizedCountryName) {
-						descriptionContainer.textContent = localizedCountryName;
-					}
-				}
+	(function() {
+		var form = document.getElementById('searchForm');
+		function showSearching() { document.body.classList.add('finder-is-searching'); }
+		form.addEventListener('submit', function() {
+			// an empty filter or query does not go in the URL
+			form.querySelectorAll('input[name], select[name]').forEach(function(field) {
+				if (!field.value) field.disabled = true;
 			});
-		})
-		.catch((error) => console.error('Error fetching countries data:', error));
-
-	$('#searchForm').submit(function(event) {
-		$(".finder-results-section").hide();
-		$("#search_filter_container").hide();
-		$("#searchingElement").show();
-	});
-
-	$(document).ready(function() {
-		function showSearchingElement() {
-			$(".finder-results-section").hide();
-			$("#search_filter_container").hide();
-			$("#searchingElement").show();
-		}
-
-		$(window).on('beforeunload', function(event) {
-			if (event.originalEvent && event.originalEvent.target.activeElement.nodeName === 'BODY') {
-				showSearchingElement();
-			}
+			// a new query starts on all the result types; a filter change keeps the type shown
+			var typeField = form.querySelector('input[name="type"]');
+			if (typeField && form.elements.search_query.value !== form.elements.search_query.defaultValue) typeField.disabled = true;
+			showSearching();
 		});
-	});
+		// back/forward cache: the page comes back as it was left, without the loading state
+		// and its fields show the search of its URL, not what was picked just before leaving it
+		window.addEventListener('pageshow', function() {
+			document.body.classList.remove('finder-is-searching');
+			form.querySelectorAll('[disabled]').forEach(function(field) { field.disabled = false; });
+			form.querySelectorAll('select').forEach(function(select) {
+				Array.prototype.forEach.call(select.options, function(option) { option.selected = option.defaultSelected; });
+			});
+			form.elements.search_query.value = form.elements.search_query.defaultValue;
+		});
+		document.querySelectorAll('.finder-autosubmit').forEach(function(select) {
+			select.addEventListener('change', function() {
+				if (form.requestSubmit) form.requestSubmit(); else { form.dispatchEvent(new Event('submit')); form.submit(); }
+			});
+		});
+
+		{%- if searched and page == 1 and not view_type %}
+		// GA4 recommended 'search' event, once per search (not for its other pages or result types,
+		// nor again when the same search comes back with reload or back/forward: the last one sent is
+		// kept in sessionStorage). GA4's own view_search_results only reads search_query once the
+		// property owner adds it to the site search settings of enhanced measurement.
+		if (typeof gtag === 'function') {
+			var searchEvent = {
+				search_term: {{ search_term|tojson }},
+				results_count: {{ total }},
+				search_country: {{ params.country|tojson }},
+				search_grade: {{ ((params.grade_min or '') ~ ('-' if (params.grade_min or params.grade_max) else '') ~ (params.grade_max or ''))|tojson }}
+			};
+			var searchKey = JSON.stringify([searchEvent.search_term, searchEvent.search_country, searchEvent.search_grade]);
+			var lastSent = null;
+			try { lastSent = sessionStorage.getItem('mb_last_search_event'); } catch (e) {}
+			if (lastSent !== searchKey) {
+				gtag('event', 'search', searchEvent);
+				try { sessionStorage.setItem('mb_last_search_event', searchKey); } catch (e) {}
+			}
+		}
+		{%- endif %}
+	})();
 	</script>
   </body>
 </html>
