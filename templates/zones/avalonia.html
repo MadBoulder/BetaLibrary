@@ -3,25 +3,25 @@
   <head>
 	
 	{% set content_group = 'zone' %}
+	{% set defer_base_js = true %}
 	{% include 'scripts/tracking-tools-scripts.html' %}
 	{% include 'elements/head-resources.html' %}
 	{% include 'scripts/cookie-scripts.html' %}
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}" />
 	
-
     <title>Bouldering in Avalonia | MadBoulder</title>
 	<meta name="description" content="Page about bouldering in Avalonia with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
 
 	<!-- Weather Widget dependencies -->
 	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
 	
-	<script src="{{url_for('static', filename='js/openWeather.js')}}"></script>
+	<script defer src="{{url_for('static', filename='js/openWeather.js')}}"></script>
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/weather-widget.css') }}" />
 
 	<!-- Zone page: problem list, practical header, lite YouTube players -->
 	<link rel="stylesheet" href="/static/css/zone-page.css?v=2" />
 	<link rel="stylesheet" href="/static/css/lite-youtube.css?v=1" />
-	<script defer src="/static/js/zone-problems.js?v=2"></script>
+	<script defer src="/static/js/zone-problems.js?v=3"></script>
 	<script defer src="/static/js/yt-ga4.js"></script>
 	<script defer src="/static/js/lite-youtube.js?v=2"></script>
 	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
@@ -75,41 +75,41 @@
 		  <nav>
 			<div class="mb-tabs-wrapper">
 			<div class="mb-tabs" id="nav-tab" role="tablist">
-				<li class="nav-item">
+				<div class="nav-item" role="presentation">
 					<a class="nav-link active" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
 						<i class="fas fa-info-circle"></i> Info
 					</a>
-				</li>
-				<li class="nav-item">
-					<a class="nav-link" id="nav-problems-tab" href="#problems" data-bs-toggle="tab" data-bs-target="#problems" role="tab" aria-controls="problems" aria-selected="false">
+				</div>
+				<div class="nav-item" role="presentation">
+					<a class="nav-link" id="nav-problems-tab" href="#problems" data-bs-toggle="tab" data-bs-target="#problems" role="tab" aria-controls="problems" aria-selected="false" tabindex="-1">
 						<i class="fas fa-list"></i> Problems <span class="mb-badge mb-badge-secondary">9</span>
 					</a>
-				</li>
-				<li class="nav-item">
-					<a class="nav-link" id="nav-sectors-tab" href="#sectors" data-bs-toggle="tab" data-bs-target="#sectors" role="tab" aria-controls="sectors" aria-selected="false">
+				</div>
+				<div class="nav-item" role="presentation">
+					<a class="nav-link" id="nav-sectors-tab" href="#sectors" data-bs-toggle="tab" data-bs-target="#sectors" role="tab" aria-controls="sectors" aria-selected="false" tabindex="-1">
 						<i class="fas fa-layer-group"></i> Sectors
 					</a>
-				</li>
-				<li class="nav-item">
-					<a class="nav-link" id="nav-playlists-tab" href="#playlists" data-bs-toggle="tab" data-bs-target="#playlists" role="tab" aria-controls="playlists" aria-selected="false">
+				</div>
+				<div class="nav-item" role="presentation">
+					<a class="nav-link" id="nav-playlists-tab" href="#playlists" data-bs-toggle="tab" data-bs-target="#playlists" role="tab" aria-controls="playlists" aria-selected="false" tabindex="-1">
 						<i class="fas fa-play-circle"></i> Playlists
 					</a>
-				</li>
-				<li class="nav-item">
-					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="false">
+				</div>
+				<div class="nav-item" role="presentation">
+					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="false" tabindex="-1">
 						<i class="fas fa-cloud-sun"></i> Weather
 					</a>
-				</li>
-				<li class="nav-item">
-					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="false">
+				</div>
+				<div class="nav-item" role="presentation">
+					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="false" tabindex="-1">
 						<i class="fas fa-map-marked-alt"></i> Map
 					</a>
-				</li>
-				<li class="nav-item">
-					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="false">
+				</div>
+				<div class="nav-item" role="presentation">
+					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="false" tabindex="-1">
 						<i class="fas fa-chart-bar"></i> Stats
 					</a>
-				</li>
+				</div>
 				
 			</div>
 			</div><!-- .mb-tabs-wrapper -->
@@ -130,6 +130,26 @@
 					}
 				})();
 
+				// jQuery may be deferred: everything below waits for $(fn), in this order (the tab listeners
+				// are bound before checkHash() opens the tab of the URL, as when they ran while parsing).
+				$(function () {
+					$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+						e.preventDefault();
+						var hash = $(e.target).attr('href');
+						history.pushState(null, null, hash);
+					});
+
+					// In-page links to a tab (e.g. "See all problems"): open the tab and bring it into view
+					$(document).on('click', 'a[data-open-tab]', function (e) {
+						var hash = $(this).attr('href');
+						var tab = $('a[data-bs-toggle="tab"][href="' + hash + '"]');
+						if (!tab.length) return;
+						e.preventDefault();
+						tab.tab('show');
+						document.getElementById('nav-tab').scrollIntoView({ behavior: 'smooth', block: 'start' });
+					});
+				});
+
 				$(document).ready(function () {
 					checkHash();
 
@@ -146,22 +166,6 @@
 							$('a[data-bs-toggle="tab"][data-default-tab]').tab('show');
 						}
 					}
-				});
-
-				$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-					e.preventDefault();
-					var hash = $(e.target).attr('href');
-					history.pushState(null, null, hash);
-				});
-
-				// In-page links to a tab (e.g. "See all problems"): open the tab and bring it into view
-				$(document).on('click', 'a[data-open-tab]', function (e) {
-					var hash = $(this).attr('href');
-					var tab = $('a[data-bs-toggle="tab"][href="' + hash + '"]');
-					if (!tab.length) return;
-					e.preventDefault();
-					tab.tab('show');
-					document.getElementById('nav-tab').scrollIntoView({ behavior: 'smooth', block: 'start' });
 				});
 			</script>
 		  </nav>
@@ -244,7 +248,7 @@
 									<a class="zone-top-thumb" href="/problems/avalonia/olkrise-7b" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/jPlZb2qHr7c/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
 									<div style="min-width: 0;">
 										<a class="zone-top-name" href="/problems/avalonia/olkrise-7b">Ölkrise</a>
-										<span class="zone-top-meta">1.86k views</span>
+										<span class="zone-top-meta">1.87k views</span>
 									</div>
 									<span class="mb-badge mb-badge-grade">7B+</span>
 								</li>
@@ -271,7 +275,7 @@
 									<a class="zone-top-thumb" href="/problems/avalonia/cloe-7a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/YYi3PbxLI4o/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
 									<div style="min-width: 0;">
 										<a class="zone-top-name" href="/problems/avalonia/cloe-7a">Cloé</a>
-										<span class="zone-top-meta">441 views</span>
+										<span class="zone-top-meta">442 views</span>
 									</div>
 									<span class="mb-badge mb-badge-grade">7A+</span>
 								</li>
@@ -280,7 +284,7 @@
 									<a class="zone-top-thumb" href="/problems/avalonia/pueblo-7a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/ZBq2_Gp0BCI/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
 									<div style="min-width: 0;">
 										<a class="zone-top-name" href="/problems/avalonia/pueblo-7a">Pueblo</a>
-										<span class="zone-top-meta">430 views</span>
+										<span class="zone-top-meta">431 views</span>
 									</div>
 									<span class="mb-badge mb-badge-grade">7A</span>
 								</li>
@@ -289,7 +293,7 @@
 									<a class="zone-top-thumb" href="/problems/avalonia/krabbat-direkt-7a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/aZpc1YqccDc/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
 									<div style="min-width: 0;">
 										<a class="zone-top-name" href="/problems/avalonia/krabbat-direkt-7a">Krabbat direkt</a>
-										<span class="zone-top-meta">251 views</span>
+										<span class="zone-top-meta">252 views</span>
 									</div>
 									<span class="mb-badge mb-badge-grade">7A</span>
 								</li>
@@ -379,7 +383,7 @@
 				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="nav-problems-tab">
 					<h2 class="mb-mb-4">9 boulder problems with video beta in Avalonia</h2>
 					
-					<div class="zp" data-zp data-zone="avalonia" data-src="/static/data/zone-problems/avalonia.json?v=69e64f39" data-total="9" data-page-size="30"
+					<div class="zp" data-zp data-zone="avalonia" data-link-prefix="" data-src="/static/data/zone-problems/avalonia.json?v=76a6ab51" data-total="9" data-page-size="30"
 						data-t-showing="Showing {shown} of {total} problems" data-t-views="views" data-t-nograde="No grade" data-t-error="The full list could not be loaded. Please reload the page.">
 						<div class="zp-controls zp-no-sector">
 							<div class="mb-table-search">
@@ -411,17 +415,17 @@
 							
 							<li class="zp-row"><a class="zp-thumb" href="/problems/avalonia/sprunge-6c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/KPAE1icWczI/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/avalonia/sprunge-6c">Sprünge</a><span class="zp-meta">3.39k views</span></div><span class="mb-badge mb-badge-grade zp-grade">6C</span></li>
 							
-							<li class="zp-row"><a class="zp-thumb" href="/problems/avalonia/olkrise-7b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/jPlZb2qHr7c/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/avalonia/olkrise-7b">Ölkrise</a><span class="zp-meta">1.86k views</span></div><span class="mb-badge mb-badge-grade zp-grade">7B+</span></li>
+							<li class="zp-row"><a class="zp-thumb" href="/problems/avalonia/olkrise-7b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/jPlZb2qHr7c/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/avalonia/olkrise-7b">Ölkrise</a><span class="zp-meta">1.87k views</span></div><span class="mb-badge mb-badge-grade zp-grade">7B+</span></li>
 							
 							<li class="zp-row"><a class="zp-thumb" href="/problems/avalonia/herbstliche-ernte-6a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/bNfnzI789-4/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/avalonia/herbstliche-ernte-6a">Herbstliche Ernte</a><span class="zp-meta">1.08k views</span></div><span class="mb-badge mb-badge-grade zp-grade">6A</span></li>
 							
 							<li class="zp-row"><a class="zp-thumb" href="/problems/avalonia/krabbat-6b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/B9iSGXnYq14/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/avalonia/krabbat-6b">Krabbat</a><span class="zp-meta">980 views</span></div><span class="mb-badge mb-badge-grade zp-grade">6B+</span></li>
 							
-							<li class="zp-row"><a class="zp-thumb" href="/problems/avalonia/cloe-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/YYi3PbxLI4o/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/avalonia/cloe-7a">Cloé</a><span class="zp-meta">441 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7A+</span></li>
+							<li class="zp-row"><a class="zp-thumb" href="/problems/avalonia/cloe-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/YYi3PbxLI4o/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/avalonia/cloe-7a">Cloé</a><span class="zp-meta">442 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7A+</span></li>
 							
-							<li class="zp-row"><a class="zp-thumb" href="/problems/avalonia/pueblo-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/ZBq2_Gp0BCI/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/avalonia/pueblo-7a">Pueblo</a><span class="zp-meta">430 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7A</span></li>
+							<li class="zp-row"><a class="zp-thumb" href="/problems/avalonia/pueblo-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/ZBq2_Gp0BCI/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/avalonia/pueblo-7a">Pueblo</a><span class="zp-meta">431 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7A</span></li>
 							
-							<li class="zp-row"><a class="zp-thumb" href="/problems/avalonia/krabbat-direkt-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/aZpc1YqccDc/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/avalonia/krabbat-direkt-7a">Krabbat direkt</a><span class="zp-meta">251 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7A</span></li>
+							<li class="zp-row"><a class="zp-thumb" href="/problems/avalonia/krabbat-direkt-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/aZpc1YqccDc/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/avalonia/krabbat-direkt-7a">Krabbat direkt</a><span class="zp-meta">252 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7A</span></li>
 							
 							<li class="zp-row"><a class="zp-thumb" href="/problems/avalonia/atreju-6b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/ZLr4Jer5DCQ/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/avalonia/atreju-6b">Atreju</a><span class="zp-meta">137 views</span></div><span class="mb-badge mb-badge-grade zp-grade">6B+</span></li>
 							
@@ -581,7 +585,7 @@
 										<span class="fas fa-eye" aria-hidden="true"></span>
 									</div>
 									<div>
-										<div class="mb-stat-value">40414</div>
+										<div class="mb-stat-value">40420</div>
 										<div class="mb-stat-label">Views</div>
 									</div>
 								</div>

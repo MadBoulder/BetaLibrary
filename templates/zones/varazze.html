@@ -3,25 +3,25 @@
   <head>
 	
 	{% set content_group = 'zone' %}
+	{% set defer_base_js = true %}
 	{% include 'scripts/tracking-tools-scripts.html' %}
 	{% include 'elements/head-resources.html' %}
 	{% include 'scripts/cookie-scripts.html' %}
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}" />
 	
-
     <title>Bouldering in Varazze | MadBoulder</title>
 	<meta name="description" content="Page about bouldering in Varazze with a list of video betas of the boulder problems, information about bouldering guidebooks and weather forecast">
 
 	<!-- Weather Widget dependencies -->
 	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
 	
-	<script src="{{url_for('static', filename='js/openWeather.js')}}"></script>
+	<script defer src="{{url_for('static', filename='js/openWeather.js')}}"></script>
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/weather-widget.css') }}" />
 
 	<!-- Zone page: problem list, practical header, lite YouTube players -->
 	<link rel="stylesheet" href="/static/css/zone-page.css?v=2" />
 	<link rel="stylesheet" href="/static/css/lite-youtube.css?v=1" />
-	<script defer src="/static/js/zone-problems.js?v=2"></script>
+	<script defer src="/static/js/zone-problems.js?v=3"></script>
 	<script defer src="/static/js/yt-ga4.js"></script>
 	<script defer src="/static/js/lite-youtube.js?v=2"></script>
 	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
@@ -76,41 +76,41 @@
 		  <nav>
 			<div class="mb-tabs-wrapper">
 			<div class="mb-tabs" id="nav-tab" role="tablist">
-				<li class="nav-item">
+				<div class="nav-item" role="presentation">
 					<a class="nav-link active" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
 						<i class="fas fa-info-circle"></i> Info
 					</a>
-				</li>
-				<li class="nav-item">
-					<a class="nav-link" id="nav-problems-tab" href="#problems" data-bs-toggle="tab" data-bs-target="#problems" role="tab" aria-controls="problems" aria-selected="false">
+				</div>
+				<div class="nav-item" role="presentation">
+					<a class="nav-link" id="nav-problems-tab" href="#problems" data-bs-toggle="tab" data-bs-target="#problems" role="tab" aria-controls="problems" aria-selected="false" tabindex="-1">
 						<i class="fas fa-list"></i> Problems <span class="mb-badge mb-badge-secondary">71</span>
 					</a>
-				</li>
-				<li class="nav-item">
-					<a class="nav-link" id="nav-sectors-tab" href="#sectors" data-bs-toggle="tab" data-bs-target="#sectors" role="tab" aria-controls="sectors" aria-selected="false">
+				</div>
+				<div class="nav-item" role="presentation">
+					<a class="nav-link" id="nav-sectors-tab" href="#sectors" data-bs-toggle="tab" data-bs-target="#sectors" role="tab" aria-controls="sectors" aria-selected="false" tabindex="-1">
 						<i class="fas fa-layer-group"></i> Sectors
 					</a>
-				</li>
-				<li class="nav-item">
-					<a class="nav-link" id="nav-playlists-tab" href="#playlists" data-bs-toggle="tab" data-bs-target="#playlists" role="tab" aria-controls="playlists" aria-selected="false">
+				</div>
+				<div class="nav-item" role="presentation">
+					<a class="nav-link" id="nav-playlists-tab" href="#playlists" data-bs-toggle="tab" data-bs-target="#playlists" role="tab" aria-controls="playlists" aria-selected="false" tabindex="-1">
 						<i class="fas fa-play-circle"></i> Playlists
 					</a>
-				</li>
-				<li class="nav-item">
-					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="false">
+				</div>
+				<div class="nav-item" role="presentation">
+					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="false" tabindex="-1">
 						<i class="fas fa-cloud-sun"></i> Weather
 					</a>
-				</li>
-				<li class="nav-item">
-					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="false">
+				</div>
+				<div class="nav-item" role="presentation">
+					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="false" tabindex="-1">
 						<i class="fas fa-map-marked-alt"></i> Map
 					</a>
-				</li>
-				<li class="nav-item">
-					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="false">
+				</div>
+				<div class="nav-item" role="presentation">
+					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="false" tabindex="-1">
 						<i class="fas fa-chart-bar"></i> Stats
 					</a>
-				</li>
+				</div>
 				
 			</div>
 			</div><!-- .mb-tabs-wrapper -->
@@ -131,6 +131,26 @@
 					}
 				})();
 
+				// jQuery may be deferred: everything below waits for $(fn), in this order (the tab listeners
+				// are bound before checkHash() opens the tab of the URL, as when they ran while parsing).
+				$(function () {
+					$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+						e.preventDefault();
+						var hash = $(e.target).attr('href');
+						history.pushState(null, null, hash);
+					});
+
+					// In-page links to a tab (e.g. "See all problems"): open the tab and bring it into view
+					$(document).on('click', 'a[data-open-tab]', function (e) {
+						var hash = $(this).attr('href');
+						var tab = $('a[data-bs-toggle="tab"][href="' + hash + '"]');
+						if (!tab.length) return;
+						e.preventDefault();
+						tab.tab('show');
+						document.getElementById('nav-tab').scrollIntoView({ behavior: 'smooth', block: 'start' });
+					});
+				});
+
 				$(document).ready(function () {
 					checkHash();
 
@@ -147,22 +167,6 @@
 							$('a[data-bs-toggle="tab"][data-default-tab]').tab('show');
 						}
 					}
-				});
-
-				$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-					e.preventDefault();
-					var hash = $(e.target).attr('href');
-					history.pushState(null, null, hash);
-				});
-
-				// In-page links to a tab (e.g. "See all problems"): open the tab and bring it into view
-				$(document).on('click', 'a[data-open-tab]', function (e) {
-					var hash = $(this).attr('href');
-					var tab = $('a[data-bs-toggle="tab"][href="' + hash + '"]');
-					if (!tab.length) return;
-					e.preventDefault();
-					tab.tab('show');
-					document.getElementById('nav-tab').scrollIntoView({ behavior: 'smooth', block: 'start' });
 				});
 			</script>
 		  </nav>
@@ -248,7 +252,7 @@
 									<a class="zone-top-thumb" href="/problems/varazze/scacco-al-re-nero-7c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/Y1Tz1PjwxW0/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
 									<div style="min-width: 0;">
 										<a class="zone-top-name" href="/problems/varazze/scacco-al-re-nero-7c">Scacco al re nero</a>
-										<span class="zone-top-meta">Potala · 3.82k views</span>
+										<span class="zone-top-meta">Potala · 3.83k views</span>
 									</div>
 									<span class="mb-badge mb-badge-grade">7C/+</span>
 								</li>
@@ -284,7 +288,7 @@
 									<a class="zone-top-thumb" href="/problems/varazze/when-i-was-younger-6c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/BKaUefI7hyk/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
 									<div style="min-width: 0;">
 										<a class="zone-top-name" href="/problems/varazze/when-i-was-younger-6c">When I was younger</a>
-										<span class="zone-top-meta">1.75k views</span>
+										<span class="zone-top-meta">1.76k views</span>
 									</div>
 									<span class="mb-badge mb-badge-grade">6C</span>
 								</li>
@@ -293,7 +297,7 @@
 									<a class="zone-top-thumb" href="/problems/varazze/want-you-bad-7c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/9XwPgnwAjPs/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
 									<div style="min-width: 0;">
 										<a class="zone-top-name" href="/problems/varazze/want-you-bad-7c">Want You Bad</a>
-										<span class="zone-top-meta">Potala · 1.70k views</span>
+										<span class="zone-top-meta">Potala · 1.71k views</span>
 									</div>
 									<span class="mb-badge mb-badge-grade">7C</span>
 								</li>
@@ -302,7 +306,7 @@
 									<a class="zone-top-thumb" href="/problems/varazze/il-supremo-7c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/ZSp82pL8IYM/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
 									<div style="min-width: 0;">
 										<a class="zone-top-name" href="/problems/varazze/il-supremo-7c">Il Supremo</a>
-										<span class="zone-top-meta">Eden · 1.66k views</span>
+										<span class="zone-top-meta">Eden · 1.67k views</span>
 									</div>
 									<span class="mb-badge mb-badge-grade">7C</span>
 								</li>
@@ -449,7 +453,7 @@
 				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="nav-problems-tab">
 					<h2 class="mb-mb-4">71 boulder problems with video beta in Varazze</h2>
 					
-					<div class="zp" data-zp data-zone="varazze" data-src="/static/data/zone-problems/varazze.json?v=63498731" data-total="71" data-page-size="30"
+					<div class="zp" data-zp data-zone="varazze" data-link-prefix="" data-src="/static/data/zone-problems/varazze.json?v=20dda1a0" data-total="71" data-page-size="30"
 						data-t-showing="Showing {shown} of {total} problems" data-t-views="views" data-t-nograde="No grade" data-t-error="The full list could not be loaded. Please reload the page.">
 						<div class="zp-controls">
 							<div class="mb-table-search">
@@ -515,7 +519,7 @@
 							
 							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/rutto-6a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/IA-dcsrdtN0/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/rutto-6a">Rutto</a><span class="zp-meta">Area 51 · 5.50k views</span></div><span class="mb-badge mb-badge-grade zp-grade">6A+</span></li>
 							
-							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/scacco-al-re-nero-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/Y1Tz1PjwxW0/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/scacco-al-re-nero-7c">Scacco al re nero</a><span class="zp-meta">Potala · 3.82k views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C/+</span></li>
+							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/scacco-al-re-nero-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/Y1Tz1PjwxW0/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/scacco-al-re-nero-7c">Scacco al re nero</a><span class="zp-meta">Potala · 3.83k views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C/+</span></li>
 							
 							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/rampage-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/cnzhrn2ppJM/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/rampage-8a">Rampage</a><span class="zp-meta">Futurama · 3.45k views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A</span></li>
 							
@@ -523,11 +527,11 @@
 							
 							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/animal-5" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/q8ITVRfi9NQ/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/animal-5">Animal</a><span class="zp-meta">Potala · 2.89k views</span></div><span class="mb-badge mb-badge-grade zp-grade">5</span></li>
 							
-							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/when-i-was-younger-6c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/BKaUefI7hyk/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/when-i-was-younger-6c">When I was younger</a><span class="zp-meta">1.75k views</span></div><span class="mb-badge mb-badge-grade zp-grade">6C</span></li>
+							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/when-i-was-younger-6c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/BKaUefI7hyk/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/when-i-was-younger-6c">When I was younger</a><span class="zp-meta">1.76k views</span></div><span class="mb-badge mb-badge-grade zp-grade">6C</span></li>
 							
-							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/want-you-bad-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/9XwPgnwAjPs/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/want-you-bad-7c">Want You Bad</a><span class="zp-meta">Potala · 1.70k views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C</span></li>
+							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/want-you-bad-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/9XwPgnwAjPs/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/want-you-bad-7c">Want You Bad</a><span class="zp-meta">Potala · 1.71k views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C</span></li>
 							
-							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/il-supremo-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/ZSp82pL8IYM/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/il-supremo-7c">Il Supremo</a><span class="zp-meta">Eden · 1.66k views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C</span></li>
+							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/il-supremo-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/ZSp82pL8IYM/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/il-supremo-7c">Il Supremo</a><span class="zp-meta">Eden · 1.67k views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C</span></li>
 							
 							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/gioia-8c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/M87x7DjjJHE/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/gioia-8c">Gioia</a><span class="zp-meta">1.45k views</span></div><span class="mb-badge mb-badge-grade zp-grade">8C/+</span></li>
 							
@@ -543,35 +547,35 @@
 							
 							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/palla-6c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/NluKK-L2RJU/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/palla-6c">Palla</a><span class="zp-meta">Cava · 1.07k views</span></div><span class="mb-badge mb-badge-grade zp-grade">6C</span></li>
 							
-							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/giulia-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/gH0SO8K-xls/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/giulia-8a">Giulia</a><span class="zp-meta">981 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A</span></li>
+							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/giulia-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/gH0SO8K-xls/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/giulia-8a">Giulia</a><span class="zp-meta">983 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A</span></li>
 							
-							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/animalation-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/vbVSgT6D8Dc/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/animalation-7a">Animalation</a><span class="zp-meta">976 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7A</span></li>
+							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/animalation-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/vbVSgT6D8Dc/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/animalation-7a">Animalation</a><span class="zp-meta">980 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7A</span></li>
 							
-							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/little-bit-too-much-6b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/NPO9tEpd6EM/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/little-bit-too-much-6b">Little bit too much</a><span class="zp-meta">Potala · 972 views</span></div><span class="mb-badge mb-badge-grade zp-grade">6B</span></li>
+							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/little-bit-too-much-6b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/NPO9tEpd6EM/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/little-bit-too-much-6b">Little bit too much</a><span class="zp-meta">Potala · 974 views</span></div><span class="mb-badge mb-badge-grade zp-grade">6B</span></li>
 							
 							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/logica-apparente-6b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/w-xESvvNBSQ/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/logica-apparente-6b">Logica apparente</a><span class="zp-meta">Graal · 951 views</span></div><span class="mb-badge mb-badge-grade zp-grade">6B+</span></li>
 							
 							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/presa-diretta-7b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/r2WKY_uyeUA/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/presa-diretta-7b">Presa diretta</a><span class="zp-meta">Potala · 937 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7B</span></li>
 							
-							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/le-tue-paure-7b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/dfTnF9ASF8A/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/le-tue-paure-7b">Le tue paure</a><span class="zp-meta">Potala · 904 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7B+</span></li>
+							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/le-tue-paure-7b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/dfTnF9ASF8A/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/le-tue-paure-7b">Le tue paure</a><span class="zp-meta">Potala · 905 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7B+</span></li>
 							
-							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/mithrim-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/mV_mz8FK-yc/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/mithrim-7a">Mithrim</a><span class="zp-meta">Potala · 872 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7A</span></li>
+							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/mithrim-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/mV_mz8FK-yc/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/mithrim-7a">Mithrim</a><span class="zp-meta">Potala · 878 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7A</span></li>
 							
 							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/yaman-6c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/bpkXhsUqOvM/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/yaman-6c">Yaman</a><span class="zp-meta">Graal · 848 views</span></div><span class="mb-badge mb-badge-grade zp-grade">6C+</span></li>
 							
-							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/secret-6c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/4oPT83j7PIo/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/secret-6c">Secret</a><span class="zp-meta">Potala · 829 views</span></div><span class="mb-badge mb-badge-grade zp-grade">6C+</span></li>
+							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/secret-6c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/4oPT83j7PIo/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/secret-6c">Secret</a><span class="zp-meta">Potala · 831 views</span></div><span class="mb-badge mb-badge-grade zp-grade">6C+</span></li>
 							
-							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/rubix-6a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/jO1FiOGb6EM/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/rubix-6a">Rubix</a><span class="zp-meta">Graal · 822 views</span></div><span class="mb-badge mb-badge-grade zp-grade">6A+</span></li>
+							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/rubix-6a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/jO1FiOGb6EM/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/rubix-6a">Rubix</a><span class="zp-meta">Graal · 823 views</span></div><span class="mb-badge mb-badge-grade zp-grade">6A+</span></li>
 							
 							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/unknown-6a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/YWaGBS_N4ak/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/unknown-6a">Unknown, 6a. Varazze</a><span class="zp-meta">Area 51 · 810 views</span></div><span class="mb-badge mb-badge-grade zp-grade">6A</span></li>
 							
-							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/phantom-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/wcVYUNMOb9w/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/phantom-7c">Phantom</a><span class="zp-meta">Potala · 797 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C+</span></li>
+							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/phantom-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/wcVYUNMOb9w/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/phantom-7c">Phantom</a><span class="zp-meta">Potala · 798 views</span></div><span class="mb-badge mb-badge-grade zp-grade">7C+</span></li>
 							
 							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/excalibur-8a-sit" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/_1ostplZGAo/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/excalibur-8a-sit">Excalibur</a><span class="zp-meta">Antro dei Druidi · 772 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A+ (sit)</span></li>
 							
 							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/raspa-6a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/a5efQF93YD8/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/raspa-6a">Raspa</a><span class="zp-meta">Dimora del Elfi · 703 views</span></div><span class="mb-badge mb-badge-grade zp-grade">6A+</span></li>
 							
-							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/tai-lung-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/6cVHSOx1RvQ/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/tai-lung-8a">Tai lung</a><span class="zp-meta">660 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A+</span></li>
+							<li class="zp-row"><a class="zp-thumb" href="/problems/varazze/tai-lung-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/6cVHSOx1RvQ/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/varazze/tai-lung-8a">Tai lung</a><span class="zp-meta">661 views</span></div><span class="mb-badge mb-badge-grade zp-grade">8A+</span></li>
 							
 						</ol>
 						<p class="zp-empty" hidden>No problems match these filters.</p>
@@ -815,7 +819,7 @@
 										<span class="fas fa-eye" aria-hidden="true"></span>
 									</div>
 									<div>
-										<div class="mb-stat-value">58877</div>
+										<div class="mb-stat-value">58933</div>
 										<div class="mb-stat-label">Views</div>
 									</div>
 								</div>
