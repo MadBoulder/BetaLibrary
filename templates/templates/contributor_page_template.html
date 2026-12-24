@@ -15,11 +15,11 @@
 	<link href="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.css" rel="stylesheet">
 	<script defer src="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.js"></script>
 	<script defer src="{{url_for('static', filename='js/tabledata-utils.js')}}"></script>
-	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/climber-stats.css') }}" />
 	{% endraw %}
 	<!-- Google Ads-->
 	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
-	<script defer src="/static/js/ad-slot.js"></script>
+	<script defer src="{% raw %}{{ url_for('static', filename='js/ad-slot.js') }}{% endraw %}"></script>
 	{% raw %}
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
 	{% endraw %}
@@ -33,31 +33,37 @@
 			<div class="container">
 				<nav aria-label="breadcrumb">
 					<ol class="mb-breadcrumb">
-						<li><a href="/contributors/contributors-list">All Contributors</a></li>
+						<li><a href="/contributors/contributors-list">{% raw %}{{ _("Contributors") }}{% endraw %}</a></li>
 					</ol>
 				</nav>
 			</div>
 			<h1 class="mb-section-header-title">
-				{{ contributor_name }}
-				<span class="mb-badge mb-badge-info">{{ problems|length }} videos</span>
+				{{ contributor_name|contributor_name|e }}
+				<a class="mb-badge mb-badge-info" href="#videos">{% raw %}{{ ngettext('%(num)d video', '%(num)d videos', {% endraw %}{{ problems|length }}{% raw %}) }}{% endraw %}</a>
 			</h1>
 		</div>
-		<div class="container" id="mainContainer">
+		<div class="container mb-climber-page" id="mainContainer">
 			<!-- Top Ads -->
 			<div style="display: flex;justify-content: center;">
 				<div class="horizontal-ad-container mb-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
 			</div>
-			<div class="container">
+			{# written as a literal: the include runs on each request, in the visitor's language #}
+			{% raw %}{% set climber = {% endraw %}{{ climber|jinja_literal }}{% raw %} %}{% endraw %}
+			{% raw %}{% include 'elements/climber-stats.html' %}{% endraw %}
+			<section style="margin-bottom: var(--space-7, 48px);">
+				<h2 class="mb-videos-title" id="videos">{% raw %}{{ _("Videos") }}{% endraw %}</h2>
 				<div class="mb-table-search">
-					<input id="search-problem" class="form-control" type="text" placeholder="Search" aria-label="Search">
+					<input id="search-problem" class="form-control" type="text" {% raw %}placeholder="{{ _('Search') }}" aria-label="{{ _('Search') }}"{% endraw %}>
 				</div>
-				<table id="problems-table" class="table table-hover">
+				<div class="mb-table-wrap">
+				<table id="problems-table" class="table table-hover mb-table">
 					<thead>
 						<tr>
 							{% raw %}
-							<th scope="col" class="sorting">{{ _("Name") }}</th>
-							<th scope="col" class="sorting">{{ _("Grade") }}</th>
-							<th scope="col" class="sorting">{{ _("Area") }}</th>
+							<th scope="col">{{ _("Name") }}</th>
+							<th scope="col" class="mb-shrink">{{ _("Grade") }}</th>
+							<th scope="col" class="mb-col-area">{{ _("Area") }}</th>
+							<th scope="col" class="mb-shrink mb-col-date">{{ _("Date") }}</th>
 							{% endraw %}
 						</tr>
 					</thead>
@@ -80,33 +86,37 @@
 								{% else %}
 									<td>{{ problem["zone"] }}</td>
 								{% endif %}
+								<td class="mb-shrink mb-col-date" data-order="{{ problem["date"] }}">{{ problem["date"][8:10] }}/{{ problem["date"][5:7] }}/{{ problem["date"][:4] }}</td>
 							</tr>
 						{% endfor %}
 					</tbody>
 				</table>
+				</div>
 				<script>
 					$(document).ready(function () {
-						$('#problems-table').DataTable({
-							paging: false,
-							dom: 'tr',
-							columnDefs: [
-								{
-									targets: [1],
-									type: 'custom-grade',
-								},
-							]
+						var table = $('#problems-table').DataTable({
+							paging: {{ (problems|length > 50)|tojson }},
+							pagingType: 'simple',
+							pageLength: 50,
+							dom: {{ ('t<"mb-table-footer"ip>' if problems|length > 50 else 't')|tojson }},
+							autoWidth: false,
+							order: [[3, 'desc']],
+							columnDefs: [{ targets: 1, type: 'custom-grade' }, { targets: [1, 3], searchable: false }],
+							{% raw %}
+							language: {
+								info: {{ _("_START_ to _END_ of _TOTAL_")|tojson }},
+								infoEmpty: '',
+								infoFiltered: '',
+								zeroRecords: {{ _("No problem with that name")|tojson }},
+								paginate: { previous: {{ _("Previous")|tojson }}, next: {{ _("Next")|tojson }} }
+							}
+							{% endraw %}
 						});
-
-						$("#search-problem").trigger("keyup");
-
-						$("#search-problem").keyup(function() {
-							var search_query = $.trim($(this).val());
-							var items = $(".problem-row");
-							filter_items_by_query(search_query, items)
-						});
+						$('#search-problem').on('input', function () { table.search(this.value).draw(); });
+						table.on('page.dt', function () { document.getElementById('search-problem').scrollIntoView({ block: 'center' }); });
 					});
 				</script>
-			</div>
+			</section>
         </div>
 	</main>
 	{% raw %}

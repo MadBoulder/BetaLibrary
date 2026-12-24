@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import uuid
@@ -15,7 +16,8 @@ import utils.js_helpers
 import utils.zone_helpers
 import utils.MadBoulderDatabase
 import utils.channel
-from utils.grades import format_grade
+import utils.climber_stats
+from utils.grades import FONT_SCALE, format_grade
 import utils.drive
 import dashboard
 import re
@@ -42,7 +44,7 @@ from google.oauth2 import service_account
 from google.cloud import recaptchaenterprise_v1
 from google.cloud.recaptchaenterprise_v1 import Assessment
 
-from werkzeug.utils import secure_filename
+from werkzeug.utils import safe_join, secure_filename
 from itsdangerous import URLSafeTimedSerializer, BadSignature
 from pathlib import Path
 import utils.channel_uploader as channel_uploader
@@ -72,6 +74,9 @@ app.secret_key = bytes.fromhex(os.environ.get('SECRET_KEY'))
 app.jinja_env.filters['format_views'] = utils.helpers.format_views
 app.jinja_env.filters['format_date'] = utils.helpers.format_date
 app.jinja_env.filters['format_grade'] = format_grade
+# for the medals of the contributors' pages (elements/climber-stats.html)
+app.jinja_env.globals['climber_medals'] = utils.climber_stats.MEDALS
+app.jinja_env.globals['grade_scale'] = FONT_SCALE
 babel = Babel(app)
 cache = Cache(app, config={'CACHE_TYPE': 'simple'})
 
@@ -102,6 +107,31 @@ Talisman(
     session_cookie_secure=os.environ.get('FLASK_ENV') == 'production',
 )
 
+# CSS and JS urls carry a hash of the file (?v=...), so a changed file gets a new url. Without it
+# Cloudflare kept serving weeks-old copies after a deploy: it caches them far longer than our max-age.
+@lru_cache(maxsize=None)
+def _static_file_hash(path, mtime):
+    with open(path, 'rb') as static_file:
+        return hashlib.md5(static_file.read()).hexdigest()[:10]
+
+
+def static_version(filename):
+    """Version of a file in static/, or None if there is no such file."""
+    path = safe_join(app.static_folder, filename)
+    if not path or not os.path.isfile(path):
+        return None
+    return _static_file_hash(path, os.path.getmtime(path))
+
+
+@app.url_defaults
+def add_static_version(endpoint, values):
+    filename = values.get('filename') or ''
+    if endpoint == 'static' and filename.endswith(('.css', '.js')):
+        version = static_version(filename)
+        if version:
+            values['v'] = version
+
+
 # Cache headers for static assets — lets Cloudflare/browsers cache them instead
 # of every request consuming Render outbound bandwidth. Flask defaults to no-cache.
 @app.after_request
@@ -113,8 +143,10 @@ def add_static_cache_headers(response):
         response.cache_control.public = True
         if request.path.startswith(('/static/images/', '/static/webfonts/')):
             response.cache_control.max_age = 31536000  # 1 year: filenames are stable
+        elif request.args.get('v') and request.args['v'] == static_version(request.path[len('/static/'):]):
+            response.cache_control.max_age = 31536000  # 1 year: the url changes with the file
         else:
-            response.cache_control.max_age = 86400  # 1 day: css/js have no version hash
+            response.cache_control.max_age = 86400  # 1 day: url without the version of the file
     elif request.path.startswith(('/maps/', '/es/maps/')):
         # Folium maps are static HTML regenerated once a day (world.html is ~6 MB).
         # Cacheable so the CDN serves them instead of the origin.
@@ -794,7 +826,10 @@ def upload_hub():
             "zone_code": zone_code,
             "sector_code": sector_code,
             "schedule_info": schedule_info,
-            "is_short": is_short
+            "is_short": is_short,
+            "climber": climber,
+            "grade": grade,
+            "zone": zone
         }
         return render_template('upload-hub.html', **context)
 
@@ -1229,36 +1264,30 @@ def settings_my_videos():
 def settings_stats():
     user_uid = session.get('uid')
     user_data = utils.MadBoulderDatabase.getUserData(user_uid)
-    climber_id = user_data.get('climber_id')
-    
-    if(climber_id):
-        user_stats = utils.MadBoulderDatabase.getUserStats(user_uid)
-        return render_template("/settings/settings-stats.html", user_data=user_stats)
-    else:
-        print("Error loading my stats: No climber_id found")
-        return redirect("/settings/profile")
+    # without a contributor name there are no stats: the page says how to get them
+    user_stats = utils.MadBoulderDatabase.getUserStats(user_uid) if user_data.get('climber_id') else {}
+    return render_template("settings/settings-stats.html", user_data=user_stats)
 
 
 @app.route('/settings/projects', methods=['GET'])
 @login_required
 def settings_projects():
     projects = utils.MadBoulderDatabase.getProjects(session.get('uid'))
-    return render_template("/settings/settings-projects.html", projects=projects)
+    return render_template("settings/settings-projects.html", projects=projects)
 
 
 @app.route('/settings/comments', methods=['GET'])
 @login_required
 def settings_comments():
     comments = utils.MadBoulderDatabase.getUserComments(session.get('uid'))
-    return render_template("/settings/settings-comments.html", comments=comments)
+    return render_template("settings/settings-comments.html", comments=comments)
 
 
 @app.route('/settings/ratings', methods=['GET'])
 @login_required
 def settings_ratings():
     ratings = utils.MadBoulderDatabase.getUserRatings(session.get('uid'))
-    print(ratings)
-    return render_template("/settings/settings-ratings.html", ratings=ratings)
+    return render_template("settings/settings-ratings.html", ratings=ratings)
 
 
 @app.route('/settings/admin/users', methods=['GET'])
@@ -1338,7 +1367,7 @@ def delete_slug():
 @admin_required
 def add_admin_privileges(userid):
     try:
-        utils.MadBoulderDatabase.updateUserAdminRole(userid, False)
+        utils.MadBoulderDatabase.updateUserAdminRole(userid, True)
         return jsonify({'status': 'success', 'message': 'Admin privileges added successfully.'})
     except Exception as e:
         return jsonify({'status': 'error', 'message': str(e)}), 500
@@ -2120,21 +2149,24 @@ def statistics_legacy():
     return redirect('/about-us', code=301)
 
 
-# Internal channel statistics dashboard (admins only), not indexed.
-# Cache until
-@app.route('/admin/statistics')
-@admin_required
 @cache.cached(
     timeout=_get_seconds_to_next_time(hour=11, minute=10, second=00),
     key_prefix='mad_statistics'
 )
+def statistics_charts():
+    return components(dashboard.get_dashboard())
+
+
+# Internal channel statistics dashboard (admins only), not indexed.
+@app.route('/admin/statistics')
+@admin_required
 def statistics():
-    layout = dashboard.get_dashboard()
+    # only the charts are cached: the page around them depends on the language
+    script, div = statistics_charts()
     # grab the static resources
     js_resources = INLINE.render_js()
     css_resources = INLINE.render_css()
     # render template
-    script, div = components(layout)
     return render_template(
         'dashboard.html',
         plot_script=script,

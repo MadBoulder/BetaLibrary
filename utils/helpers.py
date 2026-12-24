@@ -81,15 +81,16 @@ def getMissingAreasCount():
 
 
 def format_views(number):
-    if number >= 1_000_000:
-        formatted_number = number / 1_000_000
-        return f"{formatted_number:.2f}M".rstrip('0').rstrip('.') if formatted_number < 10 else f"{formatted_number:.1f}M".rstrip('0').rstrip('.') if formatted_number < 100 else f"{int(formatted_number)}M"
-    elif number >= 1_000:
-        formatted_number = number / 1_000
-        return f"{formatted_number:.2f}k".rstrip('0').rstrip('.') if formatted_number < 10 else f"{formatted_number:.1f}k".rstrip('0').rstrip('.') if formatted_number < 100 else f"{int(formatted_number)}k"
-    else:
-        return str(number)
-    
+    """1234567 -> '1.23M', 12000 -> '12k', 950 -> '950': three figures at most, without zeros at the end."""
+    for size, suffix in ((1_000_000, 'M'), (1_000, 'k')):
+        if number >= size:
+            value = number / size
+            if value >= 100:
+                return f"{int(value)}{suffix}"
+            text = f"{value:.2f}" if value < 10 else f"{value:.1f}"
+            return text.rstrip('0').rstrip('.') + suffix
+    return str(number)
+
 
 def format_date(value, format='%d/%m/%Y %H:%M'):
     if isinstance(value, str):

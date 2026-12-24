@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="{{ current_lang }}">
 <head>
-    <title>{{ _("Bouldering Guidebooks & Topos") }} — {{ guides|length }}+ Climbing Guides | MadBoulder</title>
+    <title>{{ _("Bouldering Guidebooks & Topos") }} — {{ guides|length }} {{ _("guidebooks") }} | MadBoulder</title>
     <meta name="description" content="Complete collection of {{ guides|length }}+ bouldering guidebooks and topos for climbing areas worldwide. Find guidebooks for Fontainebleau, Albarracín, Magic Wood, Rocklands and more. Buy from Amazon, Desnivel, Rockfax and other publishers.">
     <meta charset="UTF-8">
     <link rel="canonical" href="https://www.madboulder.org/guidebooks">
@@ -82,18 +82,23 @@
         .guidebook-card .mb-card { height: 100%; transition: transform 150ms ease, box-shadow 150ms ease; overflow: hidden; display: flex; flex-direction: column; }
         .guidebook-card:hover .mb-card { transform: translateY(-2px); box-shadow: var(--shadow-md, 0 4px 12px rgba(0,0,0,0.1)); }
         .guidebook-cover { padding-top: 130%; position: relative; overflow: hidden; background: var(--color-bg-subtle, #f8f9fa); }
-        .guidebook-cover img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; padding: var(--space-2, 8px); }
+        .guidebook-cover img { z-index: 1; background: var(--color-bg-subtle, #f8f9fa); position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; padding: var(--space-2, 8px); }
         .guidebook-info { padding: var(--space-3, 12px); flex: 1; display: flex; flex-direction: column; }
         .guidebook-info h3 { font-size: var(--font-sm, 0.875rem); margin: 0 0 4px 0; line-height: 1.3; }
         .guidebook-meta { font-size: var(--font-xs, 0.75rem); color: var(--color-text-secondary, #6b7280); margin-bottom: 6px; }
         .guidebook-meta a { color: var(--color-text-secondary, #6b7280); text-decoration: none; }
         .guidebook-meta a:hover { color: var(--color-primary-text, #8a6800); }
-        .guidebook-provider { display: inline-block; font-size: 0.65rem; padding: 2px 8px; border-radius: var(--radius-full, 9999px); background: var(--color-bg-subtle, #f0f1f3); color: var(--color-text-secondary, #6b7280); font-weight: 600; }
+        .guidebook-provider { align-self: flex-start; font-size: 0.65rem; padding: 2px 8px; border-radius: var(--radius-full, 9999px); background: var(--color-bg-subtle, #f0f1f3); color: var(--color-text-secondary, #6b7280); font-weight: 600; }
         .guidebook-btn { display: inline-block; margin-top: auto; padding: 5px 14px; font-size: var(--font-xs, 0.75rem); font-weight: 600; color: var(--color-text, #1a1a1a); background: var(--color-primary, #ffc800); border-radius: var(--radius-sm, 6px); text-decoration: none; transition: background 150ms ease; }
         .guidebook-btn:hover { background: #e6b400; color: var(--color-text, #1a1a1a); text-decoration: none; }
         .guidebook-no-cover { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: var(--color-text-muted); font-size: 2rem; }
         .guidebook-more-toggle { color: var(--color-primary-text, #8a6800); cursor: pointer; font-weight: 600; background: none; border: 0; padding: 0; font-size: inherit; font-family: inherit; }
         .guidebook-more-toggle:hover { text-decoration: underline; }
+        @media (max-width: 576px) {
+            .guidebooks-page { padding: var(--space-4, 16px) var(--space-3, 12px); }
+            .guidebooks-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2, 8px); }
+            .guidebook-info { padding: var(--space-2, 8px); overflow-wrap: anywhere; }
+        }
     </style>
 </head>
 <body>
@@ -105,7 +110,7 @@
                 <p>{{ _("Browse topos and guidebooks for bouldering areas worldwide") }}</p>
             </div>
             <div style="max-width: 720px; margin: 0 auto var(--space-5, 32px); text-align: center; color: var(--color-text-secondary, #6b7280); font-size: var(--font-sm, 0.875rem); line-height: 1.6;">
-                <p>{{ _("Find the best bouldering guidebooks for your next climbing trip. Our collection includes topos and guides from publishers like Amazon, Desnivel, Rockfax and more, covering popular destinations such as Fontainebleau, Albarracín, Magic Wood, Bishop and hundreds of other bouldering areas around the world.") }}</p>
+                <p>{{ _("Find the best bouldering guidebooks for your next bouldering trip. Our collection includes topos and guides from publishers like Amazon, Desnivel, Rockfax and more, covering popular destinations such as Fontainebleau, Albarracín, Magic Wood, Bishop and hundreds of other bouldering areas around the world.") }}</p>
             </div>
 
             <div class="guidebooks-toolbar">
@@ -113,7 +118,7 @@
                     <input type="text" id="guidebookSearch" placeholder="{{ _('Search guidebooks or areas...') }}" autocomplete="off">
                 </div>
                 <div class="guidebooks-filters">
-                    <button class="filter-chip active" data-provider="all">All</button>
+                    <button class="filter-chip active" data-provider="all">{{ _("All") }}</button>
                     {% for provider in providers %}
                     <button class="filter-chip" data-provider="{{ provider }}">{{ provider }}</button>
                     {% endfor %}
@@ -132,17 +137,16 @@
                     <div class="mb-card">
                         <div class="guidebook-cover">
                             {% if guide.thumbnail %}
-                            <img loading="lazy" src="{{ guide.thumbnail }}" alt="{{ guide.name }}">
-                            {% else %}
-                            <div class="guidebook-no-cover"><i class="fas fa-book"></i></div>
+                            <img loading="lazy" src="{{ guide.thumbnail }}" alt="{{ guide.name }}" onerror="this.remove()">
                             {% endif %}
+                            <div class="guidebook-no-cover"><i class="fas fa-book"></i></div>
                         </div>
                         <div class="guidebook-info">
                             <h3>{{ guide.name }}</h3>
                             <div class="guidebook-meta">
                                 <a href="/{{ guide.areas[0].area_code }}">{{ guide.areas[0].area_name }}</a>
                                 {% if guide.areas|length > 1 %}
-                                    <button type="button" class="guidebook-more-toggle" onclick="this.nextElementSibling.style.display='inline'; this.style.display='none';">+{{ guide.areas|length - 1 }} more</button>
+                                    <button type="button" class="guidebook-more-toggle" onclick="this.nextElementSibling.style.display='inline'; this.style.display='none';">+{{ guide.areas|length - 1 }} {{ _("more") }}</button>
                                     <span class="guidebook-more-areas" style="display:none;">
                                         {% for area in guide.areas[1:] %}
                                             , <a href="/{{ area.area_code }}">{{ area.area_name }}</a>

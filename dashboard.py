@@ -1,4 +1,3 @@
-from os.path import dirname, join
 import json
 import collections
 import math
@@ -6,9 +5,9 @@ import math
 import numpy as np
 import pandas as pd
 
-from bokeh.layouts import column, layout
+from bokeh.layouts import column
 from bokeh.models import ColumnDataSource, Div, Select, Slider, HoverTool, RangeSlider
-from bokeh.models import RadioButtonGroup, DataTable, TableColumn, CheckboxGroup
+from bokeh.models import RadioButtonGroup, CheckboxGroup
 from bokeh.plotting import figure
 
 from bokeh.models.callbacks import CustomJS
@@ -105,12 +104,6 @@ def get_dashboard():
     # get ready to plot data
     barchart_data = prepare_barchart_data(video_data, x_axis_map)
 
-    # html template to place the plots
-    desc = Div(
-        text=open(join(dirname(__file__), "templates/templates/stats.html")).read(),
-        sizing_mode="stretch_width"
-    )
-
     # initial data source fill
     data_to_plot = barchart_data['grade']['raw']
 
@@ -134,10 +127,6 @@ def get_dashboard():
     range_slider = RangeSlider(title="Value Range", start=0, end=max(
         y_to_plot), value=(0, max(y_to_plot)), step=1)
 
-    min_year = Slider(title="From", start=2015, end=2020, value=2015, step=1)
-
-    max_year = Slider(title="To", start=2015, end=2020, value=2020, step=1)
-
     sort_order = RadioButtonGroup(
         labels=[
             "Alphabetically",
@@ -159,37 +148,35 @@ def get_dashboard():
     x_count_source = ColumnDataSource(
         data=dict(x_count=[len(x_init)], category=[x_axis.value]))
     
-    columns = [
-        TableColumn(field="category", title="Category"),
-        TableColumn(field="x_count", title="Count"),
-    ]
-    
-    x_count_data_table = DataTable(
-        source=x_count_source, columns=columns, width=320, height=280)
+    # a plain text: Bokeh's DataTable takes the page's jQuery and breaks the whole dashboard without its plugins
+    x_count_text = Div(text=f"{x_axis.value}: <b>{len(x_init)}</b> shown")
+    x_count_source.js_on_change('change', CustomJS(
+        args=dict(text=x_count_text),
+        code="text.text = `${cb_obj.data['category'][0]}: <b>${cb_obj.data['x_count'][0]}</b> shown`;"
+    ))
 
     # Generate the actual plot
     # p = figure(x_range=x_to_plot, y_range=(0, max(y_to_plot)), plot_height=250, title="{} {}".format(x_axis.value, y_axis.value),
     #            toolbar_location="above")
-    p = figure(x_range=x_init, y_range=(0, max(y_init)), width=1080, height=580, title="{} {}".format(x_axis.value, y_axis.value),
-               toolbar_location="above", sizing_mode="fixed")
+    p = figure(x_range=x_init, y_range=(0, max(y_init)), height=580, title="{} {}".format(x_axis.value, y_axis.value),
+               toolbar_location="above", sizing_mode="stretch_width")
 
     # Fill it with data and format it
-    p.vbar(x='x', top='y', width=0.9, source=source)
+    p.vbar(x='x', top='y', width=0.9, source=source, color='#ffc800')
     p.xaxis.major_label_orientation = math.pi/2
+    p.toolbar.logo = None
     p.add_tools(HoverTool(tooltips=[("name", "@x"), ("count", "@y")]))
     
     # Controls
     controls = [
         checkbox_limit_results,
         range_slider,
-        min_year,
-        max_year,
         sort_order,
         x_axis,
         y_axis,
         checkbox,
         label_slider,
-        x_count_data_table
+        x_count_text
     ]
 
     # Callbacks for controls
@@ -622,11 +609,7 @@ def get_dashboard():
     sort_order.js_on_change('active', sort_order_callback)
 
     # Define layout
-    inputs = column(*controls, width=320, height=1000)
-    inputs.sizing_mode = "fixed"
-    l = layout([
-        [desc],
-        [inputs, p],
-    ], sizing_mode="scale_both")
+    inputs = column(*controls, sizing_mode="stretch_width")
+    l = column(inputs, p, sizing_mode="stretch_width")
 
     return l

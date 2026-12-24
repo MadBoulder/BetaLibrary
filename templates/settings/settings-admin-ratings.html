@@ -1,75 +1,41 @@
-<!DOCTYPE html>
-<html lang="{{ current_lang }}">
-	<head>
-		{% set content_group = 'account' %}
-		{% set defer_base_js = true %}
-		{% include 'scripts/tracking-tools-scripts.html' %}
-		<title>MadBoulder Account</title>
-		<meta name="description" content="description">
-		{% include 'elements/head-resources.html' %}
-		{% include 'scripts/cookie-scripts.html' %}
-		<link href="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.css" rel="stylesheet">
-		<script defer src="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.js"></script>
-		<link rel="stylesheet" href="{{ url_for('static', filename='css/account.css') }}" />
-	</head>
-	<body>
-		{% include 'elements/main-menu.html' %}
-		<main>
-			<div class="pt-4 container-xl p-responsive clearfix">
-				<div data-view-component="true" class="Layout Layout--flowRow-until-md Layout--sidebarPosition-start Layout--sidebarPosition-flowRow-start">
-					{% include 'elements/settings-nav-menu.html' %}
-					<div data-view-component="true" class="Layout-main">
-						<div data-view-component="true" class="Layout-main-centered-xl">
-							<div data-view-component="true" class="container-xl">
-								<div data-view-component="true" class="Subhead mt-0 mb-0">
-									<h2 id="public-profile-heading" data-view-component="true" class="Subhead-heading Subhead-heading--large">
-										Ratings
-									</h2>
-								</div>
-								<div class="table-responsive">
-									<table id="users-table" class="table table-hover">
-										<thead style="vertical-align: middle;">
-											<tr>
-												<th>{{ _("Problem") }}</th>
-												<th>{{ _("Number of Ratings") }}</th>
-												<th>{{ _("Mean Rating") }}</th>
-											</tr>
-										</thead>
-										<tbody style="vertical-align: middle;">
-											{% for rating in ratings %}
-												<tr>
-													<td>{{ rating.problem_id }}</td>
-													<td>{{ rating.num_ratings }}</td>
-													<td>{{ rating.mean_rating }} / 5</td>
-												</tr>
-											{% endfor %}
-										</tbody>
-									</table>
-									<script>
-										$(document).ready(function () {
-											$('#users-table').DataTable({
-												paging: false,
-												dom: 'tr',
-												order:[[1, 'desc']],
-												columnDefs: [
-													{ 
-														orderable: true,
-														targets: 0,
-													}
-												],
-												language: {
-													emptyTable: "{{ _('No ratings added yet.') }}"
-												}
-											});
-										});
-									</script>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</main>
-		{% include 'elements/footer.html' %}
-	</body>
-</html>
+{% extends 'settings/settings-layout.html' %}
+{% set uses_table = true %}
+
+{% block title %}{{ _("Ratings") }}{% endblock %}
+
+{% block content %}
+{% if ratings %}
+	<div class="mb-table-search">
+		<input id="tableSearch" type="search" placeholder="{{ _('Search') }}" aria-label="{{ _('Search') }}">
+	</div>
+	<div class="mb-table-wrap">
+		<table id="settings-table" class="table table-hover mb-table">
+			<thead>
+				<tr>
+					<th scope="col">{{ _("Problem") }}</th>
+					<th scope="col" class="mb-shrink mb-num">{{ _("Ratings") }}</th>
+					<th scope="col" class="mb-shrink mb-num">{{ _("Mean rating") }}</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for rating in ratings %}
+					{% set slug = rating.problem_id|replace('___', '/') %}
+					<tr>
+						<td><a href="{{ lang_prefix }}/problems/{{ slug }}">{{ slug|replace('/', ' / ') }}</a></td>
+						<td class="mb-shrink mb-num">{{ rating.num_ratings }}</td>
+						<td class="mb-shrink mb-num" data-order="{{ rating.mean_rating }}">{{ '%.1f'|format(rating.mean_rating) }}</td>
+					</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</div>
+{% else %}
+	<div class="mb-empty"><p>{{ _("No ratings added yet.") }}</p></div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+	$(function () { initSettingsTable({ order: [[1, 'desc'], [2, 'desc']] }); });
+</script>
+{% endblock %}

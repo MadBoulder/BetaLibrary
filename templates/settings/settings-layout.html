@@ -1,0 +1,47 @@
+{#- Base of the account and admin pages. Blocks: title, actions (buttons beside the title), content, scripts.
+    A page with a table sets uses_table. #}
+<!DOCTYPE html>
+<html lang="{{ current_lang }}">
+	<head>
+		{% set content_group = 'account' %}
+		{% set defer_base_js = true %}
+		{% include 'scripts/tracking-tools-scripts.html' %}
+		<title>{{ self.title()|striptags }} | MadBoulder</title>
+		<meta name="robots" content="noindex">
+		{% include 'elements/head-resources.html' %}
+		{% include 'scripts/cookie-scripts.html' %}
+		{% if uses_table %}
+		<link href="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.css" rel="stylesheet">
+		<script defer src="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.js"></script>
+		<script defer src="{{ url_for('static', filename='js/tabledata-utils.js') }}"></script>
+		{% endif %}
+		<script>
+			window.settingsText = {
+				error: {{ _("Something went wrong. Please try again.")|tojson }},
+				info: {{ _("_START_ to _END_ of _TOTAL_")|tojson }},
+				noMatches: {{ _("No results")|tojson }},
+				previous: {{ _("Previous")|tojson }},
+				next: {{ _("Next")|tojson }}
+			};
+		</script>
+		<script defer src="{{ url_for('static', filename='js/settings.js') }}"></script>
+		<link rel="stylesheet" href="{{ url_for('static', filename='css/account.css') }}" />
+		{% block head %}{% endblock %}
+	</head>
+	<body>
+		{% include 'elements/main-menu.html' %}
+		<main class="mb-settings">
+			{% include 'elements/settings-nav-menu.html' %}
+			<div class="mb-settings-main">
+				<header class="mb-settings-header">
+					<h1>{% block title %}{% endblock %}</h1>
+					{% block actions %}{% endblock %}
+				</header>
+				<p id="settingsNotice" class="mb-notice" role="status" hidden></p>
+				{% block content %}{% endblock %}
+			</div>
+		</main>
+		{% include 'elements/footer.html' %}
+		{% block scripts %}{% endblock %}
+	</body>
+</html>

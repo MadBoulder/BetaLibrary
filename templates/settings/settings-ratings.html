@@ -1,121 +1,58 @@
-<!DOCTYPE html>
-<html lang="{{ current_lang }}">
-	<head>
-		{% set content_group = 'account' %}
-		{% set defer_base_js = true %}
-		{% include 'scripts/tracking-tools-scripts.html' %}
-		<title>{{ _("MadBoulder Account - Comments's List") }}</title>
-		<meta name="description" content="description">
-		{% include 'elements/head-resources.html' %}
-		{% include 'scripts/cookie-scripts.html' %}
-		<!-- Table Widget dependencies-->
-		<link href="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.css" rel="stylesheet">
-		<script defer src="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.js"></script>
-		<script defer src="{{url_for('static', filename='js/tabledata-utils.js')}}"></script>
-		<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
+{% extends 'settings/settings-layout.html' %}
+{% set uses_table = true %}
 
-		<link rel="stylesheet" href="{{ url_for('static', filename='css/account.css') }}" />
-	</head>
-	<body>
-		{% include 'elements/main-menu.html' %}
-		<main>
-			<div class="pt-4 container-xl p-responsive clearfix">
-				<div data-view-component="true" class="Layout Layout--flowRow-until-md Layout--sidebarPosition-start Layout--sidebarPosition-flowRow-start">
-					{% include 'elements/settings-nav-menu.html' %}
-					<div data-view-component="true" class="Layout-main">
-						<div data-view-component="true" class="Layout-main-centered-xl">
-							<div data-view-component="true" class="container-xl">
-								<div data-view-component="true" class="Subhead mt-0 mb-0">
-									<h2 id="public-profile-heading" data-view-component="true" class="Subhead-heading Subhead-heading--large">{{ _("My Ratings") }}</h2>
-								</div>
-								<div class="table-responsive">
-									<table id="users-table" class="table table-hover">
-										<thead style="vertical-align: middle;">
-											<tr>
-												<th>{{ _("Rating") }}</th>
-												<th>{{ _("Problem") }}</th>
-												<th></th>
-											</tr>
-										</thead>
-										<tbody style="vertical-align: middle;">
-											{% for rating in ratings %}
-												<tr>
-													{#- Ratings are stored as whole numbers from 0 (trash) to 5, the same 5 stars as the problem page #}
-													{%- set stars = rating.rating|int %}
-													<td data-order="{{ stars }}">
-														<span role="img" title="{{ stars }} / 5" aria-label="{{ stars }} / 5" style="color: var(--color-primary, #ffc800); letter-spacing: 2px; white-space: nowrap;">{{ '★' * stars }}<span style="color: var(--color-border-strong, #d1d5db);">{{ '★' * (5 - stars) }}</span></span>
-													</td>
-													<td>
-														{% if rating.videoData %}
-															<a href="/problems/{{ rating.videoData.secure_slug }}" class="table-row-name text-bold">
-																{{ rating.videoData.title }}
-															</a>
-														{% else %}
-															<span>Problem not available</span>
-														{% endif %}
-													</td>
-													<td>
-														<button type="button" onclick="deleteRating('{{ rating.problem_id }}')" class="remove-project-icon" aria-label="{{ _('Delete rating') }}" title="{{ _('Delete rating') }}"><i class="fas fa-times" aria-hidden="true"></i></button>
-													</td>
-												</tr>
-											{% endfor %}
-										</tbody>
-									</table>
-									<script>
-										$(document).ready(function () {
-											$('#users-table').DataTable({
-												paging: false,
-												dom: 'tr',
-												order:[[0, 'desc']],
-												columnDefs: [
-													{ 
-														orderable: true,
-														targets: 0
-													},
-													{ 
-														orderable: false,
-														targets: -1
-													}
-												],
-												language: {
-													emptyTable: "{{ _('No ratings added yet.') }}"
-												}
-											});
-										});
-									</script>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</main>
-		{% include 'elements/footer.html' %}
-	</body>
-	<script>
-		function deleteRating(problemId) {
-			const confirmation = confirm("Are you sure you want to delete this rating?");
+{% block title %}{{ _("My Ratings") }}{% endblock %}
 
-			if (confirmation){
-				const requestData = {
-					method: 'POST',
-					body: JSON.stringify({problem_id: problemId}),
-					headers: {'Content-Type': 'application/json'}
-				};
-				
-				fetch(`/delete-rating`, requestData)
-				.then(response => response.json())
-				.then(data => {
-					if (data.status === 'success') {
-						window.location.reload();
-					} else {
-						console.error('Error adding comment:', data.message);
-					}
-				})
-				.catch(error => {
-					console.error('Error adding comment:', error);
-				});
-			}
-		}
-	</script>
-</html>
+{% block content %}
+{% if ratings %}
+	<div class="mb-table-wrap">
+		<table id="settings-table" class="table table-hover mb-table">
+			<thead>
+				<tr>
+					<th scope="col">{{ _("Problem") }}</th>
+					<th scope="col" class="mb-shrink">{{ _("Rating") }}</th>
+					<th class="mb-shrink"></th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for rating in ratings %}
+					{#- Ratings are stored as whole numbers from 0 (trash) to 5, the same 5 stars as the problem page #}
+					{%- set stars = rating.rating|int %}
+					<tr>
+						<td>
+							{% if rating.videoData %}
+								<a href="{{ lang_prefix }}/problems/{{ rating.videoData.secure_slug }}">{{ rating.videoData.title }}</a>
+							{% else %}
+								{{ _("Problem not available") }}
+							{% endif %}
+						</td>
+						<td class="mb-shrink" data-order="{{ stars }}">
+							<span class="mb-stars" role="img" title="{{ stars }} / 5" aria-label="{{ stars }} / 5">{{ '★' * stars }}<span>{{ '★' * (5 - stars) }}</span></span>
+						</td>
+						<td class="mb-shrink">
+							<button type="button" class="mb-icon-btn" data-problem="{{ rating.problem_id }}" aria-label="{{ _('Delete rating') }}" title="{{ _('Delete rating') }}"><i class="fas fa-times" aria-hidden="true"></i></button>
+						</td>
+					</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</div>
+{% else %}
+	<div class="mb-empty">
+		<p>{{ _("You have not rated any problem yet.") }}</p>
+		<a class="mb-btn mb-btn-primary" href="/bouldering-areas-list">{{ _("Explore the areas") }}</a>
+	</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+	$(function () {
+		initSettingsTable({ order: [[1, 'desc']], columnDefs: [{ targets: -1, orderable: false }] });
+		$('#settings-table').on('click', '[data-problem]', function () {
+			if (!confirm({{ _("Are you sure you want to delete this rating?")|tojson }})) return;
+			postAndReload('/delete-rating', { problem_id: this.dataset.problem });
+		});
+	});
+</script>
+{% endblock %}

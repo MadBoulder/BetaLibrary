@@ -1,5 +1,6 @@
 
 function filter_items_by_query(search_query, items) {
+	search_query = search_query.toLowerCase();
 	if (search_query === "")
 		items.show();
 	else {

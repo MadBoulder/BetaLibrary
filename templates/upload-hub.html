@@ -1,136 +1,101 @@
 <!DOCTYPE html>
 <html lang="{{ current_lang }}">
 <head>
-    <title>MadBoulder Upload Hub</title>
-    <link rel="stylesheet" href="/static/css/upload-hub.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Upload Hub | MadBoulder</title>
+    <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/upload-hub.css') }}">
 </head>
 <body>
-    <h1>MadBoulder Upload Hub</h1>
-    
-    {% if authenticated %}
-        <p>You are authenticated with Google.</p>
-        <p>Ready to upload video for file ID: {{ file_id }}</p>
-		{% if thumbnail %}
-			<p>Preview:</p>
-			<img src="{{ thumbnail }}" alt="Thumbnail of the file" style="max-width: 300px; border: 1px solid #ccc;">
-		{% else %}
-			<p>No preview available for this file.</p>
-		{% endif %}
-        <div id="scheduleInfo" class="schedule-info {% if schedule_info.success %}schedule-success{% else %}schedule-warning{% endif %}" style="display: block;">
-            {% if schedule_info.success %}
-                <div id="scheduleContent"></div>
-                <noscript>
-                    {{ schedule_info.scheduled_time }} (UTC)<br>
-                    <div class="reasoning">{{ schedule_info.reasoning }}</div>
-                </noscript>
+    <div class="hub-container">
+        <header class="hub-header">
+            <div class="hub-logo">MB</div>
+            <div>
+                <h1>Upload Hub</h1>
+                <p class="hub-subtitle">Upload a video from Google Drive to the MadBoulder YouTube channel</p>
+            </div>
+        </header>
+
+        {% if authenticated %}
+        <section class="hub-card">
+            <h2>Video</h2>
+            {% if thumbnail %}
+                <img class="hub-thumbnail" src="{{ thumbnail }}" alt="Preview of the video" referrerpolicy="no-referrer">
             {% else %}
-                <strong>Warning:</strong><br>
-                {{ schedule_info.message }}
+                <p class="hub-subtitle">No preview available for this file.</p>
             {% endif %}
-        </div>
-        <button id="checkSchedule" class="btn btn-secondary">Refresh Schedule Recommendation</button>
-        <form action="/process-upload-youtube-from-drive" method="post">
-			<input type="hidden" name="zone_code" value="{{ zone_code }}">
-			<input type="hidden" name="sector_code" value="{{ sector_code }}">
+            <p class="hub-subtitle">Drive file: {{ file_id }}</p>
+        </section>
+
+        <form class="hub-card" action="/process-upload-youtube-from-drive" method="post">
+            <h2>Upload Information</h2>
+            <input type="hidden" name="zone_code" value="{{ zone_code }}">
+            <input type="hidden" name="sector_code" value="{{ sector_code }}">
             <input type="hidden" name="scheduled_time" id="scheduled_time" value="{{ schedule_info.scheduled_time if schedule_info.success else '' }}">
-            
-            <label for="title">Title:</label>
-			<input type="text" id="title" name="title" value="{{ title }}" required><br>
-            
-            <label for="description">Description:</label>
-			<textarea id="description" name="description" required>{{ description }}</textarea><br>
-            
-            <label for="tags">Tags (comma-separated):</label>
-    		<input type="text" id="tags" name="tags" value="{{ tags }}"><br>
-            
-            <button type="submit">Upload Video</button>
+
+            <div class="form-group">
+                <label for="title">Title</label>
+                <input type="text" id="title" name="title" value="{{ title }}" required>
+            </div>
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="8" required>{{ description }}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="tags">Tags</label>
+                <input type="text" id="tags" name="tags" value="{{ tags }}" placeholder="comma-separated">
+            </div>
+            <div class="form-group">
+                <label>Schedule</label>
+                <div id="scheduleInfo" class="schedule-info" style="display: block;" role="status"></div>
+            </div>
+            <button id="checkSchedule" type="button" class="btn-secondary-hub">Refresh AI Recommendation</button>
+            <button type="submit" class="btn-primary-hub btn-upload-main">Upload to YouTube</button>
         </form>
-    {% else %}
-        <p>You are not authenticated with Google.</p>
-        <a href="/authenticate">Click here to authenticate</a>
-    {% endif %}
 
-    <script>
-        // Function to convert UTC to Madrid time
-        function utcToMadrid(utcString) {
-            const utcDate = new Date(utcString + 'Z');  // Add Z to specify UTC
-            return new Intl.DateTimeFormat('en-GB', {
-                timeZone: 'Europe/Madrid',
-                year: 'numeric',
-                month: '2-digit',
-                day: '2-digit',
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-                hour12: false
-            }).format(utcDate);
-        }
-
-        // Function to format the schedule display
-        function formatScheduleInfo(utcTime, reasoning) {
-            const madridTime = utcToMadrid(utcTime);
-            return `
-                <strong>Recommended Schedule:</strong><br>
-                ${madridTime} (Madrid time)<br>
-                <div class="reasoning">${reasoning}</div>
-            `;
-        }
-
-        // Initialize schedule info if available
-        document.addEventListener('DOMContentLoaded', function() {
-            {% if schedule_info and schedule_info.success %}
-                const scheduleContent = document.getElementById('scheduleContent');
-                const scheduledTime = {{ schedule_info.scheduled_time|tojson }};
-                const reasoning = {{ schedule_info.reasoning|tojson }};
-                
-                document.getElementById('scheduled_time').value = scheduledTime;
-                scheduleContent.innerHTML = formatScheduleInfo(scheduledTime, reasoning);
-            {% endif %}
-        });
-
-        // Refresh schedule handler
-        async function checkSchedule() {
+        <script>
+            const video = {{ {'is_short': is_short, 'climber': climber, 'grade': grade, 'zone': zone}|tojson }};
             const scheduleInfo = document.getElementById('scheduleInfo');
-            scheduleInfo.style.display = 'none';
-            scheduleInfo.className = 'schedule-info';
+            const scheduledTime = document.getElementById('scheduled_time');
 
-            const name = document.getElementById('title').value; // Get the title
-            const climber = document.getElementById('climber').value; // Get the climber name
-            const grade = document.getElementById('grade').value; // Get the grade
-            const zone = document.getElementById('zone').value; // Get the zone
-
-            try {
-                const response = await fetch(`/test-schedule?is_short=${is_short}&name=${encodeURIComponent(name)}&climber=${encodeURIComponent(climber)}&grade=${encodeURIComponent(grade)}&zone=${encodeURIComponent(zone)}`);
-                const result = await response.json();
-                
-                if (result.success) {
-                    document.getElementById('scheduled_time').value = result.scheduled_time;
-                    scheduleInfo.className = 'schedule-info schedule-success';
-                    scheduleInfo.innerHTML = formatScheduleInfo(
-                        result.scheduled_time,
-                        result.reasoning
-                    );
-                } else {
-                    document.getElementById('scheduled_time').value = '';
-                    scheduleInfo.className = 'schedule-info schedule-warning';
-                    scheduleInfo.innerHTML = `
-                        <strong>Warning:</strong><br>
-                        ${result.message || 'Could not determine schedule time'}
-                    `;
-                }
-            } catch (error) {
-                document.getElementById('scheduled_time').value = '';
-                scheduleInfo.className = 'schedule-info schedule-error';
-                scheduleInfo.innerHTML = `
-                    <strong>Error:</strong><br>
-                    ${error.message || 'Failed to get scheduling recommendation'}
-                `;
+            function utcToMadrid(utcString) {
+                return new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', dateStyle: 'full', timeStyle: 'short' })
+                    .format(new Date(utcString.replace(' ', 'T') + 'Z'));
             }
-            
-            scheduleInfo.style.display = 'block';
-        }
 
-        document.getElementById('checkSchedule').addEventListener('click', checkSchedule);
-    </script>
+            function showSchedule(result) {
+                const heading = document.createElement('strong');
+                const detail = document.createElement('div');
+                scheduledTime.value = result.success ? result.scheduled_time : '';
+                scheduleInfo.className = 'schedule-info ' + (result.success ? 'schedule-success' : 'schedule-warning');
+                heading.textContent = result.success ? utcToMadrid(result.scheduled_time) + ' (Madrid time)' : 'No schedule: the video will stay private';
+                detail.className = 'reasoning';
+                detail.textContent = (result.success ? result.reasoning : result.message || result.error) || '';
+                scheduleInfo.replaceChildren(heading, detail);
+            }
+
+            showSchedule({{ (schedule_info or {'success': False})|tojson }});
+
+            document.getElementById('checkSchedule').addEventListener('click', async function () {
+                this.disabled = true;
+                try {
+                    const response = await fetch('/test-schedule?' + new URLSearchParams(video));
+                    showSchedule(await response.json());
+                } catch (error) {
+                    showSchedule({ success: false, message: error.message });
+                }
+                this.disabled = false;
+            });
+        </script>
+        {% else %}
+        <section class="hub-card hub-auth-card">
+            <h2>YouTube account not connected</h2>
+            <p>Sign in with the channel's Google account to upload videos.</p>
+            <a class="btn-primary-hub" href="/authenticate">Connect with Google</a>
+        </section>
+        {% endif %}
+    </div>
 </body>
 </html>

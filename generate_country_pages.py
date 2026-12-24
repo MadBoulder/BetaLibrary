@@ -32,6 +32,16 @@ def region_intro(intros, state_code, lang):
             'areas': intro.get('areas', [])}
 
 
+def states_by_name(states, lang):
+    """The regions of a country in alphabetical order of their name in one language."""
+    index = 1 if lang == 'es' else 0
+
+    def name(state):
+        names = state.get('name') or ['']
+        return slugify(names[index] if len(names) > index and names[index] else names[0])
+    return dict(sorted(states.items(), key=lambda item: name(item[1])))
+
+
 def main():
     dir_path_countries = 'templates/countries'
     utils.helpers.empty_and_create_dir(dir_path_countries)
@@ -74,7 +84,7 @@ def main():
             lang='en',
             country_code=country_code,
             country_name=country_name,
-            states=states,
+            states=states_by_name(states, 'en'),
             areas=areas,
             playlists=playlists,
             overview=overview
@@ -89,7 +99,7 @@ def main():
             lang='es',
             country_code=country_code,
             country_name=country_name_es,
-            states=states,
+            states=states_by_name(states, 'es'),
             areas=areas,
             playlists=playlists,
             overview=overview_es
