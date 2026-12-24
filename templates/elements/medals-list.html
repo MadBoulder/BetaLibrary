@@ -1,0 +1,17 @@
+{#- List of the medals, with who leads each one. Needs `rankings`, see generate_contributor_pages.py #}
+{%- from 'elements/medal-texts.html' import medal_texts, level_names, medal_score with context %}
+<ul class="mb-medals mb-medals--list">
+	{% for ranking in rankings %}
+	{% set icon, name, how = medal_texts[ranking.id] %}
+	{% set leader = ranking.rows[0] %}
+	<li class="mb-medal mb-medal--gold">
+		<span class="mb-medal-hold" aria-hidden="true"><i class="fas {{ icon }}"></i></span>
+		<strong><a class="mb-medal-open" href="/medals/{{ ranking.id|medal_slug }}">{{ name }}</a></strong>
+		<span class="mb-medal-value">{{ how }}</span>
+		{% if leader %}
+		<span class="mb-medal-level">{{ _("Leading: %(name)s", name=leader.name) }}{% if ranking.tied %} {{ _("and %(n)s more", n=ranking.tied) }}{% endif %} · {{ medal_score(ranking.id, leader.value) }}
+			<span class="mb-medal-rarity">{{ ngettext("%(num)s person has it", "%(num)s people have it", ranking.holders[0]) }}</span></span>
+		{% endif %}
+	</li>
+	{% endfor %}
+</ul>

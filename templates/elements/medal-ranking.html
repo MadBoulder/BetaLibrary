@@ -1,0 +1,58 @@
+{#- Page of a medal: its levels and who has it. Needs `ranking`: one entry of the rankings of utils.climber_stats.build(). #}
+{%- from 'elements/medal-texts.html' import medal_texts, level_names, level_codes, medal_score, medal_case with context %}
+{%- set needed = climber_medals[ranking.id] %}
+{%- set slug = ranking.id|medal_slug %}
+
+<ul class="mb-medal-levels">
+	{% for level in (3, 2, 1) %}
+	<li class="mb-medal mb-medal--{{ level_codes[level - 1] }}">
+		<span class="mb-medal-hold" aria-hidden="true"><i class="fas {{ medal_texts[ranking.id][0] }}"></i></span>
+		<strong>{{ level_names[level - 1] }}</strong>
+		<span class="mb-medal-value">{{ _("From %(n)s", n=medal_score(ranking.id, needed[level - 1])) }}</span>
+		<span class="mb-medal-level">{{ ngettext("%(num)s person has it", "%(num)s people have it", ranking.holders[level - 1]) }}</span>
+	</li>
+	{% endfor %}
+</ul>
+
+<div class="mb-table-wrap">
+	<table class="table table-hover mb-table mb-medal-ranking">
+		<thead>
+			<tr>
+				<th scope="col" class="mb-shrink"><span aria-hidden="true">#</span><span class="visually-hidden">{{ _("Position") }}</span></th>
+				<th scope="col">{{ _("Name") }}</th>
+				<th scope="col" class="mb-num">{{ medal_texts[ranking.id][2] }}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for row in ranking.rows %}
+			<tr>
+				<td class="mb-shrink"><span class="mb-rank{{ ' mb-rank-top' if row.position <= 3 }}">{{ row.position }}</span></td>
+				<td>
+					<a class="table-row-name" href="/contributors/{{ row.code }}">{{ row.name }}</a>
+					{% if row.record %}<span class="mb-medal-record">{{ _("Record") }}</span>{% endif %}
+					{% if ranking.id == 'videos' %}{# nothing to list: they are all the videos of the contributor #}
+					{% elif row.range %}
+					<span class="mb-medal-examples"><a href="/contributors/{{ row.code }}#medal-{{ slug }}">{{ row.range[0] }} – {{ row.range[1] }}</a></span>
+					{% else %}
+					<span class="mb-medal-examples">
+						{%- for case in row.cases %}{{ medal_case(case, with_note=false) }}{{ ', ' if not loop.last }}{% endfor %}
+						{%- if row.more %} <a class="mb-medal-more" href="/contributors/{{ row.code }}#medal-{{ slug }}">{{ _("and %(n)s more", n=row.more) }}</a>{% endif %}</span>
+					{% endif %}
+				</td>
+				<td class="mb-num"><span class="mb-medal-dot mb-medal--{{ level_codes[row.level - 1] }}" title="{{ level_names[row.level - 1] }}"><span class="visually-hidden">{{ level_names[row.level - 1] }}</span></span>{{ medal_score(ranking.id, row.value) }}</td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+</div>
+<p class="mb-goal-how mb-medal-ranking-note">
+	{%- if ranking.holders[0] > ranking.rows|length %}{{ _("The first %(n)s of the %(total)s people with this medal.", n=ranking.rows|length, total=ranking.holders[0]) }} {% endif %}
+	{{- _("The rankings are recalculated every day.") }}</p>
+
+<section class="mb-climber-section" aria-labelledby="otherMedalsTitle">
+	<h2 id="otherMedalsTitle">{{ _("Other medals") }}</h2>
+	<p class="mb-leads">
+		{% for id in climber_medals if id != ranking.id %}<a href="/medals/{{ id|medal_slug }}">{{ medal_texts[id][1] }}</a>
+		{% endfor %}
+	</p>
+</section>

@@ -193,7 +193,7 @@ def generate_sitemaps():
         "sitemap-countries.xml": get_files(["templates/countries"], True, ".html"),
         "sitemap-states.xml": get_files(["templates/states"], True, ".html"),
         # Contributors with fewer than 3 videos carry noindex and are skipped automatically.
-        "sitemap-contributors.xml": get_files(["templates/contributors"], True, ".html"),
+        "sitemap-contributors.xml": get_files(["templates/contributors", "templates/medals"], True, ".html"),
     }
     # The git history is read once for all the sitemaps.
     lastmods = build_lastmod_index([f for files in page_sitemaps.values() for f in files])
