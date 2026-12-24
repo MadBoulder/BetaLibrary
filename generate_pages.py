@@ -6,6 +6,7 @@ import utils.helpers
 import utils.zone_helpers
 import utils.MadBoulderDatabase
 import utils.problem_list
+import utils.zone_seo
 from utils.grades import format_grade
 from babel.support import Translations
 from jinja2.ext import i18n as jinja_i18n
@@ -85,6 +86,8 @@ def main():
         sectors = utils.zone_helpers.getSectors(problems_dict) or []
         sectors.sort(key= lambda x: x)
 
+        has_sectors = any(sector[0] != 'Unknown' for sector in sectors)
+
         # problem list: first page in the HTML, the whole list in a JSON file per zone
         problem_rows = utils.problem_list.build_rows(problems_list)
         problems_json_url = utils.problem_list.write_zone_json(areaCode, problem_rows, sectors)
@@ -122,6 +125,7 @@ def main():
             tag_name=area[NAME_FIELD].replace("'", r"\'"),
             links_list=links,
             guides_list=guides,
+            has_sectors=has_sectors,
             map_url='maps/'+areaCode,
             playlists=playlists,
             lat=area[LATITUDE_FIELD],
@@ -163,6 +167,7 @@ def main():
             tag_name=area[NAME_FIELD].replace("'", r"\'"),
             links_list=links,
             guides_list=guides_es,
+            has_sectors=has_sectors,
             map_url='maps/'+areaCode,
             playlists=playlists,
             lat=area[LATITUDE_FIELD],
@@ -193,6 +198,8 @@ def zonePageEnvironment(language):
     env.install_gettext_translations(translations, newstyle=True)
     env.filters['format_grade'] = format_grade
     env.filters['format_views'] = utils.helpers.format_views
+    env.globals['zone_title'] = utils.zone_seo.zone_title
+    env.globals['zone_description'] = utils.zone_seo.zone_description
     return env
 
 
