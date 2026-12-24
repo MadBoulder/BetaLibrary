@@ -1915,6 +1915,7 @@ def guidebooks():
                             'link': link,
                             'thumbnail': guide.get('thumbnail', ''),
                             'provider': provider,
+                            'affiliate': utils.helpers.is_affiliate_link(link),
                             'areas': [area_entry],
                         }
     all_guides = list(guides_map.values())
@@ -2191,6 +2192,33 @@ def render_about_us():
     return render_template('about-us.html', stats_list=stats_list)
     
     
+@app.route('/collaborate', methods=['GET'])
+def render_collaborate():
+    stats = {
+        'areas': utils.MadBoulderDatabase.getAreasCount(),
+        'videos': utils.MadBoulderDatabase.getVideoCount(),
+    }
+    return render_template('collaborate.html', stats=stats)
+
+
+@app.route('/collaborate', methods=['POST'])
+@limiter.limit("5 per hour")
+def send_collaboration():
+    form = request.form
+    # 'website' is hidden: only bots fill it. They get the same answer, but nothing is sent.
+    if not form.get('website'):
+        name, email = form.get('name', '').strip(), form.get('email', '').strip()
+        organization, message = form.get('organization', '').strip(), form.get('message', '').strip()
+        if not (name and email and organization and message):
+            abort(400)
+        try:
+            mail.sendFeedback(name[:100], email[:200], f'[Collaboration: {organization[:100]}] {message[:3000]}')
+        except Exception as e:
+            print("An error occurred:", e)
+            abort(500)
+    return render_template('thanks-for-joining.html')
+
+
 RESUME_EXTENSIONS = {'pdf', 'doc', 'docx'}  # the ones the form of /about-us accepts
 MAX_RESUME_BYTES = 10 * 1024 * 1024
 

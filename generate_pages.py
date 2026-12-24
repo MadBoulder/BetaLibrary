@@ -74,6 +74,8 @@ def main():
             if guide.get(LINK_FIELD)
         ]
         guides = [guide for guide in guides if guide.get(LINK_FIELD)]
+        for guide in guides:
+            guide["affiliate"] = utils.helpers.is_affiliate_link(guide["link"])
 
         # problems (per zone: a zone without videos must not inherit the previous zone's)
         problems_dict = videoData.get(areaCode, {}) or {}
@@ -146,6 +148,8 @@ def main():
             if guide.get(LINK_FIELD)
         ]
         guides_es = [guide for guide in guides_es if guide.get(LINK_FIELD)]
+        for guide in guides_es:
+            guide["affiliate"] = utils.helpers.is_affiliate_link(guide["link"])
         overviews = area.get("overview", [""])
         overview_es = overviewHtml(overviews[1] if len(overviews) > 1 else overviews[0])
 
