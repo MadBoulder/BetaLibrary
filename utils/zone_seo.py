@@ -17,6 +17,10 @@ COUNTRY_SHORT_NAMES = {'United States of America': 'USA', 'Estados Unidos de Am�
 # 'in Spanien', 'en Espagne': the countries that need something else
 IN_COUNTRY_DE = {'Schweiz': 'in der Schweiz', 'Türkei': 'in der Türkei', 'USA': 'in den USA',
                  'Vereinigtes Königreich': 'im Vereinigten Königreich'}
+IN_REGION_DE = {'Balearen': 'auf den Balearen', 'Baskenland': 'im Baskenland',
+                'Extremadura': 'in der Extremadura', 'Kanarische Inseln': 'auf den Kanarischen Inseln',
+                'Tessin': 'im Tessin', 'Valencianische Gemeinschaft': 'in der Valencianischen Gemeinschaft',
+                'Wallis': 'im Wallis'}
 IN_COUNTRY_FR = {'États-Unis': 'aux États-Unis',
                  **{country: f'au {country}' for country in
                     ('Brésil', 'Canada', 'Japon', 'Maroc', 'Mexique', 'Portugal', 'Royaume-Uni')}}
@@ -182,9 +186,18 @@ def _intro_de(name, country, rock_type, total_videos, grades):
     return text + '.'
 
 
-def _bloc_at(name):
-    # "Bloc à Les Puelles" is not French
-    return f'{name}, bloc' if re.match(r'Les? ', name) else f'Bloc à {name}'
+def region_title(name, lang):
+    """Heading of the text of a country or region, where "Bouldering in {name}" is not enough: some
+    names need an article. None: use that sentence."""
+    place = {**IN_COUNTRY_DE, **IN_REGION_DE}.get(name) if lang == 'de' else None
+    return f'Bouldern {place}' if place else None
+
+
+def _bloc_at(name, place=''):
+    # "Bloc à Les Puelles", "à Val Masino", "à Pas de la Casa" or "à Happy Boulders" are not French
+    if re.match(r'(Les?|Pas|Val|Vall|Valle|Monte|Mount|Lake) ', name) or re.search(r'\bBoulders?$', name):
+        return f'{name}{place}, bloc'
+    return f'Bloc à {name}{place}'
 
 
 def _title_fr(name, total_videos, guides_count):
@@ -205,7 +218,7 @@ def _description_fr(name, country, rock_type, total_videos, has_sectors, has_par
         extras.append('topos' if guides_count > 1 else 'topo')
     extras = f"{', '.join(extras)} et prévisions météo"
     rock = f' ({rock_type.lower()})' if rock_type else ''
-    start = f'{_bloc_at(name)}{place}{NBSP}:'
+    start = f'{_bloc_at(name, place)}{NBSP}:'
     if total_videos >= 10:
         videos = f'{count} vidéos beta' if count == total_videos else f'plus de {count} vidéos beta'
         filters = 'par secteur et par cotation' if has_sectors else 'par cotation'

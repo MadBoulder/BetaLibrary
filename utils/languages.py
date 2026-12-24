@@ -51,11 +51,10 @@ LANGUAGES = {language.code: language for language in (
     Language('en', 'English', 'en_US', 'weather-forecast-comparator', thousands=',', detail_pages=True),
     Language('es', 'Español', 'es_ES', 'comparador-pronostico-tiempo', detail_pages=True,
              moment_integrity='sha512-tgY2qswcbQir80Vp67s5ZdbKikl99YmVXp3V/C4Acthk4gI29ONbQ+MR8B5tpESkNoa0N1P7HnSuzC6nOflrwA=='),
-    # Translated on 2026-12-24 and not published yet: uncomment to publish (run check_language.py first)
-    # Language('de', 'Deutsch', 'de_DE', 'wettervergleich-bouldern',
-    #          moment_integrity='sha512-2xPqgWwEg9s0xYZzGEXtrNPzReBmd9u7ZNv2g9zcJxW7zOONVdZHhtlUC4lSJ/dG0Nf7Nh366o/yxatDTyofSA=='),
-    # Language('fr', 'Français', 'fr_FR', 'comparateur-meteo-bloc', thousands='\u00a0',
-    #          moment_integrity='sha512-FdyYwPVGhYAZ83iS8NXHmex3ZLv44/R/9QGKvC6R/LDosWDbhviyZpprKY30ilfxZKcr6sx+LeoxBCBAbs45eg=='),
+    Language('de', 'Deutsch', 'de_DE', 'wettervergleich-bouldern',
+             moment_integrity='sha512-2xPqgWwEg9s0xYZzGEXtrNPzReBmd9u7ZNv2g9zcJxW7zOONVdZHhtlUC4lSJ/dG0Nf7Nh366o/yxatDTyofSA=='),
+    Language('fr', 'Français', 'fr_FR', 'comparateur-meteo-bloc', thousands='\u00a0',
+             moment_integrity='sha512-FdyYwPVGhYAZ83iS8NXHmex3ZLv44/R/9QGKvC6R/LDosWDbhviyZpprKY30ilfxZKcr6sx+LeoxBCBAbs45eg=='),
 )}
 
 # Position of the languages stored in the database as a list: [English, Spanish]
