@@ -19,14 +19,11 @@
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/zones.css') }}" />
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/country.css') }}" />
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
-	<link href="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.css" rel="stylesheet">
-	<script defer src="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.js"></script>
-	<script defer src="{{url_for('static', filename='js/tabledata-utils.js')}}"></script>
 	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
 	
 	<!-- Google Ads-->
 	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
-	<script defer src="/static/js/ad-slot.js"></script>
+	<script defer src="{{ url_for('static', filename='js/ad-slot.js') }}"></script>
   </head>
   <body>
 	
@@ -52,59 +49,39 @@
 				<div class="horizontal-ad-container mb-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
 			</div>
 			
-			<div class="container">
-				<h2>Boulder en Idaho</h2>
-				<p class="country-overview" id="overview">
-					El boulder en Idaho se define por sus formaciones de granito agreste en paisajes de montaña remotos. La temporada corta pero óptima va desde finales de primavera hasta principios de otoño, con la mejor fricción llegando en septiembre y octubre. Los problemas tienden hacia movimientos potentes en granito: compresión, romos y fisuras en roca limpia. Un destino sin aglomeraciones que recompensa a los boulderistas dispuestos a explorar fuera de los caminos habituales.
-				</p>
-				<div class="ellipsis-container">
-					<span class="ellipsis" id="ellipsis">...</span>
-				</div>
-				<button type="button" id="showMoreLink" class="show-more-trigger" aria-controls="overview" aria-expanded="false" onclick="toggleShowMore()">Ver más</button>
-				<script>
-					document.addEventListener("DOMContentLoaded", function() {
-						var content = document.getElementById("overview");
-						var showMoreLink = document.getElementById("showMoreLink");
-
-						if (checkOverflow(content)) {
-							showMoreLink.style.display = "block";
-							ellipsis.style.display = "inline";
-							content.style.marginBottom = "0px";
-						}
-					});
-
-					function checkOverflow(el) {
-						let curOverf = el.style.overflow;
-
-						if ( !curOverf || curOverf === "visible" )
-							el.style.overflow = "hidden";
-
-						let isOverflowing = el.clientWidth < el.scrollWidth
-							|| el.clientHeight < el.scrollHeight;
-
-						el.style.overflow = curOverf;
-
-						return isOverflowing;
-					}
-
-					function toggleShowMore() {
-						var content = document.getElementById("overview");
-						var showMoreLink = document.getElementById("showMoreLink");
-						if (checkOverflow(content)) {
-							showMoreLink.textContent = "Ver menos"; showMoreLink.setAttribute("aria-expanded", "true");
-							content.style.maxHeight = "none";
-							ellipsis.style.display = "none";
-						}
-						else{
-							showMoreLink.textContent = "Ver m\u00e1s"; showMoreLink.setAttribute("aria-expanded", "false");
-							content.style.maxHeight = "100px";
-							ellipsis.style.display = "inline";
-						}
-					}
-				</script>
-			</div>
 			
-			<h2 class="mb-mb-4">Lista de Zonas</h2>
+			
+<section class="mb-overview-section">
+	<h2>Boulder en Idaho</h2>
+	<div class="mb-overview" id="overview">El boulder en Idaho se define por sus formaciones de granito agreste en paisajes de montaña remotos. La temporada corta pero óptima va desde finales de primavera hasta principios de otoño, con la mejor fricción llegando en septiembre y octubre. Los problemas tienden hacia movimientos potentes en granito: compresión, romos y fisuras en roca limpia. Un destino sin aglomeraciones que recompensa a los boulderistas dispuestos a explorar fuera de los caminos habituales.</div>
+	<button type="button" class="mb-overview-toggle" id="overviewToggle" aria-controls="overview" aria-expanded="false" hidden>
+		<span>Ver más</span>
+		<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+	</button>
+	<script>
+		(function () {
+			var box = document.getElementById('overview');
+			var toggle = document.getElementById('overviewToggle');
+			function check() {
+				if (box.classList.contains('is-open')) return;
+				var clipped = box.scrollHeight > box.clientHeight + 4;
+				box.classList.toggle('is-clipped', clipped);
+				toggle.hidden = !clipped;
+			}
+			toggle.addEventListener('click', function () {
+				var open = box.classList.toggle('is-open');
+				toggle.setAttribute('aria-expanded', open);
+				toggle.querySelector('span').textContent = open ? "Ver menos" : "Ver m\u00e1s";
+			});
+			check();
+			window.addEventListener('load', check);
+			window.addEventListener('resize', check);
+		})();
+	</script>
+</section>
+
+			
+			<h2>Lista de Zonas</h2>
 			
 			{% set show_video_filter = True %}
 			{% set show_country_filter = False %}

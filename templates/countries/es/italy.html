@@ -20,14 +20,11 @@
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}" />
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/zones.css') }}" />
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/country.css') }}" />
-	<link href="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.css" rel="stylesheet">
-	<script defer src="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.js"></script>
-	<script defer src="{{url_for('static', filename='js/tabledata-utils.js')}}"></script>
 	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
 	
 	<!-- Google Ads-->
 	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
-	<script defer src="/static/js/ad-slot.js"></script>
+	<script defer src="{{ url_for('static', filename='js/ad-slot.js') }}"></script>
 	
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
 	
@@ -54,64 +51,44 @@
 				<div style="display: flex;justify-content: center;">
 					<div class="horizontal-ad-container mb-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
 				</div>
-				<div class="container">
-					<h2>Boulder en Italia</h2>
-					<p class="country-overview" id="overview">
-						Italia atrae a los entusiastas del boulder con una mezcla perfecta de maravillas naturales y encanto cultural. Desde los majestuosos Dolomitas hasta la pintoresca costa de Amalfi, el país ofrece experiencias de boulder diversas. Val Masino en Lombardía y Val Daone en Trentino presumen de impresionantes bloques de granito.<br><br>Sperlonga en la costa de Lazio proporciona un entorno pintoresco, y Varazze en Liguria ofrece boulder junto al mar con impresionantes vistas al mar. La región de Piamonte, Trentino Alto Adigio, Lombardía y Cerdeña son puntos clave para el boulder, cada uno con su propio carácter. Desde el granito de Trentino-Alto Adigio hasta la arenisca en Toscana, los diversos paisajes de Italia satisfacen a escaladores de todos los niveles.<br><br>En esencia, la escena de boulder en Italia promete no solo emocionantes ascensos, sino también un viaje a través de paisajes cautivadores y una rica cultura, convirtiéndolo en un destino irresistible para las aventuras de boulder.
-					</p>
-					<div class="ellipsis-container">
-						<span class="ellipsis" id="ellipsis">...</span>
-					</div>
-					<button type="button" id="showMoreLink" class="show-more-trigger" aria-controls="overview" aria-expanded="false" onclick="toggleShowMore()">Ver más</button>
-					<script>
-						document.addEventListener("DOMContentLoaded", function() {
-							var content = document.getElementById("overview");
-							var showMoreLink = document.getElementById("showMoreLink");
+				
+				
+<section class="mb-overview-section">
+	<h2>Boulder en Italia</h2>
+	<div class="mb-overview" id="overview">Italia atrae a los entusiastas del boulder con una mezcla perfecta de maravillas naturales y encanto cultural. Desde los majestuosos Dolomitas hasta la pintoresca costa de Amalfi, el país ofrece experiencias de boulder diversas. Val Masino en Lombardía y Val Daone en Trentino presumen de impresionantes bloques de granito.<br><br>Sperlonga en la costa de Lazio proporciona un entorno pintoresco, y Varazze en Liguria ofrece boulder junto al mar con impresionantes vistas al mar. La región de Piamonte, Trentino Alto Adigio, Lombardía y Cerdeña son puntos clave para el boulder, cada uno con su propio carácter. Desde el granito de Trentino-Alto Adigio hasta la arenisca en Toscana, los diversos paisajes de Italia satisfacen a escaladores de todos los niveles.<br><br>En esencia, la escena de boulder en Italia promete no solo emocionantes ascensos, sino también un viaje a través de paisajes cautivadores y una rica cultura, convirtiéndolo en un destino irresistible para las aventuras de boulder.</div>
+	<button type="button" class="mb-overview-toggle" id="overviewToggle" aria-controls="overview" aria-expanded="false" hidden>
+		<span>Ver más</span>
+		<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+	</button>
+	<script>
+		(function () {
+			var box = document.getElementById('overview');
+			var toggle = document.getElementById('overviewToggle');
+			function check() {
+				if (box.classList.contains('is-open')) return;
+				var clipped = box.scrollHeight > box.clientHeight + 4;
+				box.classList.toggle('is-clipped', clipped);
+				toggle.hidden = !clipped;
+			}
+			toggle.addEventListener('click', function () {
+				var open = box.classList.toggle('is-open');
+				toggle.setAttribute('aria-expanded', open);
+				toggle.querySelector('span').textContent = open ? "Ver menos" : "Ver m\u00e1s";
+			});
+			check();
+			window.addEventListener('load', check);
+			window.addEventListener('resize', check);
+		})();
+	</script>
+</section>
 
-							if (checkOverflow(content)) {
-								showMoreLink.style.display = "block";
-								ellipsis.style.display = "inline";
-								content.style.marginBottom = "0px";
-							}
-						});
-
-						function checkOverflow(el) {
-							let curOverf = el.style.overflow;
-
-							if ( !curOverf || curOverf === "visible" )
-								el.style.overflow = "hidden";
-
-							let isOverflowing = el.clientWidth < el.scrollWidth
-								|| el.clientHeight < el.scrollHeight;
-
-							el.style.overflow = curOverf;
-
-							return isOverflowing;
-						}
-
-						function toggleShowMore() {
-							var content = document.getElementById("overview");
-							var showMoreLink = document.getElementById("showMoreLink");
-							if (checkOverflow(content)) {
-								showMoreLink.textContent = "Ver menos"; showMoreLink.setAttribute("aria-expanded", "true");
-								content.style.maxHeight = "none";
-								ellipsis.style.display = "none";
-							}
-							else{
-								showMoreLink.textContent = "Ver m\u00e1s"; showMoreLink.setAttribute("aria-expanded", "false");
-								content.style.maxHeight = "100px";
-								ellipsis.style.display = "inline";
-							}
-						}
-					</script>
-				</div>
 				
 
 				<!-- Mid Ads -->
 				<div style="display: flex;justify-content: center;">
 					<div class="horizontal-ad-container mb-ad" data-mobile-slot="5728767573" data-desktop-slot="4665061365"></div>
 				</div>
-				<div class="container">
+				<section>
 					<h2>Lista de 22 zonas de boulder</h2>
 					
 					{% set show_video_filter = True %}
@@ -377,7 +354,7 @@
       document.addEventListener("DOMContentLoaded", function() {
           var card = document.getElementById("ghisallo_italy");
           var cardImage = card.querySelector(".area-card-img");
-          cardImage.src = "https://i.ytimg.com/vi/dIs0Q-V4Rms/sddefault.jpg";
+          cardImage.src = "https://i.ytimg.com/vi/N7LKnnMqrzE/sddefault.jpg";
           var cardText = card.querySelector(".card-text");
           var cardTextValue = card.querySelector(".card-text-value");
           var videoCount = 11;
@@ -982,7 +959,7 @@
 
 					  
 					</div>
-				</div>
+				</section>
 			</div>
 		</main>
 		

@@ -15,11 +15,11 @@
 	<link href="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.css" rel="stylesheet">
 	<script defer src="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.js"></script>
 	<script defer src="{{url_for('static', filename='js/tabledata-utils.js')}}"></script>
-	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/climber-stats.css') }}" />
 	
 	<!-- Google Ads-->
 	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
-	<script defer src="/static/js/ad-slot.js"></script>
+	<script defer src="{{ url_for('static', filename='js/ad-slot.js') }}"></script>
 	
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
 	
@@ -33,31 +33,37 @@
 			<div class="container">
 				<nav aria-label="breadcrumb">
 					<ol class="mb-breadcrumb">
-						<li><a href="/contributors/contributors-list">All Contributors</a></li>
+						<li><a href="/contributors/contributors-list">{{ _("Contributors") }}</a></li>
 					</ol>
 				</nav>
 			</div>
 			<h1 class="mb-section-header-title">
 				Ilazki Poza
-				<span class="mb-badge mb-badge-info">2 videos</span>
+				<a class="mb-badge mb-badge-info" href="#videos">{{ ngettext('%(num)d video', '%(num)d videos', 2) }}</a>
 			</h1>
 		</div>
-		<div class="container" id="mainContainer">
+		<div class="container mb-climber-page" id="mainContainer">
 			<!-- Top Ads -->
 			<div style="display: flex;justify-content: center;">
 				<div class="horizontal-ad-container mb-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
 			</div>
-			<div class="container">
+			
+			{% set climber = {'contributors': 788, 'videos': 2, 'areas': 1, 'countries': 1, 'views': 1920, 'since': [2026, 10], 'hardest': {'name': 'Hoyo 18', 'slug': 'albarracin/hoyo-18-7a', 'grade': '7A'}, 'most_viewed': {'name': 'Hoyo 18', 'slug': 'albarracin/hoyo-18-7a', 'grade': '7A'}, 'home': 'Albarrac\xedn', 'ladder_range': ('6C', '6C'), 'medals': [{'id': 'views', 'level': 1, 'value': 1171, 'holders': 523, 'record': False}, {'id': 'grade', 'level': 1, 'value': 12, 'holders': 576, 'record': False}], 'goals': [], 'leads': [], 'calendar': [{'year': 2026, 'months': [(0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (2, 4), (0, 0), (0, 0)]}], 'grades': [{'grade': '6C', 'v': 'V5', 'videos': 1, 'share': 100.0}, {'grade': '6C+', 'v': 'V5', 'videos': 0, 'share': 0.0}, {'grade': '7A', 'v': 'V6', 'videos': 1, 'share': 100.0}], 'top_areas': [{'code': 'albarracin', 'name': 'Albarrac\xedn', 'videos': 2, 'share': 100.0}], 'top_countries': [{'code': 'spain', 'name': ['Spain', 'Espa\xf1a'], 'videos': 2, 'share': 100.0}], 'rocks': [{'code': 'sand', 'name': 'Sandstone', 'videos': 2, 'share': 100.0}], 'located_videos': 2} %}
+			{% include 'elements/climber-stats.html' %}
+			<section style="margin-bottom: var(--space-7, 48px);">
+				<h2 class="mb-videos-title" id="videos">{{ _("Videos") }}</h2>
 				<div class="mb-table-search">
-					<input id="search-problem" class="form-control" type="text" placeholder="Search" aria-label="Search">
+					<input id="search-problem" class="form-control" type="text" placeholder="{{ _('Search') }}" aria-label="{{ _('Search') }}">
 				</div>
-				<table id="problems-table" class="table table-hover">
+				<div class="mb-table-wrap">
+				<table id="problems-table" class="table table-hover mb-table">
 					<thead>
 						<tr>
 							
-							<th scope="col" class="sorting">{{ _("Name") }}</th>
-							<th scope="col" class="sorting">{{ _("Grade") }}</th>
-							<th scope="col" class="sorting">{{ _("Area") }}</th>
+							<th scope="col">{{ _("Name") }}</th>
+							<th scope="col" class="mb-shrink">{{ _("Grade") }}</th>
+							<th scope="col" class="mb-col-area">{{ _("Area") }}</th>
+							<th scope="col" class="mb-shrink mb-col-date">{{ _("Date") }}</th>
 							
 						</tr>
 					</thead>
@@ -78,6 +84,7 @@
 								
 									<td><a href="{{ lang_prefix }}/albarracin" class="table-row-area">Albarracín</a></td>
 								
+								<td class="mb-shrink mb-col-date" data-order="2026-10-06T18:00:05Z">06/10/2026</td>
 							</tr>
 						
 							<tr class="problem-row">
@@ -95,33 +102,37 @@
 								
 									<td><a href="{{ lang_prefix }}/albarracin" class="table-row-area">Albarracín</a></td>
 								
+								<td class="mb-shrink mb-col-date" data-order="2026-10-05T18:00:19Z">05/10/2026</td>
 							</tr>
 						
 					</tbody>
 				</table>
+				</div>
 				<script>
 					$(document).ready(function () {
-						$('#problems-table').DataTable({
+						var table = $('#problems-table').DataTable({
 							paging: false,
-							dom: 'tr',
-							columnDefs: [
-								{
-									targets: [1],
-									type: 'custom-grade',
-								},
-							]
+							pagingType: 'simple',
+							pageLength: 50,
+							dom: "t",
+							autoWidth: false,
+							order: [[3, 'desc']],
+							columnDefs: [{ targets: 1, type: 'custom-grade' }, { targets: [1, 3], searchable: false }],
+							
+							language: {
+								info: {{ _("_START_ to _END_ of _TOTAL_")|tojson }},
+								infoEmpty: '',
+								infoFiltered: '',
+								zeroRecords: {{ _("No problem with that name")|tojson }},
+								paginate: { previous: {{ _("Previous")|tojson }}, next: {{ _("Next")|tojson }} }
+							}
+							
 						});
-
-						$("#search-problem").trigger("keyup");
-
-						$("#search-problem").keyup(function() {
-							var search_query = $.trim($(this).val());
-							var items = $(".problem-row");
-							filter_items_by_query(search_query, items)
-						});
+						$('#search-problem').on('input', function () { table.search(this.value).draw(); });
+						table.on('page.dt', function () { document.getElementById('search-problem').scrollIntoView({ block: 'center' }); });
 					});
 				</script>
-			</div>
+			</section>
         </div>
 	</main>
 	

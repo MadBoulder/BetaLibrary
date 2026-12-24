@@ -15,11 +15,11 @@
 	<link href="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.css" rel="stylesheet">
 	<script defer src="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.js"></script>
 	<script defer src="{{url_for('static', filename='js/tabledata-utils.js')}}"></script>
-	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/climber-stats.css') }}" />
 	
 	<!-- Google Ads-->
 	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
-	<script defer src="/static/js/ad-slot.js"></script>
+	<script defer src="{{ url_for('static', filename='js/ad-slot.js') }}"></script>
 	
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
 	
@@ -33,31 +33,37 @@
 			<div class="container">
 				<nav aria-label="breadcrumb">
 					<ol class="mb-breadcrumb">
-						<li><a href="/contributors/contributors-list">All Contributors</a></li>
+						<li><a href="/contributors/contributors-list">{{ _("Contributors") }}</a></li>
 					</ol>
 				</nav>
 			</div>
 			<h1 class="mb-section-header-title">
 				@jorgesjt_
-				<span class="mb-badge mb-badge-info">11 videos</span>
+				<a class="mb-badge mb-badge-info" href="#videos">{{ ngettext('%(num)d video', '%(num)d videos', 11) }}</a>
 			</h1>
 		</div>
-		<div class="container" id="mainContainer">
+		<div class="container mb-climber-page" id="mainContainer">
 			<!-- Top Ads -->
 			<div style="display: flex;justify-content: center;">
 				<div class="horizontal-ad-container mb-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
 			</div>
-			<div class="container">
+			
+			{% set climber = {'contributors': 788, 'videos': 11, 'areas': 5, 'countries': 1, 'views': 12090, 'since': [2024, 9], 'hardest': {'name': 'Drag\xf3n verde', 'slug': 'hoyamoros/dragon-verde-7a', 'grade': '7A+'}, 'most_viewed': {'name': 'Drag\xf3n verde', 'slug': 'hoyamoros/dragon-verde-7a', 'grade': '7A+'}, 'home': 'Hoyamoros', 'ladder_range': ('6C+', '7A+'), 'medals': [{'id': 'rock_types', 'level': 1, 'value': 3, 'holders': 189, 'record': False}, {'id': 'areas', 'level': 1, 'value': 5, 'holders': 226, 'record': False}, {'id': 'first', 'level': 1, 'value': 1, 'holders': 244, 'record': False}, {'id': 'videos', 'level': 1, 'value': 11, 'holders': 262, 'record': False}, {'id': 'views', 'level': 1, 'value': 3143, 'holders': 523, 'record': False}, {'id': 'grade', 'level': 1, 'value': 13, 'holders': 576, 'record': False}], 'goals': [{'id': 'home_area', 'level': 1, 'value': 6, 'needed': 10, 'share': 60}, {'id': 'rock_types', 'level': 2, 'value': 3, 'needed': 5, 'share': 60}, {'id': 'ladder', 'level': 1, 'value': 3, 'needed': 5, 'share': 60}], 'leads': [], 'calendar': [{'year': 2024, 'months': [(0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (11, 4), (0, 0), (0, 0), (0, 0)]}], 'grades': [{'grade': '6C+', 'v': 'V5', 'videos': 1, 'share': 16.7}, {'grade': '7A', 'v': 'V6', 'videos': 1, 'share': 16.7}, {'grade': '7A+', 'v': 'V7', 'videos': 6, 'share': 100.0}], 'top_areas': [{'code': 'hoyamoros', 'name': 'Hoyamoros', 'videos': 6, 'share': 100.0}, {'code': 'la-pedriza', 'name': 'La Pedriza', 'videos': 2, 'share': 33.3}, {'code': 'alcolea-del-pinar', 'name': 'Alcolea del Pinar', 'videos': 1, 'share': 16.7}, {'code': 'campisabalos', 'name': 'Campisabalos', 'videos': 1, 'share': 16.7}, {'code': None, 'name': 'Molinos de Duero', 'videos': 1, 'share': 16.7}], 'top_countries': [{'code': 'spain', 'name': ['Spain', 'Espa\xf1a'], 'videos': 10, 'share': 100.0}], 'rocks': [{'code': 'gran', 'name': 'Granite', 'videos': 8, 'share': 100.0}, {'code': 'lime', 'name': 'Limestone', 'videos': 1, 'share': 12.5}, {'code': 'sand', 'name': 'Sandstone', 'videos': 1, 'share': 12.5}], 'located_videos': 10} %}
+			{% include 'elements/climber-stats.html' %}
+			<section style="margin-bottom: var(--space-7, 48px);">
+				<h2 class="mb-videos-title" id="videos">{{ _("Videos") }}</h2>
 				<div class="mb-table-search">
-					<input id="search-problem" class="form-control" type="text" placeholder="Search" aria-label="Search">
+					<input id="search-problem" class="form-control" type="text" placeholder="{{ _('Search') }}" aria-label="{{ _('Search') }}">
 				</div>
-				<table id="problems-table" class="table table-hover">
+				<div class="mb-table-wrap">
+				<table id="problems-table" class="table table-hover mb-table">
 					<thead>
 						<tr>
 							
-							<th scope="col" class="sorting">{{ _("Name") }}</th>
-							<th scope="col" class="sorting">{{ _("Grade") }}</th>
-							<th scope="col" class="sorting">{{ _("Area") }}</th>
+							<th scope="col">{{ _("Name") }}</th>
+							<th scope="col" class="mb-shrink">{{ _("Grade") }}</th>
+							<th scope="col" class="mb-col-area">{{ _("Area") }}</th>
+							<th scope="col" class="mb-shrink mb-col-date">{{ _("Date") }}</th>
 							
 						</tr>
 					</thead>
@@ -78,6 +84,7 @@
 								
 									<td><a href="{{ lang_prefix }}/alcolea-del-pinar" class="table-row-area">Alcolea del Pinar</a></td>
 								
+								<td class="mb-shrink mb-col-date" data-order="2024-09-16T10:00:29Z">16/09/2024</td>
 							</tr>
 						
 							<tr class="problem-row">
@@ -95,6 +102,7 @@
 								
 									<td><a href="{{ lang_prefix }}/campisabalos" class="table-row-area">Campisabalos</a></td>
 								
+								<td class="mb-shrink mb-col-date" data-order="2024-09-17T10:01:01Z">17/09/2024</td>
 							</tr>
 						
 							<tr class="problem-row">
@@ -112,6 +120,7 @@
 								
 									<td><a href="{{ lang_prefix }}/hoyamoros" class="table-row-area">Hoyamoros</a></td>
 								
+								<td class="mb-shrink mb-col-date" data-order="2024-09-21T14:00:29Z">21/09/2024</td>
 							</tr>
 						
 							<tr class="problem-row">
@@ -129,6 +138,7 @@
 								
 									<td><a href="{{ lang_prefix }}/hoyamoros" class="table-row-area">Hoyamoros</a></td>
 								
+								<td class="mb-shrink mb-col-date" data-order="2024-09-20T16:00:31Z">20/09/2024</td>
 							</tr>
 						
 							<tr class="problem-row">
@@ -146,6 +156,7 @@
 								
 									<td><a href="{{ lang_prefix }}/hoyamoros" class="table-row-area">Hoyamoros</a></td>
 								
+								<td class="mb-shrink mb-col-date" data-order="2024-09-23T12:00:51Z">23/09/2024</td>
 							</tr>
 						
 							<tr class="problem-row">
@@ -163,6 +174,7 @@
 								
 									<td><a href="{{ lang_prefix }}/hoyamoros" class="table-row-area">Hoyamoros</a></td>
 								
+								<td class="mb-shrink mb-col-date" data-order="2024-09-19T16:00:56Z">19/09/2024</td>
 							</tr>
 						
 							<tr class="problem-row">
@@ -180,6 +192,7 @@
 								
 									<td><a href="{{ lang_prefix }}/hoyamoros" class="table-row-area">Hoyamoros</a></td>
 								
+								<td class="mb-shrink mb-col-date" data-order="2024-09-16T18:00:03Z">16/09/2024</td>
 							</tr>
 						
 							<tr class="problem-row">
@@ -197,6 +210,7 @@
 								
 									<td><a href="{{ lang_prefix }}/hoyamoros" class="table-row-area">Hoyamoros</a></td>
 								
+								<td class="mb-shrink mb-col-date" data-order="2024-09-17T14:01:01Z">17/09/2024</td>
 							</tr>
 						
 							<tr class="problem-row">
@@ -214,6 +228,7 @@
 								
 									<td><a href="{{ lang_prefix }}/la-pedriza" class="table-row-area">La Pedriza</a></td>
 								
+								<td class="mb-shrink mb-col-date" data-order="2024-09-18T14:00:49Z">18/09/2024</td>
 							</tr>
 						
 							<tr class="problem-row">
@@ -231,6 +246,7 @@
 								
 									<td><a href="{{ lang_prefix }}/la-pedriza" class="table-row-area">La Pedriza</a></td>
 								
+								<td class="mb-shrink mb-col-date" data-order="2024-09-22T14:00:07Z">22/09/2024</td>
 							</tr>
 						
 							<tr class="problem-row">
@@ -248,33 +264,37 @@
 								
 									<td>Molinos de Duero</td>
 								
+								<td class="mb-shrink mb-col-date" data-order="2024-09-16T06:00:07Z">16/09/2024</td>
 							</tr>
 						
 					</tbody>
 				</table>
+				</div>
 				<script>
 					$(document).ready(function () {
-						$('#problems-table').DataTable({
+						var table = $('#problems-table').DataTable({
 							paging: false,
-							dom: 'tr',
-							columnDefs: [
-								{
-									targets: [1],
-									type: 'custom-grade',
-								},
-							]
+							pagingType: 'simple',
+							pageLength: 50,
+							dom: "t",
+							autoWidth: false,
+							order: [[3, 'desc']],
+							columnDefs: [{ targets: 1, type: 'custom-grade' }, { targets: [1, 3], searchable: false }],
+							
+							language: {
+								info: {{ _("_START_ to _END_ of _TOTAL_")|tojson }},
+								infoEmpty: '',
+								infoFiltered: '',
+								zeroRecords: {{ _("No problem with that name")|tojson }},
+								paginate: { previous: {{ _("Previous")|tojson }}, next: {{ _("Next")|tojson }} }
+							}
+							
 						});
-
-						$("#search-problem").trigger("keyup");
-
-						$("#search-problem").keyup(function() {
-							var search_query = $.trim($(this).val());
-							var items = $(".problem-row");
-							filter_items_by_query(search_query, items)
-						});
+						$('#search-problem').on('input', function () { table.search(this.value).draw(); });
+						table.on('page.dt', function () { document.getElementById('search-problem').scrollIntoView({ block: 'center' }); });
 					});
 				</script>
-			</div>
+			</section>
         </div>
 	</main>
 	

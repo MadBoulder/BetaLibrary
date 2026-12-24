@@ -20,14 +20,11 @@
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}" />
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/zones.css') }}" />
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/country.css') }}" />
-	<link href="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.css" rel="stylesheet">
-	<script defer src="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.js"></script>
-	<script defer src="{{url_for('static', filename='js/tabledata-utils.js')}}"></script>
 	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
 	
 	<!-- Google Ads-->
 	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
-	<script defer src="/static/js/ad-slot.js"></script>
+	<script defer src="{{ url_for('static', filename='js/ad-slot.js') }}"></script>
 	
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
 	
@@ -54,64 +51,44 @@
 				<div style="display: flex;justify-content: center;">
 					<div class="horizontal-ad-container mb-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
 				</div>
-				<div class="container">
-					<h2>Boulder en Alemania</h2>
-					<p class="country-overview" id="overview">
-						El boulder en Alemania se desarrolla en un escenario diverso, con regiones prominentes como Frankenjura que obtienen reconocimiento por su renombrada escalada deportiva a nivel mundial.<br><br>Las paredes de caliza de Frankenjura, aunque más conocidas por la escalada deportiva, aún ofrecen una cultura única de escalada en bloque. El suroeste de Alemania alberga joyas de la escalada en bloque como Kalimt en Pfalz y Felsenmeer en Odenwald, cada una contribuyendo a la escena variada de escalada en el país.<br><br>Además, áreas como Kochel, cerca de Múnich, plantean desafíos para los escaladores que buscan niveles de dificultad más altos o la región de Allgäu, que destaca por sus opciones de escalada en roca conglomerada.
-					</p>
-					<div class="ellipsis-container">
-						<span class="ellipsis" id="ellipsis">...</span>
-					</div>
-					<button type="button" id="showMoreLink" class="show-more-trigger" aria-controls="overview" aria-expanded="false" onclick="toggleShowMore()">Ver más</button>
-					<script>
-						document.addEventListener("DOMContentLoaded", function() {
-							var content = document.getElementById("overview");
-							var showMoreLink = document.getElementById("showMoreLink");
+				
+				
+<section class="mb-overview-section">
+	<h2>Boulder en Alemania</h2>
+	<div class="mb-overview" id="overview">El boulder en Alemania se desarrolla en un escenario diverso, con regiones prominentes como Frankenjura que obtienen reconocimiento por su renombrada escalada deportiva a nivel mundial.<br><br>Las paredes de caliza de Frankenjura, aunque más conocidas por la escalada deportiva, aún ofrecen una cultura única de escalada en bloque. El suroeste de Alemania alberga joyas de la escalada en bloque como Kalimt en Pfalz y Felsenmeer en Odenwald, cada una contribuyendo a la escena variada de escalada en el país.<br><br>Además, áreas como Kochel, cerca de Múnich, plantean desafíos para los escaladores que buscan niveles de dificultad más altos o la región de Allgäu, que destaca por sus opciones de escalada en roca conglomerada.</div>
+	<button type="button" class="mb-overview-toggle" id="overviewToggle" aria-controls="overview" aria-expanded="false" hidden>
+		<span>Ver más</span>
+		<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+	</button>
+	<script>
+		(function () {
+			var box = document.getElementById('overview');
+			var toggle = document.getElementById('overviewToggle');
+			function check() {
+				if (box.classList.contains('is-open')) return;
+				var clipped = box.scrollHeight > box.clientHeight + 4;
+				box.classList.toggle('is-clipped', clipped);
+				toggle.hidden = !clipped;
+			}
+			toggle.addEventListener('click', function () {
+				var open = box.classList.toggle('is-open');
+				toggle.setAttribute('aria-expanded', open);
+				toggle.querySelector('span').textContent = open ? "Ver menos" : "Ver m\u00e1s";
+			});
+			check();
+			window.addEventListener('load', check);
+			window.addEventListener('resize', check);
+		})();
+	</script>
+</section>
 
-							if (checkOverflow(content)) {
-								showMoreLink.style.display = "block";
-								ellipsis.style.display = "inline";
-								content.style.marginBottom = "0px";
-							}
-						});
-
-						function checkOverflow(el) {
-							let curOverf = el.style.overflow;
-
-							if ( !curOverf || curOverf === "visible" )
-								el.style.overflow = "hidden";
-
-							let isOverflowing = el.clientWidth < el.scrollWidth
-								|| el.clientHeight < el.scrollHeight;
-
-							el.style.overflow = curOverf;
-
-							return isOverflowing;
-						}
-
-						function toggleShowMore() {
-							var content = document.getElementById("overview");
-							var showMoreLink = document.getElementById("showMoreLink");
-							if (checkOverflow(content)) {
-								showMoreLink.textContent = "Ver menos"; showMoreLink.setAttribute("aria-expanded", "true");
-								content.style.maxHeight = "none";
-								ellipsis.style.display = "none";
-							}
-							else{
-								showMoreLink.textContent = "Ver m\u00e1s"; showMoreLink.setAttribute("aria-expanded", "false");
-								content.style.maxHeight = "100px";
-								ellipsis.style.display = "inline";
-							}
-						}
-					</script>
-				</div>
 				
 
 				<!-- Mid Ads -->
 				<div style="display: flex;justify-content: center;">
 					<div class="horizontal-ad-container mb-ad" data-mobile-slot="5728767573" data-desktop-slot="4665061365"></div>
 				</div>
-				<div class="container">
+				<section>
 					<h2>Lista de 12 zonas de boulder</h2>
 					
 					{% set show_video_filter = True %}
@@ -536,7 +513,7 @@
           cardImage.src = "https://i.ytimg.com/vi/rbjZBVLtTw0/maxresdefault.jpg";
           var cardText = card.querySelector(".card-text");
           var cardTextValue = card.querySelector(".card-text-value");
-          var videoCount = 36;
+          var videoCount = 37;
           cardTextValue.textContent = videoCount + " " + (videoCount === 1 ? "v\u00eddeo" : "v\u00eddeos");
           cardText.setAttribute("data-videos", videoCount);
 
@@ -592,7 +569,7 @@
 
 					  
 					</div>
-				</div>
+				</section>
 			</div>
 		</main>
 		
