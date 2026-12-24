@@ -406,7 +406,6 @@ def getVideoDataFromZone(zone_code):
     return utils.database.getValue(f'{PROBLEMS_KEY}/items/{zone_code}')
 
 
-@lru_cache(maxsize=10)
 def getUrlMappings():
     return utils.database.getValue('url_mappings')
 

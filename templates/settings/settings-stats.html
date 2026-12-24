@@ -1,82 +1,43 @@
-<!DOCTYPE html>
-<html lang="{{ current_lang }}">
-	<head>
-		{% set content_group = 'account' %}
-		{% set defer_base_js = true %}
-		{% include 'scripts/tracking-tools-scripts.html' %}
-		<title>{{ _("MadBoulder Account - Stats") }}</title>
-		<meta name="description" content="description">
-		{% include 'elements/head-resources.html' %}
-		{% include 'scripts/cookie-scripts.html' %}
-		<link rel="stylesheet" href="{{ url_for('static', filename='css/account.css') }}" />
-	</head>
-	<body>
-		{% include 'elements/main-menu.html' %}
-		<main>
-			<div class="pt-4 container-xl p-responsive clearfix">
-				<div data-view-component="true" class="Layout Layout--flowRow-until-md Layout--sidebarPosition-start Layout--sidebarPosition-flowRow-start">
-					{% include 'elements/settings-nav-menu.html' %}
-					<div data-view-component="true" class="Layout-main">
-						<div data-view-component="true" class="Layout-main-centered-xl">
-							<div data-view-component="true" class="container-xl">
-								<div data-view-component="true" class="Subhead mt-0 mb-0">
-									<h2 id="public-profile-heading" data-view-component="true" class="Subhead-heading Subhead-heading--large">{{ _("My Stats") }}</h2>
-								</div>
-								{% if user_data['contributor_stats'] %}
-									<div class="clearfix gutter d-flex flex-shrink-0 flex-column-reverse flex-md-row">
-										<div class="col-12">
-											<dl class="form-group">
-												<dt>
-													<label for="user_status">{{ _("Date Created") }}</label>
-												</dt>
-												<dd>{{ user_data.dateCreated }}</dd>
-											</dl>
-											<dl class="form-group">
-												<dt>
-													<label for="user_status">{{ _("Account Age") }}</label>
-												</dt>
-												<dd>{{ user_data.timeSinceCreation }}</dd>
-											</dl>
-											<dl class="form-group">
-												<dt>
-													<label for="user_status">{{ _("Contributor Stats") }}</label>
-												</dt>
-												<dd>
-													{{ _("Number of videos") }}: {{ user_data.contributor_stats.num_videos }}
-													<div class="note">Ranking {{ user_data.contributor_stats.user_video_rank  }} {{ _("from") }} {{ user_data.total_contributors }}</div> 
-													{{ _("Total Views") }}: {{ user_data.contributor_stats.total_views|format_views }}
-													<div class="note">Ranking {{ user_data.contributor_stats.total_views_rank  }} {{ _("from") }} {{ user_data.total_contributors }}</div> 
-													{{ _("Unique Areas") }}: {{ user_data.contributor_stats.unique_areas }}
-												</dd>
-											</dl>
-											<dl class="form-group">
-												<dt>
-													<label for="top_areas">{{ _("Areas by Number of Videos") }}</label>
-												</dt>
-												<dd>
-													<ul>
-														{% if user_data.contributor_stats and user_data.contributor_stats.top_areas %}
-															{% for area_info in user_data.contributor_stats.top_areas %}
-																<li>{{ area_info.area }}: {{ area_info.videos }} videos</li>
-															{% endfor %}
-														{% endif %}
-													</ul>
-												</dd>
-											</dl>
-										</div>
-									</div>
-								{% else %}
-									<div class="clearfix gutter d-flex flex-shrink-0 flex-column-reverse flex-md-row">
-										<label for="user_status">{{ _("You're are not a confirmed contributor yet.") }}</label>
-									</div>
-								</div>
-								{% endif %}
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</main>
-		{% include 'elements/footer.html' %}
-	</body>
-</html>
+{% extends 'settings/settings-layout.html' %}
+{% set stats = user_data.contributor_stats %}
+
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/climber-stats.css') }}" />{% endblock %}
+
+{% block title %}{{ _("My Stats") }}{% endblock %}
+
+{% block actions %}
+{% if stats %}<a class="mb-btn mb-btn-secondary" href="/settings/my-videos">{{ _("See my public page") }}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if stats %}
+	<dl class="mb-stat-tiles">
+		<div class="mb-stat-tile">
+			<dt>{{ _("Videos") }}</dt>
+			<dd>{{ stats.num_videos }} <small>{{ _("No. %(rank)s of %(total)s contributors", rank=stats.user_video_rank, total=user_data.total_contributors) }}</small></dd>
+		</div>
+		<div class="mb-stat-tile">
+			<dt>{{ _("Views") }}</dt>
+			<dd>{{ stats.total_views|format_views }} <small>{{ _("No. %(rank)s of %(total)s contributors", rank=stats.total_views_rank, total=user_data.total_contributors) }}</small></dd>
+		</div>
+		<div class="mb-stat-tile">
+			<dt>{{ _("Areas") }}</dt>
+			<dd>{{ stats.unique_areas }}</dd>
+		</div>
+	</dl>
+	<section class="mb-panel">
+		<h2>{{ _("Areas by Number of Videos") }}</h2>
+		<ol class="mb-bars">
+			{% for area in stats.top_areas %}
+				<li style="--share: {{ (100 * area.videos / stats.top_areas[0].videos)|round(1) }}%"><span>{{ area.area }}</span> <strong>{{ area.videos }}</strong></li>
+			{% endfor %}
+		</ol>
+	</section>
+	<p class="mb-field-note">{{ _("Account created on %(date)s", date=user_data.dateCreated) }}</p>
+{% else %}
+	<div class="mb-empty">
+		<p>{{ _("Your stats appear here when you are a contributor with videos on MadBoulder.") }}</p>
+		<a class="mb-btn mb-btn-primary" href="/settings/profile">{{ _("Go to my profile") }}</a>
+	</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,32 @@
+{#- Text about a country or region, cut to a few lines with a "Show more" button when it does not fit.
+    Used by the generator templates, with _() translating when the page is generated. #}
+{% macro render_overview(title, text) %}
+<section class="mb-overview-section">
+	<h2>{{ title }}</h2>
+	<div class="mb-overview" id="overview">{{ text }}</div>
+	<button type="button" class="mb-overview-toggle" id="overviewToggle" aria-controls="overview" aria-expanded="false" hidden>
+		<span>{{ _("Show more") }}</span>
+		<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+	</button>
+	<script>
+		(function () {
+			var box = document.getElementById('overview');
+			var toggle = document.getElementById('overviewToggle');
+			function check() {
+				if (box.classList.contains('is-open')) return;
+				var clipped = box.scrollHeight > box.clientHeight + 4;
+				box.classList.toggle('is-clipped', clipped);
+				toggle.hidden = !clipped;
+			}
+			toggle.addEventListener('click', function () {
+				var open = box.classList.toggle('is-open');
+				toggle.setAttribute('aria-expanded', open);
+				toggle.querySelector('span').textContent = open ? {{ _("Show less")|tojson }} : {{ _("Show more")|tojson }};
+			});
+			check();
+			window.addEventListener('load', check);
+			window.addEventListener('resize', check);
+		})();
+	</script>
+</section>
+{% endmacro %}

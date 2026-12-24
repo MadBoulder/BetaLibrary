@@ -13,14 +13,14 @@
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}" />
 	<link href="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.css" rel="stylesheet">
 	<script defer src="https://cdn.datatables.net/v/bs5/dt-1.13.6/datatables.min.js"></script>
-	<script defer src="{{url_for('static', filename='js/tabledata-utils.js')}}"></script>
 	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
 	{% endraw %}
 	<!-- Google Ads-->
 	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script> 
-	<script defer src="/static/js/ad-slot.js"></script>
+	<script defer src="{% raw %}{{ url_for('static', filename='js/ad-slot.js') }}{% endraw %}"></script>
 	{% raw %}
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/contributors.css') }}" />
 	{% endraw %}
   </head>
   <body>
@@ -28,71 +28,80 @@
 	{% include 'elements/main-menu.html' %}
 	{% endraw %}
 	<main>
-		<div class="zone-header">
-			<h1 class="zone-header-title text-bold">
-				{% raw %}{{ _("List of") }}{% endraw %} {{ contributors|length }} {% raw %}{{ _("Contributors") }}{% endraw %} 
-			</h1>
+		<div class="mb-section-header">
+			<h1 class="mb-section-header-title">{% raw %}{{ _("Contributors") }}{% endraw %}</h1>
+			<p class="mb-page-lead">
+				{% raw %}{{ _("%(n)s climbers have shared their beta videos on MadBoulder. Thank you!", n={% endraw %}{{ contributors|length }}{% raw %}) }}{% endraw %}
+			</p>
 		</div>
 		<div class="container" id="mainContainer">
 			<!-- Top Ads -->
 			<div style="display: flex;justify-content: center;">
 				<div class="horizontal-ad-container mb-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
 			</div>
-			<div style="display: inline; float: left; margin-left: 10px; margin-right: 10px;">
-				<p style="margin: 8px 0; font-size: 14px;">
-					{% raw %}{{ _("MadBoulder is possible thanks to all the contributors that share their videos. We'd like to recorgnize you with this list.") }}{% endraw %}
-				</p>
-				<div id="search-container" style="float: left;">
-					<!-- Search box will be moved here -->
-				</div>
-				<table id="problems-table" class="table table-hover">
-					<thead>
-						<tr>
-							{% raw %}
-							<th scope="col" class="sorting">{{ _("Name") }}</th>
-							<th scope="col" class="sorting">{{ _("Videos") }}</th>
-							<th scope="col" class="sorting">{{ _("Views") }}</th>
-							{% endraw %}
-						</tr>
-					</thead>
-					<tbody style="vertical-align: middle;">
-						{% for contributor, contributor_details in contributors.items() %}
-							<tr class="problem-row">
-								<td>
-									<a class="table-row-name text-bold" aria-hidden="false" href="/contributors/{{ contributor }}" tabindex="0" target="" style="overflow-wrap: anywhere;">
-										{{ contributor_details.name }}
-									</a>
-								</td>
-								<td>{{ contributor_details.videos|length }}</td>
-								<td data-sort="{{ contributor_details.view_count }}">{{ contributor_details.view_count|format_views }}</td>
-							</tr>
-						{% endfor %}
-					</tbody>
-				</table>
-				<script>
-					$(document).ready(function () {
-						$('#problems-table').DataTable({
-        					"pagingType": "simple",
-							"pageLength": 50,
-							dom: 'frtip',
-							order:[[1, 'desc']]
+			<div class="mb-contributors-layout">
+				<section>
+					<div class="mb-table-search">
+						<input id="search-contributor" class="form-control" type="search" autocomplete="off" {% raw %}placeholder="{{ _('Search by name') }}" aria-label="{{ _('Search by name') }}"{% endraw %}>
+					</div>
+					<div class="mb-table-wrap">
+						<table id="contributors-table" class="table table-hover mb-table">
+							<thead>
+								<tr>
+									{% raw %}
+									<th scope="col" class="mb-shrink"><span aria-hidden="true">#</span><span class="visually-hidden">{{ _("Position") }}</span></th>
+									<th scope="col">{{ _("Name") }}</th>
+									<th scope="col" class="mb-num mb-shrink">{{ _("Videos") }}</th>
+									<th scope="col" class="mb-num mb-shrink">{{ _("Views") }}</th>
+									{% endraw %}
+								</tr>
+							</thead>
+							<tbody>
+								{% for contributor, contributor_details in contributors.items() %}
+								<tr>
+									<td class="mb-shrink"><span class="mb-rank{{ ' mb-rank-top' if loop.index <= 3 }}">{{ loop.index }}</span></td>
+									<td><a class="table-row-name" href="/contributors/{{ contributor }}" style="overflow-wrap: anywhere;">{{ contributor_details.name|contributor_name|e }}</a></td>
+									<td class="mb-num mb-shrink">{{ contributor_details.videos|length }}</td>
+									<td class="mb-num mb-shrink" data-sort="{{ contributor_details.view_count }}">{{ contributor_details.view_count|format_views }}</td>
+								</tr>
+								{% endfor %}
+							</tbody>
+						</table>
+					</div>
+					<script>
+						$(document).ready(function () {
+							var table = $('#contributors-table').DataTable({
+								pagingType: 'simple',
+								pageLength: 50,
+								dom: 't<"mb-table-footer"ip>',
+								order: [],
+								autoWidth: false,
+								columnDefs: [{ targets: 0, orderable: false, searchable: false }, { targets: [2, 3], orderSequence: ['desc', 'asc'], searchable: false }],
+								{% raw %}
+								language: {
+									info: {{ _("_START_ to _END_ of _TOTAL_")|tojson }},
+									infoEmpty: '',
+									infoFiltered: '',
+									zeroRecords: {{ _("No contributor with that name")|tojson }},
+									paginate: { previous: {{ _("Previous")|tojson }}, next: {{ _("Next")|tojson }} }
+								}
+								{% endraw %}
+							});
+							$('#search-contributor').on('input', function () { table.search(this.value).draw(); });
+							table.on('page.dt', function () { document.getElementById('search-contributor').scrollIntoView({ block: 'center' }); });
 						});
-						
-    					$('#search-container').append($('.dataTables_filter'));
-					});
-				</script>
+					</script>
+				</section>
+				<aside class="mb-contribute-card">
+					{% raw %}
+					<h2>{{ _("How to Contribute") }}</h2>
+					<p>{{ _("Send us the video of a problem that is not on MadBoulder yet and your name will join this list.") }}</p>
+					<a class="mb-btn mb-btn-primary" href="/upload">{{ _("Upload your beta") }}</a>
+					<p class="mb-contribute-note">{{ _("Do you want your name removed from this list? Write to us at") }} <a href="mailto:madboulderteam@gmail.com">madboulderteam@gmail.com</a>.</p>
+					{% endraw %}
+				</aside>
 			</div>
-			<div class="grid_4" style="width: 300px; display: inline; float: left; margin-left: 10px; margin-right: 10px;">
-				{% raw %}
-				<h2 style="font-size: 20px;	font-weight: 700; padding: 8px 0 5px;">
-					{{ _("How to Contribute") }}
-				</h2>
-				<p style="margin: 8px 0; font-size: 14px;">{{ _("You can contribute by") }} <a href="/upload">{{ _("sending us a video") }}</a> {{ _("of a beta that we don't have already in our database.") }}</p>
-				<br>
-				<p><sup style="font-size: 12px">{{ _("If you would like your name removed from this list, please contact us at madboulderteam@gmail.com.") }}</sup></p>
-				{% endraw %}
-			</div>
-        </div>
+		</div>
 	</main>
 	{% raw %}
 	{% include 'elements/footer.html' %}

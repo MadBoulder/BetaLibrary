@@ -1,212 +1,37 @@
-
-<script type="module" src="/static/js/firebaseInit.js"></script>
-<script type="module">
-	import { getAuth, onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js'
-
-	const auth = getAuth();
-	onAuthStateChanged(auth, (user) => {
-		if (user) {
-			user.getIdTokenResult() 
-			.then((idTokenResult) => { 
-				if (!!idTokenResult.claims.admin) { 
-					showAdminUI(); 
-				} 
-				else{ 
-					hideAdminUI();
-				} 
-			}) 
-			.catch((error) => { 
-				console.log(error); 
-			});
-		}
-	});
-</script>
-<div data-view-component="true" class="Layout-sidebar">
-	<navigation-list>
-		<div class="pr-md-4 pr-0">
-			<nav aria-label="User settings" item_classes="org-menu-item" nav_classes="org-sub-menu" data-view-component="true">
-				<nav-list data-catalyst="">
-					<ul data-target="nav-list.topLevelList" data-view-component="true" class="ActionListWrap">
-						<li data-item-id="settings_user_profile" data-targets="nav-list.items" data-view-component="true" class="ActionListItem ActionListItem--navActive">
-							<a href="/settings/profile" data-view-component="true" class="ActionListContent ActionListContent--visual16" data-turbo-frame="settings-frame" aria-current="page">
-								<span data-view-component="true" class="ActionListItem-label">
-									{{ _("Profile") }}
-								</span>
-							</a>
-						</li>
-						<li data-item-id="settings_user_profile" data-targets="nav-list.items" data-view-component="true" class="ActionListItem ActionListItem--navActive">
-							<a href="/settings/account" data-view-component="true" class="ActionListContent ActionListContent--visual16" data-turbo-frame="settings-frame" aria-current="page">
-								<span data-view-component="true" class="ActionListItem-label">
-									{{ _("Account") }}
-								</span>
-							</a>
-						</li>
-						<li role="presentation" aria-hidden="true" data-view-component="true" class="ActionList-sectionDivider"></li>
-						<li data-view-component="true">
-							<nav-list-group data-catalyst="">
-								<action-list data-catalyst="">
-									<div data-view-component="true">
-										<div data-view-component="true" class="ActionList-sectionDivider">
-											<h2 data-view-component="true" class="ActionList-sectionDivider-title">
-												{{ _("Content") }}
-											</h2>
-										</div>
-										<ul role="list" data-view-component="true" class="ActionListWrap">
-											<li data-item-id="settings_my_videos" data-targets="nav-list.items" data-view-component="true" class="ActionListItem">
-												<a href="/settings/my-videos" data-view-component="true" class="ActionListContent">
-													<span data-view-component="true" class="ActionListItem-label">
-														{{ _("My Videos") }}
-													</span>
-												</a>
-											</li>
-											<li data-item-id="settings_projects" data-targets="nav-list.items" data-view-component="true" class="ActionListItem">
-												<a href="/settings/projects" data-view-component="true" class="ActionListContent">
-													<span data-view-component="true" class="ActionListItem-label">
-														{{ _("My Projects") }}
-													</span>
-												</a>
-											</li>
-											<li data-item-id="settings_comments" data-targets="nav-list.items" data-view-component="true" class="ActionListItem">
-												<a href="/settings/comments" data-view-component="true" class="ActionListContent">
-													<span data-view-component="true" class="ActionListItem-label">
-														{{ _("My Comments") }}
-													</span>
-												</a>
-											</li>
-											<li data-item-id="settings_ratings" data-targets="nav-list.items" data-view-component="true" class="ActionListItem">
-												<a href="/settings/ratings" data-view-component="true" class="ActionListContent">
-													<span data-view-component="true" class="ActionListItem-label">
-														{{ _("My Ratings") }}
-													</span>
-												</a>
-											</li>
-											<li data-item-id="settings_stats" data-targets="nav-list.items" data-view-component="true" class="ActionListItem">
-												<a href="/settings/stats" data-view-component="true" class="ActionListContent">
-													<span data-view-component="true" class="ActionListItem-label">
-														{{ _("My Stats") }}
-													</span>
-												</a>
-											</li>
-											<li hidden data-item-id="settings_favourites" data-targets="nav-list.items" data-view-component="true" class="ActionListItem">
-												<a href="/settings/favourites" data-view-component="true" class="ActionListContent">
-													<span data-view-component="true" class="ActionListItem-label">
-														{{ _("Favourites") }}
-													</span>
-												</a>
-											</li>
-											<li data-item-id="settings_upload" data-targets="nav-list.items" data-view-component="true" class="ActionListItem">
-												<a href="/video-uploader" data-view-component="true" class="ActionListContent">
-													<span data-view-component="true" class="ActionListItem-label">
-														{{ _("Upload") }}
-													</span>
-												</a>
-											</li>
-										</ul>
-									</div>
-								</action-list>
-							</nav-list-group>
-						</li>
-						<li role="presentation" aria-hidden="true" data-view-component="true" class="ActionList-sectionDivider"></li>
-						<li id="settings_admin" data-view-component="true" style="display: none;">
-							<nav-list-group data-catalyst="">
-								<action-list data-catalyst="">
-									<div data-view-component="true">
-										<div data-view-component="true" class="ActionList-sectionDivider">
-											<h2 data-view-component="true" class="ActionList-sectionDivider-title">
-												{{ _("Admin") }}
-											</h2>
-										</div>
-										<ul role="list" data-view-component="true" class="ActionListWrap">
-											<li data-item-id="settings_admin_users" data-targets="nav-list.items" data-view-component="true" class="ActionListItem">
-												<a href="/settings/admin/users" data-view-component="true" class="ActionListContent">
-													<span data-view-component="true" class="ActionListItem-label">
-														{{ _("Users") }}
-													</span>
-												</a>
-											</li>
-										</ul>
-										<ul role="list" data-view-component="true" class="ActionListWrap">
-											<li data-item-id="settings_admin_admins" data-targets="nav-list.items" data-view-component="true" class="ActionListItem">
-												<a href="/settings/admin/admins" data-view-component="true" class="ActionListContent">
-													<span data-view-component="true" class="ActionListItem-label">
-														{{ _("Admins") }}
-													</span>
-												</a>
-											</li>
-										</ul>
-										<ul role="list" data-view-component="true" class="ActionListWrap">
-											<li data-item-id="settings_admin_urls" data-targets="nav-list.items" data-view-component="true" class="ActionListItem">
-												<a href="/settings/admin/urls" data-view-component="true" class="ActionListContent">
-													<span data-view-component="true" class="ActionListItem-label">
-														{{ _("Deprecated Urls") }}
-													</span>
-												</a>
-											</li>
-										</ul>
-										<ul role="list" data-view-component="true" class="ActionListWrap">
-											<li data-item-id="settings_admin_missing_areas" data-targets="nav-list.items" data-view-component="true" class="ActionListItem">
-												<a href="/settings/admin/missing-areas" data-view-component="true" class="ActionListContent">
-													<span data-view-component="true" class="ActionListItem-label">
-														{{ _("Missing Areas") }}
-													</span>
-												</a>
-											</li>
-										</ul>
-										<ul role="list" data-view-component="true" class="ActionListWrap">
-											<li data-item-id="settings_admin_comments" data-targets="nav-list.items" data-view-component="true" class="ActionListItem">
-												<a href="/settings/admin/comments" data-view-component="true" class="ActionListContent">
-													<span data-view-component="true" class="ActionListItem-label">
-														{{ _("Comments") }}
-													</span>
-												</a>
-											</li>
-										</ul>
-										<ul role="list" data-view-component="true" class="ActionListWrap">
-											<li data-item-id="settings_admin_ratings" data-targets="nav-list.items" data-view-component="true" class="ActionListItem">
-												<a href="/settings/admin/ratings" data-view-component="true" class="ActionListContent">
-													<span data-view-component="true" class="ActionListItem-label">
-														{{ _("Ratings") }}
-													</span>
-												</a>
-											</li>
-										</ul>
-										<ul role="list" data-view-component="true" class="ActionListWrap">
-											<li data-item-id="settings_admin_statistics" data-targets="nav-list.items" data-view-component="true" class="ActionListItem">
-												<a href="/admin/statistics" data-view-component="true" class="ActionListContent">
-													<span data-view-component="true" class="ActionListItem-label">
-														{{ _("Statistics") }}
-													</span>
-												</a>
-											</li>
-										</ul>
-									</div>
-								</action-list>
-							</nav-list-group>
-						</li>
-					</ul>
-				</nav-list>
-			</nav>
-		</div>
-	</navigation-list>
-</div>
+{#- Side menu of the account pages. On phones it is one row that scrolls sideways.
+    The admin links only show the way: every admin route checks the session on its own. #}
+{%- macro nav_link(href, label) %}
+	<li><a href="{{ href }}"{% if request.path == href %} aria-current="page"{% endif %}>{{ label }}</a></li>
+{%- endmacro %}
+<nav class="mb-settings-nav" aria-label="{{ _('Account') }}">
+	<ul>
+		{{ nav_link('/settings/profile', _("Profile")) }}
+		{{ nav_link('/settings/account', _("Account")) }}
+		{{ nav_link('/settings/projects', _("My Projects")) }}
+		{{ nav_link('/settings/comments', _("My Comments")) }}
+		{{ nav_link('/settings/ratings', _("My Ratings")) }}
+		{{ nav_link('/settings/my-videos', _("My Videos")) }}
+		{{ nav_link('/settings/stats', _("My Stats")) }}
+	</ul>
+	{% if session.get('is_admin') %}
+		<h2>{{ _("Admin") }}</h2>
+		<ul>
+			{{ nav_link('/settings/admin/users', _("Users")) }}
+			{{ nav_link('/settings/admin/admins', _("Admins")) }}
+			{{ nav_link('/settings/admin/comments', _("Comments")) }}
+			{{ nav_link('/settings/admin/ratings', _("Ratings")) }}
+			{{ nav_link('/settings/admin/missing-areas', _("Missing Areas")) }}
+			{{ nav_link('/settings/admin/urls', _("Deprecated Urls")) }}
+			{{ nav_link('/admin/statistics', _("Statistics")) }}
+		</ul>
+	{% endif %}
+</nav>
 <script>
-	document.addEventListener('DOMContentLoaded', () => {
-		const currentPath = window.location.pathname;
-		document.querySelectorAll('.ActionListItem a').forEach(link => {
-		if (link.getAttribute('href') === currentPath) {
-			link.parentElement.classList.add('ActionListItem--navActive');
-		} else {
-			link.parentElement.classList.remove('ActionListItem--navActive');
-		}
+	/* phones: bring the current page's link into view in its row */
+	(function () {
+		document.querySelectorAll('.mb-settings-nav [aria-current]').forEach(function (link) {
+			var row = link.closest('ul');
+			row.scrollLeft = link.offsetLeft - row.offsetLeft - (row.clientWidth - link.offsetWidth) / 2;
 		});
-	});
-
-	function showAdminUI(){
-		document.getElementById('settings_admin').style.display = "block";
-
-	}
-
-	function hideAdminUI(){
-		document.getElementById('settings_admin').style.display="none";
-	}
+	})();
 </script>

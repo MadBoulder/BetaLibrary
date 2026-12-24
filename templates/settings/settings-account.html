@@ -1,190 +1,67 @@
-<!DOCTYPE html>
-<html lang="{{ current_lang }}">
-	<head>
-		{% set content_group = 'account' %}
-		{% set defer_base_js = true %}
-		{% include 'scripts/tracking-tools-scripts.html' %}
-		<title>{{ _("MadBoulder Account - Settings") }}</title>
-		<meta name="description" content="description">
-		{% include 'elements/head-resources.html' %}
-		{% include 'scripts/cookie-scripts.html' %}
-		<link rel="stylesheet" href="{{ url_for('static', filename='css/account.css') }}" />
-	</head>
-	<body>
-		{% include 'elements/main-menu.html' %}
-		<main>
-			<div class="pt-4 container-xl p-responsive clearfix">
-				<header class="d-md-flex flex-items-center flex-justify-between mt-1 mb-2" aria-labelledby="settings-header">
-					<div class="d-flex flex-items-center mb-2 mb-md-0">
-						<div class="flex-auto">
-							<h1 id="settings-header" class="h3 lh-condensed">
-								{{ user_data.displayName }}
-							</h1>
-						</div>
-					</div>
-				</header>
-				<div data-view-component="true" class="Layout Layout--flowRow-until-md Layout--sidebarPosition-start Layout--sidebarPosition-flowRow-start">
-					{% include 'elements/settings-nav-menu.html' %}
-					<div data-view-component="true" class="Layout-main">
-						<div data-view-component="true" class="Layout-main-centered-xl">
-							<div data-view-component="true" class="container-xl">
-								<div class="col-12">
-									<div data-view-component="true" class="Subhead">
-										<h3 data-view-component="true" class="Subhead-heading Subhead-heading--large">{{ _("Login details") }}</h3>
-									</div>  
-									<dl class="form-group">
-										<dt>
-											<label for="user_email">{{ _("Email") }}</label>
-										</dt>
-										<dd>
-											<div style="display: flex; flex-wrap: wrap; flex-direction: row;">
-												<input disabled class="form-control short" type="text" id="user_email" value="{{ user_data.email }}">
-												<button disabled class="btn" onclick="updateEmail()">{{ _("Change Email") }}</button>
-											</div>
-											<div class="note">
-												{{ _("This value is private and only shown to you.") }}
-											</div>
-										</dd>
-									</dl>
-									<div data-view-component="true" class="Subhead  Subhead--spacious">
-										<h3 data-view-component="true" class="Subhead-heading Subhead-heading--large">Newsletter</h3>
-									</div>  
-									<div class="form-checkbox mt-0">
-											<input type="checkbox" name="newsletter_checkbox" id="newsletter_checkbox">
-											<label for="newsletter_checkbox">{{ _("I wish to subscribe to MadBoulder's Newsletter.") }}</label>
-										</div>
-										<button onclick="updateNewsletterPreference()" data-view-component="true" class="btn">
-											{{ _("Update preference") }}
-										</button>
-									<div data-view-component="true" class="Subhead Subhead--spacious">
-										<h3 data-view-component="true" class="Subhead-heading Subhead-heading--large Subhead-heading--danger">{{ _("Delete Account") }}</h3>
-									</div>  
-									<p>
-										<button onclick="deleteAccount()" data-view-component="true" class="btn btn-danger">
-											<span class="Button-content">
-												<span class="Button-label">{{ _("Delete") }}</span>
-											</span>
-										</button>
-									</p>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</main>
-		{% include 'elements/footer.html' %}
-	</body>
-	<script>
-		function checkNewsletterSubscription() {
-			fetch('/check-subscription-status', {
-				method: 'POST',
-				headers: {'Content-Type': 'application/json'}
-			})
-			.then(response => response.json())
-			.then(data => {
-				console.log(data);
-				document.getElementById('newsletter_checkbox').checked = data.subscribed;
-			})
-			.catch(error => {
-				console.error("Error checking newsletter subscription:", error);
-			});
-		}
+{% extends 'settings/settings-layout.html' %}
 
-		document.addEventListener('DOMContentLoaded', checkNewsletterSubscription);
+{% block title %}{{ _("Account") }}{% endblock %}
 
-		function deleteAccount() {
-			const userWantsToDelete = confirm("{{ _('Are you sure you want to permanently delete your account? This action cannot be undone.') }}");
-        	if(userWantsToDelete) {
-				const unsubscribeCheckbox = document.createElement('input');
-				unsubscribeCheckbox.type = 'checkbox';
-				unsubscribeCheckbox.id = 'unsubscribe-newsletter';
-				unsubscribeCheckbox.checked = true; // Set checked by default
-				const unsubscribeLabel = document.createElement('label');
-				unsubscribeLabel.htmlFor = 'unsubscribe-newsletter';
-				unsubscribeLabel.textContent = "{{ _('Also unsubscribe from the newsletter') }}";
+{% block content %}
+<section class="mb-panel">
+	<h2>{{ _("Email") }}</h2>
+	<p><strong>{{ user_data.email }}</strong></p>
+	<p>{{ _("This value is private and only shown to you.") }}</p>
+</section>
 
-				if (document.getElementById('newsletter_checkbox').checked) {
-					if(confirm(unsubscribeLabel.textContent)) {
-						unsubscribeCheckbox.checked = true;
-					} else {
-						unsubscribeCheckbox.checked = false;
-					}
-				} else {
-					unsubscribeCheckbox.checked = false;
-				}
-				
-				fetch('/delete_account', {
-					method: 'POST',
-					headers: {'Content-Type': 'application/json'},
-        			body:JSON.stringify({unsubscribeNewsletter: unsubscribeCheckbox.checked})
+<section class="mb-panel">
+	<h2>{{ _("Newsletter") }}</h2>
+	<form id="newsletterForm">
+		<label class="mb-check">
+			<input type="checkbox" id="newsletter_checkbox">
+			<span>{{ _("I wish to subscribe to MadBoulder's Newsletter.") }}</span>
+		</label>
+		<button type="submit" class="mb-btn mb-btn-secondary">{{ _("Update preference") }}</button>
+	</form>
+</section>
+
+<section class="mb-panel">
+	<h2>{{ _("Delete Account") }}</h2>
+	<p>{{ _("Your account, projects and profile are deleted for good. This cannot be undone.") }}</p>
+	<button type="button" id="deleteAccount" class="mb-btn mb-btn-danger">{{ _("Delete my account") }}</button>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+	(function () {
+		var email = {{ user_data.email|tojson }};
+		var checkbox = document.getElementById('newsletter_checkbox');
+
+		document.addEventListener('DOMContentLoaded', function () {
+			postSettings('/check-subscription-status')
+				.then(function (data) { checkbox.checked = data.subscribed; })
+				.catch(function (error) { console.error('Error checking newsletter subscription:', error); });
+		});
+
+		document.getElementById('newsletterForm').addEventListener('submit', function (event) {
+			event.preventDefault();
+			var subscribe = checkbox.checked;
+			postSettings(subscribe ? '/register-subscriber' : '/unsubscribe', { email: email })
+				.then(function () {
+					if (subscribe && typeof gtag === 'function') gtag('event', 'newsletter_signup', { method: 'account_settings' });
+					showSettingsNotice(subscribe
+						? {{ _("You have successfully subscribed to the newsletter.")|tojson }}
+						: {{ _("You have successfully unsubscribed from the newsletter.")|tojson }});
 				})
-				.then(response => {
-					if(response.ok) {
-						return response.json();
-					} else {
-						throw new Error('Failed to delete account.');
-					}
-				})
-				.then(data => {
-					console.log(data.message);
-					alert('{{ _("Your account has been successfully deleted.") }}');
+				.catch(settingsFailed);
+		});
+
+		document.getElementById('deleteAccount').addEventListener('click', function () {
+			if (!confirm({{ _("Are you sure you want to permanently delete your account? This action cannot be undone.")|tojson }})) return;
+			var unsubscribe = checkbox.checked && confirm({{ _("Also unsubscribe from the newsletter")|tojson }});
+			postSettings('/delete_account', { unsubscribeNewsletter: unsubscribe })
+				.then(function () {
+					alert({{ _("Your account has been successfully deleted.")|tojson }});
 					window.location.href = '/';
 				})
-				.catch(error => {
-					console.error("Error deleting account:", error);
-					alert('{{ _("Error deleting account: ") }}' + error.message);
-				});
-			}
-		}
-
-		function updateNewsletterPreference() {
-			const newsletterCheckbox = document.getElementById('newsletter_checkbox');
-			const userEmail = document.getElementById('user_email').value;
-			
-			if (newsletterCheckbox.checked) {
-				subscribeToNewsletter(userEmail);
-			} else {
-				unsubscribeFromNewsletter(userEmail);
-			}
-		}
-
-		function subscribeToNewsletter(email) {
-			fetch('/register-subscriber', {
-				method: 'POST',
-				headers: {'Content-Type': 'application/json'},
-				body: JSON.stringify({email: email})
-			})
-			.then(handleResponse)
-    		.then(() => {
-				if (typeof gtag === 'function') gtag('event', 'newsletter_signup', { method: 'account_settings' });
-				alert('{{ _("You have successfully subscribed to the newsletter.") }}');
-			})
-			.catch(handleError);
-		}
-
-		function unsubscribeFromNewsletter(email) {
-			fetch('/unsubscribe', {
-				method: 'POST',
-				headers: {'Content-Type': 'application/json'},
-				body: JSON.stringify({email: email})
-			})
-			.then(handleResponse)
-    		.then(() => alert('{{ _("You have successfully unsubscribed from the newsletter.") }}'))
-			.catch(handleError);
-		}
-
-		function handleResponse(response) {
-			if(response.ok) {
-				return response.json();
-			} else {
-				throw new Error('Failed to update newsletter preference.');
-			}
-		}
-
-		function handleError(error) {
-			console.error("Error updating newsletter preference:", error);
-			alert('Error: ' + error.message);
-		}
-	</script>
-</html>
+				.catch(settingsFailed);
+		});
+	})();
+</script>
+{% endblock %}

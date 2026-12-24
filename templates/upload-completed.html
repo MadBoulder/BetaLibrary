@@ -2,137 +2,43 @@
 <html lang="{{ current_lang }}">
 <head>
     <meta charset="UTF-8">
-    <title>Upload Completed - MadBoulder</title>
-    <link rel="stylesheet" href="/static/css/upload-hub.css">
-    <style>
-        .success-container {
-            max-width: 600px;
-            margin: 40px auto;
-            padding: 30px;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        .success-banner {
-            background: #d4edda;
-            border: 1px solid #c3e6cb;
-            border-radius: 8px;
-            padding: 20px;
-            margin-bottom: 24px;
-            text-align: center;
-        }
-        .success-banner h2 {
-            color: #155724;
-            margin: 0 0 8px 0;
-        }
-        .success-banner p {
-            color: #155724;
-            margin: 0;
-            font-size: 15px;
-        }
-        .detail-card {
-            background: #f8f9fa;
-            border: 1px solid #dee2e6;
-            border-radius: 8px;
-            padding: 20px;
-            margin-bottom: 20px;
-        }
-        .detail-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 8px 0;
-            border-bottom: 1px solid #eee;
-        }
-        .detail-row:last-child {
-            border-bottom: none;
-        }
-        .detail-label {
-            font-weight: 600;
-            color: #555;
-        }
-        .detail-value {
-            color: #333;
-            text-align: right;
-        }
-        .actions {
-            display: flex;
-            gap: 12px;
-            margin-top: 24px;
-        }
-        .actions a {
-            flex: 1;
-            display: block;
-            text-align: center;
-            padding: 12px 20px;
-            border-radius: 6px;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 14px;
-        }
-        .btn-studio {
-            background: #ff0000;
-            color: #fff;
-        }
-        .btn-studio:hover {
-            background: #cc0000;
-        }
-        .btn-upload {
-            background: #007bff;
-            color: #fff;
-        }
-        .btn-upload:hover {
-            background: #0056b3;
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Upload completed | MadBoulder</title>
+    <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/upload-hub.css') }}">
 </head>
 <body>
-    <div class="success-container">
-        <div class="success-banner">
-            <h2>Video Upload Successful!</h2>
-            <p>{{ title }}</p>
-        </div>
+    <div class="hub-container">
+        <header class="hub-header">
+            <div class="hub-logo">MB</div>
+            <div>
+                <h1>Video uploaded</h1>
+                <p class="hub-subtitle">{{ title }}</p>
+            </div>
+        </header>
 
-        <div class="detail-card">
-            <div class="detail-row">
-                <span class="detail-label">Video ID</span>
-                <span class="detail-value">{{ video_id }}</span>
+        <section class="hub-card">
+            <dl class="hub-details">
+                <div><dt>Video ID</dt><dd>{{ video_id }}</dd></div>
+                {% if publish_time_utc %}
+                <div><dt>Scheduled</dt><dd id="publishTimeDisplay">{{ publish_time_utc }} UTC</dd></div>
+                {% else %}
+                <div><dt>Status</dt><dd>Private (no schedule set)</dd></div>
+                {% endif %}
+            </dl>
+            <div class="form-row-2">
+                <a href="https://studio.youtube.com/video/{{ video_id }}/edit" class="btn-yt-studio" target="_blank" rel="noopener">Open in YouTube Studio</a>
+                <a href="/local-upload-hub" class="btn-primary-hub">Upload Another Video</a>
             </div>
-            {% if publish_time_utc %}
-            <div class="detail-row">
-                <span class="detail-label">Scheduled</span>
-                <span class="detail-value" id="publishTimeDisplay">{{ publish_time_utc }} UTC</span>
-            </div>
-            {% else %}
-            <div class="detail-row">
-                <span class="detail-label">Status</span>
-                <span class="detail-value">Private (no schedule set)</span>
-            </div>
-            {% endif %}
-        </div>
-
-        <div class="actions">
-            <a href="https://studio.youtube.com/video/{{ video_id }}/edit" class="btn-studio" target="_blank">
-                Open in YouTube Studio
-            </a>
-            <a href="/local-upload-hub" class="btn-upload">
-                Upload Another Video
-            </a>
-        </div>
+        </section>
     </div>
 
     {% if publish_time_utc %}
     <script>
-        (function() {
-            const utcDate = new Date('{{ publish_time_utc_iso }}Z');
-            const madridTime = new Intl.DateTimeFormat('en-GB', {
-                timeZone: 'Europe/Madrid',
-                year: 'numeric',
-                month: '2-digit',
-                day: '2-digit',
-                hour: '2-digit',
-                minute: '2-digit',
-                hour12: false
-            }).format(utcDate);
-            document.getElementById('publishTimeDisplay').textContent = madridTime + ' (Madrid time)';
-        })();
+        document.getElementById('publishTimeDisplay').textContent = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Europe/Madrid', dateStyle: 'full', timeStyle: 'short'
+        }).format(new Date('{{ publish_time_utc_iso }}Z')) + ' (Madrid time)';
     </script>
     {% endif %}
 </body>

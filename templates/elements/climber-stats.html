@@ -1,0 +1,184 @@
+{#- Numbers, medals and charts of a contributor. Needs `climber`: one entry of utils.climber_stats.build(). #}
+{%- set level_names = [_("Bronze"), _("Silver"), _("Gold")] %}
+{%- set level_codes = ['bronze', 'silver', 'gold'] %}
+{#- id: (icon, name, how it is won) #}
+{%- set medal_texts = {
+	'videos': ('fa-video', _("Beta machine"), _("Videos on MadBoulder")),
+	'areas': ('fa-map-marked-alt', _("Explorer"), _("Different areas")),
+	'home_area': ('fa-location-dot', _("Home area"), _("Videos in one single area")),
+	'countries': ('fa-globe', _("Full passport"), _("Different countries")),
+	'rock_types': ('fa-gem', _("Geologist"), _("Different kinds of rock")),
+	'ladder': ('fa-chart-column', _("No gaps"), _("Grades in a row, none missing")),
+	'grade': ('fa-mountain', _("Steel fingers"), _("Hardest problem")),
+	'first': ('fa-flag', _("Trailblazer"), _("First video of an area")),
+	'alone': ('fa-user', _("Lone wolf"), _("Areas where nobody else has videos")),
+	'streak': ('fa-fire', _("On a roll"), _("Months in a row with videos")),
+	'views': ('fa-eye', _("Crowd favourite"), _("Views on one single video")),
+	'years': ('fa-calendar-alt', _("Veteran"), _("Years with videos")),
+} %}
+
+{%- macro medal_value(medal) %}
+	{%- set n = medal.value %}
+	{%- if medal.id == 'videos' %}{{ _("%(n)s videos", n=n) }}
+	{%- elif medal.id == 'areas' %}{{ _("%(n)s different areas", n=n) }}
+	{%- elif medal.id == 'home_area' %}{{ _("%(n)s videos in %(area)s", n=n, area=climber.home) }}
+	{%- elif medal.id == 'countries' %}{{ _("%(n)s countries", n=n) }}
+	{%- elif medal.id == 'rock_types' %}{{ _("%(n)s kinds of rock", n=n) }}
+	{%- elif medal.id == 'ladder' %}{{ _("Every grade from %(first)s to %(last)s", first=climber.ladder_range[0], last=climber.ladder_range[1]) }}
+	{%- elif medal.id == 'grade' %}{{ climber.hardest.grade }}: {{ climber.hardest.name }}
+	{%- elif medal.id == 'first' %}{{ ngettext("First video of %(num)s area", "First video of %(num)s areas", n) }}
+	{%- elif medal.id == 'alone' %}{{ ngettext("The only one in %(num)s area", "The only one in %(num)s areas", n) }}
+	{%- elif medal.id == 'streak' %}{{ _("%(n)s months in a row", n=n) }}
+	{%- elif medal.id == 'views' %}{{ _("%(n)s views on “%(video)s”", n=n|format_views, video=climber.most_viewed.name) }}
+	{%- elif medal.id == 'years' %}{{ _("%(n)s years with videos", n=n) }}
+	{%- endif %}
+{%- endmacro %}
+
+{%- macro needed(id, value) %}{{ grade_scale[value] if id == 'grade' else (value|format_views if value >= 1000 else value) }}{% endmacro %}
+
+<dl class="mb-stat-tiles">
+	<div class="mb-stat-tile"><dt>{{ _("Videos") }}</dt><dd>{{ climber.videos }}</dd></div>
+	<div class="mb-stat-tile"><dt>{{ _("Areas") }}</dt><dd>{{ climber.areas }}</dd></div>
+	{% if climber.countries %}<div class="mb-stat-tile"><dt>{{ _("Countries") }}</dt><dd>{{ climber.countries }}</dd></div>{% endif %}
+	{% if climber.hardest %}
+	<div class="mb-stat-tile"><dt>{{ _("Hardest problem") }}</dt><dd>{{ climber.hardest.grade }} <small><a href="{{ lang_prefix }}/problems/{{ climber.hardest.slug }}">{{ climber.hardest.name }}</a></small></dd></div>
+	{% endif %}
+	<div class="mb-stat-tile"><dt>{{ _("Views") }}</dt><dd>{{ climber.views|format_views }}</dd></div>
+	<div class="mb-stat-tile"><dt>{{ _("On MadBoulder since") }}</dt><dd>{{ climber.since[0] }}</dd></div>
+</dl>
+
+<section class="mb-climber-section" aria-labelledby="medalsTitle">
+	<h2 id="medalsTitle">{{ _("Medals") }}{% if climber.medals %} <span class="mb-badge mb-badge-info">{{ climber.medals|length }} / {{ medal_texts|length }}</span>{% endif %}</h2>
+
+	{% if climber.medals %}
+	<ul class="mb-medals">
+		{% for medal in climber.medals %}
+		{% set icon, name, how = medal_texts[medal.id] %}
+		<li class="mb-medal mb-medal--{{ level_codes[medal.level - 1] }}">
+			<span class="mb-medal-hold" aria-hidden="true"><i class="fas {{ icon }}"></i></span>
+			<strong>{{ name }}</strong>
+			<span class="mb-medal-value">{{ medal_value(medal) }}</span>
+			{% if medal.record %}
+			<span class="mb-medal-record">{{ _("Record") }}</span>
+			{% else %}
+			<span class="mb-medal-level">{{ level_names[medal.level - 1] }}<span class="mb-medal-rarity">{{ _("%(n)s of %(total)s have it", n=medal.holders, total=climber.contributors) }}</span></span>
+			{% endif %}
+		</li>
+		{% endfor %}
+	</ul>
+	{% endif %}
+
+	{% if climber.goals %}
+	<h3>{{ _("Next medals") }}</h3>
+	<ul class="mb-goals">
+		{% for goal in climber.goals %}
+		{% set icon, name, how = medal_texts[goal.id] %}
+		<li>
+			<span class="mb-goal-title"><strong>{{ name }}</strong> · {{ level_names[goal.level - 1] }}</span>
+			<span class="mb-goal-count">{{ needed(goal.id, goal.value) }} / {{ needed(goal.id, goal.needed) }}</span>
+			<span class="mb-goal-bar" aria-hidden="true"><span style="width: {{ goal.share }}%"></span></span>
+			<span class="mb-goal-how">{{ how }}</span>
+		</li>
+		{% endfor %}
+	</ul>
+	{% endif %}
+
+	{% if climber.leads %}
+	<p class="mb-leads">
+		<strong>{{ _("Most videos of anyone in:") }}</strong>
+		{% for area in climber.leads[:12] %}
+			{%- if area.code %}<a href="{{ lang_prefix }}/{{ area.code }}">{{ area.name }}</a>{% else %}<span>{{ area.name }}</span>{% endif %}
+		{% endfor %}
+		{%- if climber.leads|length > 12 %}<span>{{ _("and %(n)s more", n=climber.leads|length - 12) }}</span>{% endif %}
+	</p>
+	{% endif %}
+
+	<details class="mb-medal-help">
+		<summary>{{ _("How to win each medal") }}</summary>
+		<div class="mb-table-wrap">
+			<table class="table mb-table">
+				<thead>
+					<tr>
+						<th scope="col">{{ _("Medal") }}</th>
+						{% for level in level_names %}<th scope="col" class="mb-num">{{ level }}</th>{% endfor %}
+					</tr>
+				</thead>
+				<tbody>
+					{% for id, levels in climber_medals.items() %}
+					<tr>
+						<td><strong>{{ medal_texts[id][1] }}</strong><span class="mb-goal-how">{{ medal_texts[id][2] }}</span></td>
+						{% for value in levels %}<td class="mb-num">{{ needed(id, value) }}</td>{% endfor %}
+					</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+		<p class="mb-goal-how">{{ _("Medals are recalculated every day. A record is for being the only number one on MadBoulder.") }}</p>
+	</details>
+</section>
+
+{% if climber.videos >= 5 %}
+<div class="mb-climber-charts">
+	{% if climber.grades|length > 1 %}
+	<section class="mb-chart-card" aria-labelledby="gradesTitle">
+		<h2 id="gradesTitle">{{ _("Grades") }}</h2>
+		<ol class="mb-grade-chart">
+			{% for bar in climber.grades %}
+			<li title="{{ bar.grade }}{% if bar.v %} · {{ bar.v }}{% endif %}">
+				<span class="mb-grade-count">{{ bar.videos or '' }}</span>
+				<span class="mb-grade-bar" style="height: {{ bar.share }}%"></span>
+				<span class="mb-grade-label{% if '+' in bar.grade %} mb-grade-label--plus{% endif %}">{{ bar.grade }}</span>
+			</li>
+			{% endfor %}
+		</ol>
+	</section>
+	{% endif %}
+
+	<section class="mb-chart-card" aria-labelledby="calendarTitle">
+		<h2 id="calendarTitle">{{ _("Videos per month") }}</h2>
+		<table class="mb-calendar">
+			<thead>
+				<tr><td></td>{% for initial in _("J F M A M J J A S O N D").split() %}<th scope="col">{{ initial }}</th>{% endfor %}</tr>
+			</thead>
+			<tbody>
+				{% for row in climber.calendar %}
+				<tr>
+					<th scope="row">{{ row.year }}</th>
+					{% for count, shade in row.months %}<td{% if shade %} class="mb-shade-{{ shade }}"{% endif %}>{{ count or '' }}</td>{% endfor %}
+				</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</section>
+
+	<section class="mb-chart-card" aria-labelledby="areasTitle">
+		<h2 id="areasTitle">{{ _("Areas with most videos") }}</h2>
+		<ol class="mb-bars">
+			{% for bar in climber.top_areas %}
+			<li style="--share: {{ bar.share }}%">{% if bar.code %}<a href="{{ lang_prefix }}/{{ bar.code }}">{{ bar.name }}</a>{% else %}<span>{{ bar.name }}</span>{% endif %} <strong>{{ bar.videos }}</strong></li>
+			{% endfor %}
+		</ol>
+		{% if climber.areas > climber.top_areas|length %}<p class="mb-goal-how">{{ _("and %(n)s more", n=climber.areas - climber.top_areas|length) }}</p>{% endif %}
+	</section>
+
+	{% if climber.top_countries %}
+	<section class="mb-chart-card" aria-labelledby="countriesTitle">
+		<h2 id="countriesTitle">{{ _("Countries") }}</h2>
+		<ol class="mb-bars">
+			{% for bar in climber.top_countries[:6] %}
+			<li style="--share: {{ bar.share }}%"><a href="/countries/{{ bar.code }}">{{ localized(bar.name) }}</a> <strong>{{ bar.videos }}</strong></li>
+			{% endfor %}
+		</ol>
+		{% if climber.located_videos < climber.videos %}<p class="mb-goal-how">{{ _("%(n)s videos are from areas without their own page yet.", n=climber.videos - climber.located_videos) }}</p>{% endif %}
+		{% if climber.rocks %}
+		<h2>{{ _("Rock") }}</h2>
+		<ol class="mb-bars">
+			{% for bar in climber.rocks[:5] %}
+			<li style="--share: {{ bar.share }}%"><span>{{ _(bar.name) }}</span> <strong>{{ bar.videos }}</strong></li>
+			{% endfor %}
+		</ol>
+		{% endif %}
+	</section>
+	{% endif %}
+</div>
+{% endif %}
