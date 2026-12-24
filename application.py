@@ -512,7 +512,7 @@ MERGED_SECTORS = {
     'holy-boulders': {'hagle-road': 'hagler-road'},
     'joe-s-valley': {'dairy-canyon': 'right-fork', 'right-sign-area': 'left-fork',
                      'area-51': 'new-joe-s'},
-    'la-jonquera': {'la-joieria-1': 'joieria'},
+    'la-jonquera': {'la-joieria-1': 'joieria', 'mon-amour': 'mont-amour'},
     'la-roca-del-valles': {'gustasso': 'gustassu'},
     'lake-tahoe': {'the-platinum-boulders': 'platinum-boulders'},
     'orlu': {'cour-de-miracles': 'cour-des-miracles', 'cours-des-miracles': 'cour-des-miracles'},
