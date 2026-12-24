@@ -82,7 +82,7 @@
 						<i class="fas fa-user-circle" aria-hidden="true"></i> {{ _("Account") }}
 					</button>
 				{% else %}
-					<a class="nav-link-main nav-account" href="{{ url_for('login', caller_url=request.url) }}">
+					<a class="nav-link-main nav-account" href="{{ url_for('login') }}" rel="nofollow" data-login-link>
 						<i class="fas fa-user-circle" aria-hidden="true"></i> {{ _("Log in") }}
 					</a>
 				{% endif %}
@@ -181,6 +181,15 @@
 		nav.classList.toggle("responsive", open);
 		toggle.setAttribute("aria-expanded", open ? "true" : "false");
 	}
+
+	/* ---------- Login links: come back to this page afterwards ----------
+	   Added on click, so crawlers don't find a different login URL on every page */
+	['click', 'auxclick'].forEach(function (type) {
+		document.addEventListener(type, function (event) {
+			var link = event.target.closest('a[data-login-link]');
+			if (link) link.href = link.pathname + '?caller_url=' + encodeURIComponent(location.origin + location.pathname + location.search);
+		}, true);
+	});
 
 	/* ---------- Areas submenu (list / map) ---------- */
 	(function () {
