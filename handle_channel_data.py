@@ -256,7 +256,7 @@ def retrieveAndUpdatePlaylistData():
         is_sector = ': Sector' in title
         zone_name, sector_name = title.split(': Sector ') if is_sector else (title, None)
         
-        zone_code = slugify(zone_name)
+        zone_code = utils.helpers.zoneSlug(zone_name)
         if zone_code not in processed_playlist_data:
             processed_playlist_data[zone_code] = {
                 "title": zone_name,
@@ -273,8 +273,10 @@ def retrieveAndUpdatePlaylistData():
                 "video_count": playlist['contentDetails']['itemCount'],
                 "thumbnails": get_playlist_thumbnails(playlist['snippet']['thumbnails'])
             }
-        else:
+        # Two playlists of the same zone, one with a curly apostrophe: the one with more videos is kept
+        elif playlist['contentDetails']['itemCount'] >= processed_playlist_data[zone_code].get('video_count', 0):
             processed_playlist_data[zone_code].update({
+                "title": zone_name,
                 "id": playlist['id'],
                 "video_count": playlist['contentDetails']['itemCount'],
                 "thumbnails": get_playlist_thumbnails(playlist['snippet']['thumbnails'])

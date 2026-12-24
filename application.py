@@ -454,6 +454,12 @@ LEGACY_REDIRECTS = [
     (r'^/es/comparador-prevision-tiempo$', '/es/comparador-pronostico-tiempo'),
     (r'^/comparador-pronostico-tiempo$', '/es/comparador-pronostico-tiempo'),
     (r'^/(?:bouldercast|weather-comparator)$', '/weather-forecast-comparator'),
+    # Moe's Valley was duplicated because some videos had a curly apostrophe in the zone name.
+    # The old problem URLs are resolved by url_mappings.
+    (r'^/(?:templates/zones/)?moes-valley(?:\.html)?$', '/moe-s-valley'),
+    (r'^/(?:templates/zones/es|es)/moes-valley(?:\.html)?$', '/es/moe-s-valley'),
+    (r'^/sectors/moes-valley/([^/]+)$', '/sectors/moe-s-valley/{0}'),
+    (r'^/es/sectors/moes-valley/([^/]+)$', '/es/sectors/moe-s-valley/{0}'),
     # old sector URL
     (r'^/([^/]+)/sector/([^/]+)$', '/sectors/{0}/{1}'),
     # internal template paths and .html variants of canonical URLs
@@ -892,7 +898,7 @@ def upload_hub():
         name = properties.get('name', 'Unknown Problem')
         grade = properties.get('grade', '')
         zone = properties.get('zone', 'Unknown Zone')
-        zone_code = slugify(zone)
+        zone_code = utils.helpers.zoneSlug(zone)
         sector = properties.get('sector', '')
         sector_code = slugify(sector)
 
@@ -1064,7 +1070,7 @@ def process_upload_youtube_from_local():
         sector = sector_match.group(1).strip() if sector_match else ""
 
         # Generate slugified codes
-        zone_code = slugify(zone)
+        zone_code = utils.helpers.zoneSlug(zone)
         sector_code = slugify(sector)
 
         # Create upload task for progress tracking
@@ -1815,7 +1821,7 @@ def submit_area():
     try:
         data = request.get_json()
         print(data)
-        areaName = data['name']
+        areaName = utils.helpers.normalizeZoneName(data['name'])
         areaCode = slugify(areaName)
         areaData = {
             "name": areaName,
@@ -2631,7 +2637,7 @@ def validate_zone():
         return jsonify({'error': 'Zone is required'}), 400
 
     try:
-        zone_code = slugify(zone)
+        zone_code = utils.helpers.zoneSlug(zone)
         area_data = utils.MadBoulderDatabase.getAreaData(zone_code)
         exists = area_data is not None
         return jsonify({'exists': exists, 'zone_code': zone_code}), 200
@@ -2648,7 +2654,7 @@ def get_sectors():
         return jsonify({'error': 'Zone code is required'}), 400
 
     try:
-        zone_code = slugify(zone)
+        zone_code = utils.helpers.zoneSlug(zone)
         sectors = utils.zone_helpers.get_sectors_from_zone(zone_code)
         return jsonify({'sectors': sectors}), 200
     except Exception as e:
@@ -2664,7 +2670,7 @@ def get_boulders():
         return jsonify({'error': 'Zone code is required'}), 400
     
     try:
-        zone_code = slugify(zone)
+        zone_code = utils.helpers.zoneSlug(zone)
         boulders = utils.zone_helpers.get_boulders_from_zone(zone_code)
         return jsonify({'boulders': boulders}), 200
     except Exception as e:
