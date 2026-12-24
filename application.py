@@ -83,6 +83,7 @@ app.jinja_env.filters['format_grade'] = format_grade
 app.jinja_env.globals['climber_medals'] = utils.climber_stats.MEDALS
 app.jinja_env.globals['grade_scale'] = FONT_SCALE
 app.jinja_env.filters['medal_slug'] = utils.climber_stats.medal_slug
+app.jinja_env.filters['time_parts'] = utils.climber_stats.time_parts
 babel = Babel(app)
 cache = Cache(app, config={'CACHE_TYPE': 'simple'})
 
