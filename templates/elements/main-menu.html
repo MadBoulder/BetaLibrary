@@ -7,7 +7,7 @@
 		window.signOut = signOut;
 	</script>
 {% endif %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/main-menu.css', v='2') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main-menu.css', v='3') }}" />
 {% set nav_path = request.path %}
 {#- The switcher sends the current page: /language/<lang> takes it to the same page in that language #}
 {% set nav_next = request.full_path.rstrip('?')|urlencode %}
@@ -70,11 +70,19 @@
 				</a>
 			</li>
 			<li class="nav-item nav-item--lang">
-				<div class="nav-lang" role="group" aria-label="{{ languages.values()|map(attribute='name')|join(' / ') }}">
+				<button class="nav-link-main nav-lang-toggle" type="button" aria-expanded="false" aria-controls="navLangSub" aria-label="{{ _('Language') }}: {{ current_lang|upper }}, {{ languages[current_lang].name }}">
+					<i class="fas fa-globe" aria-hidden="true"></i>
+					<span class="nav-lang-code">{{ current_lang|upper }}</span>
+					<span class="nav-lang-name">{{ languages[current_lang].name }}</span>
+					<span class="nav-lang-arrow" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+				</button>
+				<ul class="nav-sub" id="navLangSub">
 					{%- for code, option in languages.items() %}
-					<a href="/language/{{ code }}?next={{ nav_next }}" hreflang="{{ code }}" lang="{{ code }}" title="{{ option.name }}" rel="nofollow"{% if current_lang == code %} aria-current="true"{% endif %}>{{ code|upper }}</a>
+					<li>
+						<a href="/language/{{ code }}?next={{ nav_next }}" hreflang="{{ code }}" lang="{{ code }}" rel="nofollow"{% if current_lang == code %} aria-current="true"{% endif %}>{{ option.name }}</a>
+					</li>
 					{%- endfor %}
-				</div>
+				</ul>
 			</li>
 			<li class="nav-item nav-item--account">
 				{% if session['uid'] %}
@@ -191,10 +199,9 @@
 		}, true);
 	});
 
-	/* ---------- Areas submenu (list / map) ---------- */
-	(function () {
-		var item = document.querySelector('.nav-item--areas');
-		var toggle = item.querySelector('.nav-sub-toggle');
+	/* ---------- Submenus: areas (list / map) and language ---------- */
+	document.querySelectorAll('#mainNav .nav-item--areas, #mainNav .nav-item--lang').forEach(function (item) {
+		var toggle = item.querySelector('button[aria-controls]');
 		function setOpen(open) {
 			item.classList.toggle('is-open', open);
 			toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -203,20 +210,28 @@
 			event.stopPropagation();
 			setOpen(!item.classList.contains('is-open'));
 		});
+		/* Capture: the toggle of the other submenu stops the click before it gets here */
 		document.addEventListener('click', function (event) {
 			if (!item.contains(event.target)) setOpen(false);
+		}, true);
+		item.addEventListener('focusout', function (event) {
+			if (event.relatedTarget && !item.contains(event.relatedTarget)) setOpen(false);
 		});
-		document.addEventListener('keydown', function (event) {
-			if (event.key !== 'Escape') return;
-			if (item.classList.contains('is-open')) {
-				setOpen(false);
-				toggle.focus();
-			} else if (document.getElementById('myTopnav').classList.contains('responsive')) {
-				loadMenu(true);
-				document.getElementById('navToggle').focus();
-			}
-		});
-	})();
+		item.closeSubmenu = function () {
+			setOpen(false);
+			toggle.focus();
+		};
+	});
+	document.addEventListener('keydown', function (event) {
+		if (event.key !== 'Escape') return;
+		var open = document.querySelector('#mainNav .nav-item.is-open');
+		if (open) {
+			open.closeSubmenu();
+		} else if (document.getElementById('myTopnav').classList.contains('responsive')) {
+			loadMenu(true);
+			document.getElementById('navToggle').focus();
+		}
+	});
 
 	function showFadedBackground(show) {
 		document.getElementById('faded-background').style.display = show ? 'block' : 'none';
