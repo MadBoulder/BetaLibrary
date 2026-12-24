@@ -121,6 +121,11 @@ def setAreaData(areas):
     getAreasData.cache_clear()
     getAreaData.cache_clear()
 
+def getSectorsData():
+    """{zone: {sector slug: {'overview': [english, spanish]}}}. Not inside area_data: saving a zone from
+    its form replaces the whole area_data record."""
+    return utils.database.getValue('sector_data') or {}
+
 def addArea(areaCode, areaData):
     utils.database.updateValue('area_data', {areaCode: areaData})
 

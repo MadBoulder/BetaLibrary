@@ -1,4 +1,6 @@
+import html
 import os
+import re
 from jinja2 import Environment, FileSystemLoader
 import utils.helpers
 import utils.zone_helpers
@@ -6,6 +8,22 @@ import utils.MadBoulderDatabase
 import utils.problem_list
 from utils.grades import format_grade
 from slugify import slugify
+from generate_pages import overviewHtml
+
+MAX_META_DESCRIPTION = 160
+
+
+def metaDescription(overview_html):
+    """First sentences of the overview as plain text, as many as fit in a search result."""
+    text = html.unescape(re.sub(r'<[^>]*>', '', overview_html.replace('</p><p>', ' ')))
+    description = ''
+    for sentence in re.split(r'(?<=[.!?])\s+', text.strip()):
+        if len(description) + len(sentence) + 1 > MAX_META_DESCRIPTION:
+            break
+        description = f'{description} {sentence}'.strip()
+    if description or not text.strip():
+        return description
+    return text[:MAX_META_DESCRIPTION - 1].rsplit(' ', 1)[0].rstrip(',;:') + '…'
 
 
 def main():
@@ -22,6 +40,7 @@ def main():
     videoData = utils.MadBoulderDatabase.getAllVideoData()
     countriesData = utils.MadBoulderDatabase.getCountriesData()
     playlistsData = utils.MadBoulderDatabase.getPlaylistsData()
+    sectorsData = utils.MadBoulderDatabase.getSectorsData()
 
     template_loader = FileSystemLoader(searchpath='.')
     template_env = Environment(loader=template_loader)
@@ -72,6 +91,9 @@ def main():
                 'json_url': problems_json_url,
                 'page_size': max(len(rows), 1),
             }
+            # [english, spanish]: the served page picks the language. Most sectors have no text.
+            overviews = (sectorsData.get(areaCode, {}) or {}).get(slugify(sector[1]), {}).get('overview') or []
+            overview = [overviewHtml(text) for text in overviews]
             template = template_env.get_template(
                 'templates/templates/sector_page_template.html')
             output = template.render(
@@ -84,6 +106,8 @@ def main():
                 video_thumbnail=video_thumbnail,
                 image_video_id=image_video_id,
                 problem_list=problem_list,
+                overview=overview,
+                meta_description=[metaDescription(text) for text in overview],
                 areaInfo=areaInfo
             )
             if not os.path.exists(f'templates/sectors/{areaCode}'):
