@@ -3,6 +3,8 @@ import subprocess
 from urllib.parse import urlparse
 from bs4 import BeautifulSoup
 
+from utils.pdf_guides import page_path, zone_of_download
+
 SITE_URL = "https://www.madboulder.org"
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -49,13 +51,17 @@ def get_canonical_url(html_content):
     return parse_page(html_content)[0]
 
 
-def construct_pdf_url(pdf_file):
+def construct_pdf_urls(pdf_file):
+    """The PDF's URL, or the ones of its page (English and Spanish) if it has one."""
     parts = pdf_file.replace('\\', '/').split('/')
     if len(parts) > 2:
         folder_name = parts[-2]  # zone folder, e.g. data/zones/<zone>/<file>.pdf -> /download/<zone>/<file>.pdf
         pdf_name = parts[-1]  # PDF file name is the last part
-        return f"{SITE_URL}/download/{folder_name}/{pdf_name}"
-    return None
+        path = f"/download/{folder_name}/{pdf_name}"
+        if zone_of_download(path):
+            return [SITE_URL + page_path(folder_name, lang) for lang in ('en', 'es')]
+        return [SITE_URL + path]
+    return []
 
 
 def _git(*args):
@@ -157,11 +163,11 @@ def create_sitemap(xml_filename, html_files, pdf_files=[], lastmods=None, url_fr
 
         # PDFs are not tracked in git and their mtime is not reliable: no lastmod.
         for pdf_file in pdf_files:
-            pdf_url = construct_pdf_url(pdf_file)
-            print(pdf_url)
-            f.write('  <url>\n')
-            f.write(f'    <loc>{pdf_url}</loc>\n')
-            f.write('  </url>\n')
+            for pdf_url in construct_pdf_urls(pdf_file):
+                print(pdf_url)
+                f.write('  <url>\n')
+                f.write(f'    <loc>{pdf_url}</loc>\n')
+                f.write('  </url>\n')
 
         f.write('</urlset>\n')
     return latest

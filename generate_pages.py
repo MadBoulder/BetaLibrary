@@ -6,6 +6,7 @@ import html
 import utils.helpers
 import utils.zone_helpers
 import utils.MadBoulderDatabase
+import utils.pdf_guides
 import utils.problem_list
 import utils.zone_seo
 from utils.grades import format_grade
@@ -127,7 +128,7 @@ def main():
             rock_type=utils.zone_helpers.getRockTypeStr(area.get(ROCK_TYPE_FIELD, "")),
             overview=overview,
             tag_name=area[NAME_FIELD].replace("'", r"\'"),
-            links_list=links,
+            links_list=[dict(link, link=utils.pdf_guides.page_link(link[LINK_FIELD], 'en')) for link in links],
             guides_list=guides,
             has_sectors=has_sectors,
             map_url='maps/'+areaCode,
@@ -170,7 +171,7 @@ def main():
             rock_type=utils.zone_helpers.getRockTypeStr(area.get(ROCK_TYPE_FIELD, "")),
             overview=overview_es,
             tag_name=area[NAME_FIELD].replace("'", r"\'"),
-            links_list=links,
+            links_list=[dict(link, link=utils.pdf_guides.page_link(link[LINK_FIELD], 'es')) for link in links],
             guides_list=guides_es,
             has_sectors=has_sectors,
             map_url='maps/'+areaCode,

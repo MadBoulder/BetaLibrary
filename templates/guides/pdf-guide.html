@@ -1,0 +1,118 @@
+{#- Page of a free PDF guide (/guides/<zone>, /es/guides/<zone>). Data: utils/pdf_guides.py.
+    No ads here: the guides belong to their authors. -#}
+<!DOCTYPE html>
+<html lang="{{ current_lang }}">
+<head>
+	<meta charset="UTF-8">
+	{%- set site_url = 'https://www.madboulder.org' %}
+	{%- set page_url = site_url ~ language_paths[current_lang] %}
+	{%- set page_title = _("%(name)s: free bouldering guide in PDF", name=area.name) %}
+	{%- set authors = guide.authors|join(', ') %}
+	{%- set description = _("Free PDF guide (topo) to %(name)s, %(country)s, by %(authors)s: read it online or download it.", name=area.name, country=country_name, authors=authors) %}
+	{%- set cover_url = url_for('static', filename=guide.cover[0]) %}
+	<title>{{ page_title }} (topo) | MadBoulder</title>
+	<meta name="description" content="{{ description }}">
+	<link rel="canonical" href="{{ page_url }}">
+	<link rel="alternate" hreflang="en" href="{{ site_url ~ language_paths.en }}">
+	<link rel="alternate" hreflang="es" href="{{ site_url ~ language_paths.es }}">
+	<link rel="alternate" hreflang="x-default" href="{{ site_url ~ language_paths.en }}">
+	<meta property="og:site_name" content="MadBoulder">
+	<meta property="og:type" content="website">
+	<meta property="og:locale" content="{{ 'es_ES' if current_lang == 'es' else 'en_US' }}">
+	<meta property="og:title" content="{{ page_title }}">
+	<meta property="og:description" content="{{ description }}">
+	<meta property="og:url" content="{{ page_url }}">
+	<meta property="og:image" content="{{ site_url ~ cover_url }}">
+	<meta name="twitter:card" content="summary">
+
+	{% set content_group = 'guide_pdf' %}
+	{% set defer_base_js = true %}
+	{% include 'scripts/tracking-tools-scripts.html' %}
+	{% include 'elements/head-resources.html' %}
+	{% include 'scripts/cookie-scripts.html' %}
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}" />
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/pdf-guide.css') }}" />
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
+	<script defer src="{{ url_for('static', filename='js/pdf-guide.js') }}"></script>
+</head>
+<body>
+	{% include 'elements/main-menu.html' %}
+	{% import 'elements/guide-cover-macro.html' as guide_cover %}
+	<main>
+		<div class="gp" data-pdf-guide="{{ zone_code }}">
+			<nav aria-label="breadcrumb">
+				<ol class="mb-breadcrumb">
+					<li><a href="/guidebooks">{{ _("Guidebooks") }}</a></li>
+					{% if area.country %}<li><a href="{{ lang_prefix }}/countries/{{ area.country }}">{{ country_name }}</a></li>{% endif %}
+					<li><a href="{{ lang_prefix }}/{{ zone_code }}">{{ area.name }}</a></li>
+				</ol>
+			</nav>
+			<h1>{{ page_title }}</h1>
+			<p class="gp-lead">{{ guide.title }} · {{ authors }}</p>
+
+			<div class="gp-top">
+				{#- Filled by pdf-guide.js on wide screens only: phones do not show embedded PDFs well #}
+				<div class="gp-viewer" data-pdf-src="{{ pdf_url }}" data-pdf-title="{{ guide.title }} (PDF)"></div>
+				<div class="gp-side">
+					<section class="gp-panel gp-file">
+						<img class="gp-cover" src="{{ cover_url }}" alt="" width="{{ guide.cover[1] }}" height="{{ guide.cover[2] }}">
+						<div class="gp-actions">
+							<a class="mb-btn mb-btn-primary mb-btn-lg" href="{{ pdf_url }}" target="_blank" rel="noopener" data-pdf-action="open"><i class="fas fa-book-open" aria-hidden="true"></i> <span class="gp-narrow">{{ _("View PDF") }}</span><span class="gp-wide">{{ _("Full screen") }}</span></a>
+							<a class="mb-btn mb-btn-secondary mb-btn-lg" href="{{ pdf_url }}" download="{{ guide.file }}" data-pdf-action="download"><i class="fas fa-download" aria-hidden="true"></i> {{ _("Download") }}</a>
+						</div>
+						<dl class="gp-facts">
+							<dt>{{ _("File") }}</dt><dd>{{ _("%(count)s pages", count=guide.pages) }} · {{ size_mb }} MB</dd>
+							<dt>{{ _("Language") }}</dt><dd>{{ guide.language[current_lang] }}</dd>
+							<dt>{{ _("Year") }}</dt><dd>{{ guide.year }}</dd>
+						</dl>
+					</section>
+					<a class="gp-panel gp-zone" href="{{ lang_prefix }}/{{ zone_code }}" data-pdf-action="zone">
+						{% if zone.thumb %}<img src="{{ zone.thumb }}" alt="" width="320" height="180">{% endif %}
+						<span class="gp-zone-text">
+							<strong>{{ _("Bouldering in %(name)s", name=area.name) }}</strong>
+							<span>{% if zone.problems %}{{ _("%(count)s problems on video, map and weather", count=zone.problems) }}{% else %}{{ _("Map and weather") }}{% endif %}</span>
+							<span class="gp-link">{{ _("See the area") }} ›</span>
+						</span>
+					</a>
+				</div>
+			</div>
+
+			<section class="gp-text">
+				<h2>{{ _("What is in the guide") }}</h2>
+				<p>{{ guide.summary[current_lang] }}</p>
+				<p class="gp-note">{{ guide.credit[current_lang] }} {{ _("Are you one of the authors and want to change something?") }} <a href="/collaborate">{{ _("Write to us") }}</a>.</p>
+			</section>
+
+			{% if free %}
+			<section class="gp-more">
+				<h2>{{ _("More free guides in %(country)s", country=country_name) }}</h2>
+				<div class="gp-grid">
+					{% for g in free %}
+					<a href="{{ g.link }}" data-pdf-action="other_free">
+						{{ guide_cover.render_cover(g.name, '', wide=true) }}
+						<span class="gp-name">{{ g.name }}</span><span class="gp-meta">{{ _("Free PDF") }}</span>
+					</a>
+					{% endfor %}
+				</div>
+			</section>
+			{% endif %}
+
+			{% if paid %}
+			<section class="gp-more">
+				<h2>{{ _("Guidebooks to buy") }}</h2>
+				{% include 'elements/affiliate-note.html' %}
+				<div class="gp-grid">
+					{% for g in paid %}
+					<a href="{{ g.link }}" target="_blank" rel="noopener sponsored" data-guide-click data-guide-name="{{ g.name }}">
+						{{ guide_cover.render_cover(g.name, g.thumbnail, wide=true) }}
+						<span class="gp-name">{{ g.name }}</span><span class="gp-meta">{{ g.zone }} · {{ _("Affiliate link") }}</span>
+					</a>
+					{% endfor %}
+				</div>
+			</section>
+			{% endif %}
+		</div>
+	</main>
+	{% include 'elements/footer.html' %}
+</body>
+</html>
