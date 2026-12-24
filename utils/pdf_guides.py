@@ -12,6 +12,8 @@ them, and keep ads off these pages.
 import math
 import os
 
+import utils.languages
+
 PDF_GUIDES = {
     'kerlouan': {
         'file': 'kerlouan-bouldering-guide.pdf',
@@ -68,8 +70,18 @@ def pdf_path(zone_code):
     return os.path.join('data', 'zones', zone_code, PDF_GUIDES[zone_code]['file'])
 
 
+def page_paths(zone_code):
+    """{language: path} of a guide's page: it exists in the languages its texts are written in."""
+    guide = PDF_GUIDES.get(zone_code)
+    if not guide:
+        return None
+    return {code: language.prefix + '/guides/' + zone_code
+            for code, language in utils.languages.LANGUAGES.items() if code in guide['summary']}
+
+
 def page_path(zone_code, lang='en'):
-    return ('/es' if lang == 'es' else '') + '/guides/' + zone_code
+    paths = page_paths(zone_code)
+    return paths.get(lang, paths[utils.languages.DEFAULT])
 
 
 def zone_of_download(link):
@@ -122,9 +134,7 @@ def related_guides(zone_code, areas, lang, is_affiliate_link):
     paid, seen = [], set()
     for code, other in [(zone_code, area)] + others:
         for guide in other.get('guides') or []:
-            url = guide.get('link') or ''
-            if isinstance(url, list):
-                url = (url[1] if lang == 'es' and len(url) > 1 else '') or (url[0] if url else '')
+            url = utils.languages.stored_value(guide.get('link'), lang)
             if not is_affiliate_link(url) or guide.get('name') in seen:
                 continue
             seen.add(guide.get('name'))

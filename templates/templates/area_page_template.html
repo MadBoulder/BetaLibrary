@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-{#- One template for the English and the Spanish zone page: generate_pages.py renders it once per
-    language (lang = 'en' or 'es') with _() translating to that language when the page is generated. #}
-{%- set li = 1 if lang == 'es' else 0 %}
-{%- set lang_prefix = '/es' if lang == 'es' else '' %}
-{%- set comparator_url = ('/es/comparador-pronostico-tiempo' if lang == 'es' else '/weather-forecast-comparator') ~ '?default=' ~ area_code %}
-{%- macro localized(names) %}{{ names[li] if names|length > li and names[li] else names[0] }}{% endmacro %}
+{#- One template for the zone page in every language: generate_pages.py renders it once per
+    language (lang = 'en', 'es'...) with _() translating to that language when the page is generated. #}
+{%- set lang_prefix = language.prefix %}
+{#- problem and sector links: not every language has those pages #}
+{%- set detail_prefix = language.detail_prefix %}
+{%- set comparator_url = language.weather_path ~ '?default=' ~ area_code %}
 <html lang="{{ lang }}">
   <head>
 	{% raw %}
@@ -27,9 +27,9 @@
 
 	<!-- Weather Widget dependencies -->
 	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
-	{%- if lang == 'es' %}
-	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/locale/es.min.js"
-		integrity="sha512-tgY2qswcbQir80Vp67s5ZdbKikl99YmVXp3V/C4Acthk4gI29ONbQ+MR8B5tpESkNoa0N1P7HnSuzC6nOflrwA=="
+	{%- if language.moment_integrity %}
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/locale/{{ lang }}.min.js"
+		integrity="{{ language.moment_integrity }}"
 		crossorigin="anonymous"></script>
 	{%- endif %}
 	{% raw %}
@@ -47,15 +47,17 @@
 	{%- set site_url = 'https://www.madboulder.org' %}
 	{%- set zone_url = site_url ~ lang_prefix ~ '/' ~ area_code %}
 	<link rel="canonical" href="{{ zone_url }}">
-	<link rel="alternate" hreflang="en" href="{{ site_url }}/{{area_code}}">
-	<link rel="alternate" hreflang="es" href="{{ site_url }}/es/{{area_code}}">
-	<link rel="alternate" hreflang="x-default" href="{{ site_url }}/{{area_code}}">
+	{%- for code, path in page_alternates(page_paths('/' ~ area_code)) %}
+	<link rel="alternate" hreflang="{{ code }}" href="{{ site_url }}{{ path }}">
+	{%- endfor %}
 
 	{#- ---- Structured data and social metadata, in the page's language. Rendered when the page is generated. ---- #}
 	<meta property="og:site_name" content="MadBoulder">
 	<meta property="og:type" content="website">
-	<meta property="og:locale" content="{{ 'es_ES' if lang == 'es' else 'en_US' }}">
-	<meta property="og:locale:alternate" content="{{ 'en_US' if lang == 'es' else 'es_ES' }}">
+	<meta property="og:locale" content="{{ language.og_locale }}">
+	{%- for og_locale in og_alternates(lang) %}
+	<meta property="og:locale:alternate" content="{{ og_locale }}">
+	{%- endfor %}
 	<meta property="og:title" content="{{ social_title|e }}">
 	<meta property="og:description" content="{{ social_desc|e }}">
 	<meta property="og:url" content="{{ zone_url }}">
@@ -102,7 +104,7 @@
 	{%- set sector_items = [] %}
 	{%- for sector in sectors %}
 	{%- if sector[0] != 'Unknown' %}
-	{%- set _x = sector_items.append({'@type': 'ListItem', 'position': sector_items|length + 1, 'name': sector[0], 'url': site_url ~ lang_prefix ~ '/sectors/' ~ area_code ~ '/' ~ sector[1]}) %}
+	{%- set _x = sector_items.append({'@type': 'ListItem', 'position': sector_items|length + 1, 'name': sector[0], 'url': site_url ~ detail_prefix ~ '/sectors/' ~ area_code ~ '/' ~ sector[1]}) %}
 	{%- endif %}
 	{%- endfor %}
 	{%- if sector_items %}
@@ -323,9 +325,9 @@
 							<ol class="zone-top">
 								{% for problem in problem_list.top %}
 								<li>
-									{% if problem.id %}<a class="zone-top-thumb" href="{{ lang_prefix }}/problems/{{ problem.slug }}" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/{{ problem.id }}/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>{% else %}<span class="zone-top-thumb" aria-hidden="true"></span>{% endif %}
+									{% if problem.id %}<a class="zone-top-thumb" href="{{ detail_prefix }}/problems/{{ problem.slug }}" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/{{ problem.id }}/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>{% else %}<span class="zone-top-thumb" aria-hidden="true"></span>{% endif %}
 									<div style="min-width: 0;">
-										<a class="zone-top-name" href="{{ lang_prefix }}/problems/{{ problem.slug }}">{{ problem.name }}</a>
+										<a class="zone-top-name" href="{{ detail_prefix }}/problems/{{ problem.slug }}">{{ problem.name }}</a>
 										<span class="zone-top-meta">{{ problem.sector ~ ' · ' if problem.sector }}{{ problem.views|format_views }} {{ _("views") }}</span>
 									</div>
 									<span class="mb-badge mb-badge-grade">{{ problem.grade or _("No grade") }}</span>
@@ -351,7 +353,7 @@
 						<h2 class="zone-panel-title">{{ _("Problems by sector") }}</h2>
 						<ul class="zone-chips">
 							{% for sector in sectors %}
-							<li><a href="{{ lang_prefix }}/sectors/{{ area_code }}/{{ sector[1] }}">{{ _("No sector") if sector[0] == 'Unknown' else sector[0] }} <span class="zone-chip-count">{{ sector[2] }}</span></a></li>
+							<li><a href="{{ detail_prefix }}/sectors/{{ area_code }}/{{ sector[1] }}">{{ _("No sector") if sector[0] == 'Unknown' else sector[0] }} <span class="zone-chip-count">{{ sector[2] }}</span></a></li>
 							{% endfor %}
 						</ul>
 					</section>
@@ -392,7 +394,7 @@
 				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="nav-problems-tab">
 					<h2 class="mb-mb-4">{{ _("%(n)s boulder problems with video beta in %(name)s", n=total_problems, name=name) }}</h2>
 					{% if total_problems %}
-					<div class="zp" data-zp data-zone="{{ area_code }}" data-link-prefix="{{ lang_prefix }}" data-src="{{ problem_list.json_url }}" data-total="{{ total_problems }}" data-page-size="{{ problem_list.page_size }}"
+					<div class="zp" data-zp data-zone="{{ area_code }}" data-link-prefix="{{ detail_prefix }}" data-src="{{ problem_list.json_url }}" data-total="{{ total_problems }}" data-page-size="{{ problem_list.page_size }}"
 						data-t-showing="{{ _('Showing {shown} of {total} problems') }}" data-t-views="{{ _('views') }}" data-t-nograde="{{ _('No grade') }}" data-t-error="{{ _('The full list could not be loaded. Please reload the page.') }}">
 						<div class="zp-controls{{ ' zp-no-sector' if sectors|length < 2 }}">
 							<div class="mb-table-search">
@@ -426,7 +428,7 @@
 						<p class="zp-count" aria-live="polite">{{ _('Showing {shown} of {total} problems').replace('{shown}', problem_list.rows|length|string).replace('{total}', total_problems|string) }}</p>
 						<ol class="zp-list">
 							{% for problem in problem_list.rows %}
-							<li class="zp-row"><a class="zp-thumb" href="{{ lang_prefix }}/problems/{{ problem.slug }}" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/{{ problem.id }}/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="{{ lang_prefix }}/problems/{{ problem.slug }}">{{ problem.name }}</a><span class="zp-meta">{{ problem.sector ~ ' · ' if problem.sector }}{{ problem.views|format_views }} {{ _("views") }}</span></div><span class="mb-badge mb-badge-grade zp-grade">{{ problem.grade or _("No grade") }}</span></li>
+							<li class="zp-row"><a class="zp-thumb" href="{{ detail_prefix }}/problems/{{ problem.slug }}" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/{{ problem.id }}/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="{{ detail_prefix }}/problems/{{ problem.slug }}">{{ problem.name }}</a><span class="zp-meta">{{ problem.sector ~ ' · ' if problem.sector }}{{ problem.views|format_views }} {{ _("views") }}</span></div><span class="mb-badge mb-badge-grade zp-grade">{{ problem.grade or _("No grade") }}</span></li>
 							{% endfor %}
 						</ol>
 						<p class="zp-empty" hidden>{{ _("No problems match these filters.") }}</p>
@@ -459,7 +461,7 @@
 								{% for sector in sectors %}
 									<tr class="sector-row">
 										<td>
-											<a href="{{ lang_prefix }}/sectors/{{area_code}}/{{sector[1]}}" class="table-row-name text-bold">{{ _("No sector") if sector[0] == 'Unknown' else sector[0] }}</a>
+											<a href="{{ detail_prefix }}/sectors/{{area_code}}/{{sector[1]}}" class="table-row-name text-bold">{{ _("No sector") if sector[0] == 'Unknown' else sector[0] }}</a>
 										</td>
 										<td class="text-center">{{ sector[2] }}</td>
 									</tr>

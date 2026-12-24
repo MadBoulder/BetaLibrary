@@ -4,6 +4,7 @@ from jinja2 import Environment, FileSystemLoader
 import json
 import html
 import utils.helpers
+import utils.languages
 import utils.zone_helpers
 import utils.MadBoulderDatabase
 import utils.pdf_guides
@@ -58,18 +59,18 @@ def main():
     generateFilterBoxElement(template_env)
     generateAreasListPage(template_env, areas, playlistsData)
 
-    # Zone pages: one template for both languages, rendered once per language (lang='en'/'es').
+    # Zone pages: one template for all the languages, rendered once per language.
     # The texts are translated when the page is generated, so each environment has its language.
-    templatePage = zonePageEnvironment(None).get_template('templates/templates/area_page_template.html')
-    templatePage_es = zonePageEnvironment('es').get_template('templates/templates/area_page_template.html')
+    templates = {}
+    for lang, language in utils.languages.LANGUAGES.items():
+        templates[lang] = zonePageEnvironment(lang).get_template('templates/templates/area_page_template.html')
+        os.makedirs('templates/zones/' + language.folder, exist_ok=True)
 
     for areaCode, area in areas.items():
         print(f"Creating area page of {area[NAME_FIELD]}")
         
         # get external links
         links = [link for link in area.get(LINKS_FIELD, []) if link.get(LINK_FIELD)]
-        # get external guides
-        guides = areaGuides(area, 0)
 
         # problems (per zone: a zone without videos must not inherit the previous zone's)
         problems_dict = videoData.get(areaCode, {}) or {}
@@ -105,77 +106,42 @@ def main():
         #statistics
         statistics = generateAreaStatistics(problems_list, playlists)
 
-        #overview
-        overview = linkSectors(overviewHtml(area.get("overview", [""])[0]), sectors, areaCode, area[NAME_FIELD])
+        for lang, language in utils.languages.LANGUAGES.items():
+            output = templates[lang].render(
+                problems=problems_list,
+                sectors=sectors,
+                area_code=areaCode,
+                name=area[NAME_FIELD],
+                rock_type=utils.zone_helpers.getRockTypeStr(area.get(ROCK_TYPE_FIELD, "")),
+                overview=linkSectors(
+                    overviewHtml(utils.languages.overview('zones', areaCode, area.get(OVERVIEW_FIELD), lang)),
+                    sectors, areaCode, area[NAME_FIELD], lang_prefix=language.detail_prefix),
+                tag_name=area[NAME_FIELD].replace("'", r"\'"),
+                links_list=[dict(link, link=utils.pdf_guides.page_link(link[LINK_FIELD], lang)) for link in links],
+                guides_list=areaGuides(area, lang),
+                has_sectors=has_sectors,
+                map_url='maps/'+areaCode,
+                playlists=playlists,
+                lat=area[LATITUDE_FIELD],
+                lng=area[LONGITUDE_FIELD],
+                alt=int(area.get(ALTITUDE_FIELD,'0')),
+                zone=area[NAME_FIELD],
+                areaInfo=areaInfo,
+                stats_list=statistics,
+                lang=lang,
+                problem_list=problem_list,
+                parkings=parkings
+            )
 
-        
-        output = templatePage.render(
-            problems=problems_list,
-            sectors=sectors,
-            area_code=areaCode,
-            name=area[NAME_FIELD],
-            rock_type=utils.zone_helpers.getRockTypeStr(area.get(ROCK_TYPE_FIELD, "")),
-            overview=overview,
-            tag_name=area[NAME_FIELD].replace("'", r"\'"),
-            links_list=[dict(link, link=utils.pdf_guides.page_link(link[LINK_FIELD], 'en')) for link in links],
-            guides_list=guides,
-            has_sectors=has_sectors,
-            map_url='maps/'+areaCode,
-            playlists=playlists,
-            lat=area[LATITUDE_FIELD],
-            lng=area[LONGITUDE_FIELD],
-            alt=int(area.get(ALTITUDE_FIELD,'0')),
-            zone=area[NAME_FIELD],
-            areaInfo=areaInfo,
-            stats_list=statistics,
-            lang='en',
-            problem_list=problem_list,
-            parkings=parkings
-        )
-
-        with open('templates/zones/'+areaCode+'.html', 'w', encoding='utf-8') as template:
-            template.write(output)
-
-        guides_es = areaGuides(area, 1)
-        overviews = area.get("overview", [""])
-        overview_es = linkSectors(overviewHtml(overviews[1] if len(overviews) > 1 else overviews[0]),
-                                  sectors, areaCode, area[NAME_FIELD], lang_prefix='/es')
-
-        output = templatePage_es.render(
-            problems=problems_list,
-            sectors=sectors,
-            area_code=areaCode,
-            name=area[NAME_FIELD],
-            rock_type=utils.zone_helpers.getRockTypeStr(area.get(ROCK_TYPE_FIELD, "")),
-            overview=overview_es,
-            tag_name=area[NAME_FIELD].replace("'", r"\'"),
-            links_list=[dict(link, link=utils.pdf_guides.page_link(link[LINK_FIELD], 'es')) for link in links],
-            guides_list=guides_es,
-            has_sectors=has_sectors,
-            map_url='maps/'+areaCode,
-            playlists=playlists,
-            lat=area[LATITUDE_FIELD],
-            lng=area[LONGITUDE_FIELD],
-            alt=int(area.get(ALTITUDE_FIELD,'0')),
-            zone=area[NAME_FIELD],
-            areaInfo=areaInfo,
-            stats_list=statistics,
-            lang='es',
-            problem_list=problem_list,
-            parkings=parkings
-        )
-
-        with open('templates/zones/es/'+areaCode+'.html', 'w', encoding='utf-8') as template_es:
-            template_es.write(output)
+            with open(f'templates/zones/{language.folder}{areaCode}.html', 'w', encoding='utf-8') as template:
+                template.write(output)
 
 
-def areaGuides(area, lang_index):
-    """Guidebooks of a zone with their link in English (0) or Spanish (1), those with commission first."""
+def areaGuides(area, lang):
+    """Guidebooks of a zone with their link in a language, those with commission first."""
     guides = []
     for guide in area.get(GUIDES_FIELD, []):
-        link = guide.get(LINK_FIELD)
-        if isinstance(link, list):
-            link = link[lang_index]
+        link = utils.languages.stored_value(guide.get(LINK_FIELD), lang)
         if link:
             guides.append({
                 "name": guide["name"],
@@ -189,7 +155,7 @@ def areaGuides(area, lang_index):
 
 
 def overviewHtml(overview_raw):
-    """The stored overview is escaped HTML with <br><br> between paragraphs (same for EN and ES)."""
+    """The stored overview is escaped HTML with <br><br> between paragraphs (same in every language)."""
     overview = html.unescape(html.unescape(overview_raw or ''))
     paragraphs = [p.strip() for p in overview.split("<br><br>") if p.strip()]
     return "".join(f"<p>{p}</p>" for p in paragraphs)
@@ -224,12 +190,17 @@ def linkSectors(overview, sectors, areaCode, areaName, lang_prefix=''):
 
 
 def zonePageEnvironment(language):
-    """Jinja environment for the zone pages, with _() translating to language (None: English)."""
+    """Jinja environment for the zone, country and region pages, with _() translating to language ('es')."""
     env = Environment(loader=FileSystemLoader(searchpath='.'), extensions=[jinja_i18n])
-    translations = Translations.load('translations', [language]) if language else Translations()
+    translations = Translations() if language == utils.languages.DEFAULT else Translations.load('translations', [language])
     env.install_gettext_translations(translations, newstyle=True)
     env.filters['format_grade'] = format_grade
     env.filters['format_views'] = utils.helpers.format_views
+    env.globals['language'] = utils.languages.get(language)
+    env.globals['localized'] = lambda names: utils.languages.localized_name(names, language)
+    env.globals['page_paths'] = utils.languages.page_paths
+    env.globals['page_alternates'] = utils.languages.alternates
+    env.globals['og_alternates'] = utils.languages.og_alternates
     env.globals['zone_title'] = utils.zone_seo.zone_title
     env.globals['zone_description'] = utils.zone_seo.zone_description
     env.globals['zone_intro'] = utils.zone_seo.zone_intro
@@ -259,14 +230,13 @@ def generateAreasListPage(template_env, areas, playlists):
 
     area_items = areasIndexItems(areas, playlists, country_data)
     used_countries = sorted({item['country'] for item in area_items if item['country']},
-                            key=lambda code: areaCountryName(country_data, code, 0))
+                            key=lambda code: areaCountryNames(country_data, code)[0])
     used_rocks = [code for code in rockTypes_data if any(item['rock'] == code for item in area_items)]
 
     output = templatePageList.render(
         areas=area_items,
         countries=[{'code': code,
-                    'name_en': areaCountryName(country_data, code, 0),
-                    'name_es': areaCountryName(country_data, code, 1)} for code in used_countries],
+                    'names': country_data.get(code, {}).get('name', code)} for code in used_countries],
         rocks=[{'code': code, 'name': rockTypes_data[code]} for code in used_rocks],
     )
     with open('templates/bouldering-areas-list.html', 'w', encoding='utf-8') as template:
@@ -280,12 +250,10 @@ AREAS_INDEX_ROCK_ALIASES = {'granite': 'gran', 'aren': 'sand'}
 AREAS_GEOJSON_PATH = 'static/data/areas.geojson'
 
 
-def areaCountryName(country_data, country_code, lang_index):
-    """Country name in English (0) or Spanish (1); the stored name is [en, es] or a plain string."""
-    name = (country_data or {}).get(country_code, {}).get('name', country_code)
-    if isinstance(name, list):
-        return name[lang_index] if len(name) > lang_index else name[0]
-    return name
+def areaCountryNames(country_data, country_code):
+    """Country name in each language of utils.languages, in its order (English first)."""
+    names = (country_data or {}).get(country_code, {}).get('name', country_code)
+    return [utils.languages.localized_name(names, lang) for lang in utils.languages.LANGUAGES]
 
 
 def areaThumbnail(playlist, size):
@@ -328,9 +296,10 @@ def areasIndexItems(areas, playlists, country_data):
 def generateAreasGeoJSON(area_items, country_data, used_countries):
     """
     Static GeoJSON of all the areas for the areas map, regenerated with the areas list every day.
-    Besides the features it carries "countries": {code: [English name, Spanish name]} for the filters.
+    Besides the features it carries "countries": {code: [name in each language, English first]} for the filters.
     """
     features = []
+    # url_en and url_es are for browsers with the previous areas-map.js: the map uses the code now
     for item in area_items:
         try:
             lat = round(float(item['lat']), 5)
@@ -353,7 +322,7 @@ def generateAreasGeoJSON(area_items, country_data, used_countries):
         })
     collection = {
         'type': 'FeatureCollection',
-        'countries': {code: [areaCountryName(country_data, code, 0), areaCountryName(country_data, code, 1)]
+        'countries': {code: areaCountryNames(country_data, code)
                       for code in used_countries},
         'features': features,
     }

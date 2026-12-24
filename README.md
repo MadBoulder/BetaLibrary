@@ -49,8 +49,17 @@ Documentation: [https://pythonhosted.org/Flask-Babel/](https://pythonhosted.org/
 
 #### Add new language
 
-1. Open `config.py` and add the desired language locale to the `LANGUAGES` list.
-2. Create the language catalog: `$ pybabel init -i messages.pot -d translations -l [LOCALE]`, where `[LOCALE]` should be replaced by the new locale.
+The languages of the site are listed in `utils/languages.py`. Being in that list publishes the language, so that is the last step. `$ python check_language.py [LOCALE]` says what is still missing at any time.
+
+1. Create the language catalog: `$ pybabel init -i messages.pot -d translations -l [LOCALE]`, where `[LOCALE]` should be replaced by the new locale (`de`). Translate it and compile it (see below).
+2. Create `templates/[LOCALE]/home.html` and `templates/[LOCALE]/[WEATHER_SLUG].html` from the ones in `templates/es`.
+3. Add the title, description and first sentence of the zones to `TEXTS` in `utils/zone_seo.py`.
+4. Write the names and overviews in `data/translations/[LOCALE].json` (format in `utils/languages.py`; the database only has English and Spanish) and the `[LOCALE]` and `meta_[LOCALE]` texts in `data/region_intros.json`.
+5. Optional: add the language to the texts of `utils/pdf_guides.py`. The guide pages only exist in the languages they are written in.
+6. Add the entry to `LANGUAGES`. With `detail_pages=False` the problem and sector pages are not published in that language and the links go to the English ones.
+7. In the Cloudflare dashboard, leave `/[LOCALE]/maps/` out of the "Cache public pages" rule, as `/es/maps/` is.
+
+The next daily update generates the pages and the sitemaps.
 
 #### Extracting/Updating translations
 

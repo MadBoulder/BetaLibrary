@@ -101,9 +101,9 @@
 		});
 	}
 
-	// The GeoJSON has the URL of the area page in each language; '/es' pages link to the Spanish one
+	// The area page in the language of the map ('/es' in Spanish)
 	function areaUrl(area) {
-		return config.linkPrefix === '/es' || config.lang === 'es' ? area.url_es : area.url_en;
+		return config.linkPrefix + '/' + area.code;
 	}
 
 	function countryName(code) {
@@ -149,8 +149,6 @@
 			var area = {
 				code: p.code,
 				name: p.name,
-				url_en: p.url_en,
-				url_es: p.url_es,
 				country: p.country,
 				rock: p.rock,
 				problems: p.problems || 0,

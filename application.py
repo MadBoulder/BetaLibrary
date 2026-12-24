@@ -15,6 +15,7 @@ from datetime import datetime, timedelta
 from utils.emailProvider import EmailProvider
 import utils.helpers
 import utils.js_helpers
+import utils.languages
 import utils.zone_helpers
 import utils.MadBoulderDatabase
 import utils.channel
@@ -152,7 +153,7 @@ def add_static_cache_headers(response):
             response.cache_control.max_age = 31536000  # 1 year: the url changes with the file
         else:
             response.cache_control.max_age = 86400  # 1 day: url without the version of the file
-    elif request.path.startswith(('/maps/', '/es/maps/')):
+    elif utils.languages.without_prefix(request.path).startswith('/maps/'):
         # Folium maps are static HTML regenerated once a day (world.html is ~6 MB).
         # Cacheable so the CDN serves them instead of the origin.
         response.cache_control.public = True
@@ -276,24 +277,19 @@ def admin_required(f):
 
 
 # ---- Language ----
-# The language of a page comes from its URL: /es/... is always Spanish and the same page without
-# the prefix is always English, whatever the browser asks for. Pages that only have one URL
-# (account, upload, legal pages...) keep the language the user picked with the EN/ES switcher
-# (stored in the session) or, failing that, the browser's Accept-Language.
-ES_PREFIX = '/es'
-# English URL -> Spanish URL when the Spanish one is not simply /es + the English one
-SPECIAL_ES_PATHS = {
-    '/': '/es',
-    '/weather-forecast-comparator': '/es/comparador-pronostico-tiempo',
-}
-SPECIAL_EN_PATHS = {es: en for en, es in SPECIAL_ES_PATHS.items()}
-# English pages whose Spanish version is /es + the same path (zones are checked against their files)
-BILINGUAL_PATH_RE = re.compile(r'^/(?:(?:countries|states|guides)/[^/]+|(?:problems|sectors)/[^/]+/[^/]+)$')
+# The languages are listed in utils/languages.py. The language of a page comes from its URL:
+# /es/... is always Spanish and the same page without the prefix is always English, whatever the
+# browser asks for. Pages that only have one URL (account, upload, legal pages...) keep the
+# language the user picked with the switcher (stored in the session) or, failing that, the
+# browser's Accept-Language.
+app.config['LANGUAGES'] = list(utils.languages.LANGUAGES)
+WEATHER_PATHS = {code: language.weather_path for code, language in utils.languages.LANGUAGES.items()}
+# English pages whose other versions are /<language> + the same path (zones are checked against
+# their files). Problems and sectors only exist in the languages with detail_pages.
+REGION_PATH_RE = re.compile(r'^/(?:countries|states)/[^/]+$')
+DETAIL_PATH_RE = re.compile(r'^/(?:problems|sectors)/[^/]+/[^/]+$')
+GUIDE_PATH_RE = re.compile(r'^/guides/([^/]+)$')
 ZONE_PATH_RE = re.compile(r'^/([^/.]+)$')
-
-
-def is_spanish_path(path):
-    return path == ES_PREFIX or path.startswith(ES_PREFIX + '/')
 
 
 def _is_zone_page(path):
@@ -310,17 +306,22 @@ def _zone_page_exists(slug):
 
 def language_paths(path):
     """
-    {'en': English path, 'es': Spanish path} of a page that exists in both languages,
+    {language: path} of a page that exists in several languages, English first,
     or None for a page with a single URL.
     """
-    if is_spanish_path(path):
-        en_path = SPECIAL_EN_PATHS.get(path) or path[len(ES_PREFIX):] or '/'
-    else:
-        en_path = path
-    if en_path in SPECIAL_ES_PATHS:
-        return {'en': en_path, 'es': SPECIAL_ES_PATHS[en_path]}
-    if BILINGUAL_PATH_RE.match(en_path) or _is_zone_page(en_path):
-        return {'en': en_path, 'es': ES_PREFIX + en_path}
+    language = utils.languages.from_path(path)
+    if path == WEATHER_PATHS[language]:
+        return dict(WEATHER_PATHS)
+    en_path = utils.languages.without_prefix(path)
+    guide = GUIDE_PATH_RE.match(en_path)
+    if guide:
+        return utils.pdf_guides.page_paths(guide.group(1))
+    if DETAIL_PATH_RE.match(en_path):
+        return utils.languages.page_paths(en_path, detail=True)
+    if en_path == '/' or REGION_PATH_RE.match(en_path) or _is_zone_page(en_path):
+        paths = utils.languages.page_paths(en_path)
+        # the home page of a language is /es, not /es/
+        return {code: p if p == '/' else p.rstrip('/') for code, p in paths.items()}
     return None
 
 
@@ -331,7 +332,7 @@ def safe_local_path(path, default='/'):
     return path
 
 
-# EN/ES switcher: goes to the same page in the chosen language when the page has both URLs;
+# Language switcher: goes to the same page in the chosen language when the page has both URLs;
 # otherwise back to the same page, now in that language (kept in the session).
 # The page comes from ?next= (a path of this site) or, for old links, from the referrer.
 @app.route('/language/<language>')
@@ -352,45 +353,58 @@ def set_language(language=None):
     path = safe_local_path(parsed.path)
     paths = language_paths(path)
     if paths:
-        path = paths[language]
+        # a page that does not exist in that language stays in English
+        path = paths.get(language, paths[utils.languages.DEFAULT])
     return redirect(safe_local_path(path) + ('?' + parsed.query if parsed.query else ''))
 
 
 #@babel.localeselector
 def get_locale():
     if has_request_context():
-        if is_spanish_path(request.path):
-            return 'es'
+        language = utils.languages.from_path(request.path)
+        if language != utils.languages.DEFAULT:
+            return language
         if language_paths(request.path):
-            return 'en'
+            return utils.languages.DEFAULT
         # A page with a single URL: the language picked with the switcher, else the browser's
         language = session.get('language') or request.accept_languages.best_match(app.config['LANGUAGES'])
         if language in app.config['LANGUAGES']:
             return language
-    return 'en'
+    return utils.languages.DEFAULT
 babel.init_app(app, locale_selector=get_locale)
+
+
+def page_url(path):
+    """An English path (/albarracin, /problems/<slug>) in the page's language, if it exists in it."""
+    language = utils.languages.get(get_locale())
+    return (language.detail_prefix if DETAIL_PATH_RE.match(path) else language.prefix) + path
 
 
 def localized(names, lang=None):
     """names is [english, spanish] (country and region names): the one in the page's language."""
-    if isinstance(names, str):
-        return names
-    if not names:
-        return ''
-    idx = 1 if (lang or get_locale()) == 'es' else 0
-    return names[idx] if len(names) > idx and names[idx] else names[0]
+    return utils.languages.localized_name(names, lang or get_locale())
 
 
 @app.context_processor
 def inject_language():
-    language = get_locale()
+    code = get_locale()
+    language = utils.languages.get(code)
     return dict(
-        current_lang=language,
-        # prefix of the links to pages that exist in both languages: '/es' or ''
-        lang_prefix=ES_PREFIX if language == 'es' else '',
+        current_lang=code,
+        language=language,
+        languages=utils.languages.LANGUAGES,
+        # position of the language in lists with one text per language (countries of the areas map)
+        language_index=list(utils.languages.LANGUAGES).index(code),
+        # prefix of the links to pages that exist in every language: '/es' or ''
+        lang_prefix=language.prefix,
+        # the same for the links to problems and sectors, which not every language has
+        detail_prefix=language.detail_prefix,
         # this page in each language (None: the page has a single URL); switcher and hreflang
         language_paths=language_paths(request.path) if has_request_context() else None,
+        page_alternates=utils.languages.alternates,
+        og_alternates=utils.languages.og_alternates,
         localized=localized,
+        page_url=page_url,
     )
 
 @app.context_processor
@@ -398,22 +412,18 @@ def inject_footer_sitemap():
     try:
         areas_data = get_zone_data()
         countries_data = utils.MadBoulderDatabase.getCountriesData()
-        locale = get_locale()
-        lang_idx = 1 if locale == 'es' else 0
         sitemap = {}
         for area_code, area in areas_data.items():
             country_code = area.get('country', '')
             if not country_code:
                 continue
             country_info = countries_data.get(country_code, {})
-            country_names = country_info.get('name', ['', '']) if country_info else ['', '']
-            country_name = country_names[lang_idx] if len(country_names) > lang_idx and country_names[lang_idx] else (country_names[0] if country_names else country_code.replace('-', ' ').title())
+            country_name = localized(country_info.get('name')) or country_code.replace('-', ' ').title()
             state_code = area.get('state', '')
             states_info = country_info.get('states', {})
             state_name = ''
             if state_code and state_code in states_info:
-                state_names = states_info[state_code].get('name', ['', ''])
-                state_name = state_names[lang_idx] if len(state_names) > lang_idx and state_names[lang_idx] else (state_names[0] if state_names else '')
+                state_name = localized(states_info[state_code].get('name'))
             if country_code not in sitemap:
                 sitemap[country_code] = {
                     'name': country_name,
@@ -447,9 +457,6 @@ def inject_footer_sitemap():
 LEGACY_REDIRECTS = [
     # home aliases
     (r'^/home(?:\.html)?$', '/'),
-    (r'^/es/home(?:\.html)?$', '/es'),
-    # Spanish country/region pages: every Spanish URL starts with /es/ (they were /countries/es/<x>)
-    (r'^/(countries|states)/es/([^/]+)$', '/es/{0}/{1}'),
     # weather comparator aliases (the old Spanish canonical had a typo: "prevision")
     (r'^/es/comparador-prevision-tiempo$', '/es/comparador-pronostico-tiempo'),
     (r'^/comparador-pronostico-tiempo$', '/es/comparador-pronostico-tiempo'),
@@ -463,16 +470,30 @@ LEGACY_REDIRECTS = [
     # old sector URL
     (r'^/([^/]+)/sector/([^/]+)$', '/sectors/{0}/{1}'),
     # internal template paths and .html variants of canonical URLs
-    (r'^/templates/zones/es/([^/]+)\.html$', '/es/{0}'),
     (r'^/templates/zones/([^/]+)\.html$', '/{0}'),
     (r'^/templates/(sectors|boulders)/([^/]+)/([^/]+)\.html$', '/{0}/{1}/{2}'),
     (r'^/(sectors|boulders|problems)/([^/]+)/([^/]+)\.html$', '/{0}/{1}/{2}'),
-    (r'^/es/(sectors|problems)/([^/]+)/([^/]+)\.html$', '/es/{0}/{1}/{2}'),
-    (r'^/templates/(countries|states)/es/([^/]+)\.html$', '/es/{0}/{1}'),
     (r'^/templates/(countries|states|contributors)/([^/]+)\.html$', '/{0}/{1}'),
-    (r'^/es/([^/]+)\.html$', '/es/{0}'),
     (r'^/([^/]+)\.html$', '/{0}'),
 ]
+
+
+def language_redirects(prefix):
+    """The aliases every language has, '/es' for Spanish."""
+    code = prefix[1:]
+    return [
+        (rf'^{prefix}/home(?:\.html)?$', prefix),
+        # every URL of a language starts with its prefix (Spanish ones were /countries/es/<x>)
+        (rf'^/(countries|states)/{code}/([^/]+)$', prefix + '/{0}/{1}'),
+        (rf'^/templates/zones/{code}/([^/]+)\.html$', prefix + '/{0}'),
+        (rf'^{prefix}/(sectors|problems)/([^/]+)/([^/]+)\.html$', prefix + '/{0}/{1}/{2}'),
+        (rf'^/templates/(countries|states)/{code}/([^/]+)\.html$', prefix + '/{0}/{1}'),
+        (rf'^{prefix}/([^/]+)\.html$', prefix + '/{0}'),
+    ]
+
+
+for language in utils.languages.translated():
+    LEGACY_REDIRECTS = language_redirects(language.prefix) + LEGACY_REDIRECTS
 LEGACY_REDIRECTS = [(re.compile(pattern), target) for pattern, target in LEGACY_REDIRECTS]
 
 
@@ -522,19 +543,7 @@ def zone_cache_key():
 @app.route('/home')
 @app.route('/')
 def home():
-    language_extension = ''
-    if get_locale() == 'es':
-        language_extension = 'es/'
-
-    home_path = '/' + language_extension + 'home' + EXTENSION
-    return render_template(home_path)
-
-
-@app.route('/es/home.html')
-@app.route('/es/home')
-@app.route('/es')
-def home_es():
-    return render_template('/es/home.html')
+    return render_template(utils.languages.get(get_locale()).folder + 'home' + EXTENSION)
 
 
 @app.route('/bouldering-areas-list', methods=['GET'])
@@ -1883,22 +1892,19 @@ def fetch_altitude():
 def guidebooks():
     areas_data = get_zone_data()
     countries_data = utils.MadBoulderDatabase.getCountriesData()
-    locale = get_locale()
-    lang_idx = 1 if locale == 'es' else 0
+    language = get_locale()
     guides_map = {}  # key: (name, link) -> guide dict with areas list
     for area_code, area in areas_data.items():
         for guide in area.get('guides', []):
             if guide.get('link'):
                 link = guide['link']
-                if isinstance(link, list):
-                    link = link[lang_idx] if len(link) > lang_idx and link[lang_idx] else (link[0] if link[0] else '')
+                link = utils.languages.stored_value(link, language)
                 if link:
                     key = (guide.get('name', ''), link)
                     # Resolve country name
                     country_code = area.get('country', '')
                     country_info = countries_data.get(country_code, {})
-                    country_names = country_info.get('name', ['', '']) if country_info else ['', '']
-                    country_name = country_names[lang_idx] if len(country_names) > lang_idx and country_names[lang_idx] else (country_names[0] if country_names else country_code.replace('-', ' ').title())
+                    country_name = localized(country_info.get('name')) or country_code.replace('-', ' ').title()
                     area_entry = {
                         'area_name': area.get('name', ''),
                         'area_code': area_code,
@@ -2073,23 +2079,8 @@ def show_weather_forecast_comparator():
 
     default_zones = default_zones_param.split(',') if default_zones_param else []
     
-    if get_locale() == 'es':
-       url = 'es/comparador-pronostico-tiempo.html'
-    else:
-        url = 'weather-forecast-comparator.html'
-
-
-    return render_template(url, zones=zones, default_zones=default_zones)
-
-
-@app.route('/es/comparador-pronostico-tiempo')
-@app.route('/comparador-pronostico-tiempo')
-def comparador_pronostico_tiempo():
-    zones=get_zone_data()
-    default_zones_param = request.args.get('default', '')
-
-    default_zones = default_zones_param.split(',') if default_zones_param else []
-    return render_template('/es/comparador-pronostico-tiempo.html', zones=zones, default_zones=default_zones)
+    language = utils.languages.get(get_locale())
+    return render_template(language.folder + language.weather_slug + EXTENSION, zones=zones, default_zones=default_zones)
 
 
 @app.route('/element/weather-widget.html', methods=['GET'])
@@ -2320,21 +2311,9 @@ def statistics():
 @app.route('/templates/zones/<string:page>.html')
 @app.route('/<string:page>.html')
 def render_page(page):
-    # The URL without /es/ is always the English page (the Spanish one is /es/<zone>)
+    # The URL without a language is always the English page (the Spanish one is /es/<zone>)
     try:
-        return render_template('zones/' + slugify(page) + EXTENSION)
-    except Exception as e:
-        print("An error occurred:", e)
-        abort(404)
-
-
-@app.route('/es/<string:page>')
-@app.route('/es/<string:page>.html')
-@app.route('/templates/zones/es/<string:page>.html')
-def render_page_es(page):
-    try:
-        page_path = 'zones/' + 'es/' + slugify(page) + EXTENSION
-        return render_template(page_path)
+        return render_template('zones/' + utils.languages.get(get_locale()).folder + slugify(page) + EXTENSION)
     except Exception as e:
         print("An error occurred:", e)
         abort(404)
@@ -2343,11 +2322,10 @@ def render_page_es(page):
 firebase_reads = ThreadPoolExecutor(max_workers=12, thread_name_prefix='firebase-read')
 
 
-# One generated file per problem serves both languages: the language comes from the URL
+# One generated file per problem serves every language: the language comes from the URL
 # (get_locale) and the page picks its texts, links and metadata when it is served.
 @app.route('/problems/<string:area>/<string:problem_name>')
 @app.route('/problems/<string:area>/<string:problem_name>.html')
-@app.route('/es/problems/<string:area>/<string:problem_name>')
 def load_problem(area, problem_name):
     print("load problem", area, problem_name)
     try:
@@ -2429,9 +2407,8 @@ def with_user_names(comments):
 @app.route('/sectors/<string:page>/<string:sector_name>')
 @app.route('/templates/sectors/<string:page>/<string:sector_name>.html')
 @app.route('/sectors/<string:page>/<string:sector_name>.html')
-@app.route('/es/sectors/<string:page>/<string:sector_name>')
 def load_sector(page, sector_name):
-    # one generated file per sector for both languages, as the problem pages
+    # one generated file per sector for every language, as the problem pages
     try:
         return render_template(f'sectors/{slugify(page)}/{slugify(sector_name)}.html')
     except Exception as e:
@@ -2455,16 +2432,7 @@ def load_boulder(page, boulder_code):
 @app.route('/countries/<string:country_name>')
 def load_country(country_name):
     try:
-        return render_template(f'countries/{slugify(country_name)}.html')
-    except Exception as e:
-        print("An error occurred:", e)
-        abort(404)
-
-
-@app.route('/es/countries/<string:country_name>')
-def load_country_es(country_name):
-    try:
-        return render_template(f'countries/es/{slugify(country_name)}.html')
+        return render_template(f'countries/{utils.languages.get(get_locale()).folder}{slugify(country_name)}.html')
     except Exception as e:
         print("An error occurred:", e)
         abort(404)
@@ -2473,16 +2441,7 @@ def load_country_es(country_name):
 @app.route('/states/<string:state_name>')
 def load_state(state_name):
     try:
-        return render_template(f'states/{slugify(state_name)}.html')
-    except Exception as e:
-        print("An error occurred:", e)
-        abort(404)
-
-
-@app.route('/es/states/<string:state_name>')
-def load_state_es(state_name):
-    try:
-        return render_template(f'states/es/{slugify(state_name)}.html')
+        return render_template(f'states/{utils.languages.get(get_locale()).folder}{slugify(state_name)}.html')
     except Exception as e:
         print("An error occurred:", e)
         abort(404)
@@ -2519,9 +2478,6 @@ MAP_OPEN_IN = b'{{ _("Open in") }}'
 @app.route('/maps/<string:area>')
 @app.route('/maps/<string:area>.html')
 @app.route('/templates/maps/<string:area>.html')
-@app.route('/es/maps/<string:area>')
-@app.route('/es/maps/<string:area>.html')
-@app.route('/es/templates/maps/<string:area>.html')
 @limiter.limit("30 per minute")
 def render_area(area):
     # The maps are static HTML of up to 6 MB with one text to translate. They are not rendered with
@@ -2551,14 +2507,13 @@ def download_file(path=None, filename=None):
 
 # Page to read or download one of the free PDF guides (utils/pdf_guides.py), and its file
 @app.route('/guides/<string:zone_code>')
-@app.route('/es/guides/<string:zone_code>')
 def pdf_guide(zone_code):
     guide = utils.pdf_guides.PDF_GUIDES.get(zone_code)
     areas = get_zone_data() if guide else {}
     area = areas.get(zone_code)
-    if not area:
-        abort(404)
     language = get_locale()
+    if not area or language not in guide['summary']:
+        abort(404)
     country = utils.MadBoulderDatabase.getCountriesData().get(area.get('country', ''), {})
     free, paid = utils.pdf_guides.related_guides(zone_code, areas, language, utils.helpers.is_affiliate_link)
     file_path = os.path.join(app.root_path, utils.pdf_guides.pdf_path(zone_code))
@@ -2596,6 +2551,35 @@ def zone_map_data():
             return {feature['properties']['code']: feature['properties'] for feature in json.load(f)['features']}
     except (OSError, ValueError, KeyError):
         return {}
+
+
+def add_language_routes():
+    """
+    The URLs of the other languages (/es/...). Each one is served by the function of the English
+    page, which takes the language from the URL (get_locale).
+    """
+    for language in utils.languages.translated():
+        routes = [
+            ('', home),
+            ('/' + language.weather_slug, show_weather_forecast_comparator),
+            ('/<string:page>', render_page),
+            ('/countries/<string:country_name>', load_country),
+            ('/states/<string:state_name>', load_state),
+            ('/maps/<string:area>', render_area),
+            ('/maps/<string:area>.html', render_area),
+            ('/templates/maps/<string:area>.html', render_area),
+            ('/guides/<string:zone_code>', pdf_guide),
+        ]
+        if language.detail_pages:
+            routes += [
+                ('/problems/<string:area>/<string:problem_name>', load_problem),
+                ('/sectors/<string:page>/<string:sector_name>', load_sector),
+            ]
+        for path, view in routes:
+            app.add_url_rule(language.prefix + path, f'{view.__name__}_{language.code}', view)
+
+
+add_language_routes()
 
 
 @app.errorhandler(404)

@@ -9,11 +9,10 @@
 {% endif %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/main-menu.css', v='1') }}" />
 {% set nav_path = request.path %}
-{% set nav_lang = current_lang if current_lang in ['en', 'es'] else 'en' %}
 {#- The switcher sends the current page: /language/<lang> takes it to the same page in that language #}
 {% set nav_next = request.full_path.rstrip('?')|urlencode %}
 <div class="mb-topnav" id="myTopnav">
-	<a id="logo" class="madboulder-logo" href="{{ '/es' if nav_lang == 'es' else '/' }}">
+	<a id="logo" class="madboulder-logo" href="{{ lang_prefix or '/' }}">
 		<img
 			title="MadBoulder | Bouldering beta videos"
 			src="{{url_for('static', filename='images/logo-white.webp')}}"
@@ -57,7 +56,7 @@
 				</ul>
 			</li>
 			<li class="nav-item">
-				<a class="nav-link-main" href="{{ '/es/comparador-pronostico-tiempo' if nav_lang == 'es' else '/weather-forecast-comparator' }}"{% if 'weather' in nav_path or 'pronostico' in nav_path %} aria-current="page"{% endif %}>{{ _('Conditions') }}</a>
+				<a class="nav-link-main" href="{{ language.weather_path }}"{% if nav_path == language.weather_path %} aria-current="page"{% endif %}>{{ _('Conditions') }}</a>
 			</li>
 			<li class="nav-item">
 				<a class="nav-link-main" href="/guidebooks"{% if nav_path == '/guidebooks' %} aria-current="page"{% endif %}>{{ _("Guidebooks") }}</a>
@@ -71,9 +70,10 @@
 				</a>
 			</li>
 			<li class="nav-item nav-item--lang">
-				<div class="nav-lang" role="group" aria-label="{{ _('English') }} / {{ _('Spanish') }}">
-					<a href="/language/en?next={{ nav_next }}" hreflang="en" lang="en" title="English" rel="nofollow"{% if nav_lang == 'en' %} aria-current="true"{% endif %}>EN</a>
-					<a href="/language/es?next={{ nav_next }}" hreflang="es" lang="es" title="Español" rel="nofollow"{% if nav_lang == 'es' %} aria-current="true"{% endif %}>ES</a>
+				<div class="nav-lang" role="group" aria-label="{{ languages.values()|map(attribute='name')|join(' / ') }}">
+					{%- for code, option in languages.items() %}
+					<a href="/language/{{ code }}?next={{ nav_next }}" hreflang="{{ code }}" lang="{{ code }}" title="{{ option.name }}" rel="nofollow"{% if current_lang == code %} aria-current="true"{% endif %}>{{ code|upper }}</a>
+					{%- endfor %}
 				</div>
 			</li>
 			<li class="nav-item nav-item--account">
@@ -261,8 +261,10 @@
 			showAll: {{ _("Show all %(count)s results for “%(query)s”", count="__COUNT__", query="__QUERY__")|tojson }},
 			noResults: {{ _("No results found")|tojson }},
 		};
-		// links to problems and areas stay in the page's language ('/es' or '')
-		const langPrefix = {{ (lang_prefix or '')|tojson }};
+		// links stay in the page's language ('/es' or '')
+		const langPrefix = {{ lang_prefix|tojson }};
+		// the same for problems and sectors, which not every language has
+		const detailPrefix = {{ detail_prefix|tojson }};
 
 		inputSearchElement.addEventListener('focus', function () {
 			searchElement.classList.add('above-faded-background');
@@ -380,7 +382,7 @@
 					problems.slice(0, maxItemsToShow).forEach(([problemId, problem]) => {
 						const problemElement = document.createElement('a');
 						problemElement.className = 'search-result';
-						problemElement.href = `${langPrefix}/problems/${problem.secure_slug}`;
+						problemElement.href = `${detailPrefix}/problems/${problem.secure_slug}`;
 						problemElement.innerHTML = `
 							${highlightMatch(problem.name, currentQuery)}
 							<div class="grade">${escapeHtml(problem.grade)}</div>
@@ -417,7 +419,7 @@
 					sectors.slice(0, maxItemsToShow).forEach(([sectorId, sector]) => {
 						const sectorElement = document.createElement('a');
 						sectorElement.className = 'search-result';
-						sectorElement.href = `${langPrefix}${sector.url}`;
+						sectorElement.href = `${detailPrefix}${sector.url}`;
 						sectorElement.innerHTML = `
 							${highlightMatch(sector.name, currentQuery)}
 							<div class="description">${escapeHtml(sector.zone)}</div>
