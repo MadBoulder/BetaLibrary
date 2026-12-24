@@ -167,6 +167,20 @@ def setBoulderData(boulders):
     utils.database.setValue('boulder_data', boulders)
 
 
+def getProblemActivity(problem_id):
+    """Ratings and comments of a problem in one read: {'ratings': {...}, 'comments': {...}}."""
+    return utils.database.getValue(f'problems/{encodeSlug(problem_id)}') or {}
+
+
+def problemExists(problem_id):
+    """Whether problem_id ('area/problem') is a problem of the site."""
+    try:
+        area, problem = getSlugData(problem_id)
+        return bool(area and problem) and utils.database.checkExists(f'{PROBLEMS_KEY}/items/{area}/{problem}')
+    except (TypeError, ValueError):
+        return False
+
+
 #Ratings
 def getRatings(problem_id):
     encodedProblemId = encodeSlug(problem_id)
@@ -235,8 +249,13 @@ def getAllComments():
         videoData = getVideoDataWithSlug(problemId)
         problemComments = problem.get('comments', {})
         for commentId, comment in problemComments.items():
-            userData = getUserBasicData(comment.get('user_uid'))
-            userDisplay = userData['displayName'] if userData['displayName'] else userData['email']
+            try:
+                userData = getUserBasicData(comment.get('user_uid'))
+                userDisplay = userData['displayName'] if userData['displayName'] else userData['email']
+            except Exception as e:
+                # the account may have been deleted; its comments still have to be listed
+                print(f"Could not read the author of comment {commentId}: {e}")
+                userDisplay = comment.get('user_uid')
             comments.append({
                 'problem_id': problemId,
                 'comment_id': commentId,
@@ -280,7 +299,7 @@ def getUserComments(uid):
 
 def submitComment(problem_id, user_uid, comment):
     encodedProblemId = encodeSlug(problem_id)
-    utc_now = datetime.datetime.now(pytz.utc).isoformat()
+    utc_now = datetime.now(pytz.utc).isoformat()
     newComment = {
         'user_uid': user_uid,
         'text': comment,

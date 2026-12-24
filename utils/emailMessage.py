@@ -1,9 +1,18 @@
+from html import escape
+from types import SimpleNamespace
+
 import utils.drive
 from flask_mail import Message
+from werkzeug.utils import secure_filename
 
 
 def newVideoBeta(properties, filename, file_id):
     fileLink = utils.drive.getFileLink(file_id)
+    # a line break in the subject would make the mail fail
+    climber = ' '.join(properties.climber.split())
+    # the fields come from a public form: escaped, so nobody can put links or markup in this email
+    properties = SimpleNamespace(**{key: escape(value) for key, value in vars(properties).items()})
+    filename = escape(filename)
     msg_body_html = f"""
         <p>A new video has been uploaded to MadBoulder.</p>
 
@@ -26,8 +35,8 @@ def newVideoBeta(properties, filename, file_id):
     """
 
     return Message(
-        subject=f"MadBoulder: New Video Uploaded by {properties.climber}",
-        body=f"A new video has been uploaded by {properties.climber}. Please check your email client for HTML content.",  # Fallback text
+        subject=f"MadBoulder: New Video Uploaded by {climber}",
+        body=f"A new video has been uploaded by {climber}. Please check your email client for HTML content.",  # Fallback text
         html=msg_body_html
     )
 
@@ -63,7 +72,7 @@ def joinUs(sender_name, sender_email, sender_message, resume):
         subject="madboulder.org join us",
         body=msg_body
     )
-    msg.attach(resume.filename, 'application/octet-stream', resume.read())
+    msg.attach(secure_filename(resume.filename) or 'resume', 'application/octet-stream', resume.read())
 
     return msg
 

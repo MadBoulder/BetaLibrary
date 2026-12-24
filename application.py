@@ -5,6 +5,8 @@ import uuid
 import random
 import io
 import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from flask import Flask, render_template, send_from_directory, request, abort, session, redirect, url_for, send_file, jsonify, has_request_context
 from flask_caching import Cache
 from flask_babel import Babel, _
@@ -206,13 +208,38 @@ def login_required(f):
     return decorated_function
 
 
+# The admin role is read again from Firebase (at most once per ADMIN_CHECK_SECONDS and user), so
+# revoking it takes effect on sessions that are already open.
+ADMIN_CHECK_SECONDS = 60
+_admin_checks = {}  # uid -> (is admin, time of the check)
+
+
+def is_current_admin(uid):
+    checked = _admin_checks.get(uid)
+    if checked and time.monotonic() - checked[1] < ADMIN_CHECK_SECONDS:
+        return checked[0]
+    is_admin = bool(utils.MadBoulderDatabase.checkAdminPrivileges(uid))
+    _admin_checks[uid] = (is_admin, time.monotonic())
+    return is_admin
+
+
 def admin_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
         @login_required
         def inner(*args, **kwargs):
             print(f"admin_required: Checking admin privileges")
-            if not session.get('is_admin', False):
+            is_admin = False
+            # only sessions that logged in as admin are checked again
+            if session.get('is_admin', False):
+                try:
+                    is_admin = is_current_admin(session['uid'])
+                except Exception as e:
+                    print(f"admin_required: could not check admin privileges: {e}")
+                    return jsonify({'error': 'Could not check admin privileges. Try again.'}), 503
+                if not is_admin:
+                    session['is_admin'] = False
+            if not is_admin:
                 return jsonify({'error': 'Access denied. Admin privileges required.'}), 403
                 # For web pages maybe use a redirect:
                 # return redirect(url_for('some_route_name'))
@@ -609,12 +636,34 @@ def video_uploader():
     return render_template('video-uploader.html', user_data=user_data, climbers=sorted(climbers), areas=areas)
 
 
-@app.route('/upload-file', methods=['GET', 'POST'])
+# Limits of the public upload forms, per visitor IP
+MAX_VIDEO_BYTES = 2 * 1024 * 1024 * 1024  # 2 GB, the limit video-uploader.html announces
+VIDEO_EXTENSIONS = {'mp4', 'mov', 'm4v', 'avi', 'mkv', 'webm', '3gp', '3g2', 'mpg', 'mpeg', 'wmv', 'mts', 'm2ts', 'hevc'}
+UPLOADS_PER_HOUR = "30 per hour"
+UPLOAD_MB_PER_DAY = "6000 per day"
+
+
+def file_extension(filename):
+    return filename.rsplit('.', 1)[-1].lower() if '.' in filename else ''
+
+
+def requested_upload_mb():
+    """Size in MB an /upload-init request announces: what it costs of UPLOAD_MB_PER_DAY."""
+    try:
+        size = int(request.form.get('size', 0))
+    except ValueError:
+        return 1
+    # sizes over the maximum are rejected later, they must not use up the allowance
+    return max(1, size // (1024 * 1024)) if size <= MAX_VIDEO_BYTES else 1
+
+
+@app.route('/upload-file', methods=['POST'])
+@limiter.limit("10 per hour")
 def upload_file():
     print("upload_file")
-    uploaded_file = request.files['file']
+    uploaded_file = request.files.get('file')
 
-    if uploaded_file:
+    if uploaded_file and file_extension(uploaded_file.filename) in VIDEO_EXTENSIONS:
         try:
             properties = SimpleNamespace(**get_upload_form_properties())
 
@@ -667,14 +716,18 @@ def load_upload_token():
 
 
 @app.route('/upload-init', methods=['POST'])
+@limiter.limit(UPLOADS_PER_HOUR)
+@limiter.limit(UPLOAD_MB_PER_DAY, cost=requested_upload_mb)
 def upload_init():
     filename = request.form.get('filename', '')
     try:
         size = int(request.form.get('size', 0))
     except ValueError:
         size = 0
-    if not filename or size <= 0:
+    if size <= 0 or file_extension(filename) not in VIDEO_EXTENSIONS:
         return jsonify({"error": "File upload failed. Please check your request."}), 400
+    if size > MAX_VIDEO_BYTES:
+        return jsonify({"error": "File too large"}), 413
 
     properties_dict = get_upload_form_properties()
     renamed_file = rename_file(filename, properties_dict['name'], properties_dict['grade'], properties_dict['zone'])
@@ -695,6 +748,7 @@ def upload_init():
 
 
 @app.route('/upload-chunk', methods=['POST'])
+@limiter.limit("300 per minute")
 def upload_chunk():
     """Forwards one chunk to Drive. An empty body only asks how many bytes Drive
     already has, which the browser uses to resume after a failed chunk."""
@@ -707,7 +761,10 @@ def upload_chunk():
         start = int(request.headers.get('X-Chunk-Start', 0))
     except ValueError:
         return jsonify({"error": "Invalid chunk start"}), 400
-    data = request.get_data()
+    # bounded read: a request without Content-Length passes the check above
+    data = request.stream.read(MAX_CHUNK_BYTES + 1)
+    if len(data) > MAX_CHUNK_BYTES:
+        return jsonify({"error": "Chunk too large"}), 413
     if start < 0 or start + len(data) > upload['size']:
         return jsonify({"error": "Invalid chunk range"}), 400
 
@@ -725,6 +782,7 @@ def upload_chunk():
 
 
 @app.route('/upload-complete', methods=['POST'])
+@limiter.limit("120 per hour")
 def upload_complete():
     """Sends the notification once Drive confirms the whole video is stored.
     Safe to retry: a video is only notified once."""
@@ -760,7 +818,7 @@ def upload_complete():
 
 def rename_file(original_filename, name, grade, zone):
     # name format: "Name, Grade. Zone.mp4"
-    extension = original_filename.split('.')[-1]
+    extension = file_extension(original_filename)
     renamed_filename = f"{name}, {grade}. {zone}.{extension}"
     print(f"Renamed file to: {renamed_filename}")
     return renamed_filename
@@ -1161,16 +1219,15 @@ def verify_token():
         return jsonify({"error": str(e)}), 401
     
     
+# Newsletter switch of the account page: always the email of the signed-in user, never one
+# sent by the browser.
 @app.route('/register-subscriber', methods=['POST'])
+@limiter.limit("10 per hour")
+@login_required
 def register_subscriber():
     try:
-        data = request.get_json()
-        email = data.get('email')
-        if email:
-            register_new_subscriber(email)
-            return jsonify({"message": "New Subscriber registered successfully"}), 200
-        else:
-            return jsonify({"error": "No email provided"}), 400
+        register_new_subscriber(utils.MadBoulderDatabase.getUserEmail(session['uid']))
+        return jsonify({"message": "New Subscriber registered successfully"}), 200
     except Exception as e:
         print(f"Registration failed: {str(e)}")
         return jsonify({"error": "Internal server error occurred"}), 500
@@ -1368,6 +1425,7 @@ def delete_slug():
 def add_admin_privileges(userid):
     try:
         utils.MadBoulderDatabase.updateUserAdminRole(userid, True)
+        _admin_checks.pop(userid, None)
         return jsonify({'status': 'success', 'message': 'Admin privileges added successfully.'})
     except Exception as e:
         return jsonify({'status': 'error', 'message': str(e)}), 500
@@ -1378,6 +1436,7 @@ def add_admin_privileges(userid):
 def revoke_admin_privileges(userid):
     try:
         utils.MadBoulderDatabase.updateUserAdminRole(userid, False)
+        _admin_checks.pop(userid, None)
         return jsonify({'status': 'success', 'message': 'Admin privileges revoked successfully.'})
     except Exception as e:
         return jsonify({'status': 'error', 'message': str(e)}), 500
@@ -1535,7 +1594,11 @@ def delete_rating_admin():
     return jsonify({'status': 'success', 'message': 'Rating deleted successfully'}), 200
     
     
+MAX_COMMENT_LENGTH = 6000  # maxlength of the comment box in problem_template.html
+
+
 @app.route('/submit-comment', methods=['POST'])
+@limiter.limit("20 per hour")
 @login_required
 def submit_comment():
     try:
@@ -1547,8 +1610,14 @@ def submit_comment():
 
         if not problem_id or not comment:
             return jsonify({'status': 'error', 'message': 'Missing problem ID or comment text'}), 400
-        
+        if not isinstance(comment, str) or len(comment) > MAX_COMMENT_LENGTH:
+            return jsonify({'status': 'error', 'message': 'Comment too long'}), 400
+        if not utils.MadBoulderDatabase.problemExists(problem_id):
+            return jsonify({'status': 'error', 'message': 'Problem not found'}), 404
+
         new_comment_id = utils.MadBoulderDatabase.submitComment(problem_id, user_uid, comment)
+        if not new_comment_id:
+            return jsonify({"status": "error", "message": "Comment could not be saved"}), 500
         return jsonify({"status": "success", 'comment_id': new_comment_id, "message": "Comment submitted"}), 200
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
@@ -1606,10 +1675,9 @@ def check_subscription_status():
 @login_required
 def unsubscribe():
     print("unsubscribe")
-    data = request.get_json()
-    user_email = data.get('email')
     try:
-        unsubscribed = unsubscribe(user_email)
+        # the signed-in user's email, never one sent by the browser
+        unsubscribed = remove_subscriber(utils.MadBoulderDatabase.getUserEmail(session['uid']))
         if unsubscribed:
             return jsonify({"message": "Successfully unsubscribed from newsletter"}), 200
         else:
@@ -1619,7 +1687,7 @@ def unsubscribe():
         return jsonify({"error": "Internal server error occurred"}), 500
 
 
-def unsubscribe(email):
+def remove_subscriber(email):
     subscriber = mailerlite.subscribers.get(email)
     if subscriber:
         subscriber_data = subscriber.get('data', {})
@@ -1638,7 +1706,7 @@ def delete_account():
         unsubscribe_newsletter = data.get('unsubscribeNewsletter', True)
         if unsubscribe_newsletter:
             userEmail = utils.MadBoulderDatabase.getUserEmail(user_uid)
-            unsubscribe(userEmail)
+            remove_subscriber(userEmail)
 
         utils.MadBoulderDatabase.removeUser(user_uid)
         session.clear()
@@ -1654,7 +1722,7 @@ def delete_account():
 def remove_user(userId):
     try:
         userEmail = utils.MadBoulderDatabase.getUserEmail(userId)
-        unsubscribe(userEmail)
+        remove_subscriber(userEmail)
         utils.MadBoulderDatabase.removeUser(userId)
 
         return jsonify({"success": True}), 200
@@ -2102,19 +2170,29 @@ def render_about_us():
     return render_template('about-us.html', stats_list=stats_list)
     
     
+RESUME_EXTENSIONS = {'pdf', 'doc', 'docx'}  # the ones the form of /about-us accepts
+MAX_RESUME_BYTES = 10 * 1024 * 1024
+
+
 @app.route('/join-us', methods=['GET', 'POST'])
 @app.route('/join_us', methods=['GET', 'POST'])
+@limiter.limit("5 per hour", methods=['POST'])
 def join_us():
     # The form now lives in /about-us#join-us: GET is a permanent redirect,
     # POST (form submission) is still handled here.
     if request.method == 'GET':
         return redirect('/about-us#join-us', code=301)
     if request.method == 'POST':
+        resume = request.files.get('resume')
+        if not resume or file_extension(resume.filename) not in RESUME_EXTENSIONS:
+            abort(400)
+        if (request.content_length or 0) > MAX_RESUME_BYTES:
+            abort(413)
         try:
-            mail.sendjoinUs(request.form['name'], 
-                            request.form['message'], 
-                            request.form['email'], 
-                            request.files['resume'])
+            mail.sendjoinUs(request.form['name'],
+                            request.form['email'],
+                            request.form['message'],
+                            resume)
             return render_template('thanks-for-joining.html')
         except Exception as e:
             print("An error occurred:", e)
@@ -2201,6 +2279,9 @@ def render_page_es(page):
         abort(404)
 
 
+firebase_reads = ThreadPoolExecutor(max_workers=12, thread_name_prefix='firebase-read')
+
+
 # One generated file per problem serves both languages: the language comes from the URL
 # (get_locale) and the page picks its texts, links and metadata when it is served.
 @app.route('/problems/<string:area>/<string:problem_name>')
@@ -2209,16 +2290,25 @@ def render_page_es(page):
 def load_problem(area, problem_name):
     print("load problem", area, problem_name)
     try:
-        problemSlug = utils.MadBoulderDatabase.getProblemSlug(area, problem_name)
+        user_uid = session.get('uid')
+        # Each read is a round trip to Firebase (~0.2 s): they are made at the same time, assuming
+        # that the slug of the URL is the current one. Only an old slug needs a second read.
+        requested_slug = utils.MadBoulderDatabase.createSlug(area, problem_name)
+        slug_read = firebase_reads.submit(utils.MadBoulderDatabase.getProblemSlug, area, problem_name)
+        activity_read = firebase_reads.submit(utils.MadBoulderDatabase.getProblemActivity, requested_slug)
+        project_read = firebase_reads.submit(is_problem_in_projects, user_uid, requested_slug) if user_uid else None
+
+        problemSlug = slug_read.result()
         if problemSlug:
-            user_uid = session.get('uid')
-            if user_uid:
-                problem_in_projects = is_problem_in_projects(user_uid, problemSlug)
+            if problemSlug == requested_slug:
+                activity = activity_read.result()
+                problem_in_projects = project_read.result() if project_read else False
             else:
-                problem_in_projects = False
-            
-            comments = get_comments_for_problem(problemSlug)
-            ratings = get_ratings_for_problem(problemSlug, user_uid)
+                activity = utils.MadBoulderDatabase.getProblemActivity(problemSlug)
+                problem_in_projects = is_problem_in_projects(user_uid, problemSlug) if user_uid else False
+
+            comments = with_user_names(activity.get('comments'))
+            ratings = summarize_ratings(activity.get('ratings'), user_uid)
 
             url = "problems/" + problemSlug + ".html"
             return render_template(url, problem_in_projects=problem_in_projects, ratings=ratings, comments=comments)
@@ -2239,11 +2329,7 @@ def is_problem_in_projects(user_id, problem_id):
     return project is not None
 
 
-def get_ratings_for_problem(problem_id, user_uid=None):
-    print("get_ratings_for_problem")
-    ratings = utils.MadBoulderDatabase.getRatings(problem_id)
-    print(ratings)
-
+def summarize_ratings(ratings, user_uid=None):
     if not ratings:
         return {'average_rating': 0, 'total_votes': 0, 'user_rating': None, 'has_rated': False}
 
@@ -2262,17 +2348,22 @@ def get_ratings_for_problem(problem_id, user_uid=None):
     }
 
 
-def get_comments_for_problem(problem_id):
-    print("get_comments_for_problem")
-    comments = utils.MadBoulderDatabase.getComments(problem_id)
+def comment_author(uid):
+    try:
+        return utils.MadBoulderDatabase.getUserDisplayName(uid) or _('MadBoulder user')
+    except Exception as e:
+        # a deleted account must not take the problem page down
+        print(f"Could not read the author of a comment: {e}")
+        return _('MadBoulder user')
 
-    if comments is None:
+
+def with_user_names(comments):
+    if not comments:
         return []
-    else:
-        for comment_id, comment in comments.items():
-            comment['user_name'] = utils.MadBoulderDatabase.getUserDisplayName(comment['user_uid'])
-        return [{'id': key, **value} for key, value in comments.items()]
-    
+    uids = list({comment['user_uid'] for comment in comments.values()})
+    names = dict(zip(uids, map(comment_author, uids)))
+    return [{'id': key, **comment, 'user_name': names[comment['user_uid']]} for key, comment in comments.items()]
+
 
 @app.route('/sectors/<string:page>/<string:sector_name>')
 @app.route('/templates/sectors/<string:page>/<string:sector_name>.html')
