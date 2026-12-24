@@ -159,7 +159,28 @@ def add_static_cache_headers(response):
         response.cache_control.no_cache = None
         response.cache_control.public = True
         response.cache_control.max_age = 604800  # 7 days
+    elif language_paths(request.path):
+        add_page_cache_headers(response)
     return response
+
+
+# Pages with one URL per language (home, zones, problems, sectors, countries, regions, weather
+# comparator) are the same for every visitor without a session, so Cloudflare can keep them.
+# Pages with a single URL are left out: their language depends on the browser.
+# The Cloudflare rule must bypass the cache for requests with the session cookie, and leave the
+# browser TTL to these headers: browsers always ask again, so logging in shows at once.
+PAGE_CDN_SECONDS = 3600
+
+
+def add_page_cache_headers(response):
+    has_session = app.config['SESSION_COOKIE_NAME'] in request.cookies or bool(session)
+    if request.method not in ('GET', 'HEAD') or has_session:
+        response.cache_control.private = True
+        response.cache_control.no_cache = True
+    else:
+        response.cache_control.public = True
+        response.cache_control.max_age = 0
+        response.cache_control.s_maxage = PAGE_CDN_SECONDS
 
 mailerlite = MailerLite.Client({
     'api_key': os.environ['MAILERLITE_API_KEY']
