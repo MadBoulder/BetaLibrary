@@ -68,27 +68,29 @@
 						</tr>
 					</thead>
 					<tbody style="vertical-align: middle;">
-						{% for problem in problems %}
+						{#- The rows go as one plain text: an expression per link made Jinja need 100 MB to compile the
+						longest page. LANG_PREFIX is replaced when the page is served. #}
+						{% raw %}{% filter replace('LANG_PREFIX', lang_prefix) %}{% endraw %}{{ '{% raw %}' }}{% for problem in problems %}
 							<tr class="problem-row">
 								<td>
 									<div class="problem-thumbnail-cell">
-									<a aria-hidden="false" aria-label="{{ problem["title"] }}" href="{% raw %}{{ lang_prefix }}{% endraw %}/problems/{{problem['secure_slug']}}" tabindex="0" target="">
+									<a aria-hidden="false" aria-label="{{ problem["title"] }}" href="LANG_PREFIX/problems/{{problem['secure_slug']}}" tabindex="0" target="">
 										<div class="video-thumbnail-container">
 										<img class="video-thumbnail-img" loading="lazy" alt="Video thumbnail of {{ problem["title"] }}" src="https://img.youtube.com/vi/{{ problem["id"] }}/mqdefault.jpg">
 										</div>
 									</a>
-									<a href="{% raw %}{{ lang_prefix }}{% endraw %}/problems/{{problem['secure_slug']}}" class="table-row-name text-bold">{{ problem["name"] }}</a>
+									<a href="LANG_PREFIX/problems/{{problem['secure_slug']}}" class="table-row-name text-bold">{{ problem["name"] }}</a>
 									</div>
 								</td>
 								<td><span class="mb-badge mb-badge-grade">{{ problem["grade_with_info"]|format_grade }}</span></td>
 								{% if problem.zone_code in areasData %}
-									<td><a href="{% raw %}{{ lang_prefix }}{% endraw %}/{{problem['zone_code']}}" class="table-row-area">{{ problem["zone"] }}</a></td>
+									<td><a href="LANG_PREFIX/{{problem['zone_code']}}" class="table-row-area">{{ problem["zone"] }}</a></td>
 								{% else %}
 									<td>{{ problem["zone"] }}</td>
 								{% endif %}
 								<td class="mb-shrink mb-col-date" data-order="{{ problem["date"] }}">{{ problem["date"][8:10] }}/{{ problem["date"][5:7] }}/{{ problem["date"][:4] }}</td>
 							</tr>
-						{% endfor %}
+						{% endfor %}{{ '{% endraw %}' }}{% raw %}{% endfilter %}{% endraw %}
 					</tbody>
 				</table>
 				</div>
