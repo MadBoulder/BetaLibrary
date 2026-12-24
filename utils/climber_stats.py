@@ -1,10 +1,12 @@
-"""Numbers, charts and medals of each contributor, for their public page.
+"""Numbers, charts and medals of each contributor, for their public page, and the ranking of each medal.
 
 Everything comes from the contributors' videos and the areas, so it is recalculated every time the
-pages are generated. The texts (names, descriptions) are in templates/elements/climber-stats.html.
+pages are generated. The texts (names, descriptions) are in templates/elements/medal-texts.html.
 """
+import re
 from collections import Counter, defaultdict
 
+from utils.continents import CONTINENTS, continent_of
 from utils.grades import FONT_SCALE, FONT_TO_V, format_grade, grade_index
 
 # Medal -> what it takes to get bronze, silver and gold.
@@ -14,6 +16,7 @@ MEDALS = {
     'areas': (5, 15, 40),             # different areas
     'home_area': (10, 25, 75),        # videos in one single area
     'countries': (3, 5, 8),           # different countries
+    'continents': (2, 3, 4),          # different continents
     'rock_types': (3, 5, 7),          # different kinds of rock
     'ladder': (5, 9, 13),             # consecutive grades, none missing
     'grade': tuple(FONT_SCALE.index(g) for g in ('7A', '8A', '8C')),  # hardest problem
@@ -21,19 +24,40 @@ MEDALS = {
     'alone': (1, 3, 10),              # areas where nobody else has videos
     'streak': (3, 6, 12),             # months in a row with some video
     'views': (1000, 10000, 100000),   # views of their most watched video
+    'views_total': (10000, 50000, 250000),  # views of all their videos
     'years': (3, 5, 7),               # different years with some video
 }
 LEVELS = ('bronze', 'silver', 'gold')
 
 # Being the only number one of the whole site in any of these is a record
-RECORDS = ('videos', 'areas', 'home_area', 'countries', 'first', 'alone', 'streak', 'views')
+RECORDS = ('videos', 'areas', 'home_area', 'countries', 'continents', 'first', 'alone', 'streak', 'views',
+           'views_total')
 
 # To lead an area: at least this many videos there, and other contributors to beat
 LEADER_MIN_VIDEOS = 5
 LEADER_MIN_CONTRIBUTORS = 3
 
+# Videos whose climber is not known: they are not a person, so they have no medals or positions
+NOT_A_PERSON = ('unknown', 'unknown-sabotage-productions', 'anonim')
+
 TOP_AREAS = 8
 NEXT_GOALS = 3
+
+RANKING_ROWS = 100     # positions in the page of each medal
+RANKING_CASES = 3      # examples next to each of them (areas, countries...)
+NEIGHBOURS_ABOVE = 3   # in the panel of a medal, contributors just above
+NEIGHBOURS_BELOW = 1   # and just below
+TOP_VIDEOS = 10        # in the panel of the medals about views and grades
+
+
+def contributor_display_name(name):
+    """The name as shown: some contributors gave a link to their Instagram profile, shown as @user."""
+    return re.sub(r'(?:https?://)?(?:www\.)?instagram\.com/([\w.]+)/?(?:\?\S*)?', r'@\1', name)
+
+
+def medal_slug(medal):
+    """Name of a medal in the url of its page: home_area -> home-area."""
+    return medal.replace('_', '-')
 
 
 def _month(video):
@@ -57,7 +81,15 @@ def _link(video):
     return {'name': video['name'], 'slug': video['secure_slug'], 'grade': format_grade(video['grade_with_info'])}
 
 
-def _numbers(videos, areas):
+def _video_case(video, **note):
+    return {'name': video['name'], 'url': '/problems/' + video['secure_slug'], **note}
+
+
+def _views(video):
+    return int(video['viewCount'])
+
+
+def _numbers(videos, areas, continents):
     """What one contributor has done, without looking at the others."""
     zones = Counter(v['zone_code'] for v in videos)
     zone_names = {v['zone_code']: v['zone'] for v in videos}
@@ -76,6 +108,11 @@ def _numbers(videos, areas):
     most_viewed = max(videos, key=lambda v: int(v['viewCount']))
     home, home_count = zones.most_common(1)[0]
     ladder, ladder_from, ladder_to = _longest_run(index for index, _ in graded)
+    streak, streak_from, streak_to = _longest_run(_month(v) for v in videos)
+    in_continents = defaultdict(list)
+    for country, _ in countries.most_common():
+        if continents.get(country):
+            in_continents[continents[country]].append(country)
 
     return {
         'values': {
@@ -83,30 +120,89 @@ def _numbers(videos, areas):
             'areas': len(zones),
             'home_area': home_count,
             'countries': len(countries),
+            'continents': len(in_continents),
             'rock_types': len(rocks),
             'ladder': ladder,
             'grade': hardest[0] if hardest else -1,
-            'streak': _longest_run(_month(v) for v in videos)[0],
-            'views': int(most_viewed['viewCount']),
+            'streak': streak,
+            'views': _views(most_viewed),
+            'views_total': sum(_views(v) for v in videos),
             'years': len({v['date'][:4] for v in videos}),
         },
         'zones': zones,
         'zone_names': zone_names,
         'countries': countries,
+        'continents': in_continents,
         'rocks': rocks,
+        'graded': graded,
         'grades': Counter(index for index, _ in graded),
         'hardest': _link(hardest[1]) if hardest else None,
         'most_viewed': _link(most_viewed),
         'home': zone_names[home],
+        'home_code': home,
+        'ladder_indexes': range(ladder_from, ladder_to + 1) if ladder else range(0),
         'ladder_range': (FONT_SCALE[ladder_from], FONT_SCALE[ladder_to]) if ladder else None,
+        'streak_months': range(streak_from, streak_to + 1),
         'months': Counter(_month(v) for v in videos),
-        'views_total': sum(int(v['viewCount']) for v in videos),
+        'years': Counter(v['date'][:4] for v in videos),
     }
 
 
 def _level(medal, value):
     """0 without the medal, 1 bronze, 2 silver, 3 gold."""
     return sum(value >= needed for needed in MEDALS[medal])
+
+
+def _cases(medal, own, videos, zones, areas, country_names, rock_names):
+    """What is behind the value of a medal: its areas, countries, problems...
+
+    Each one has a `name` (a text, or [english, spanish]), the `url` of its page if it has one (without
+    the language prefix) and one of these notes: videos, views, grade, date or places (list of names).
+    `zones`: {'first': {area code: its first video}, 'alone': [area codes]} of this contributor.
+    """
+    def area(code, **note):
+        return {'name': own['zone_names'][code], 'url': '/' + code if code in areas else None, **note}
+
+    by_views = sorted(videos, key=_views, reverse=True)
+    if medal == 'areas':
+        return [area(code, videos=count) for code, count in own['zones'].most_common()]
+    if medal == 'home_area':
+        return [area(own['home_code'], videos=own['values']['home_area'])]
+    if medal == 'countries':
+        return [{'name': country_names[code], 'url': '/countries/' + code, 'videos': count}
+                for code, count in own['countries'].most_common()]
+    if medal == 'continents':
+        return [{'name': CONTINENTS[continent], 'url': None, 'places': [country_names[code] for code in codes]}
+                for continent, codes in own['continents'].items()]
+    if medal == 'rock_types':
+        return [{'name': rock_names.get(code, code), 'url': None, 'videos': count, 'translate': True}
+                for code, count in own['rocks'].most_common()]
+    if medal == 'ladder':
+        # one problem of each grade, the most watched
+        example = {}
+        for index, video in own['graded']:
+            if index not in example or _views(video) > _views(example[index]):
+                example[index] = video
+        return [_video_case(example[index], grade=FONT_SCALE[index]) for index in own['ladder_indexes']]
+    if medal == 'grade':
+        hardest = sorted(own['graded'], key=lambda item: (-item[0], -_views(item[1])))
+        return [_video_case(video, grade=format_grade(video['grade_with_info'])) for _, video in hardest[:TOP_VIDEOS]]
+    if medal == 'first':
+        return [area(code, date=video['date'][:10])
+                for code, video in sorted(zones['first'].items(), key=lambda item: item[1]['date'], reverse=True)]
+    if medal == 'alone':
+        return [area(code, videos=own['zones'][code])
+                for code in sorted(zones['alone'], key=lambda code: (-own['zones'][code], own['zone_names'][code]))]
+    if medal == 'streak':
+        return [{'name': f'{month % 12 + 1:02}/{month // 12}', 'url': None, 'videos': own['months'][month]}
+                for month in own['streak_months']]
+    if medal == 'views':
+        return [_video_case(by_views[0], views=_views(by_views[0]))]
+    if medal == 'views_total':
+        return [_video_case(video, views=_views(video)) for video in by_views[:TOP_VIDEOS]]
+    if medal == 'years':
+        return [{'name': year, 'url': None, 'videos': own['years'][year]} for year in sorted(own['years'])]
+    return []  # videos: all of them are already in the contributor's page
 
 
 def _calendar(months):
@@ -142,24 +238,34 @@ def _bars(counter, names, limit=None):
 
 
 def build(contributors, areas, countries, rock_types):
-    """{contributor code: the 'climber' that templates/elements/climber-stats.html shows}."""
+    """(climbers, rankings).
+
+    climbers: {contributor code: the 'climber' that templates/elements/climber-stats.html shows}.
+    rankings: {medal: the 'ranking' that templates/elements/medal-ranking.html shows}.
+    """
+    continents = {code: continent_of(country) for code, country in countries.items()}
     numbers = {
-        code: _numbers(list(data['videos'].values()), areas)
+        code: _numbers(list(data['videos'].values()), areas, continents)
         for code, data in contributors.items() if data.get('videos')
     }
 
     # What needs everybody's videos: who was first, who is alone and who leads in each area
     first_in = {}
+    first_videos = defaultdict(dict)
     people_in = defaultdict(dict)
     for code, own in numbers.items():
         for zone, count in own['zones'].items():
             people_in[zone][code] = count
         for video in contributors[code]['videos'].values():
             key = (video['date'], code)
-            if video['zone_code'] not in first_in or key < first_in[video['zone_code']]:
-                first_in[video['zone_code']] = key
-    firsts = Counter(code for _, code in first_in.values())
-    alone = Counter(next(iter(people)) for people in people_in.values() if len(people) == 1)
+            if video['zone_code'] not in first_in or key < first_in[video['zone_code']][0]:
+                first_in[video['zone_code']] = (key, video)
+    for zone, ((_, code), video) in first_in.items():
+        first_videos[code][zone] = video
+    alone = defaultdict(list)
+    for zone, people in people_in.items():
+        if len(people) == 1:
+            alone[next(iter(people))].append(zone)
     leads = defaultdict(list)
     for zone, people in people_in.items():
         if len(people) < LEADER_MIN_CONTRIBUTORS:
@@ -169,33 +275,65 @@ def build(contributors, areas, countries, rock_types):
             leads[leader].append({
                 'code': zone if zone in areas else None, 'name': numbers[leader]['zone_names'][zone], 'videos': count})
     for code, own in numbers.items():
-        own['values']['first'] = firsts[code]
-        own['values']['alone'] = alone[code]
+        own['values']['first'] = len(first_videos[code])
+        own['values']['alone'] = len(alone[code])
 
-    # How many contributors have each medal at each level, and the best value of each record
+    # How many contributors have each medal at each level, and the position of everybody in each medal:
+    # the same value shares the position, and among them goes first who has more videos
+    names = {code: contributor_display_name(contributors[code]['name']) for code in numbers}
+    people = {code: own for code, own in numbers.items() if code not in NOT_A_PERSON}
     holders = {medal: Counter() for medal in MEDALS}
-    best = {}
+    order, position, tied = {}, {}, {}
     for medal in MEDALS:
-        values = [own['values'][medal] for own in numbers.values()]
-        for value in values:
+        values = {code: own['values'][medal] for code, own in people.items()}
+        for value in values.values():
             for level in range(1, _level(medal, value) + 1):
                 holders[medal][level] += 1
-        top = max(values)
-        best[medal] = top if values.count(top) == 1 else None
+        order[medal] = sorted(values, key=lambda code: (-values[code], -numbers[code]['values']['videos'], names[code]))
+        tied[medal] = Counter(values.values())
+        position[medal] = {}
+        for index, code in enumerate(order[medal]):
+            previous = order[medal][index - 1] if index else None
+            position[medal][code] = (position[medal][previous] if previous and values[previous] == values[code]
+                                     else index + 1)
+
+    def is_record(medal, code):
+        return medal in RECORDS and position[medal][code] == 1 and tied[medal][numbers[code]['values'][medal]] == 1
+
+    def neighbours(medal, code):
+        """The contributors just above (nobody who shares the position) and just below, in order."""
+        ranked = order[medal]
+        own_position = position[medal][code]
+        above = ranked[max(0, own_position - 1 - NEIGHBOURS_ABOVE):own_position - 1]
+        below_from = own_position - 1 + tied[medal][numbers[code]['values'][medal]]
+        # without anybody above there is room for more people below
+        below = ranked[below_from:below_from + NEIGHBOURS_BELOW + NEIGHBOURS_ABOVE - len(above)]
+        return [[{'code': other, 'name': names[other], 'value': numbers[other]['values'][medal],
+                  'position': position[medal][other]} for other in group if numbers[other]['values'][medal] > 0]
+                for group in (above, below)]
 
     country_names = {code: country['name'] for code, country in countries.items()}
-    result = {}
+
+    def cases(medal, code):
+        return _cases(medal, numbers[code], list(contributors[code]['videos'].values()),
+                      {'first': first_videos[code], 'alone': alone[code]}, areas, country_names, rock_types)
+
+    climbers = {}
     for code, own in numbers.items():
         values = own['values']
         medals, goals = [], []
-        for medal, needed in MEDALS.items():
+        for medal, needed in MEDALS.items() if code in people else ():
             value = values[medal]
             level = _level(medal, value)
             if level:
+                above, below = neighbours(medal, code)
                 medals.append({
                     'id': medal, 'level': level, 'value': value,
                     'holders': holders[medal][level],
-                    'record': medal in RECORDS and value == best[medal],
+                    'record': is_record(medal, code),
+                    'position': position[medal][code], 'tied': tied[medal][value] - 1,
+                    'above': above, 'below': below,
+                    'cases': cases(medal, code),
                 })
             if level < 3 and medal != 'grade' and value:
                 goals.append({
@@ -207,12 +345,13 @@ def build(contributors, areas, countries, rock_types):
         leads[code].sort(key=lambda area: (-area['videos'], area['name']))
 
         first_month = min(own['months'])
-        result[code] = {
-            'contributors': len(numbers),
+        climbers[code] = {
+            'name': names[code],
+            'contributors': len(people),
             'videos': values['videos'],
             'areas': values['areas'],
             'countries': values['countries'],
-            'views': own['views_total'],
+            'views': values['views_total'],
             'since': [first_month // 12, first_month % 12 + 1],
             'hardest': own['hardest'],
             'most_viewed': own['most_viewed'],
@@ -231,4 +370,24 @@ def build(contributors, areas, countries, rock_types):
             'rocks': _bars(own['rocks'], rock_types),
             'located_videos': sum(own['countries'].values()),
         }
-    return result
+
+    rankings = {}
+    for medal in MEDALS:
+        with_medal = [code for code in order[medal] if _level(medal, numbers[code]['values'][medal])]
+        rows = []
+        for code in with_medal[:RANKING_ROWS]:
+            own = numbers[code]
+            behind = cases(medal, code)
+            rows.append({
+                'code': code, 'name': names[code], 'value': own['values'][medal],
+                'position': position[medal][code], 'level': _level(medal, own['values'][medal]),
+                'record': is_record(medal, code),
+                'cases': behind[:RANKING_CASES], 'more': len(behind[RANKING_CASES:]),
+                'range': [behind[0]['name'], behind[-1]['name']] if medal in ('streak', 'years') else
+                         own['ladder_range'] if medal == 'ladder' else None,
+            })
+        rankings[medal] = {
+            'id': medal, 'rows': rows, 'holders': [holders[medal][level] for level in (1, 2, 3)],
+            'contributors': len(people),
+        }
+    return climbers, rankings

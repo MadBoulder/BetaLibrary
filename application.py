@@ -81,6 +81,7 @@ app.jinja_env.filters['format_grade'] = format_grade
 # for the medals of the contributors' pages (elements/climber-stats.html)
 app.jinja_env.globals['climber_medals'] = utils.climber_stats.MEDALS
 app.jinja_env.globals['grade_scale'] = FONT_SCALE
+app.jinja_env.filters['medal_slug'] = utils.climber_stats.medal_slug
 babel = Babel(app)
 cache = Cache(app, config={'CACHE_TYPE': 'simple'})
 
@@ -2489,6 +2490,19 @@ def load_contributor(contributor_name):
     except Exception as e:
         print("An error occurred:", e)
         abort(404)
+
+
+# Medals of the contributors: the list, and one page per medal with its ranking
+@app.route('/medals')
+def load_medals():
+    return render_template('medals/index.html')
+
+
+@app.route('/medals/<string:medal_name>')
+def load_medal(medal_name):
+    if medal_name not in map(utils.climber_stats.medal_slug, utils.climber_stats.MEDALS):
+        abort(404)
+    return render_template(f'medals/{medal_name}.html')
 
 
 # the only expression in the maps, written by utils/js_helpers.py
