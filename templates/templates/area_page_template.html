@@ -18,8 +18,10 @@
 
 	{#- Search title and description: utils/zone_seo.py #}
 	{%- set guides_count = guides_list|length %}
+	{%- set seo_country = localized(areaInfo.country_name) if areaInfo.country_name else '' %}
+	{%- set seo_rock = _(rock_type) if rock_type != 'Unknown' else '' %}
 	{%- set social_title = zone_title(name, problem_list.total, guides_count, lang) %}
-	{%- set social_desc = zone_description(name, localized(areaInfo.country_name) if areaInfo.country_name else '', _(rock_type) if rock_type != 'Unknown' else '', problem_list.total, has_sectors, parkings|length > 0, guides_count, lang) %}
+	{%- set social_desc = zone_description(name, seo_country, seo_rock, problem_list.total, has_sectors, parkings|length > 0, guides_count, lang) %}
     <title>{{ social_title|e }}</title>
 	<meta name="description" content="{{ social_desc|e }}">
 
@@ -376,12 +378,14 @@
 						</div>
 						<div class="col-md-6">
 							<div id="general-info" class="overflow-auto d-flex flex-column">
-								{% if overview %}
 									<div id="features_info">
 										<h2>{{ _("Bouldering in %(name)s", name=name) }}</h2>
+										{#- Opens the text with facts: it is what Google shows when it skips the description #}
+										<p class="zone-intro">{{ zone_intro(name, seo_country, seo_rock, problem_list.total, problem_list.grades, lang)|e }}</p>
+										{% if overview %}
 										<div style="text-align: justify;">{{ overview | safe }}</div>
+										{% endif %}
 									</div>
-								{% endif %}
 								{% raw %}{% if session['is_admin'] %}{% endraw %}
 									<a href="/edit-area/{{area_code}}" class="mb-mt-3" style="font-size: var(--font-sm);">
 										Editar Zona

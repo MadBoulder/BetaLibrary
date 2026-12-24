@@ -95,6 +95,7 @@ def main():
             'rows': problem_rows[:utils.problem_list.PAGE_SIZE],
             'top': problem_rows[:utils.problem_list.TOP_SIZE],
             'total': len(problem_rows),
+            'grades': [row['grade'] for row in problem_rows],
             'bands': [(b, utils.problem_list.BAND_LABELS.get(b, '')) for b in utils.problem_list.bands_present(problem_rows)],
             'json_url': problems_json_url,
             'page_size': utils.problem_list.PAGE_SIZE,
@@ -200,6 +201,7 @@ def zonePageEnvironment(language):
     env.filters['format_views'] = utils.helpers.format_views
     env.globals['zone_title'] = utils.zone_seo.zone_title
     env.globals['zone_description'] = utils.zone_seo.zone_description
+    env.globals['zone_intro'] = utils.zone_seo.zone_intro
     return env
 
 
