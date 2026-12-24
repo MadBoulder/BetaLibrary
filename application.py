@@ -21,7 +21,7 @@ import utils.MadBoulderDatabase
 import utils.channel
 import utils.climber_stats
 import utils.pdf_guides
-from utils.grades import FONT_SCALE, format_grade
+from utils.grades import format_grade
 import utils.drive
 import dashboard
 import re
@@ -81,7 +81,7 @@ app.jinja_env.filters['format_date'] = utils.helpers.format_date
 app.jinja_env.filters['format_grade'] = format_grade
 # for the medals of the contributors' pages (elements/climber-stats.html)
 app.jinja_env.globals['climber_medals'] = utils.climber_stats.MEDALS
-app.jinja_env.globals['grade_scale'] = FONT_SCALE
+app.jinja_env.globals['grade_scales'] = utils.climber_stats.HARDEST_SCALES
 app.jinja_env.filters['medal_slug'] = utils.climber_stats.medal_slug
 app.jinja_env.filters['time_parts'] = utils.climber_stats.time_parts
 babel = Babel(app)

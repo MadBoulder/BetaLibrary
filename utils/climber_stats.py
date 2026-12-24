@@ -28,7 +28,9 @@ MEDALS = {
     'ladder': (5, 9, 13),             # consecutive Font grades, none missing
     'ladder_v': (4, 7, 10),           # the same in V grades, each of them is wider
     'ladder_japan': (3, 5, 8),        # and in Japanese grades, kyu and dan
-    'grade': tuple(FONT_SCALE.index(g) for g in ('7A', '8A', '8C')),  # hardest problem
+    'grade': tuple(FONT_SCALE.index(g) for g in ('7A', '8A', '8C')),  # hardest problem with a Font grade
+    'grade_v': tuple(V_SCALE.index(g) for g in ('V6', 'V11', 'V15')),  # the same grades in V
+    'grade_japan': tuple(JAPANESE_SCALE.index(g) for g in ('1 kyu', '3 dan', '5 dan')),
     'first': (1, 5, 20),              # areas whose first video is theirs
     'alone': (1, 3, 10),              # areas where nobody else has videos
     'streak': (3, 6, 12),             # months in a row with some video
@@ -44,6 +46,9 @@ LADDERS = {
     'ladder_v': (V_SCALE, v_step),
     'ladder_japan': (JAPANESE_SCALE, japanese_step),
 }
+# The hardest problem of each scale, counted in the same way
+HARDEST = {'grade': LADDERS['ladder'], 'grade_v': LADDERS['ladder_v'], 'grade_japan': LADDERS['ladder_japan']}
+HARDEST_SCALES = {medal: scale for medal, (scale, _) in HARDEST.items()}
 
 # Being the only number one of the whole site in any of these is a record
 RECORDS = ('videos', 'areas', 'home_area', 'countries', 'continents', 'first', 'alone', 'streak', 'views',
@@ -137,6 +142,14 @@ def _ladder(medal, videos):
     }
 
 
+def _hardest(medal, videos):
+    """The videos with a grade of a scale as [(position on it, video)], hardest first."""
+    step = HARDEST[medal][1]
+    graded = [(index, video) for video in videos if (index := step(video['grade_with_info'])) is not None]
+    # two problems of the same step can differ in the Font grade next to it: 五段 (8B+) and 五段+ (8C)
+    return sorted(graded, key=lambda item: (-item[0], -grade_index(item[1]['grade_with_info']), -_views(item[1])))
+
+
 def _numbers(videos, areas, continents):
     """What one contributor has done, without looking at the others."""
     zones = Counter(v['zone_code'] for v in videos)
@@ -157,6 +170,7 @@ def _numbers(videos, areas, continents):
     by_date = sorted(videos, key=lambda v: v['date'])
     home, home_count = zones.most_common(1)[0]
     ladders = {medal: _ladder(medal, videos) for medal in LADDERS}
+    hardest_in = {medal: _hardest(medal, videos) for medal in HARDEST}
     streak, streak_from, streak_to = _longest_run(_month(v) for v in videos)
     in_continents = defaultdict(list)
     for country, _ in countries.most_common():
@@ -172,7 +186,7 @@ def _numbers(videos, areas, continents):
             'continents': len(in_continents),
             'rock_types': len(rocks),
             **{medal: ladder['length'] for medal, ladder in ladders.items()},
-            'grade': hardest[0] if hardest else -1,
+            **{medal: found[0][0] if found else -1 for medal, found in hardest_in.items()},
             'streak': streak,
             'views': _views(most_viewed),
             'views_total': sum(_views(v) for v in videos),
@@ -183,13 +197,13 @@ def _numbers(videos, areas, continents):
         'countries': countries,
         'continents': in_continents,
         'rocks': rocks,
-        'graded': graded,
         'grades': Counter(index for index, _ in graded),
         'hardest': _link(hardest[1]) if hardest else None,
         'most_viewed': _link(most_viewed),
         'home': zone_names[home],
         'home_code': home,
         'ladders': ladders,
+        'hardest_in': hardest_in,
         'streak_months': range(streak_from, streak_to + 1),
         'months': Counter(_month(v) for v in videos),
         'first_and_last': (by_date[0], by_date[-1]),
@@ -227,9 +241,9 @@ def _cases(medal, own, videos, zones, areas, country_names, rock_names):
                 for code, count in own['rocks'].most_common()]
     if medal in LADDERS:
         return [_video_case(video, grade=grade) for grade, video in own['ladders'][medal]['problems']]
-    if medal == 'grade':
-        hardest = sorted(own['graded'], key=lambda item: (-item[0], -_views(item[1])))
-        return [_video_case(video, grade=format_grade(video['grade_with_info'])) for _, video in hardest[:TOP_VIDEOS]]
+    if medal in HARDEST:
+        return [_video_case(video, grade=format_grade(video['grade_with_info']))
+                for _, video in own['hardest_in'][medal][:TOP_VIDEOS]]
     if medal == 'first':
         return [area(code, date=video['date'][:10])
                 for code, video in sorted(zones['first'].items(), key=lambda item: item[1]['date'], reverse=True)]
@@ -384,7 +398,7 @@ def build(contributors, areas, countries, rock_types):
                     'above': above, 'tied_before': tied_before, 'tied_after': tied_after, 'below': below,
                     'cases': cases(medal, code),
                 })
-            if level < 3 and medal != 'grade' and value:
+            if level < 3 and medal not in HARDEST and value:
                 goals.append({
                     'id': medal, 'level': level + 1, 'value': value, 'needed': needed[level],
                     'share': round(100 * value / needed[level]),
@@ -396,6 +410,9 @@ def build(contributors, areas, countries, rock_types):
         first_month = min(own['months'])
         climbers[code] = {
             'name': names[code],
+            # for the list of contributors: how many of gold, silver and bronze, and which ones they lead
+            'medal_counts': [sum(medal['level'] == level for medal in medals) for level in (3, 2, 1)],
+            'leading': [medal['id'] for medal in medals if medal['position'] == 1],
             'contributors': len(people),
             'videos': values['videos'],
             'areas': values['areas'],

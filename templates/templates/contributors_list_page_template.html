@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="{% raw %}{{ current_lang }}{% endraw %}">
   <head>
+	{% raw %}
+	{% from 'elements/medal-texts.html' import medal_texts with context %}
+	{#- How many medals of a level #}
+	{% macro count(level, name, n) %}<span class="mb-medal-count mb-medal--{{ level }}" title="{{ name }}"><span class="mb-medal-dot"></span><span class="visually-hidden">{{ name }}: </span>{{ n }}</span>{% endmacro %}
+	{#- A medal they lead #}
+	{% macro leads(id, slug) %}{% set text = _("Leading: %(name)s", name=medal_texts[id][1]) %}<a class="mb-medal-lead" href="/medals/{{ slug }}" title="{{ text }}"><i class="fas {{ medal_texts[id][0] }}" aria-hidden="true"></i><span class="visually-hidden">{{ text }}</span></a>{% endmacro %}
+	{% endraw %}
     <title>{% raw %}{{ _("MadBoulder's Contributors") }}{% endraw %}</title>
 	<meta name="description" content="{% raw %}{{ _('List of all MadBoulder&apos;s contributors') }}{% endraw %}">
 	<link rel="canonical" href="https://www.madboulder.org/contributors/contributors-list">
@@ -20,6 +27,7 @@
 	<script defer src="{% raw %}{{ url_for('static', filename='js/ad-slot.js') }}{% endraw %}"></script>
 	{% raw %}
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/climber-stats.css') }}" />
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/contributors.css') }}" />
 	{% endraw %}
   </head>
@@ -52,6 +60,7 @@
 									{% raw %}
 									<th scope="col" class="mb-shrink"><span aria-hidden="true">#</span><span class="visually-hidden">{{ _("Position") }}</span></th>
 									<th scope="col">{{ _("Name") }}</th>
+									<th scope="col" class="mb-shrink mb-col-medals">{{ _("Medals") }}</th>
 									<th scope="col" class="mb-num mb-shrink">{{ _("Videos") }}</th>
 									<th scope="col" class="mb-num mb-shrink">{{ _("Views") }}</th>
 									{% endraw %}
@@ -62,6 +71,16 @@
 								<tr>
 									<td class="mb-shrink"><span class="mb-rank{{ ' mb-rank-top' if loop.index <= 3 }}">{{ loop.index }}</span></td>
 									<td><a class="table-row-name" href="/contributors/{{ contributor }}" style="overflow-wrap: anywhere;">{{ contributor_details.name|contributor_name|e }}</a></td>
+									{%- set gold, silver, bronze = climbers[contributor].medal_counts %}
+									<td class="mb-shrink mb-col-medals" data-sort="{{ gold * 10000 + silver * 100 + bronze }}">
+										{%- if gold + silver + bronze %}<div class="mb-medal-counts">
+											{%- if gold %}{{ '{{' }} count('gold', _("Gold"), {{ gold }}) }}{% endif %}
+											{%- if silver %}{{ '{{' }} count('silver', _("Silver"), {{ silver }}) }}{% endif %}
+											{%- if bronze %}{{ '{{' }} count('bronze', _("Bronze"), {{ bronze }}) }}{% endif %}
+											{%- if climbers[contributor].leading %}<span class="mb-medal-leads">
+												{%- for id in climbers[contributor].leading %}{{ '{{' }} leads('{{ id }}', '{{ id|medal_slug }}') }}{% endfor %}</span>
+											{%- endif %}</div>
+										{%- endif %}</td>
 									<td class="mb-num mb-shrink">{{ contributor_details.videos|length }}</td>
 									<td class="mb-num mb-shrink" data-sort="{{ contributor_details.view_count }}">{{ contributor_details.view_count|format_views }}</td>
 								</tr>
@@ -77,7 +96,7 @@
 								dom: 't<"mb-table-footer"ip>',
 								order: [],
 								autoWidth: false,
-								columnDefs: [{ targets: 0, orderable: false, searchable: false }, { targets: [2, 3], orderSequence: ['desc', 'asc'], searchable: false }],
+								columnDefs: [{ targets: 0, orderable: false, searchable: false }, { targets: [2, 3, 4], orderSequence: ['desc', 'asc'], searchable: false }],
 								{% raw %}
 								language: {
 									info: {{ _("_START_ to _END_ of _TOTAL_")|tojson }},

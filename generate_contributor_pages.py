@@ -24,6 +24,7 @@ def main():
     template_env.filters['contributor_name'] = utils.climber_stats.contributor_display_name
     # numbers, texts, lists and dicts as Jinja reads them back; ascii() keeps any text on its quotes
     template_env.filters['jinja_literal'] = ascii
+    template_env.filters['medal_slug'] = utils.climber_stats.medal_slug
 
     climbers, rankings = utils.climber_stats.build(
         contributors, areasData, utils.MadBoulderDatabase.getCountriesData(), utils.zone_helpers.getRockTypeList())
@@ -32,7 +33,8 @@ def main():
         'templates/templates/contributors_list_page_template.html')
     output = template.render(
         contributors = dict(sorted(
-            contributors.items(), key=lambda item: (-len(item[1]['videos']), -int(item[1].get('view_count') or 0))))
+            contributors.items(), key=lambda item: (-len(item[1]['videos']), -int(item[1].get('view_count') or 0)))),
+        climbers = climbers
     )
 
     with open(f'templates/contributors/contributors-list.html', 'w', encoding='utf-8') as template:
