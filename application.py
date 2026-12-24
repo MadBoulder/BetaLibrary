@@ -7,7 +7,7 @@ import io
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
-from flask import Flask, render_template, send_from_directory, request, abort, session, redirect, url_for, send_file, jsonify, has_request_context
+from flask import Flask, render_template, send_from_directory, request, abort, session, redirect, url_for, send_file, jsonify, has_request_context, Response
 from flask_caching import Cache
 from flask_babel import Babel, _
 from urllib.parse import urlparse, quote
@@ -46,6 +46,7 @@ from google.oauth2 import service_account
 from google.cloud import recaptchaenterprise_v1
 from google.cloud.recaptchaenterprise_v1 import Assessment
 
+from markupsafe import escape
 from werkzeug.utils import safe_join, secure_filename
 from itsdangerous import URLSafeTimedSerializer, BadSignature
 from pathlib import Path
@@ -2486,6 +2487,10 @@ def load_contributor(contributor_name):
         abort(404)
 
 
+# the only expression in the maps, written by utils/js_helpers.py
+MAP_OPEN_IN = b'{{ _("Open in") }}'
+
+
 # this route is used for rendering maps inside an iframe
 @app.route('/maps/<string:area>')
 @app.route('/maps/<string:area>.html')
@@ -2495,11 +2500,15 @@ def load_contributor(contributor_name):
 @app.route('/es/templates/maps/<string:area>.html')
 @limiter.limit("30 per minute")
 def render_area(area):
-    try:
-        return render_template('maps/' + area + EXTENSION)
-    except Exception as e:
-        print("An error occurred:", e)
+    # The maps are static HTML of up to 6 MB with one text to translate. They are not rendered with
+    # Jinja: compiling the largest one takes about 90 MB, and it keeps the result in memory.
+    path = safe_join(app.root_path, 'templates', 'maps', area + EXTENSION)
+    if path is None or not os.path.isfile(path):
         abort(404)
+    with open(path, 'rb') as file:
+        html = file.read()
+    html = html.replace(MAP_OPEN_IN, str(escape(_("Open in"))).encode('utf-8'))
+    return Response(html, mimetype='text/html')
 
 
 @app.route('/download/<string:path>/<string:filename>')
