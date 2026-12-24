@@ -131,8 +131,19 @@ def generate_download_url(area, filename):
     return '/download/' + area + '/' + filename
 
 
+def normalizeZoneName(zone):
+    """The zone name with straight apostrophes: "Moe\u2019s Valley" and "Moe's Valley" are the same zone,
+    but slugify gives each one a different code."""
+    return re.sub('[\u2018\u2019\u00b4`]', "'", html.unescape(zone or ''))
+
+
+def zoneSlug(zone):
+    return slugify(normalizeZoneName(zone))
+
+
 def generateDescription(name, climber, grade, zone, sector=None, boulder=None, isShort=False):
     """Generate standardized video description with metadata and links"""
+    zone = normalizeZoneName(zone)
     zone_code = slugify(zone)
     
     # Build metadata section
@@ -288,6 +299,8 @@ def ExtractInfoFromDescription(title, description):
         videoInfo['isShort'] = True
 
     videoInfo['name'] = getProblemName(title, videoInfo['name'], videoInfo['grade'], videoInfo['zone'])
+    # after getProblemName, which looks for the zone in the title as it was written
+    videoInfo['zone'] = normalizeZoneName(videoInfo['zone'])
     videoInfo['zone_code'] = slugify(videoInfo['zone'])
     videoInfo['partial_slug'] = slugify(videoInfo['name'] + '-'+ videoInfo['grade_with_info'])
     videoInfo['secure_slug'] = videoInfo['zone_code'] + '/' + videoInfo['partial_slug']
