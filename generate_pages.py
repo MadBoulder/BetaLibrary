@@ -1,4 +1,5 @@
 import os
+import re
 from jinja2 import Environment, FileSystemLoader
 import json
 import html
@@ -26,6 +27,8 @@ COUNTRY_CODE_FIELD = 'country'
 STATE_CODE_FIELD = 'state'
 ROCK_TYPE_FIELD = 'rock_type'
 OVERVIEW_FIELD = 'overview'
+
+MAX_SECTOR_LINKS = 3
 
 
 def N_(text):
@@ -113,7 +116,7 @@ def main():
         statistics = generateAreaStatistics(problems_list, playlists)
 
         #overview
-        overview = overviewHtml(area.get("overview", [""])[0])
+        overview = linkSectors(overviewHtml(area.get("overview", [""])[0]), sectors, areaCode, area[NAME_FIELD])
 
         
         output = templatePage.render(
@@ -156,7 +159,8 @@ def main():
         for guide in guides_es:
             guide["affiliate"] = utils.helpers.is_affiliate_link(guide["link"])
         overviews = area.get("overview", [""])
-        overview_es = overviewHtml(overviews[1] if len(overviews) > 1 else overviews[0])
+        overview_es = linkSectors(overviewHtml(overviews[1] if len(overviews) > 1 else overviews[0]),
+                                  sectors, areaCode, area[NAME_FIELD], lang_prefix='/es')
 
         output = templatePage_es.render(
             problems=problems_list,
@@ -190,6 +194,34 @@ def overviewHtml(overview_raw):
     overview = html.unescape(html.unescape(overview_raw or ''))
     paragraphs = [p.strip() for p in overview.split("<br><br>") if p.strip()]
     return "".join(f"<p>{p}</p>" for p in paragraphs)
+
+
+def linkSectors(overview, sectors, areaCode, areaName, lang_prefix=''):
+    """Link the first mention of each sector in the overview to its page, up to MAX_SECTOR_LINKS.
+    Case-sensitive: "Techos" is the sector, "techos" are just roofs."""
+    slugs = {html.escape(name, quote=False): slug for name, slug, *_rest in sectors
+             if name not in ('Unknown', areaName) and len(name) > 3}
+    # "Calico Basin - Kraft Boulders" is also found as "Kraft Boulders" (not one word: "Upper" is too vague)
+    for name, slug in list(slugs.items()):
+        short_name = name.split(' - ')[-1]
+        if ' ' in short_name:
+            slugs.setdefault(short_name, slug)
+    if not slugs:
+        return overview
+    # longest first: "La Fuente Este" before "La Fuente"
+    names = '|'.join(re.escape(name) for name in sorted(slugs, key=len, reverse=True))
+    # existing links and tags are matched first, so they are left as they are
+    pattern = re.compile(rf"<a\b.*?</a>|<[^>]*>|(?<!\w)({names})(?!\w)", re.DOTALL)
+    linked = set()
+
+    def link(match):
+        name = match.group(1)
+        if not name or slugs[name] in linked or len(linked) >= MAX_SECTOR_LINKS:
+            return match.group(0)
+        linked.add(slugs[name])
+        return f'<a href="{lang_prefix}/sectors/{areaCode}/{slugs[name]}">{name}</a>'
+
+    return pattern.sub(link, overview)
 
 
 def zonePageEnvironment(language):
