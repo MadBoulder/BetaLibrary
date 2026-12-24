@@ -81,8 +81,6 @@
         .guidebook-card { display: block; }
         .guidebook-card .mb-card { height: 100%; transition: transform 150ms ease, box-shadow 150ms ease; overflow: hidden; display: flex; flex-direction: column; }
         .guidebook-card:hover .mb-card { transform: translateY(-2px); box-shadow: var(--shadow-md, 0 4px 12px rgba(0,0,0,0.1)); }
-        .guidebook-cover { padding-top: 130%; position: relative; overflow: hidden; background: var(--color-bg-subtle, #f8f9fa); }
-        .guidebook-cover img { z-index: 1; background: var(--color-bg-subtle, #f8f9fa); position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; padding: var(--space-2, 8px); }
         .guidebook-info { padding: var(--space-3, 12px); flex: 1; display: flex; flex-direction: column; }
         .guidebook-info h3 { font-size: var(--font-sm, 0.875rem); margin: 0 0 4px 0; line-height: 1.3; }
         .guidebook-meta { font-size: var(--font-xs, 0.75rem); color: var(--color-text-secondary, #6b7280); margin-bottom: 6px; }
@@ -91,7 +89,6 @@
         .guidebook-provider { align-self: flex-start; font-size: 0.65rem; padding: 2px 8px; border-radius: var(--radius-full, 9999px); background: var(--color-bg-subtle, #f0f1f3); color: var(--color-text-secondary, #6b7280); font-weight: 600; }
         .guidebook-btn { display: inline-block; margin-top: auto; padding: 5px 14px; font-size: var(--font-xs, 0.75rem); font-weight: 600; color: var(--color-text, #1a1a1a); background: var(--color-primary, #ffc800); border-radius: var(--radius-sm, 6px); text-decoration: none; transition: background 150ms ease; }
         .guidebook-btn:hover { background: #e6b400; color: var(--color-text, #1a1a1a); text-decoration: none; }
-        .guidebook-no-cover { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: var(--color-text-muted); font-size: 2rem; }
         .guidebook-more-toggle { color: var(--color-primary-text, #8a6800); cursor: pointer; font-weight: 600; background: none; border: 0; padding: 0; font-size: inherit; font-family: inherit; }
         .guidebook-more-toggle:hover { text-decoration: underline; }
         @media (max-width: 576px) {
@@ -128,6 +125,7 @@
             <p class="guidebooks-count"><span id="visibleCount">{{ guides|length }}</span> {{ _("guidebooks available") }}</p>
 
             <div class="guidebooks-grid" id="guidebooksGrid">
+                {% import 'elements/guide-cover-macro.html' as guide_cover %}
                 {% for guide in guides %}
                 <div class="guidebook-card"
                      data-name="{{ guide.name|lower }}"
@@ -135,12 +133,7 @@
                      data-country="{{ guide.areas|map(attribute='country_name')|join(' ')|lower }}"
                      data-provider="{{ guide.provider }}">
                     <div class="mb-card">
-                        <div class="guidebook-cover">
-                            {% if guide.thumbnail %}
-                            <img loading="lazy" src="{{ guide.thumbnail }}" alt="{{ guide.name }}" onerror="this.remove()">
-                            {% endif %}
-                            <div class="guidebook-no-cover"><i class="fas fa-book"></i></div>
-                        </div>
+                        {{ guide_cover.render_cover(guide.name, guide.thumbnail) }}
                         <div class="guidebook-info">
                             <h3>{{ guide.name }}</h3>
                             <div class="guidebook-meta">
