@@ -14,6 +14,14 @@
 	if (!page) return;
 	var problemId = page.getAttribute('data-problem-id');
 
+	/* ---------- Guidebooks: the covers are on other sites, some of them no longer exist ---------- */
+
+	page.querySelectorAll('.pp-guide img').forEach(function (cover) {
+		function drop() { cover.remove(); }
+		cover.addEventListener('error', drop);
+		if (cover.complete && !cover.naturalWidth) drop(); // it failed before this script ran
+	});
+
 	/* ---------- Video ---------- */
 
 	var preconnected = false;
