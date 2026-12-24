@@ -355,3 +355,9 @@ def getProblemName(title, nameDescription, grade, zone):
         if name[-1] == ',':
             name = name[:-1].strip()
     return name
+
+
+def is_affiliate_link(link):
+    """True if the link pays MadBoulder a commission (Amazon, or Climb Europe with our code)."""
+    link = (link or '').lower()
+    return 'amzn.to/' in link or 'amazon.' in link or 'bg_ref=' in link

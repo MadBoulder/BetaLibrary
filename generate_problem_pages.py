@@ -139,6 +139,7 @@ def get_zone_guides(area):
             'link': link_en or link_es,
             'link_es': link_es or link_en,
             'thumbnail': _absolute_path(guide.get('thumbnail', '')),
+            'affiliate': any(utils.helpers.is_affiliate_link(l) for l in (link_en, link_es)),
         })
     links = [link for link in area.get(LINKS_FIELD, []) or [] if link.get(LINK_FIELD)]
     return guides, links
