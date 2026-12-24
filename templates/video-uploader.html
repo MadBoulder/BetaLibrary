@@ -337,8 +337,9 @@
 					const MAX_RETRIES = 10;
 
 					class UploadError extends Error {
-						constructor(message, retryable) {
+						constructor(message, retryable, status) {
 							super(message);
+							this.status = status;
 							this.retryable = retryable;
 						}
 					}
@@ -371,7 +372,7 @@
 									}
 								} else {
 									console.error('Error:', xhr.status, xhr.responseText);
-									reject(new UploadError(`{{ _("Upload failed") }} (${xhr.status})`, isRetryableStatus(xhr.status)));
+									reject(new UploadError(`{{ _("Upload failed") }} (${xhr.status})`, isRetryableStatus(xhr.status), xhr.status));
 								}
 							};
 							xhr.onerror = xhr.ontimeout = function () {
@@ -438,7 +439,13 @@
 							formData.delete('file');
 							formData.append('filename', file.name);
 							formData.append('size', file.size);
-							const { token } = await withRetries(() => sendRequest('/upload-init', formData));
+							const { token } = await withRetries(() => sendRequest('/upload-init', formData).catch(error => {
+								// 429 here is the hourly or daily limit of uploads: retrying in seconds won't help
+								if (error.status === 429) {
+									throw new UploadError({{ _("You have reached the upload limit. Please try again tomorrow.")|tojson }}, false);
+								}
+								throw error;
+							}));
 
 							await sendChunks(token, file);
 
