@@ -1,5 +1,5 @@
 {#- Numbers, medals and charts of a contributor. Needs `climber`: one entry of utils.climber_stats.build(). #}
-{%- from 'elements/medal-texts.html' import medal_texts, level_names, level_codes, medal_score, medal_case with context %}
+{%- from 'elements/medal-texts.html' import medal_texts, level_names, level_codes, medal_score, medal_case, medal_time with context %}
 {#- the pages generated before the rankings existed have no positions: their medals open nothing #}
 {%- set has_rankings = climber.name is defined %}
 
@@ -18,7 +18,15 @@
 	{%- elif medal.id == 'streak' %}{{ _("%(n)s months in a row", n=n) }}
 	{%- elif medal.id == 'views' %}{{ _("%(n)s views on “%(video)s”", n=n|format_views, video=climber.most_viewed.name) }}
 	{%- elif medal.id == 'views_total' %}{{ _("%(n)s views in total", n=n|format_views) }}
-	{%- elif medal.id == 'years' %}{{ _("%(n)s years with videos", n=n) }}
+	{%- elif medal.id == 'years' %}{{ medal_time(n) }}
+	{%- endif %}
+{%- endmacro %}
+
+{#- "Tied with Sergi" if it is only one person, or how many they are #}
+{%- macro tied_with(medal) %}
+	{%- set others = medal.tied_before|default([]) + medal.tied_after|default([]) %}
+	{%- if medal.tied == 1 and others %}{{ _("Tied with %(name)s", name=others[0].name) }}
+	{%- else %}{{ ngettext("Tied with %(num)s person", "Tied with %(num)s people", medal.tied) }}
 	{%- endif %}
 {%- endmacro %}
 
@@ -50,7 +58,7 @@
 			<span class="mb-medal-level">{{ level_names[medal.level - 1] }} · {{ _("No. %(n)s", n=medal.position) }}
 				<span class="mb-medal-rarity">
 					{%- if medal.above %}{{ _("Behind %(name)s", name=medal.above[-1].name) }}
-					{%- elif medal.tied %}{{ ngettext("Tied with %(num)s person", "Tied with %(num)s people", medal.tied) }}
+					{%- elif medal.tied %}{{ tied_with(medal) }}
 					{%- endif %}</span>
 			</span>
 			{% else %}
@@ -80,13 +88,22 @@
 			<p class="mb-goal-how">
 				{%- if medal.record %}{{ _("Nobody is ahead: this is the record of MadBoulder.") }}
 				{%- else %}{{ _("No. %(rank)s of %(total)s contributors", rank=medal.position, total=climber.contributors) }}
-				{%- if medal.tied %} · {{ ngettext("Tied with %(num)s person", "Tied with %(num)s people", medal.tied) }}{% endif %}
+				{%- if medal.tied %} · {{ tied_with(medal) }}{% endif %}
 				{%- endif %}</p>
+			{#- the pages generated before the tied contributors were listed do not have them #}
+			{% set tied_before, tied_after = medal.tied_before|default([]), medal.tied_after|default([]) %}
+			{% set tied_more = medal.tied - tied_before|length - tied_after|length if tied_before or tied_after else 0 %}
 			<ol class="mb-medal-neighbours">
-				{% for other in medal.above %}
+				{% for other in medal.above + tied_before %}
 				<li><span class="mb-medal-position">{{ other.position }}</span> <a href="/contributors/{{ other.code }}">{{ other.name }}</a> <strong>{{ medal_score(medal.id, other.value) }}</strong></li>
 				{% endfor %}
 				<li class="mb-medal-own"><span class="mb-medal-position">{{ medal.position }}</span> <span>{{ climber.name }}</span> <strong>{{ medal_score(medal.id, medal.value) }}</strong></li>
+				{% for other in tied_after %}
+				<li><span class="mb-medal-position">{{ other.position }}</span> <a href="/contributors/{{ other.code }}">{{ other.name }}</a> <strong>{{ medal_score(medal.id, other.value) }}</strong></li>
+				{% endfor %}
+				{% if tied_more %}
+				<li class="mb-medal-tied-more"><span class="mb-medal-position">{{ medal.position }}</span> <span>{{ _("and %(n)s more", n=tied_more) }}</span> <strong>{{ medal_score(medal.id, medal.value) }}</strong></li>
+				{% endif %}
 				{% for other in medal.below %}
 				<li><span class="mb-medal-position">{{ other.position }}</span> <a href="/contributors/{{ other.code }}">{{ other.name }}</a> <strong>{{ medal_score(medal.id, other.value) }}</strong></li>
 				{% endfor %}

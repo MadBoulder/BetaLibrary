@@ -4,10 +4,16 @@ Everything comes from the contributors' videos and the areas, so it is recalcula
 pages are generated. The texts (names, descriptions) are in templates/elements/medal-texts.html.
 """
 import re
+from calendar import monthrange
 from collections import Counter, defaultdict
+from datetime import date
 
 from utils.continents import CONTINENTS, continent_of
 from utils.grades import FONT_SCALE, FONT_TO_V, format_grade, grade_index
+
+# A length of time as one number that goes back to its exact years, months and days (see time_parts)
+MONTH = 31
+YEAR = 12 * MONTH
 
 # Medal -> what it takes to get bronze, silver and gold.
 # Set so that about one contributor in four has some bronze and only a handful have a gold.
@@ -25,7 +31,7 @@ MEDALS = {
     'streak': (3, 6, 12),             # months in a row with some video
     'views': (1000, 10000, 100000),   # views of their most watched video
     'views_total': (10000, 50000, 250000),  # views of all their videos
-    'years': (3, 5, 7),               # different years with some video
+    'years': (2 * YEAR, 4 * YEAR, 6 * YEAR),  # time between their first video and the last one
 }
 LEVELS = ('bronze', 'silver', 'gold')
 
@@ -47,6 +53,7 @@ RANKING_ROWS = 100     # positions in the page of each medal
 RANKING_CASES = 3      # examples next to each of them (areas, countries...)
 NEIGHBOURS_ABOVE = 3   # in the panel of a medal, contributors just above
 NEIGHBOURS_BELOW = 1   # and just below
+NEIGHBOURS_TIED = 3    # and with the same position
 TOP_VIDEOS = 10        # in the panel of the medals about views and grades
 
 
@@ -62,6 +69,21 @@ def medal_slug(medal):
 
 def _month(video):
     return int(video['date'][:4]) * 12 + int(video['date'][5:7]) - 1
+
+
+def time_between(first, last):
+    """Time between two dates ('2018-05-31...') as one number: years * YEAR + months * MONTH + days."""
+    first, last = date.fromisoformat(first[:10]), date.fromisoformat(last[:10])
+    months = (last.year - first.year) * 12 + last.month - first.month - (last.day < first.day)
+    # the day of the last whole month: from the 31st, the last day of the shorter months
+    year, month = divmod(first.year * 12 + first.month - 1 + months, 12)
+    whole = date(year, month + 1, min(first.day, monthrange(year, month + 1)[1]))
+    return months // 12 * YEAR + months % 12 * MONTH + (last - whole).days
+
+
+def time_parts(value):
+    """(years, months, days) of a time_between()."""
+    return value // YEAR, value % YEAR // MONTH, value % MONTH
 
 
 def _longest_run(numbers):
@@ -106,6 +128,7 @@ def _numbers(videos, areas, continents):
     graded = [(index, v) for v in videos if (index := grade_index(v['grade_with_info'])) is not None]
     hardest = max(graded, key=lambda item: (item[0], int(item[1]['viewCount'])), default=None)
     most_viewed = max(videos, key=lambda v: int(v['viewCount']))
+    by_date = sorted(videos, key=lambda v: v['date'])
     home, home_count = zones.most_common(1)[0]
     ladder, ladder_from, ladder_to = _longest_run(index for index, _ in graded)
     streak, streak_from, streak_to = _longest_run(_month(v) for v in videos)
@@ -127,7 +150,7 @@ def _numbers(videos, areas, continents):
             'streak': streak,
             'views': _views(most_viewed),
             'views_total': sum(_views(v) for v in videos),
-            'years': len({v['date'][:4] for v in videos}),
+            'years': time_between(by_date[0]['date'], by_date[-1]['date']),
         },
         'zones': zones,
         'zone_names': zone_names,
@@ -144,7 +167,7 @@ def _numbers(videos, areas, continents):
         'ladder_range': (FONT_SCALE[ladder_from], FONT_SCALE[ladder_to]) if ladder else None,
         'streak_months': range(streak_from, streak_to + 1),
         'months': Counter(_month(v) for v in videos),
-        'years': Counter(v['date'][:4] for v in videos),
+        'first_and_last': (by_date[0], by_date[-1]),
     }
 
 
@@ -201,7 +224,7 @@ def _cases(medal, own, videos, zones, areas, country_names, rock_names):
     if medal == 'views_total':
         return [_video_case(video, views=_views(video)) for video in by_views[:TOP_VIDEOS]]
     if medal == 'years':
-        return [{'name': year, 'url': None, 'videos': own['years'][year]} for year in sorted(own['years'])]
+        return [_video_case(video, date=video['date'][:10]) for video in own['first_and_last']]
     return []  # videos: all of them are already in the contributor's page
 
 
@@ -301,16 +324,22 @@ def build(contributors, areas, countries, rock_types):
         return medal in RECORDS and position[medal][code] == 1 and tied[medal][numbers[code]['values'][medal]] == 1
 
     def neighbours(medal, code):
-        """The contributors just above (nobody who shares the position) and just below, in order."""
+        """[just above, same position listed before, same position listed after, just below], in order."""
         ranked = order[medal]
         own_position = position[medal][code]
         above = ranked[max(0, own_position - 1 - NEIGHBOURS_ABOVE):own_position - 1]
         below_from = own_position - 1 + tied[medal][numbers[code]['values'][medal]]
+        # the closest ones of those who share the position
+        same = ranked[own_position - 1:below_from]
+        own_index = same.index(code)
+        same_from = max(0, min(own_index - 1, len(same) - 1 - NEIGHBOURS_TIED))
+        same_before = same[same_from:own_index]
+        same_after = same[own_index + 1:same_from + NEIGHBOURS_TIED + 1]
         # without anybody above there is room for more people below
         below = ranked[below_from:below_from + NEIGHBOURS_BELOW + NEIGHBOURS_ABOVE - len(above)]
         return [[{'code': other, 'name': names[other], 'value': numbers[other]['values'][medal],
                   'position': position[medal][other]} for other in group if numbers[other]['values'][medal] > 0]
-                for group in (above, below)]
+                for group in (above, same_before, same_after, below)]
 
     country_names = {code: country['name'] for code, country in countries.items()}
 
@@ -326,13 +355,13 @@ def build(contributors, areas, countries, rock_types):
             value = values[medal]
             level = _level(medal, value)
             if level:
-                above, below = neighbours(medal, code)
+                above, tied_before, tied_after, below = neighbours(medal, code)
                 medals.append({
                     'id': medal, 'level': level, 'value': value,
                     'holders': holders[medal][level],
                     'record': is_record(medal, code),
                     'position': position[medal][code], 'tied': tied[medal][value] - 1,
-                    'above': above, 'below': below,
+                    'above': above, 'tied_before': tied_before, 'tied_after': tied_after, 'below': below,
                     'cases': cases(medal, code),
                 })
             if level < 3 and medal != 'grade' and value:
@@ -383,7 +412,8 @@ def build(contributors, areas, countries, rock_types):
                 'position': position[medal][code], 'level': _level(medal, own['values'][medal]),
                 'record': is_record(medal, code),
                 'cases': behind[:RANKING_CASES], 'more': len(behind[RANKING_CASES:]),
-                'range': [behind[0]['name'], behind[-1]['name']] if medal in ('streak', 'years') else
+                'range': [behind[0]['name'], behind[-1]['name']] if medal == 'streak' else
+                         ['/'.join(reversed(case['date'].split('-'))) for case in behind] if medal == 'years' else
                          own['ladder_range'] if medal == 'ladder' else None,
             })
         rankings[medal] = {

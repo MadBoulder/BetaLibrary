@@ -1,6 +1,6 @@
 {#- Names and texts of the contributors' medals. Import it "with context": the texts are in the
     language of each request.
-    {% from 'elements/medal-texts.html' import medal_texts, level_names, level_codes, medal_score, medal_case with context %} #}
+    {% from 'elements/medal-texts.html' import medal_texts, level_names, level_codes, medal_score, medal_case, medal_time with context %} #}
 {%- set level_names = [_("Bronze"), _("Silver"), _("Gold")] %}
 {%- set level_codes = ['bronze', 'silver', 'gold'] %}
 {#- id: (icon, name, how it is won) #}
@@ -18,11 +18,23 @@
 	'streak': ('fa-fire', _("On a roll"), _("Months in a row with videos")),
 	'views': ('fa-eye', _("Crowd favourite"), _("Views on one single video")),
 	'views_total': ('fa-chart-line', _("Big audience"), _("Views on all their videos")),
-	'years': ('fa-calendar-alt', _("Veteran"), _("Years with videos")),
+	'years': ('fa-calendar-alt', _("Veteran"), _("Time between first and last video")),
 } %}
 
-{#- The value of a medal as a short figure: 25, 2438, 12k or 8A #}
-{%- macro medal_score(id, value) %}{{ grade_scale[value] if id == 'grade' else (value|format_views if value >= 10000 else value) }}{% endmacro %}
+{#- A length of time: "8 years, 5 months and 6 days", or "8y 5m 6d" if short #}
+{%- macro medal_time(value, short=false) -%}
+	{%- set years, months, days = value|time_parts -%}
+	{%- if short and (months or days) -%}
+		{%- set parts = [_("%(n)sy", n=years) if years, _("%(n)sm", n=months) if months, _("%(n)sd", n=days) if days]|select|list -%}
+		{{ parts|join(' ') }}
+	{%- else -%}
+		{%- set parts = [ngettext("%(num)s year", "%(num)s years", years) if years, ngettext("%(num)s month", "%(num)s months", months) if months, ngettext("%(num)s day", "%(num)s days", days) if days]|select|list -%}
+		{{ parts[:-1]|join(', ') }}{{ ' ' ~ _("and") ~ ' ' if parts|length > 1 }}{{ parts[-1] }}
+	{%- endif -%}
+{%- endmacro %}
+
+{#- The value of a medal as a short figure: 25, 2438, 12k, 8A or 8y 5m 6d #}
+{%- macro medal_score(id, value) %}{{ medal_time(value, short=true) if id == 'years' else grade_scale[value] if id == 'grade' else (value|format_views if value >= 10000 else value) }}{% endmacro %}
 
 {#- One of the things behind a medal: an area, a problem, a country... See _cases() in utils/climber_stats.py #}
 {%- macro medal_case(case, with_note=true) -%}
