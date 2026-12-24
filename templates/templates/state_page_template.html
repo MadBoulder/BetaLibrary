@@ -1,10 +1,8 @@
 <!DOCTYPE html>
 {#- One template for the English and the Spanish page: generate_country_pages.py renders it once per
-    language (lang = 'en' or 'es'), with _() translating to that language when the page is generated. #}
-{%- set li = 1 if lang == 'es' else 0 %}
-{%- set lang_prefix = '/es' if lang == 'es' else '' %}
+    language (lang = 'en', 'es'...), with _() translating to that language when the page is generated. #}
+{%- set lang_prefix = language.prefix %}
 {%- set site_url = 'https://www.madboulder.org' %}
-{%- macro localized(names) %}{{ names[li] if names|length > li and names[li] else names[0] }}{% endmacro %}
 <html lang="{{ lang }}">
   <head>
     <title>{{ _("Bouldering Areas in %(name)s", name=state_name ~ ', ' ~ country_name)|e }} | MadBoulder</title>
@@ -14,11 +12,13 @@
 	<meta name="description" content="{{ _('List of bouldering areas in %(name)s', name=state_name ~ ', ' ~ country_name)|e }} | MadBoulder">
 	{%- endif %}
 	<link rel="canonical" href="{{ site_url }}{{ lang_prefix }}/states/{{state_code}}">
-	<link rel="alternate" hreflang="en" href="{{ site_url }}/states/{{state_code}}">
-	<link rel="alternate" hreflang="es" href="{{ site_url }}/es/states/{{state_code}}">
-	<link rel="alternate" hreflang="x-default" href="{{ site_url }}/states/{{state_code}}">
-	<meta property="og:locale" content="{{ 'es_ES' if lang == 'es' else 'en_US' }}">
-	<meta property="og:locale:alternate" content="{{ 'en_US' if lang == 'es' else 'es_ES' }}">
+	{%- for code, path in page_alternates(page_paths('/states/' ~ state_code)) %}
+	<link rel="alternate" hreflang="{{ code }}" href="{{ site_url }}{{ path }}">
+	{%- endfor %}
+	<meta property="og:locale" content="{{ language.og_locale }}">
+	{%- for og_locale in og_alternates(lang) %}
+	<meta property="og:locale:alternate" content="{{ og_locale }}">
+	{%- endfor %}
 	{% raw %}
 	{% set content_group = 'region' %}
 	{% set defer_base_js = true %}

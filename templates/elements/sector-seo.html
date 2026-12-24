@@ -1,24 +1,24 @@
 {#- Title, description, canonical, hreflang, social metadata and JSON-LD of a sector page, in the
     language of the URL (/sectors/... English, /es/sectors/... Spanish). The sector page is generated
-    once for both languages (templates/templates/sector_page_template.html) and includes this when it is
+    once for every language (templates/templates/sector_page_template.html) and includes this when it is
     served, with the data in `seo` (see that template). -#}
 {%- set site_url = 'https://www.madboulder.org' %}
-{%- set url_en = site_url ~ seo.path %}
-{%- set url_es = site_url ~ '/es' ~ seo.path %}
-{%- set page_url = url_es if current_lang == 'es' else url_en %}
+{%- set page_url = site_url ~ detail_prefix ~ seo.path %}
 {%- set social_title = _("Sector %(sector)s at %(zone)s", sector=seo.sector, zone=seo.zone) ~ ' | MadBoulder' %}
 {%- set social_desc = localized(seo.description) or _("Bouldering information and videos of sector %(sector)s at %(zone)s", sector=seo.sector, zone=seo.zone) ~ ' | MadBoulder' %}
 	<title>{{ social_title }}</title>
 	<meta name="description" content="{{ social_desc }}">
 	<link rel="canonical" href="{{ page_url }}">
-	<link rel="alternate" hreflang="en" href="{{ url_en }}">
-	<link rel="alternate" hreflang="es" href="{{ url_es }}">
-	<link rel="alternate" hreflang="x-default" href="{{ url_en }}">
+	{%- for code, path in page_alternates(language_paths) %}
+	<link rel="alternate" hreflang="{{ code }}" href="{{ site_url }}{{ path }}">
+	{%- endfor %}
 
 	<meta property="og:site_name" content="MadBoulder">
 	<meta property="og:type" content="website">
-	<meta property="og:locale" content="{{ 'es_ES' if current_lang == 'es' else 'en_US' }}">
-	<meta property="og:locale:alternate" content="{{ 'en_US' if current_lang == 'es' else 'es_ES' }}">
+	<meta property="og:locale" content="{{ language.og_locale }}">
+	{%- for og_locale in og_alternates(current_lang, language_paths) %}
+	<meta property="og:locale:alternate" content="{{ og_locale }}">
+	{%- endfor %}
 	<meta property="og:title" content="{{ social_title }}">
 	<meta property="og:description" content="{{ social_desc }}">
 	<meta property="og:url" content="{{ page_url }}">

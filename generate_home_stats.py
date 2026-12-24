@@ -1,10 +1,11 @@
 import re
+import utils.languages
 import utils.MadBoulderDatabase as MadBoulderDatabase
 
 # (template path, thousands separator used in that language)
 HOME_TEMPLATES = [
-    ('templates/home.html', ','),
-    ('templates/es/home.html', '.'),
+    (f'templates/{language.folder}home.html', language.thousands)
+    for language in utils.languages.LANGUAGES.values()
 ]
 
 

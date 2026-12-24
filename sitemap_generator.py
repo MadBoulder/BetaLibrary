@@ -3,7 +3,8 @@ import subprocess
 from urllib.parse import urlparse
 from bs4 import BeautifulSoup
 
-from utils.pdf_guides import page_path, zone_of_download
+import utils.languages
+from utils.pdf_guides import page_paths, zone_of_download
 
 SITE_URL = "https://www.madboulder.org"
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -52,14 +53,14 @@ def get_canonical_url(html_content):
 
 
 def construct_pdf_urls(pdf_file):
-    """The PDF's URL, or the ones of its page (English and Spanish) if it has one."""
+    """The PDF's URL, or the ones of its page (one per language) if it has one."""
     parts = pdf_file.replace('\\', '/').split('/')
     if len(parts) > 2:
         folder_name = parts[-2]  # zone folder, e.g. data/zones/<zone>/<file>.pdf -> /download/<zone>/<file>.pdf
         pdf_name = parts[-1]  # PDF file name is the last part
         path = f"/download/{folder_name}/{pdf_name}"
         if zone_of_download(path):
-            return [SITE_URL + page_path(folder_name, lang) for lang in ('en', 'es')]
+            return [SITE_URL + path for path in page_paths(folder_name).values()]
         return [SITE_URL + path]
     return []
 
@@ -121,7 +122,7 @@ def build_lastmod_index(files):
 
 def page_url_from_path(html_file, prefix=""):
     """
-    URL of a page generated once for both languages (problems and sectors): its canonical is
+    URL of a page generated once for every language (problems and sectors): its canonical is
     written when the page is served, so it comes from the file's path:
     templates/problems/<zone>/<slug>.html -> <SITE_URL><prefix>/problems/<zone>/<slug>
     """
@@ -190,7 +191,8 @@ def create_sitemap_index(sitemaps, index_filename="sitemap.xml"):
 
 
 def generate_sitemaps():
-    sitemapFolders = ["templates", "templates/errors", "templates/policy", "templates/es"]
+    sitemapFolders = ["templates", "templates/errors", "templates/policy"]
+    sitemapFolders += [f"templates/{language.code}" for language in utils.languages.translated()]
     page_sitemaps = {
         "sitemap-main.xml": get_files(sitemapFolders, False, ".html"),
         "sitemap-zones.xml": get_files(["templates/zones"], True, ".html"),
@@ -203,19 +205,20 @@ def generate_sitemaps():
     }
     # The git history is read once for all the sitemaps.
     lastmods = build_lastmod_index([f for files in page_sitemaps.values() for f in files])
-    # Problems and sectors: one file per page serves the English URL and the Spanish one (/es/...)
-    bilingual = {
-        "sitemap-problems.xml": ("sitemap-problems.xml", ""),
-        "sitemap-sectors.xml": ("sitemap-sectors.xml", ""),
-        "sitemap-problems-es.xml": ("sitemap-problems.xml", "/es"),
-        "sitemap-sectors-es.xml": ("sitemap-sectors.xml", "/es"),
-    }
+    # Problems and sectors: one file per page serves the URL of every language that has these pages.
+    # A new language with them also needs its two sitemaps in static/robots.txt.
+    multilingual = {}
+    for language in utils.languages.LANGUAGES.values():
+        if language.detail_pages:
+            for xml_filename in ("sitemap-problems.xml", "sitemap-sectors.xml"):
+                own_filename = xml_filename if not language.prefix else xml_filename.replace(".xml", f"-{language.code}.xml")
+                multilingual[own_filename] = (xml_filename, language.prefix)
     sitemaps = {}
     for xml_filename, html_files in page_sitemaps.items():
-        if xml_filename in bilingual:
+        if xml_filename in multilingual:
             continue
         sitemaps[xml_filename] = create_sitemap(xml_filename, html_files, lastmods=lastmods)
-    for xml_filename, (source, prefix) in bilingual.items():
+    for xml_filename, (source, prefix) in multilingual.items():
         sitemaps[xml_filename] = create_sitemap(
             xml_filename, page_sitemaps[source], lastmods=lastmods,
             url_from_path=lambda html_file, prefix=prefix: page_url_from_path(html_file, prefix))
