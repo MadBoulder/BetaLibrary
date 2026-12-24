@@ -29,8 +29,6 @@ ROCK_TYPE_FIELD = 'rock_type'
 OVERVIEW_FIELD = 'overview'
 
 MAX_SECTOR_LINKS = 3
-# sectors where climbing is forbidden: the overview may name them, but does not link to them
-UNLINKED_SECTORS = {'targasonne': ['canal']}
 
 
 def N_(text):
@@ -202,8 +200,12 @@ def linkSectors(overview, sectors, areaCode, areaName, lang_prefix=''):
     """Link the first mention of each sector in the overview to its page, up to MAX_SECTOR_LINKS.
     Case-sensitive: "Techos" is the sector, "techos" are just roofs."""
     slugs = {html.escape(name, quote=False): slug for name, slug, *_rest in sectors
-             if name not in ('Unknown', areaName) and len(name) > 3
-             and slug not in UNLINKED_SECTORS.get(areaCode, [])}
+             if name not in ('Unknown', areaName) and len(name) > 3}
+    # "Calico Basin - Kraft Boulders" is also found as "Kraft Boulders" (not one word: "Upper" is too vague)
+    for name, slug in list(slugs.items()):
+        short_name = name.split(' - ')[-1]
+        if ' ' in short_name:
+            slugs.setdefault(short_name, slug)
     if not slugs:
         return overview
     # longest first: "La Fuente Este" before "La Fuente"
