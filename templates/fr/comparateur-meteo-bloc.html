@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+	{% set content_group = 'tool' %}
+	{% set defer_base_js = true %}
+	{% include 'scripts/tracking-tools-scripts.html' %}
+    <title>Comparateur météo pour les sites de bloc | MadBoulder</title>
+	<meta name="description" content="Comparez gratuitement les prévisions météo de plusieurs sites de bloc et choisissez celui qui aura les meilleures conditions pour votre prochaine sortie.">
+	<link rel="canonical" href="https://www.madboulder.org/fr/comparateur-meteo-bloc">
+	{%- for code, path in page_alternates(language_paths) %}
+	<link rel="alternate" hreflang="{{ code }}" href="https://www.madboulder.org{{ path }}">
+	{%- endfor %}
+	{% include 'elements/head-resources.html' %}
+	{% include 'scripts/cookie-scripts.html' %}
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/locale/fr.min.js"></script>
+	<script defer src="{{ url_for('static', filename='js/openWeather.js', v='2') }}"></script>
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/weather-widget.css') }}" />
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/bouldercast.css') }}" />
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/weekend-conditions.css', v='1') }}" />
+  </head>
+  <body>
+	{% include 'elements/main-menu.html' %}
+	<main>
+        <div>
+			<div class="container" id="mainContainer">
+				<h1 class="bouldercast-title" style="font-size:1.6rem;margin:0.5rem 0 0;">Comparateur météo pour le bloc</h1>
+				<section id="weekend-summary" class="wc-summary" aria-live="polite"></section>
+				<div id="weather-widget-container">
+					<!-- Weather widgets will be loaded here -->
+				</div>
+				<div id="area-selection">
+					<button id="zone-selector-btn"><i class="fas fa-plus"></i> Choisir un site de bloc</button>
+				</div>
+			</div>
+			<div class="bouldercast-blocks">
+				<div class="bouldercast-block-wide-bg">
+					<div id="bouldercast-desc" class="max-width">
+						<div>
+							<h2>Le comparateur météo de MadBoulder</h2>
+							<p>
+								Cet outil est conçu pour les grimpeurs et les amateurs de plein air. Son interface est simple et il fournit des prévisions détaillées, en temps réel, adaptées aux besoins de ceux qui font du bloc ou grimpent en falaise. Les données sont précises et propres à chaque lieu : température, vitesse du vent et humidité, entre autres.<br><br>MadBoulder permet aussi de comparer la météo de plusieurs sites de bloc. Vous pouvez ainsi trouver celui qui offre les meilleures conditions pour votre sortie.
+							</p>
+						</div>
+						<img src="/static/images/bouldercast.webp" alt="Comparateur météo pour le bloc">
+					</div>
+				</div>
+				<article class="block-padding max-width">
+					<h2>Comment choisir le meilleur jour pour grimper ?</h2>
+					<p>
+						Plus besoin de passer d'un onglet ou d'une application à l'autre : l'outil réunit des prévisions complètes, pensées pour les grimpeurs. En quelques clics, vous ajoutez ou retirez des sites de bloc de votre liste et vous consultez les prévisions détaillées de chacun : température, vent, précipitations, etc. Les conditions s'affichent côte à côte, ce qui vous aide à choisir le meilleur endroit pour votre journée de grimpe.
+					</p>
+				</article>
+				<hr>
+				<div class="block-padding max-width">
+					<h2>Pourquoi choisir le comparateur météo de MadBoulder ?</h2>
+					<p>
+						Voici pourquoi nos utilisateurs préfèrent l'outil de MadBoulder aux services météo classiques et aux autres outils de prévision pour grimpeurs.
+					</p>
+					<div id="bouldercast-features">
+						<div class="item">
+							<h3>Gratuit</h3>
+							<p>
+								MadBoulder tient à rester accessible à tous. Nos services de prévision de base sont entièrement gratuits, sans frais cachés : vous consultez une météo détaillée et comparez de nombreux sites sans rien payer.
+							</p>
+						</div>
+						<div class="item">
+							<h3>En ligne</h3>
+							<p>
+								Consultez les prévisions en temps réel depuis n'importe quel appareil et décidez en connaissance de cause. Sur votre ordinateur à la maison ou sur votre smartphone au pied d'un bloc, vous avez l'information dont vous avez besoin, quand et où vous en avez besoin.
+							</p>
+						</div>
+						<div class="item">
+							<h3>Précis</h3>
+							<p>
+								Les services météo généralistes donnent les prévisions des villes voisines. Le nôtre vise l'emplacement exact du site de bloc. Vous obtenez donc des prévisions précises pour l'endroit où vous allez et vous savez quelles conditions vous attendent.
+							</p>
+						</div>
+						<div class="item">
+							<h3>Dans le monde entier</h3>
+							<p>
+								MadBoulder couvre un nombre inédit de sites de bloc à travers le monde. Des destinations les plus connues aux sites plus confidentiels, le comparateur fournit des prévisions détaillées sur plusieurs continents. Où qu'ils soient, les grimpeurs disposent de prévisions fiables et précises, adaptées au climat du lieu choisi.
+							</p>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div id="zone-selector-popup" class="zone-selector-popup">
+				<input type="text" id="search-box" placeholder="Rechercher un site..." />
+				<ul id="zone-list">
+					{% for zone_code, zone in zones.items() %}
+						<li data-value="{{ zone.latitude }},{{ zone.longitude }},{{ zone.name }},{{ zone_code }}">{{ zone.name }}</li>
+					{% endfor %}
+				</ul>
+			</div>
+        </div>
+		<script>
+			window.MB_WEATHER = {
+				lang: 'fr',
+				text: {
+					title: 'Météo du week-end : {sat} et {sun}',
+					empty: 'Ajoutez des sites de bloc pour voir lequel aura le meilleur week-end.',
+					loading: 'Chargement…',
+					noForecast: 'Pas de prévisions',
+					best: 'Meilleur choix : {area}, {day}',
+					rainChance: 'Risque de pluie',
+					good: 'Bonnes',
+					fair: 'Moyennes',
+					poor: 'Mauvaises',
+					area: 'Site',
+					legend: 'Températures maximale et minimale, risque de pluie et vent. La note tient compte de la pluie, du vent et de la température pour faire du bloc.',
+					suggested: 'Sites populaires près de vous :',
+					add: 'Ajouter {area}',
+					remove: 'Retirer {area}'
+				}
+			};
+		</script>
+		<script defer src="{{ url_for('static', filename='js/weather-comparator.js', v='1') }}"></script>
+	</main>
+	{% include 'elements/footer.html' %}
+	<div id="overlay" class="overlay"></div>
+  </body>
+</html>

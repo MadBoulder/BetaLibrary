@@ -3,6 +3,7 @@ from collections import Counter
 import utils.zone_helpers
 import utils.helpers
 import utils.languages
+import utils.zone_seo
 import handle_channel_data
 from slugify import slugify
 from generate_pages import zonePageEnvironment
@@ -75,6 +76,7 @@ def main():
                 lang=lang,
                 country_code=country_code,
                 country_name=utils.languages.localized_name(country.get('name'), lang),
+                overview_title=utils.zone_seo.region_title(utils.languages.localized_name(country.get('name'), lang), lang),
                 states=states_by_name(states, lang),
                 areas=areas,
                 playlists=playlists,
@@ -94,6 +96,7 @@ def main():
                     country_name=utils.languages.localized_name(country.get('name'), lang),
                     state_code=state_code,
                     state_name=utils.languages.localized_name(state.get('name'), lang),
+                    overview_title=utils.zone_seo.region_title(utils.languages.localized_name(state.get('name'), lang), lang),
                     areas=state_areas,
                     playlists=playlists,
                     overview=utils.languages.overview('states', state_code, state.get('overview'), lang),
