@@ -357,6 +357,16 @@ def getProblemName(title, nameDescription, grade, zone):
     return name
 
 
+def guide_store(link):
+    """Name of the store of a guidebook link, for its button ('' for the rest of the sites)."""
+    link = (link or '').lower()
+    if 'amzn.to/' in link or 'amazon.' in link:
+        return 'Amazon'
+    if 'climb-europe.com/' in link:
+        return 'Climb Europe'
+    return ''
+
+
 def is_affiliate_link(link):
     """True if the link pays MadBoulder a commission (Amazon, or Climb Europe with our code)."""
     link = (link or '').lower()
