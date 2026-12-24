@@ -69,18 +69,7 @@ def main():
         # get external links
         links = [link for link in area.get(LINKS_FIELD, []) if link.get(LINK_FIELD)]
         # get external guides
-        guides = [
-            {
-                "name": guide["name"],
-                "link": guide["link"][0] if isinstance(guide["link"], list) else guide["link"],
-                "thumbnail": utils.problem_list.guide_thumbnail(guide["thumbnail"])
-            }
-            for guide in area.get(GUIDES_FIELD, [])
-            if guide.get(LINK_FIELD)
-        ]
-        guides = [guide for guide in guides if guide.get(LINK_FIELD)]
-        for guide in guides:
-            guide["affiliate"] = utils.helpers.is_affiliate_link(guide["link"])
+        guides = areaGuides(area, 0)
 
         # problems (per zone: a zone without videos must not inherit the previous zone's)
         problems_dict = videoData.get(areaCode, {}) or {}
@@ -147,18 +136,7 @@ def main():
         with open('templates/zones/'+areaCode+'.html', 'w', encoding='utf-8') as template:
             template.write(output)
 
-        guides_es = [
-            {
-                "name": guide["name"],
-                "link": guide["link"][1] if isinstance(guide["link"], list) else guide["link"],
-                "thumbnail": utils.problem_list.guide_thumbnail(guide["thumbnail"])
-            }
-            for guide in area.get(GUIDES_FIELD, [])
-            if guide.get(LINK_FIELD)
-        ]
-        guides_es = [guide for guide in guides_es if guide.get(LINK_FIELD)]
-        for guide in guides_es:
-            guide["affiliate"] = utils.helpers.is_affiliate_link(guide["link"])
+        guides_es = areaGuides(area, 1)
         overviews = area.get("overview", [""])
         overview_es = linkSectors(overviewHtml(overviews[1] if len(overviews) > 1 else overviews[0]),
                                   sectors, areaCode, area[NAME_FIELD], lang_prefix='/es')
@@ -189,6 +167,26 @@ def main():
 
         with open('templates/zones/es/'+areaCode+'.html', 'w', encoding='utf-8') as template_es:
             template_es.write(output)
+
+
+def areaGuides(area, lang_index):
+    """Guidebooks of a zone with their link in English (0) or Spanish (1), those with commission first."""
+    guides = []
+    for guide in area.get(GUIDES_FIELD, []):
+        link = guide.get(LINK_FIELD)
+        if isinstance(link, list):
+            link = link[lang_index]
+        if link:
+            guides.append({
+                "name": guide["name"],
+                "link": link,
+                "thumbnail": utils.problem_list.guide_thumbnail(guide["thumbnail"]),
+                "affiliate": utils.helpers.is_affiliate_link(link),
+                "store": utils.helpers.guide_store(link),
+            })
+    guides.sort(key=lambda guide: not guide["affiliate"])
+    return guides
+
 
 def overviewHtml(overview_raw):
     """The stored overview is escaped HTML with <br><br> between paragraphs (same for EN and ES)."""

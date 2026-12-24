@@ -1,0 +1,38 @@
+{#- Guidebooks of a zone, next to its practical info. Needs guides_list and links_list (generate_pages.py).
+    The affiliate guidebooks come first. All of them are also in the guidebooks tab. #}
+{%- import 'templates/elements/guide-cover-macro.html' as guide_cover %}
+{%- set shown = guides_list[:3] %}
+<div class="zone-panel zone-guides">
+	<h2 class="zone-panel-title">{{ _("Guidebooks of %(name)s", name=name) }}</h2>
+	{% if shown %}
+	<ul class="zone-guides-list">
+		{% for guide in shown %}
+		<li>
+			<a class="zone-guide" href="{{ guide['link'] }}" target="_blank" rel="{{ 'sponsored ' if guide['affiliate'] }}noopener" data-guide-click data-guide-placement="zone_panel" data-guide-name="{{ guide['name']|e }}">
+				{{ guide_cover.render_cover(guide['name'], guide['thumbnail']) }}
+				<span class="zone-guide-text">
+					<strong>{{ guide['name']|e }}</strong>
+					<span class="mb-btn mb-btn-sm {{ 'mb-btn-primary' if guide['affiliate'] else 'mb-btn-secondary' }}">{{ _("See on %(store)s", store=guide['store']) if guide['store'] else _("See the guidebook") }}</span>
+					{% if guide['affiliate'] %}<small class="mb-affiliate-tag">{{ _("Affiliate link") }}</small>{% endif %}
+				</span>
+			</a>
+		</li>
+		{% endfor %}
+	</ul>
+	{% if guides_list|length > shown|length %}
+	<a class="zone-see-all" href="#guides" data-open-tab>{{ _("See all %(n)s guidebooks", n=guides_list|length) }} &rarr;</a>
+	{% endif %}
+	{% endif %}
+	{% if links_list %}
+	<ul class="zone-guides-links">
+		{% for link in links_list %}
+		<li>
+			<i class="fas fa-book" aria-hidden="true"></i>
+			<a href="{{ link['link'] }}" target="_blank" rel="noopener" data-guide-click data-guide-placement="zone_panel" data-guide-name="{{ link['name']|e }}">{{ link['name']|e }}</a>
+			{% if link['free'] %}<span class="mb-badge mb-badge-primary">{{ _("Free") }}</span>{% endif %}
+		</li>
+		{% endfor %}
+	</ul>
+	{% endif %}
+	{% if shown|selectattr('affiliate')|list %}{% include 'templates/elements/affiliate-note.html' %}{% endif %}
+</div>
