@@ -77,9 +77,9 @@ def _western_index(text):
     match = _LEAD_V.match(text)
     if match:
         number = match.group(1)
-        # VB (V-basic) is just below V0
-        font = '4' if number in 'bB' else _V_TO_FONT[min(int(number), 17)]
-        return _FONT_INDEX[font]
+        # VB (V-basic) is just below V0; a V grade that does not exist is a typo (V101/12)
+        font = '4' if number in 'bB' else _V_TO_FONT.get(int(number))
+        return _FONT_INDEX.get(font)
     match = _LEAD_FONT.match(text)
     if match:
         number, letter, plus = match.group(1), match.group(2).upper(), match.group(3)
@@ -118,6 +118,36 @@ def grade_index(grade):
                 return index
         return _japanese_index(text)
     return _western_index(text)
+
+
+# ---- The scale each grade is written in ----
+V_SCALE = ['V%d' % v for v in sorted(_V_TO_FONT)]
+# from 10級, the easiest kyu, to 六段
+JAPANESE_SCALE = ['%d kyu' % n for n in range(10, 0, -1)] + ['%d dan' % n for n in sorted(_DAN_TO_FONT)]
+
+
+def font_step(grade):
+    """Position on FONT_SCALE of a grade written in Font, also next to another one: '三段 (7c+)'."""
+    text = str(grade or '').strip()
+    return None if _LEAD_V.match(text) else grade_index(text)
+
+
+def v_step(grade):
+    """Position on V_SCALE of a grade written in V, or None."""
+    match = _LEAD_V.match(str(grade or '').strip())
+    if not match or not match.group(1).isdigit() or int(match.group(1)) >= len(V_SCALE):
+        return None
+    return int(match.group(1))
+
+
+def japanese_step(grade):
+    """Position on JAPANESE_SCALE of a kyu or dan grade, or None. A range takes the easier grade."""
+    match = _JP.match(str(grade or '').strip().translate(_JP_NUMBERS))
+    numbers = [int(n) for n in re.findall(r'\d+', match.group(1))] if match else []
+    if not numbers:
+        return None
+    name = '%d kyu' % max(numbers) if match.group(2) == '級' else '%d dan' % min(numbers)
+    return JAPANESE_SCALE.index(name) if name in JAPANESE_SCALE else None
 
 
 def grade_filter_label(font_grade):

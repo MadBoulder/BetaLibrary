@@ -9,7 +9,8 @@ from collections import Counter, defaultdict
 from datetime import date
 
 from utils.continents import CONTINENTS, continent_of
-from utils.grades import FONT_SCALE, FONT_TO_V, format_grade, grade_index
+from utils.grades import (FONT_SCALE, FONT_TO_V, JAPANESE_SCALE, V_SCALE, font_step, format_grade, grade_index,
+                          japanese_step, v_step)
 
 # A length of time as one number that goes back to its exact years, months and days (see time_parts)
 MONTH = 31
@@ -24,7 +25,9 @@ MEDALS = {
     'countries': (3, 5, 8),           # different countries
     'continents': (2, 3, 4),          # different continents
     'rock_types': (3, 5, 7),          # different kinds of rock
-    'ladder': (5, 9, 13),             # consecutive grades, none missing
+    'ladder': (5, 9, 13),             # consecutive Font grades, none missing
+    'ladder_v': (4, 7, 10),           # the same in V grades, each of them is wider
+    'ladder_japan': (3, 5, 8),        # and in Japanese grades, kyu and dan
     'grade': tuple(FONT_SCALE.index(g) for g in ('7A', '8A', '8C')),  # hardest problem
     'first': (1, 5, 20),              # areas whose first video is theirs
     'alone': (1, 3, 10),              # areas where nobody else has videos
@@ -34,6 +37,13 @@ MEDALS = {
     'years': (2 * YEAR, 4 * YEAR, 6 * YEAR),  # time between their first video and the last one
 }
 LEVELS = ('bronze', 'silver', 'gold')
+
+# The ladders: each one only counts the grades written in its scale, so nothing is converted
+LADDERS = {
+    'ladder': (FONT_SCALE, font_step),
+    'ladder_v': (V_SCALE, v_step),
+    'ladder_japan': (JAPANESE_SCALE, japanese_step),
+}
 
 # Being the only number one of the whole site in any of these is a record
 RECORDS = ('videos', 'areas', 'home_area', 'countries', 'continents', 'first', 'alone', 'streak', 'views',
@@ -111,6 +121,22 @@ def _views(video):
     return int(video['viewCount'])
 
 
+def _ladder(medal, videos):
+    """The longest run of consecutive grades of a scale: its length, range and a problem of each grade."""
+    scale, step = LADDERS[medal]
+    example = {}  # the most watched
+    for video in videos:
+        index = step(video['grade_with_info'])
+        if index is not None and (index not in example or _views(video) > _views(example[index])):
+            example[index] = video
+    length, first, last = _longest_run(example)
+    return {
+        'length': length,
+        'range': (scale[first], scale[last]) if length else None,
+        'problems': [(scale[index], example[index]) for index in range(first, last + 1)] if length else [],
+    }
+
+
 def _numbers(videos, areas, continents):
     """What one contributor has done, without looking at the others."""
     zones = Counter(v['zone_code'] for v in videos)
@@ -130,7 +156,7 @@ def _numbers(videos, areas, continents):
     most_viewed = max(videos, key=lambda v: int(v['viewCount']))
     by_date = sorted(videos, key=lambda v: v['date'])
     home, home_count = zones.most_common(1)[0]
-    ladder, ladder_from, ladder_to = _longest_run(index for index, _ in graded)
+    ladders = {medal: _ladder(medal, videos) for medal in LADDERS}
     streak, streak_from, streak_to = _longest_run(_month(v) for v in videos)
     in_continents = defaultdict(list)
     for country, _ in countries.most_common():
@@ -145,7 +171,7 @@ def _numbers(videos, areas, continents):
             'countries': len(countries),
             'continents': len(in_continents),
             'rock_types': len(rocks),
-            'ladder': ladder,
+            **{medal: ladder['length'] for medal, ladder in ladders.items()},
             'grade': hardest[0] if hardest else -1,
             'streak': streak,
             'views': _views(most_viewed),
@@ -163,8 +189,7 @@ def _numbers(videos, areas, continents):
         'most_viewed': _link(most_viewed),
         'home': zone_names[home],
         'home_code': home,
-        'ladder_indexes': range(ladder_from, ladder_to + 1) if ladder else range(0),
-        'ladder_range': (FONT_SCALE[ladder_from], FONT_SCALE[ladder_to]) if ladder else None,
+        'ladders': ladders,
         'streak_months': range(streak_from, streak_to + 1),
         'months': Counter(_month(v) for v in videos),
         'first_and_last': (by_date[0], by_date[-1]),
@@ -200,13 +225,8 @@ def _cases(medal, own, videos, zones, areas, country_names, rock_names):
     if medal == 'rock_types':
         return [{'name': rock_names.get(code, code), 'url': None, 'videos': count, 'translate': True}
                 for code, count in own['rocks'].most_common()]
-    if medal == 'ladder':
-        # one problem of each grade, the most watched
-        example = {}
-        for index, video in own['graded']:
-            if index not in example or _views(video) > _views(example[index]):
-                example[index] = video
-        return [_video_case(example[index], grade=FONT_SCALE[index]) for index in own['ladder_indexes']]
+    if medal in LADDERS:
+        return [_video_case(video, grade=grade) for grade, video in own['ladders'][medal]['problems']]
     if medal == 'grade':
         hardest = sorted(own['graded'], key=lambda item: (-item[0], -_views(item[1])))
         return [_video_case(video, grade=format_grade(video['grade_with_info'])) for _, video in hardest[:TOP_VIDEOS]]
@@ -385,7 +405,7 @@ def build(contributors, areas, countries, rock_types):
             'hardest': own['hardest'],
             'most_viewed': own['most_viewed'],
             'home': own['home'],
-            'ladder_range': own['ladder_range'],
+            'ladder_ranges': {medal: ladder['range'] for medal, ladder in own['ladders'].items()},
             'medals': medals,
             'goals': [goal for goal in goals if goal['share'] >= 40][:NEXT_GOALS],
             'leads': leads[code],
@@ -414,7 +434,7 @@ def build(contributors, areas, countries, rock_types):
                 'cases': behind[:RANKING_CASES], 'more': len(behind[RANKING_CASES:]),
                 'range': [behind[0]['name'], behind[-1]['name']] if medal == 'streak' else
                          ['/'.join(reversed(case['date'].split('-'))) for case in behind] if medal == 'years' else
-                         own['ladder_range'] if medal == 'ladder' else None,
+                         own['ladders'][medal]['range'] if medal in LADDERS else None,
             })
         rankings[medal] = {
             'id': medal, 'rows': rows, 'holders': [holders[medal][level] for level in (1, 2, 3)],
