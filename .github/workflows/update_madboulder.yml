@@ -5,6 +5,10 @@ on:
     - cron: "0 6 * * *"  # Runs daily at 6 AM UTC
   workflow_dispatch:  # Allows manual trigger
 
+# One run at a time: two would generate the same files and their commits would conflict
+concurrency:
+  group: update-madboulder
+
 jobs:
   update-site:
     runs-on: ubuntu-24.04
@@ -13,6 +17,8 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
+          # The latest master when the run starts, not when it was queued
+          ref: master
           # sitemap_generator.py reads the git history to set each page's <lastmod>;
           # a shallow clone has none. blob:none skips file contents of old commits.
           fetch-depth: 0
@@ -61,7 +67,19 @@ jobs:
           git config --global user.email "actions@github.com"
           git add .
           git commit -m "Auto-update templates" || echo "No changes to commit"
-          git push
+          # If something was pushed to master meanwhile, put this commit on top of it and try again.
+          # A real conflict still stops the run.
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:master; then
+              exit 0
+            fi
+            echo "Push $attempt failed, getting the new commits of master"
+            sleep $((attempt * 3))
+            git fetch origin master
+            git rebase origin/master
+          done
+          echo "Could not push after 5 attempts"
+          exit 1
 
       - name: Trigger Render Deploy
         if: steps.update_script.outputs.script_success == 'true'
