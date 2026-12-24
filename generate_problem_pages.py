@@ -1,6 +1,7 @@
 import os
 from jinja2 import Environment, FileSystemLoader
 import utils.helpers
+import utils.pdf_guides
 import utils.zone_helpers
 import utils.MadBoulderDatabase
 import utils.channel
@@ -141,7 +142,9 @@ def get_zone_guides(area):
             'thumbnail': _absolute_path(guide.get('thumbnail', '')),
             'affiliate': any(utils.helpers.is_affiliate_link(l) for l in (link_en, link_es)),
         })
-    links = [link for link in area.get(LINKS_FIELD, []) or [] if link.get(LINK_FIELD)]
+    # guide_zone: the zone of a free PDF that has its own page (/guides/<zone>), else None
+    links = [dict(link, guide_zone=utils.pdf_guides.zone_of_download(link[LINK_FIELD]))
+             for link in area.get(LINKS_FIELD, []) or [] if link.get(LINK_FIELD)]
     return guides, links
 
 

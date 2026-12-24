@@ -19,6 +19,7 @@ import utils.zone_helpers
 import utils.MadBoulderDatabase
 import utils.channel
 import utils.climber_stats
+import utils.pdf_guides
 from utils.grades import FONT_SCALE, format_grade
 import utils.drive
 import dashboard
@@ -155,7 +156,7 @@ def add_static_cache_headers(response):
         # Cacheable so the CDN serves them instead of the origin.
         response.cache_control.public = True
         response.cache_control.max_age = 43200  # 12 hours
-    elif request.path.startswith('/download/'):
+    elif request.path.startswith('/download/') or PDF_GUIDE_FILE_RE.match(request.path):
         # PDF guidebooks (~12 MB each) — let the CDN serve them
         response.cache_control.no_cache = None
         response.cache_control.public = True
@@ -164,6 +165,9 @@ def add_static_cache_headers(response):
         add_page_cache_headers(response)
     return response
 
+
+# the PDF of a guide's page: /guides/<zone>/<file>.pdf
+PDF_GUIDE_FILE_RE = re.compile(r'^/guides/[^/]+/[^/]+\.pdf$')
 
 # Pages with one URL per language (home, zones, problems, sectors, countries, regions, weather
 # comparator) are the same for every visitor without a session, so Cloudflare can keep them.
@@ -283,7 +287,7 @@ SPECIAL_ES_PATHS = {
 }
 SPECIAL_EN_PATHS = {es: en for en, es in SPECIAL_ES_PATHS.items()}
 # English pages whose Spanish version is /es + the same path (zones are checked against their files)
-BILINGUAL_PATH_RE = re.compile(r'^/(?:(?:countries|states)/[^/]+|(?:problems|sectors)/[^/]+/[^/]+)$')
+BILINGUAL_PATH_RE = re.compile(r'^/(?:(?:countries|states|guides)/[^/]+|(?:problems|sectors)/[^/]+/[^/]+)$')
 ZONE_PATH_RE = re.compile(r'^/([^/.]+)$')
 
 
@@ -2513,12 +2517,65 @@ def render_area(area):
 
 @app.route('/download/<string:path>/<string:filename>')
 def download_file(path=None, filename=None):
+    guide = utils.pdf_guides.PDF_GUIDES.get(path)
+    if guide and guide['file'] == filename:
+        # the guide has its own page now
+        return permanent_redirect(utils.pdf_guides.page_path(path, guide['default_lang']))
     try:
         download_path = os.path.join(app.root_path, 'data/zones/' + path) + '/' + filename
         return send_file(download_path, as_attachment=False)
     except Exception as e:
         print("An error occurred:", e)
         abort(404)
+
+
+# Page to read or download one of the free PDF guides (utils/pdf_guides.py), and its file
+@app.route('/guides/<string:zone_code>')
+@app.route('/es/guides/<string:zone_code>')
+def pdf_guide(zone_code):
+    guide = utils.pdf_guides.PDF_GUIDES.get(zone_code)
+    areas = get_zone_data() if guide else {}
+    area = areas.get(zone_code)
+    if not area:
+        abort(404)
+    language = get_locale()
+    country = utils.MadBoulderDatabase.getCountriesData().get(area.get('country', ''), {})
+    free, paid = utils.pdf_guides.related_guides(zone_code, areas, language, utils.helpers.is_affiliate_link)
+    file_path = os.path.join(app.root_path, utils.pdf_guides.pdf_path(zone_code))
+    return render_template(
+        'guides/pdf-guide.html',
+        zone_code=zone_code,
+        guide=guide,
+        area=area,
+        zone=zone_map_data().get(zone_code, {}),
+        country_name=localized(country.get('name', '')),
+        pdf_url=url_for('pdf_guide_file', zone_code=zone_code, filename=guide['file']),
+        size_mb=max(1, round(os.path.getsize(file_path) / 1e6)),
+        free=free,
+        paid=paid,
+    )
+
+
+@app.route('/guides/<string:zone_code>/<string:filename>')
+def pdf_guide_file(zone_code, filename):
+    guide = utils.pdf_guides.PDF_GUIDES.get(zone_code)
+    if not guide or guide['file'] != filename:
+        abort(404)
+    response = send_file(os.path.join(app.root_path, utils.pdf_guides.pdf_path(zone_code)), as_attachment=False)
+    # search engines show the guide's page, not the file
+    response.headers['X-Robots-Tag'] = 'noindex'
+    return response
+
+
+# Number of problems and thumbnail of each zone, from the file of the areas map. It only changes
+# when the site is regenerated and deployed (the process restarts), so it is read once.
+@lru_cache(maxsize=1)
+def zone_map_data():
+    try:
+        with open(os.path.join(app.static_folder, 'data', 'areas.geojson'), encoding='utf-8') as f:
+            return {feature['properties']['code']: feature['properties'] for feature in json.load(f)['features']}
+    except (OSError, ValueError, KeyError):
+        return {}
 
 
 @app.errorhandler(404)
