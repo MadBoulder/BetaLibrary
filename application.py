@@ -493,8 +493,48 @@ def language_redirects(prefix):
     ]
 
 
+# Sectors that were duplicated because their videos spelled the name differently. The videos are
+# already fixed on YouTube, so the old page is no longer generated: {zone: {old sector: sector}}.
+MERGED_SECTORS = {
+    'black-mountain': {'lower-basin': 'boulder-basin', 'velvet-ridge': 'boulder-basin',
+                       'summit-facemat-area': 'summit'},
+    'buttermilk-country': {'main': 'buttermilks-main', 'peabody-boulders': 'buttermilks-main',
+                           'get-carter-boulder': 'get-carter', 'dal-es-camp': 'dale-s-camp'},
+    'cavallers': {'prat': 'el-prat'},
+    'chironico': {'shattental': 'schattental'},
+    'crevillente': {'hermitetes': 'ermitetes'},
+    'el-cogul': {'l-albages-el-turonet': 'albages-el-turonet'},
+    'fontainebleau': {'apremon-envers': 'apremont-envers'},
+    'gottardo': {'ecastasy': 'ecstasy'},
+    'happy-boulders': {'east-rim-area': 'east-rim', 'west-rim-area': 'west-rim',
+                       'central-happiness-area': 'central-happiness',
+                       'cenral-happiness': 'central-happiness'},
+    'holy-boulders': {'hagle-road': 'hagler-road'},
+    'joe-s-valley': {'dairy-canyon': 'right-fork', 'right-sign-area': 'left-fork',
+                     'area-51': 'new-joe-s'},
+    'la-jonquera': {'la-joieria-1': 'joieria'},
+    'la-roca-del-valles': {'gustasso': 'gustassu'},
+    'lake-tahoe': {'the-platinum-boulders': 'platinum-boulders'},
+    'orlu': {'cour-de-miracles': 'cour-des-miracles', 'cours-des-miracles': 'cour-des-miracles'},
+    'rmnp': {'chaos-canyon-lower': 'lower-chaos-canyon', 'chaos-canyon-upper': 'upper-chaos-canyon'},
+    'rocklands': {'8-rain-day': '8-day-rain'},
+    'santa-blocona': {'font-del-ferro': 'la-font-del-ferro'},
+    'savassona': {'el-bosc': 'bosc'},
+    'val-masino': {'pedra-peintada': 'preda-peintada'},
+    'zarzalejo': {'cantera': 'la-cantera'},
+}
+
+
+def merged_sector_redirects(prefix):
+    return [(rf'^{prefix}/sectors/{zone}/{old}$', f'{prefix}/sectors/{zone}/{sector}')
+            for zone, sectors in MERGED_SECTORS.items() for old, sector in sectors.items()]
+
+
 for language in utils.languages.translated():
     LEGACY_REDIRECTS = language_redirects(language.prefix) + LEGACY_REDIRECTS
+for language in utils.languages.LANGUAGES.values():
+    if language.detail_pages:
+        LEGACY_REDIRECTS = merged_sector_redirects(language.prefix) + LEGACY_REDIRECTS
 LEGACY_REDIRECTS = [(re.compile(pattern), target) for pattern, target in LEGACY_REDIRECTS]
 
 
