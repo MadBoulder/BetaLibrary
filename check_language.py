@@ -5,6 +5,7 @@ Reads the database, changes nothing. The steps are in "Add new language" in READ
 import os
 import sys
 
+from babel.messages.mofile import read_mo
 from babel.messages.pofile import read_po
 
 import generate_country_pages
@@ -29,7 +30,17 @@ def missing(lang):
             messages = [m for m in read_po(f) if m.id]
         empty = [m for m in messages if m.fuzzy or not (all(m.string) if isinstance(m.string, (list, tuple)) else m.string)]
         need(not empty, po_path, f'{len(empty)} of {len(messages)} texts without translation')
-        need(os.path.isfile(mo_path) and os.path.getmtime(mo_path) >= os.path.getmtime(po_path),
+        known = {m.id for m in messages}
+        # texts added to the site after this language was translated
+        with open('translations/es/LC_MESSAGES/messages.po', 'rb') as f:
+            new = [m.id for m in read_po(f) if m.id and m.id not in known]
+        need(not new, po_path, f'{len(new)} texts of the Spanish catalog are not in it: {new[:3]}')
+        flat = lambda text: [text] if isinstance(text, str) else list(text)  # plurals are lists or tuples
+        compiled = {}
+        if os.path.isfile(mo_path):
+            with open(mo_path, 'rb') as f:
+                compiled = {str(flat(m.id)): flat(m.string) for m in read_mo(f)}
+        need(all(compiled.get(str(flat(m.id))) == flat(m.string) for m in messages if m not in empty),
              mo_path, 'compile it: pybabel compile -d translations')
     else:
         need(False, po_path, f'create it: pybabel init -i messages.pot -d translations -l {lang}')
@@ -64,6 +75,13 @@ def missing(lang):
             left = sorted(key for key in keys if key and not texts.get(kind, {}).get(key))
             need(not left, f'data/translations/{lang}.json: {kind}',
                  f"{len(left)} of {len(keys)} missing: {', '.join(left[:5])}{'...' if len(left) > 5 else ''}")
+        # the English text was edited after translating it: check the translation, update its text_id
+        sources = texts.get('sources', {})
+        items = {'zones': utils.MadBoulderDatabase.getAreasData(), 'countries': countries, 'states': states}
+        old = sorted(f'{kind}/{key}' for kind in items for key in expected[kind] if texts.get(kind, {}).get(key)
+                     and sources.get(f'{kind}/{key}') != utils.languages.text_id(english(items[kind][key], 'overview')))
+        need(not old, f'data/translations/{lang}.json: outdated',
+             f"{len(old)} translated from an older English text: {', '.join(old[:5])}{'...' if len(old) > 5 else ''}")
         left = [code for code, intro in intros.items() if not intro.get(lang) or not intro.get('meta_' + lang)]
         need(not left, generate_country_pages.REGION_INTROS_FILE,
              f'"{lang}" and "meta_{lang}" missing in {len(left)} of {len(intros)} regions')

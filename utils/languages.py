@@ -6,6 +6,7 @@ publishes the language, so it goes in last: see "Add new language" in README.md 
 English is the base language: its URLs have no prefix and it is shown when a text has no translation.
 The others live under /<code>/.
 """
+import hashlib
 import json
 import os
 from dataclasses import dataclass
@@ -50,6 +51,11 @@ LANGUAGES = {language.code: language for language in (
     Language('en', 'English', 'en_US', 'weather-forecast-comparator', thousands=',', detail_pages=True),
     Language('es', 'Español', 'es_ES', 'comparador-pronostico-tiempo', detail_pages=True,
              moment_integrity='sha512-tgY2qswcbQir80Vp67s5ZdbKikl99YmVXp3V/C4Acthk4gI29ONbQ+MR8B5tpESkNoa0N1P7HnSuzC6nOflrwA=='),
+    # Translated on 2026-12-24 and not published yet: uncomment to publish (run check_language.py first)
+    # Language('de', 'Deutsch', 'de_DE', 'wettervergleich-bouldern',
+    #          moment_integrity='sha512-2xPqgWwEg9s0xYZzGEXtrNPzReBmd9u7ZNv2g9zcJxW7zOONVdZHhtlUC4lSJ/dG0Nf7Nh366o/yxatDTyofSA=='),
+    # Language('fr', 'Français', 'fr_FR', 'comparateur-meteo-bloc', thousands='\u00a0',
+    #          moment_integrity='sha512-FdyYwPVGhYAZ83iS8NXHmex3ZLv44/R/9QGKvC6R/LDosWDbhviyZpprKY30ilfxZKcr6sx+LeoxBCBAbs45eg=='),
 )}
 
 # Position of the languages stored in the database as a list: [English, Spanish]
@@ -81,7 +87,9 @@ def without_prefix(path):
 # data/translations/<code>.json:
 #   {"names": {"Spain": "Spanien"},            countries and regions, by their English name
 #    "zones": {"albarracin": "<overview>"},     same format as the overview of the database
-#    "countries": {"spain": "<overview>"}, "states": {"catalonia": "<overview>"}}
+#    "countries": {"spain": "<overview>"}, "states": {"catalonia": "<overview>"},
+#    "sources": {"zones/albarracin": "<text_id of the English text it was translated from>"}}
+# check_language.py compares "sources" with the database to find the texts that changed afterwards.
 
 @lru_cache(maxsize=None)
 def translations(code):
@@ -106,6 +114,11 @@ def localized_name(names, code):
         return stored_value(names, code)
     english = stored_value(names, DEFAULT)
     return translations(code).get('names', {}).get(english, english)
+
+
+def text_id(text):
+    """Short fingerprint of an English text."""
+    return hashlib.md5((text or '').encode('utf-8')).hexdigest()[:10]
 
 
 def overview(kind, key, values, code):

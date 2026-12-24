@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+	{% set content_group = 'tool' %}
+	{% set defer_base_js = true %}
+	{% include 'scripts/tracking-tools-scripts.html' %}
+    <title>Wettervergleich für Bouldergebiete weltweit | MadBoulder</title>
+	<meta name="description" content="Vergleiche die Wettervorhersage für mehrere Bouldergebiete und finde heraus, wo die Bedingungen am besten sind. Kostenlos und für Gebiete weltweit.">
+	<link rel="canonical" href="https://www.madboulder.org/de/wettervergleich-bouldern">
+	{%- for code, path in page_alternates(language_paths) %}
+	<link rel="alternate" hreflang="{{ code }}" href="https://www.madboulder.org{{ path }}">
+	{%- endfor %}
+	{% include 'elements/head-resources.html' %}
+	{% include 'scripts/cookie-scripts.html' %}
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/locale/de.min.js"></script>
+	<script defer src="{{ url_for('static', filename='js/openWeather.js', v='2') }}"></script>
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/weather-widget.css') }}" />
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/bouldercast.css') }}" />
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/weekend-conditions.css', v='1') }}" />
+  </head>
+  <body>
+	{% include 'elements/main-menu.html' %}
+	<main>
+        <div>
+			<div class="container" id="mainContainer">
+				<h1 class="bouldercast-title" style="font-size:1.6rem;margin:0.5rem 0 0;">Wettervergleich für Bouldergebiete</h1>
+				<section id="weekend-summary" class="wc-summary" aria-live="polite"></section>
+				<div id="weather-widget-container">
+					<!-- Weather widgets will be loaded here -->
+				</div>
+				<div id="area-selection">
+					<button id="zone-selector-btn"><i class="fas fa-plus"></i> Bouldergebiet auswählen</button>
+				</div>
+			</div>
+			<div class="bouldercast-blocks">
+				<div class="bouldercast-block-wide-bg">
+					<div id="bouldercast-desc" class="max-width">
+						<div>
+							<h2>Der Wettervergleich von MadBoulder</h2>
+							<p>
+								Dieser Wettervergleich ist für alle gemacht, die draußen bouldern und klettern. Er ist einfach zu bedienen und zeigt dir detaillierte, laufend aktualisierte Vorhersagen genau für den jeweiligen Ort, unter anderem mit Temperatur, Windgeschwindigkeit und Luftfeuchtigkeit.<br><br>Außerdem kannst du die Bedingungen in mehreren Bouldergebieten direkt miteinander vergleichen. So findest du immer das Gebiet, in dem du gerade am besten bouldern kannst.
+							</p>
+						</div>
+						<img src="/static/images/bouldercast.webp" alt="Wettervergleich für Bouldergebiete">
+					</div>
+				</div>
+				<article class="block-padding max-width">
+					<h2>So findest du den besten Tag zum Bouldern</h2>
+					<p>
+						Mit diesem Tool planst du einfacher, denn du musst nicht mehr zwischen mehreren Tabs und Apps wechseln. Mit wenigen Klicks fügst du Bouldergebiete zu deiner Vergleichsliste hinzu oder entfernst sie wieder. Für jedes ausgewählte Gebiet siehst du eine detaillierte Vorhersage mit Temperatur, Wind, Niederschlag und mehr. Die Bedingungen der Gebiete stehen direkt nebeneinander, sodass du leicht das beste für deinen Tag am Fels auswählen kannst.
+					</p>
+				</article>
+				<hr>
+				<div class="block-padding max-width">
+					<h2>Warum der Wettervergleich von MadBoulder?</h2>
+					<p>
+						Aus diesen Gründen nutzen viele lieber das Tool von MadBoulder als klassische Wetterdienste oder andere Wetter-Tools fürs Klettern.
+					</p>
+					<div id="bouldercast-features">
+						<div class="item">
+							<h3>Kostenlos</h3>
+							<p>
+								MadBoulder soll für alle zugänglich sein. Unsere grundlegenden Vorhersagen sind völlig kostenlos, ohne versteckte Gebühren. Du bekommst detaillierte Wetterinfos und kannst zahlreiche Gebiete vergleichen, ohne etwas zu bezahlen.
+							</p>
+						</div>
+						<div class="item">
+							<h3>Online</h3>
+							<p>
+								Du kannst die aktuelle Vorhersage auf jedem Gerät und auch unterwegs abrufen. Egal, ob du zu Hause am Computer nach den Bedingungen schaust oder am Fuß des Felsens auf dem Smartphone Vorhersagen vergleichst: Du hast die Infos, die du brauchst, wann und wo du sie brauchst.
+							</p>
+						</div>
+						<div class="item">
+							<h3>Genau</h3>
+							<p>
+								Allgemeine Wetterdienste orientieren sich an Orten in der Nähe. Wir nehmen dagegen den genauen Standort deines Bouldergebiets. So bekommst du eine präzise Vorhersage für genau den Ort, an den du willst, und bist auf die Bedingungen vorbereitet, die dich dort erwarten.
+							</p>
+						</div>
+						<div class="item">
+							<h3>Weltweit</h3>
+							<p>
+								MadBoulder deckt Bouldergebiete auf der ganzen Welt in einzigartigem Umfang ab. Von berühmten Zielen bis zu Geheimtipps findest du im Wettervergleich detaillierte Vorhersagen für Gebiete auf mehreren Kontinenten. So kannst du dich überall auf eine Vorhersage verlassen, die zum Klima des gewählten Gebiets passt.
+							</p>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div id="zone-selector-popup" class="zone-selector-popup">
+				<input type="text" id="search-box" placeholder="Gebiet suchen..." />
+				<ul id="zone-list">
+					{% for zone_code, zone in zones.items() %}
+						<li data-value="{{ zone.latitude }},{{ zone.longitude }},{{ zone.name }},{{ zone_code }}">{{ zone.name }}</li>
+					{% endfor %}
+				</ul>
+			</div>
+        </div>
+		<script>
+			window.MB_WEATHER = {
+				lang: 'de',
+				text: {
+					title: 'Prognose fürs Wochenende: {sat}. und {sun}.',
+					empty: 'Füge Bouldergebiete hinzu und sieh, welches das beste Wochenende hat.',
+					loading: 'Wird geladen…',
+					noForecast: 'Keine Vorhersage',
+					best: 'Beste Wahl: {area} am {day}',
+					rainChance: 'Regenwahrscheinlichkeit',
+					good: 'Gut',
+					fair: 'Mittel',
+					poor: 'Schlecht',
+					area: 'Gebiet',
+					legend: 'Höchst- und Tiefsttemperatur, Regenwahrscheinlichkeit und Wind. Die Bewertung berücksichtigt Regen, Wind und Temperatur fürs Bouldern.',
+					suggested: 'Beliebte Gebiete in deiner Nähe:',
+					add: '{area} hinzufügen',
+					remove: '{area} entfernen'
+				}
+			};
+		</script>
+		<script defer src="{{ url_for('static', filename='js/weather-comparator.js', v='1') }}"></script>
+	</main>
+	{% include 'elements/footer.html' %}
+	<div id="overlay" class="overlay"></div>
+  </body>
+</html>

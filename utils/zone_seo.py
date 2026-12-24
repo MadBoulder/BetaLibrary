@@ -1,6 +1,6 @@
 """
-Search title and description of the zone pages, and the sentence that opens their text, in English
-and Spanish (TEXTS has the ones of each language).
+Search title and description of the zone pages, and the sentence that opens their text, in each
+language (TEXTS).
 They only mention what the page really has. The description starts with what people search
 ("Chironico bouldering", "boulder en Albarracín"), which makes Google more likely to show it. When it does not, it shows the beginning of the page's
 text: that is why the text opens with zone_intro.
@@ -11,7 +11,16 @@ from utils.grades import FONT_SCALE, FONT_TO_V, grade_index
 
 MIN_GRADES = 10  # fewer graded videos say little about the grades of a zone
 
-COUNTRY_SHORT_NAMES = {'United States of America': 'USA', 'Estados Unidos de América': 'EE. UU.'}
+COUNTRY_SHORT_NAMES = {'United States of America': 'USA', 'Estados Unidos de América': 'EE. UU.',
+                       'Vereinigte Staaten von Amerika': 'USA', 'Vereinigte Staaten': 'USA',
+                       "États-Unis d'Amérique": 'États-Unis', 'États-Unis d’Amérique': 'États-Unis'}
+# 'in Spanien', 'en Espagne': the countries that need something else
+IN_COUNTRY_DE = {'Schweiz': 'in der Schweiz', 'Türkei': 'in der Türkei', 'USA': 'in den USA',
+                 'Vereinigtes Königreich': 'im Vereinigten Königreich'}
+IN_COUNTRY_FR = {'États-Unis': 'aux États-Unis',
+                 **{country: f'au {country}' for country in
+                    ('Brésil', 'Canada', 'Japon', 'Maroc', 'Mexique', 'Portugal', 'Royaume-Uni')}}
+NBSP = '\u00a0'  # French: before a colon and inside large numbers
 
 
 def rounded_count(total):
@@ -137,11 +146,93 @@ def _intro_es(name, country, rock_type, total_videos, grades):
     return text + '.'
 
 
+def _title_de(name, total_videos, guides_count):
+    guide = 'Boulderführer' if guides_count else ''
+    if total_videos >= 10:
+        videos = f'{_title_count(total_videos)} Beta-Videos'
+        return f'Bouldern in {name}: {videos}, Karte & {guide}' if guide else f'Bouldern in {name}: {videos} & Karte'
+    return f'Bouldern in {name}: Karte, Wetter & {guide}' if guide else f'Bouldern in {name}: Karte & Wetter'
+
+
+def _description_de(name, country, rock_type, total_videos, has_sectors, has_parking, guides_count):
+    country = COUNTRY_SHORT_NAMES.get(country, country)
+    place = f' ({country})' if country else ''
+    count = rounded_count(total_videos)
+    extras = (['Parkplatz'] if has_parking else []) + ['Karte'] + (['Boulderführer'] if guides_count else [])
+    extras = f"{', '.join(extras)} und Wettervorhersage"
+    rock = f' ({rock_type})' if rock_type else ''
+    start = f'Bouldern in {name}{place}'
+    if total_videos >= 10:
+        videos = f'{count} Beta-Videos' if count == total_videos else f'über {count} Beta-Videos'
+        filters = 'nach Sektor und Schwierigkeitsgrad' if has_sectors else 'nach Schwierigkeitsgrad'
+        return f'{start}: {videos}. Finde Boulder{rock} {filters}, mit {extras}.'
+    return f'{start}: Boulder{rock}{" mit Beta-Videos" if total_videos else ""}, {extras}.'
+
+
+def _intro_de(name, country, rock_type, total_videos, grades):
+    count = rounded_count(total_videos)
+    between = grade_range(grades)
+    country = COUNTRY_SHORT_NAMES.get(country, country)
+    place = f" {IN_COUNTRY_DE.get(country, f'in {country}')}" if country else ''
+    text = f'{name} ist ein Bouldergebiet{place}{f" ({rock_type})" if rock_type else ""}'
+    if total_videos:
+        text += f' mit {"" if count == total_videos else "über "}{count} {"Boulder" if total_videos == 1 else "Bouldern"} auf Video'
+    if between:
+        text += f', die meisten davon {between[0]}' if between[0] == between[1] else f', die meisten zwischen {between[0]} und {between[1]}'
+    return text + '.'
+
+
+def _bloc_at(name):
+    # "Bloc à Les Puelles" is not French
+    return f'{name}, bloc' if re.match(r'Les? ', name) else f'Bloc à {name}'
+
+
+def _title_fr(name, total_videos, guides_count):
+    guide = 'topos' if guides_count > 1 else 'topo' if guides_count else ''
+    start = f'{_bloc_at(name)}{NBSP}:'
+    if total_videos >= 10:
+        videos = f'{_title_count(total_videos)} vidéos beta'
+        return f'{start} {videos}, carte et {guide}' if guide else f'{start} {videos} et carte'
+    return f'{start} carte, météo et {guide}' if guide else f'{start} carte et météo'
+
+
+def _description_fr(name, country, rock_type, total_videos, has_sectors, has_parking, guides_count):
+    country = COUNTRY_SHORT_NAMES.get(country, country)
+    place = f' ({country})' if country else ''
+    count = rounded_count(total_videos)
+    extras = (['parking'] if has_parking else []) + ['carte']
+    if guides_count:
+        extras.append('topos' if guides_count > 1 else 'topo')
+    extras = f"{', '.join(extras)} et prévisions météo"
+    rock = f' ({rock_type.lower()})' if rock_type else ''
+    start = f'{_bloc_at(name)}{place}{NBSP}:'
+    if total_videos >= 10:
+        videos = f'{count} vidéos beta' if count == total_videos else f'plus de {count} vidéos beta'
+        filters = 'par secteur et par cotation' if has_sectors else 'par cotation'
+        return f'{start} {videos}. Trouvez vos blocs{rock} {filters}, avec {extras}.'
+    return f'{start} blocs{rock}{" avec vidéos beta" if total_videos else ""}, {extras}.'
+
+
+def _intro_fr(name, country, rock_type, total_videos, grades):
+    count = rounded_count(total_videos)
+    between = grade_range(grades)
+    country = COUNTRY_SHORT_NAMES.get(country, country)
+    place = f" {IN_COUNTRY_FR.get(country, f'en {country}')}" if country else ''
+    text = f'{name} est un site de bloc{place}{f" ({rock_type.lower()})" if rock_type else ""}'
+    if total_videos:
+        text += f', avec {"" if count == total_videos else "plus de "}{count} {"bloc" if total_videos == 1 else "blocs"} en vidéo'
+    if between:
+        text += f', la plupart en {between[0]}' if between[0] == between[1] else f', la plupart entre {between[0]} et {between[1]}'
+    return text + '.'
+
+
 # The sentences of each language. A new one adds its three functions here (check_language.py asks
 # for them): the word order changes too much between languages to translate them in pieces.
 TEXTS = {
     'en': {'title': _title_en, 'description': _description_en, 'intro': _intro_en},
     'es': {'title': _title_es, 'description': _description_es, 'intro': _intro_es},
+    'de': {'title': _title_de, 'description': _description_de, 'intro': _intro_de},
+    'fr': {'title': _title_fr, 'description': _description_fr, 'intro': _intro_fr},
 }
 
 

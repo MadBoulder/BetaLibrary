@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="de">
+    <head>
+	{% set content_group = 'home' %}
+	{% set defer_base_js = true %}
+	{% include 'scripts/tracking-tools-scripts.html' %}
+	{# Cifras redondeadas, actualizadas a diario por generate_home_stats.py #}
+	{% set STAT_PROBLEMS_ROUNDED = "16.000" %}
+	{% set STAT_AREAS_ROUNDED = "350" %}
+	{% set hide_menu_search = true %}
+		<title>Beta-Videos: {{ STAT_PROBLEMS_ROUNDED }}+ Boulder in {{ STAT_AREAS_ROUNDED }}+ Gebieten | MadBoulder</title>
+		<meta name="description" content="Beta-Videos zu über {{ STAT_PROBLEMS_ROUNDED }} Bouldern in über {{ STAT_AREAS_ROUNDED }} Gebieten weltweit. Finde Gebiete und Boulder, prüfe die Bedingungen und plane deinen nächsten Bouldertrip.">
+		<meta charset="UTF-8">
+		<link rel="canonical" href="https://www.madboulder.org/de">
+		{%- for code, path in language_paths.items() %}
+		<link rel="alternate" hreflang="{{ code }}" href="https://www.madboulder.org{{ '' if path == '/' else path }}">
+		{%- endfor %}
+
+		{% include 'elements/head-resources.html' %}
+		<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}" />
+		<link rel="stylesheet" href="{{ url_for('static', filename='css/home-search.css', v='2') }}" />
+		{# Debajo del héroe a pantalla completa: se cargan sin bloquear el primer pintado #}
+		<link rel="stylesheet" href="{{ url_for('static', filename='css/home-feed.css', v='2') }}" media="print" onload="this.media='all'" />
+		<noscript>
+			<link rel="stylesheet" href="{{ url_for('static', filename='css/home-feed.css', v='2') }}" />
+		</noscript>
+
+		{% include 'scripts/cookie-scripts.html' %}
+    </head>
+    <body id="page-top">
+		{% include 'elements/main-menu.html' %}
+		<main>
+			<!-- Hero -->
+			<header class="home-hero home-hero--search" id="masthead">
+				<div class="home-hero-bg">
+					<picture>
+						{#- Phones: the centre of the photo, the only part they show, in the size that suits their screen #}
+						<source media="(max-width: 480px)" srcset="{{ url_for('static', filename='images/home/hero-background-mobile-720.webp') }} 2x, {{ url_for('static', filename='images/home/hero-background-mobile.webp') }} 3x">
+						<img src="{{ url_for('static', filename='images/home/hero-background-1920.webp') }}"
+						     srcset="{{ url_for('static', filename='images/home/hero-background-960.webp') }} 960w, {{ url_for('static', filename='images/home/hero-background-1920.webp') }} 1920w"
+						     sizes="100vw" fetchpriority="high" alt="Boulderlandschaft">
+					</picture>
+				</div>
+				<div class="home-hero-content">
+					<h1 class="home-hero-heading">Beta-Videos zum Bouldern</h1>
+					<p class="home-hero-sub">Über <strong>{{ STAT_PROBLEMS_ROUNDED }} Boulder</strong> in über <strong>{{ STAT_AREAS_ROUNDED }} Gebieten</strong> auf der ganzen Welt, jeder mit seiner Beta im Video.</p>
+					<form class="home-search" method="get" action="/area-problem-finder" role="search">
+						<label class="visually-hidden" for="homeSearchInput">Gebiete und Boulder suchen</label>
+						<span class="home-search-icon" aria-hidden="true"><i class="fas fa-search"></i></span>
+						<input id="homeSearchInput" class="home-search-input" type="search" name="search_query" placeholder="Name von Gebiet oder Boulder" autocomplete="off" required>
+						<button class="home-btn home-btn-primary" type="submit">
+							<i class="fas fa-search" aria-hidden="true"></i><span class="home-btn-label">Suchen</span>
+						</button>
+					</form>
+					<ul class="home-popular">
+						<li class="home-popular-label">Beliebt:</li>
+						<li><a href="/de/albarracin">Albarracín</a></li>
+						<li><a href="/de/la-pedriza">La Pedriza</a></li>
+						<li><a href="/de/targasonne">Targasonne</a></li>
+						<li><a href="/de/fontainebleau">Fontainebleau</a></li>
+					</ul>
+				</div>
+				<div class="home-hero-scroll">
+					<span>Scroll</span>
+					<div class="home-hero-scroll-line"></div>
+				</div>
+			</header>
+
+			<!-- Explore: after the search, the map and the list are the most used ways in -->
+			<section class="home-explore" aria-labelledby="explore-title">
+				<div class="home-container">
+					<h2 class="visually-hidden" id="explore-title">Gebiete entdecken</h2>
+					<div class="home-explore-grid">
+						<a class="home-explore-card" href="/bouldering-areas-map">
+							<span class="home-explore-icon" aria-hidden="true"><i class="fas fa-map-marked-alt"></i></span>
+							<span class="home-explore-body">
+								<span class="home-explore-title">Boulderkarte</span>
+								<span class="home-explore-text">Alle Gebiete auf einer Weltkarte. Zoome dorthin, wo du wohnst oder wo dein nächster Trip hingeht.</span>
+								<span class="home-explore-go">Karte öffnen <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+							</span>
+						</a>
+						<a class="home-explore-card" href="/bouldering-areas-list">
+							<span class="home-explore-icon" aria-hidden="true"><i class="fas fa-list-ul"></i></span>
+							<span class="home-explore-body">
+								<span class="home-explore-title">Alle Gebiete</span>
+								<span class="home-explore-text">Über {{ STAT_AREAS_ROUNDED }} Gebiete, die du nach Land, Gesteinsart und Höhe filtern kannst.</span>
+								<span class="home-explore-go">Zur Liste <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+							</span>
+						</a>
+					</div>
+					<p class="home-explore-more"><i class="fas fa-cloud-sun" aria-hidden="true"></i> Planst du einen Trip? <a href="/de/wettervergleich-bouldern">Vergleiche die Wettervorhersage für deine Gebiete</a></p>
+				</div>
+			</section>
+
+			<!-- Destinations -->
+			<section class="home-section home-destinations" id="enjoy-library">
+				<div class="home-container">
+					<div class="home-section-header reveal">
+						<p class="home-section-eyebrow">Reiseziele</p>
+						<h2 class="home-section-title">Entdecke<br>Boulderziele</h2>
+						<span class="home-accent-line home-accent-line--center"></span>
+						<p class="home-section-subtitle" style="margin-top: 16px;">Die besten Bouldergebiete der Welt, nur einen Klick entfernt.</p>
+					</div>
+					<div class="home-dest-grid">
+						<a class="home-dest-card reveal" href="/de/targasonne">
+							<picture>
+								<source media="(max-width: 900px)" srcset="{{ url_for('static', filename='images/home/destinations/targasonne.webp') }}">
+								<img loading="lazy" src="https://i.ytimg.com/vi/YitmF3ybluM/maxresdefault.jpg" alt="Targasonne">
+							</picture>
+							<div class="home-dest-overlay"></div>
+							<div class="home-dest-info">
+								<span class="home-dest-tag">Highlight</span>
+								<h3>Targasonne</h3>
+								<p>Bekannt für hochwertige Granitblöcke in den französischen Pyrenäen.</p>
+							</div>
+						</a>
+						<a class="home-dest-card reveal reveal-delay-1" href="/de/albarracin">
+							<img loading="lazy" src="{{ url_for('static', filename='images/home/destinations/albarracin.webp') }}" alt="Albarracín">
+							<div class="home-dest-overlay"></div>
+							<div class="home-dest-info">
+								<h3>Albarracín</h3>
+								<p>Bouldergebiet von Weltklasse mit rotem Sandstein in Spanien.</p>
+							</div>
+						</a>
+						<a class="home-dest-card reveal reveal-delay-2" href="/de/la-pedriza">
+							<img loading="lazy" src="{{ url_for('static', filename='images/home/destinations/la-pedriza.webp') }}" alt="La Pedriza">
+							<div class="home-dest-overlay"></div>
+							<div class="home-dest-info">
+								<h3>La Pedriza</h3>
+								<p>Granitblöcke in einer beeindruckenden Felslandschaft bei Madrid.</p>
+							</div>
+						</a>
+						<a class="home-dest-card reveal reveal-delay-1" href="/de/alcaniz">
+							<img loading="lazy" src="{{ url_for('static', filename='images/home/destinations/alcaniz.webp') }}" alt="Alcañiz">
+							<div class="home-dest-overlay"></div>
+							<div class="home-dest-info">
+								<h3>Alcañiz</h3>
+								<p>Vielfältige, einzigartige Sandsteinblöcke in der Provinz Teruel.</p>
+							</div>
+						</a>
+						<a class="home-dest-card reveal reveal-delay-2" href="/de/can-boquet">
+							<img loading="lazy" src="{{ url_for('static', filename='images/home/destinations/can-boquet.webp') }}" alt="Can Boquet">
+							<div class="home-dest-overlay"></div>
+							<div class="home-dest-info">
+								<h3>Can Boquet</h3>
+								<p>Granitblöcke im Bouldergebiet, das Barcelona am nächsten liegt.</p>
+							</div>
+						</a>
+						<a class="home-dest-card reveal reveal-delay-3" href="/de/fontainebleau">
+							<img loading="lazy" src="{{ url_for('static', filename='images/home/destinations/fontainebleau.webp') }}" alt="Fontainebleau">
+							<div class="home-dest-overlay"></div>
+							<div class="home-dest-info">
+								<h3>Fontainebleau</h3>
+								<p>Weltberühmtes Bouldergebiet in Frankreich.</p>
+							</div>
+						</a>
+						<a class="home-dest-card reveal reveal-delay-4" href="/de/magic-wood">
+							<img loading="lazy" src="{{ url_for('static', filename='images/home/destinations/magic-wood.webp') }}" alt="Magic Wood">
+							<div class="home-dest-overlay"></div>
+							<div class="home-dest-info">
+								<h3>Magic Wood</h3>
+								<p>Blöcke von Weltklasse in einem zauberhaften Wald in der Schweiz.</p>
+							</div>
+						</a>
+					</div>
+					<div class="home-dest-cta">
+						<a class="home-btn home-btn-primary" href="/bouldering-areas-list">Bouldergebiete entdecken</a>
+					</div>
+				</div>
+			</section>
+
+			<!-- Upload -->
+			<section class="home-section home-upload" id="upload">
+				<div class="home-upload-bg">
+					<img src="{{ url_for('static', filename='images/home/upload-background-1920.webp') }}"
+					     srcset="{{ url_for('static', filename='images/home/upload-background-960.webp') }} 960w, {{ url_for('static', filename='images/home/upload-background-1920.webp') }} 1920w"
+					     sizes="100vw" loading="lazy" alt="Hintergrundbild zum Bouldern">
+				</div>
+				<div class="home-upload-card reveal">
+					<div class="home-upload-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+					<h2>Fehlt die Beta zu einem Boulder?</h2>
+					<p>Jeder Boulder auf MadBoulder hat genau ein Beta-Video. Hast du einen Boulder geschafft, zu dem es noch kein Video gibt? Dann lade deins hoch und es wird seine Beta.</p>
+					<a class="home-btn home-btn-primary" href="/video-uploader">
+						<i class="fas fa-upload"></i> Beta hochladen
+					</a>
+				</div>
+			</section>
+
+			<!-- About — B1 Clean Elevated Cards -->
+			<section class="home-section home-about" id="about">
+				<div class="home-container">
+					<div class="home-section-header reveal">
+						<p class="home-section-eyebrow">Das Projekt</p>
+						<h2 class="home-section-title">Von Boulderern<br>für Boulderer</h2>
+						<span class="home-accent-line home-accent-line--center"></span>
+						<p class="home-section-subtitle" style="margin-top: 16px;">Kostenlose Beta-Videos, gefilmt und geteilt von der Boulder-Community.</p>
+					</div>
+					<div class="home-about-grid">
+						<div class="home-about-card reveal reveal-delay-1">
+							<div class="home-about-card-icon"><i class="fas fa-map-marked-alt"></i></div>
+							<h3>Entdecken</h3>
+							<p>Finde Bouldergebiete auf der ganzen Welt, mit ausführlichen Topos, Videos und Infos aus der Community.</p>
+							<div class="home-about-card-stat"><!-- STAT_AREAS -->355+ Gebiete</div>
+						</div>
+						<div class="home-about-card reveal reveal-delay-2">
+							<div class="home-about-card-icon"><i class="fas fa-play-circle"></i></div>
+							<h3>Lernen</h3>
+							<p>Sieh dir Beta-Videos zu Tausenden Bouldern an und verbessere deine Technik mit dem Wissen der Community.</p>
+							<div class="home-about-card-stat"><!-- STAT_VIDEOS -->16340+ Videos</div>
+						</div>
+						<div class="home-about-card reveal reveal-delay-3">
+							<div class="home-about-card-icon"><i class="fas fa-users"></i></div>
+							<h3>Vernetzen</h3>
+							<p>Werde Teil einer Community, die ihre Begehungen filmt, ihre Beta teilt und die Blöcke schützt.</p>
+							<div class="home-about-card-stat"><a href="/contributors/contributors-list"><!-- STAT_CONTRIBUTORS -->788+ Mitwirkende</a></div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- Newsletter: la misma página que el enlace del pie; /subscribe envía newsletter_signup -->
+			<section class="home-newsletter" aria-labelledby="newsletter-title">
+				<div class="home-container home-newsletter-inner">
+					<div class="home-newsletter-icon" aria-hidden="true"><i class="fas fa-envelope-open-text"></i></div>
+					<div class="home-newsletter-text">
+						<h2 id="newsletter-title">Boulder-News in deinem Postfach</h2>
+						<p>Ab und zu schreiben wir dir per E-Mail über neue Gebiete, Beta-Videos und Ideen für Bouldertrips. Kostenlos, und du kannst dich jederzeit abmelden.</p>
+					</div>
+					<a class="home-btn home-btn-primary" href="/subscribe">
+						<i class="fas fa-envelope" aria-hidden="true"></i> Abonnieren
+					</a>
+				</div>
+			</section>
+
+			<!-- Contact -->
+			<section class="home-section home-contact" id="contact">
+				<div class="home-contact-glow"></div>
+				<div class="home-container">
+					<div class="home-section-header reveal">
+						<p class="home-section-eyebrow">Kontakt</p>
+						<h2 class="home-section-title">Bleib in Kontakt</h2>
+						<span class="home-accent-line home-accent-line--center"></span>
+						<p class="home-section-subtitle">Fragen, Ideen oder einfach nur Hallo sagen? Schick uns eine Nachricht.</p>
+					</div>
+					<div class="home-contact-form-card reveal">
+						<form id="stayConnectedForm" action="/submit-support-form" method="POST" enctype="multipart/form-data"
+							data-sitekey="6LcVBLIpAAAAAJZUryjl1eqk9x_QhBmOGoIpVSGa" data-action="submit_support_form">
+							<input type="hidden" name="g-recaptcha-response">
+							<div class="home-form-row">
+								<div class="home-form-group">
+									<label for="contact-name">Name</label>
+									<input id="contact-name" class="home-form-input" type="text" placeholder="Dein Name" name="name" required>
+								</div>
+								<div class="home-form-group">
+									<label for="contact-email">E-Mail</label>
+									<input id="contact-email" class="home-form-input" type="email" placeholder="Deine E-Mail-Adresse" name="email" required>
+								</div>
+							</div>
+							<div class="home-form-group">
+								<label for="contact-message">Nachricht</label>
+								<textarea id="contact-message" class="home-form-input" placeholder="Deine Nachricht" name="feedback" required></textarea>
+							</div>
+							<div class="home-form-submit">
+								<button class="home-btn home-btn-primary" type="submit">
+									<i class="fas fa-paper-plane"></i> Nachricht senden
+								</button>
+							</div>
+							<p id="contact-error" role="alert" hidden>Die Nachricht konnte nicht gesendet werden. Bitte versuch es noch einmal.</p>
+						</form>
+					</div>
+				</div>
+			</section>
+		</main>
+		{% include 'elements/footer.html' %}
+
+		<script defer src="{{ url_for('static', filename='js/contact-form.js') }}"></script>
+
+		<!-- Reveal on scroll -->
+		<script>
+			const revealElements = document.querySelectorAll('.reveal');
+			const observer = new IntersectionObserver((entries) => {
+				entries.forEach(entry => {
+					if (entry.isIntersecting) {
+						entry.target.classList.add('visible');
+					}
+				});
+			}, {
+				threshold: 0.1,
+				rootMargin: '0px 0px -40px 0px'
+			});
+			revealElements.forEach(el => observer.observe(el));
+		</script>
+    </body>
+</html>
