@@ -7,12 +7,8 @@ English is the base language: its URLs have no prefix and it is shown when a tex
 The others live under /<code>/.
 """
 import hashlib
-import json
-import os
 from dataclasses import dataclass
-from functools import lru_cache
 
-ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT = 'en'
 
 
@@ -57,8 +53,9 @@ LANGUAGES = {language.code: language for language in (
              moment_integrity='sha512-FdyYwPVGhYAZ83iS8NXHmex3ZLv44/R/9QGKvC6R/LDosWDbhviyZpprKY30ilfxZKcr6sx+LeoxBCBAbs45eg=='),
 )}
 
-# Position of the languages stored in the database as a list: [English, Spanish]
-STORED_LANGUAGES = ('en', 'es')
+# The texts of the database (names and overviews of zones, countries and regions) are lists with one
+# text per language, in this order. A new language goes at the end: changing the order would mix them.
+STORED_LANGUAGES = ('en', 'es', 'de', 'fr')
 
 
 def get(code):
@@ -82,37 +79,12 @@ def without_prefix(path):
 
 
 # ---- Texts ----
-# The database has the texts in English and Spanish. Those of any other language are in
-# data/translations/<code>.json:
-#   {"names": {"Spain": "Spanien"},            countries and regions, by their English name
-#    "zones": {"albarracin": "<overview>"},     same format as the overview of the database
-#    "countries": {"spain": "<overview>"}, "states": {"catalonia": "<overview>"},
-#    "sources": {"zones/albarracin": "<text_id of the English text it was translated from>"}}
-# check_language.py compares "sources" with the database to find the texts that changed afterwards.
-
-@lru_cache(maxsize=None)
-def translations(code):
-    path = os.path.join(ROOT_DIR, 'data', 'translations', code + '.json')
-    if not os.path.isfile(path):
-        return {}
-    with open(path, encoding='utf-8') as f:
-        return json.load(f)
-
-
 def stored_value(values, code):
-    """The value for a language of a stored [English, Spanish] list (or plain string); English if missing."""
+    """The value for a language of a stored list (see STORED_LANGUAGES) or plain string; English if missing."""
     if not values or isinstance(values, str):
         return values or ''
     index = STORED_LANGUAGES.index(code) if code in STORED_LANGUAGES else 0
     return values[index] if len(values) > index and values[index] else values[0]
-
-
-def localized_name(names, code):
-    """Country or region name, stored as [English, Spanish], in a language."""
-    if code in STORED_LANGUAGES:
-        return stored_value(names, code)
-    english = stored_value(names, DEFAULT)
-    return translations(code).get('names', {}).get(english, english)
 
 
 def text_id(text):
@@ -120,11 +92,31 @@ def text_id(text):
     return hashlib.md5((text or '').encode('utf-8')).hexdigest()[:10]
 
 
-def overview(kind, key, values, code):
-    """The overview of a zone, country or region (kind: 'zones', 'countries', 'states') in a language."""
-    if code in STORED_LANGUAGES:
-        return stored_value(values, code)
-    return translations(code).get(kind, {}).get(key) or stored_value(values, DEFAULT)
+def overview_sources(old, overview, reviewed=()):
+    """{language: text_id of the English text it was translated from} of a record about to be saved with
+    these overviews. A translation left as it was keeps its text_id, so check_language.py and the form
+    can tell that the English text changed afterwards, unless it is in `reviewed`."""
+    old = old or {}
+    before = old.get('overview') or []
+    sources = {}
+    for index, code in enumerate(STORED_LANGUAGES):
+        text = overview[index] if len(overview) > index else ''
+        if code == DEFAULT or not text:
+            continue
+        unchanged = len(before) > index and before[index] == text
+        source = (old.get('overview_sources') or {}).get(code)
+        if not unchanged or code in reviewed:
+            source = text_id(overview[0])
+        if source:
+            sources[code] = source
+    return sources
+
+
+def outdated_overviews(record):
+    """Languages whose overview was translated from an older English text."""
+    record = record or {}
+    current = text_id(stored_value(record.get('overview'), DEFAULT))
+    return [code for code, source in (record.get('overview_sources') or {}).items() if source != current]
 
 
 def alternates(paths):

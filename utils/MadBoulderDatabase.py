@@ -128,6 +128,8 @@ def getSectorsData():
 
 def addArea(areaCode, areaData):
     utils.database.updateValue('area_data', {areaCode: areaData})
+    getAreasData.cache_clear()
+    getAreaData.cache_clear()
 
 @lru_cache(maxsize=10)
 def getCountriesData():

@@ -59,29 +59,32 @@ def missing(lang):
     need(lang in utils.zone_seo.TEXTS, 'utils/zone_seo.py', 'titles, descriptions and first sentence of the zones')
 
     # texts of the database
-    if lang not in utils.languages.STORED_LANGUAGES:
-        texts = utils.languages.translations(lang)
+    stored = lang in utils.languages.STORED_LANGUAGES
+    need(stored, 'utils/languages.py: STORED_LANGUAGES', 'add it at the end, so the forms have a field for it')
+    if lang != utils.languages.DEFAULT:
         countries = utils.MadBoulderDatabase.getCountriesData()
         states = {code: state for country in countries.values() for code, state in (country.get('states') or {}).items()}
         intros = generate_country_pages.load_region_intros()
-        english = lambda item, field: utils.languages.stored_value(item.get(field), utils.languages.DEFAULT)
-        expected = {
-            'names': {english(item, 'name') for item in [*countries.values(), *states.values()]},
-            'zones': {code for code, area in utils.MadBoulderDatabase.getAreasData().items() if english(area, 'overview')},
-            'countries': {code for code, country in countries.items() if english(country, 'overview')},
-            'states': {code for code, state in states.items() if english(state, 'overview') and code not in intros},
-        }
-        for kind, keys in expected.items():
-            left = sorted(key for key in keys if key and not texts.get(kind, {}).get(key))
-            need(not left, f'data/translations/{lang}.json: {kind}',
-                 f"{len(left)} of {len(keys)} missing: {', '.join(left[:5])}{'...' if len(left) > 5 else ''}")
-        # the English text was edited after translating it: check the translation, update its text_id
-        sources = texts.get('sources', {})
-        items = {'zones': utils.MadBoulderDatabase.getAreasData(), 'countries': countries, 'states': states}
-        old = sorted(f'{kind}/{key}' for kind in items for key in expected[kind] if texts.get(kind, {}).get(key)
-                     and sources.get(f'{kind}/{key}') != utils.languages.text_id(english(items[kind][key], 'overview')))
-        need(not old, f'data/translations/{lang}.json: outdated',
-             f"{len(old)} translated from an older English text: {', '.join(old[:5])}{'...' if len(old) > 5 else ''}")
+        index = utils.languages.STORED_LANGUAGES.index(lang) if stored else None
+        items = {'area_data': utils.MadBoulderDatabase.getAreasData(), 'country_data': countries,
+                 'country_data states': {code: state for code, state in states.items() if code not in intros}}
+
+        def lacks(texts):
+            """Has an English text and not one in this language."""
+            texts = [texts] if isinstance(texts, str) else texts or ['']
+            return bool(texts[0]) and not (stored and len(texts) > index and texts[index])
+
+        def report(keys, what, detail):
+            need(not keys, what, f"{len(keys)} {detail}: {', '.join(keys[:5])}{'...' if len(keys) > 5 else ''}")
+
+        report(sorted(code for code, item in {**countries, **states}.items() if lacks(item.get('name'))),
+               'database: names of countries and regions', 'missing')
+        for kind, records in items.items():
+            report(sorted(key for key, record in records.items() if lacks(record.get('overview'))),
+                   f'database: overviews of {kind}', 'missing')
+            # the English text was edited after translating it: the form of the zone shows it too
+            report(sorted(key for key, record in records.items() if lang in utils.languages.outdated_overviews(record)),
+                   f'database: overviews of {kind}', 'translated from an older English text')
         left = [code for code, intro in intros.items() if not intro.get(lang) or not intro.get('meta_' + lang)]
         need(not left, generate_country_pages.REGION_INTROS_FILE,
              f'"{lang}" and "meta_{lang}" missing in {len(left)} of {len(intros)} regions')

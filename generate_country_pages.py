@@ -37,7 +37,7 @@ def region_intro(intros, state_code, lang):
 def states_by_name(states, lang):
     """The regions of a country in alphabetical order of their name in one language."""
     def name(state):
-        return slugify(utils.languages.localized_name(state.get('name'), lang))
+        return slugify(utils.languages.stored_value(state.get('name'), lang))
     return dict(sorted(states.items(), key=lambda item: name(item[1])))
 
 
@@ -75,12 +75,12 @@ def main():
             output = environments[lang].get_template('templates/templates/country_page_template.html').render(
                 lang=lang,
                 country_code=country_code,
-                country_name=utils.languages.localized_name(country.get('name'), lang),
-                overview_title=utils.zone_seo.region_title(utils.languages.localized_name(country.get('name'), lang), lang),
+                country_name=utils.languages.stored_value(country.get('name'), lang),
+                overview_title=utils.zone_seo.region_title(utils.languages.stored_value(country.get('name'), lang), lang),
                 states=states_by_name(states, lang),
                 areas=areas,
                 playlists=playlists,
-                overview=utils.languages.overview('countries', country_code, country['overview'], lang)
+                overview=utils.languages.stored_value(country['overview'], lang)
             )
 
             with open(f'templates/countries/{language.folder}{slugify(country_name)}.html', 'w', encoding='utf-8') as template:
@@ -93,13 +93,13 @@ def main():
                 output = environments[lang].get_template('templates/templates/state_page_template.html').render(
                     lang=lang,
                     country_code=country_code,
-                    country_name=utils.languages.localized_name(country.get('name'), lang),
+                    country_name=utils.languages.stored_value(country.get('name'), lang),
                     state_code=state_code,
-                    state_name=utils.languages.localized_name(state.get('name'), lang),
-                    overview_title=utils.zone_seo.region_title(utils.languages.localized_name(state.get('name'), lang), lang),
+                    state_name=utils.languages.stored_value(state.get('name'), lang),
+                    overview_title=utils.zone_seo.region_title(utils.languages.stored_value(state.get('name'), lang), lang),
                     areas=state_areas,
                     playlists=playlists,
-                    overview=utils.languages.overview('states', state_code, state.get('overview'), lang),
+                    overview=utils.languages.stored_value(state.get('overview'), lang),
                     intro=region_intro(region_intros, state_code, lang)
                 )
 
