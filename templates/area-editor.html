@@ -106,14 +106,19 @@
 				<!-- Description -->
 				<div class="ae-section">
 					<div class="ae-section-title">Description</div>
+					{% for code, language_name in text_languages %}
 					<div class="mb-3">
-						<label class="form-label">Overview (English)</label>
-						<textarea class="form-control" id="overview-en" rows="7"></textarea>
+						<label class="form-label" for="overview-{{ code }}">Overview ({{ language_name }})</label>
+						<textarea class="form-control" id="overview-{{ code }}" rows="7"></textarea>
+						{% if code in outdated %}
+						<div class="form-text text-danger">The English text changed after this translation.</div>
+						<div class="form-check">
+							<input class="form-check-input overview-reviewed" type="checkbox" value="{{ code }}" id="reviewed-{{ code }}">
+							<label class="form-check-label" for="reviewed-{{ code }}">This translation is still correct</label>
+						</div>
+						{% endif %}
 					</div>
-					<div class="mb-3">
-						<label class="form-label">Overview (Spanish)</label>
-						<textarea class="form-control" id="overview-es" rows="7"></textarea>
-					</div>
+					{% endfor %}
 				</div>
 
 				<!-- Parkings -->
@@ -164,26 +169,22 @@
 						</div>
 						<div class="modal-body">
 							<form id="newCountryForm">
+								{% for code, language_name in text_languages %}
 								<div class="mb-3">
-									<label for="countryNameEn">Country Name (English)</label>
-									<input type="text" class="form-control" id="countryNameEn" required>
+									<label for="countryName-{{ code }}">Country Name ({{ language_name }})</label>
+									<input type="text" class="form-control" id="countryName-{{ code }}" required>
 								</div>
-								<div class="mb-3">
-									<label for="countryNameEs">Country Name (Spanish)</label>
-									<input type="text" class="form-control" id="countryNameEs" required>
-								</div>
+								{% endfor %}
 								<div class="mb-3">
 									<label for="countryCode" >Reduced Code</label>
 									<input type="text" class="form-control" id="countryCode" required>
 								</div>
+								{% for code, language_name in text_languages %}
 								<div class="mb-3">
-									<label for="countryOverviewEn">Overview (English)</label>
-									<textarea class="form-control" id="countryOverviewEn" rows="3" required></textarea>
+									<label for="countryOverview-{{ code }}">Overview ({{ language_name }})</label>
+									<textarea class="form-control" id="countryOverview-{{ code }}" rows="3" required></textarea>
 								</div>
-								<div class="mb-3">
-									<label for="countryOverviewEs">Overview (Spanish)</label>
-									<textarea class="form-control" id="countryOverviewEs" rows="3" required></textarea>
-								</div>
+								{% endfor %}
 								<button type="submit" class="btn btn-primary">Create New Country</button>
 							</form>
 						</div>
@@ -199,22 +200,18 @@
 						</div>
 						<div class="modal-body">
 							<form id="newStateForm">
+								{% for code, language_name in text_languages %}
 								<div class="mb-3">
-									<label for="stateNameEn">State Name (English)</label>
-									<input type="text" class="form-control" id="stateNameEn" required>
+									<label for="stateName-{{ code }}">State Name ({{ language_name }})</label>
+									<input type="text" class="form-control" id="stateName-{{ code }}" required>
 								</div>
+								{% endfor %}
+								{% for code, language_name in text_languages %}
 								<div class="mb-3">
-									<label for="stateNameEs">State Name (Spanish)</label>
-									<input type="text" class="form-control" id="stateNameEs" required>
+									<label for="stateOverview-{{ code }}">Overview ({{ language_name }})</label>
+									<textarea class="form-control" id="stateOverview-{{ code }}" rows="3"></textarea>
 								</div>
-								<div class="mb-3">
-									<label for="stateOverviewEn">Overview (English)</label>
-									<textarea class="form-control" id="stateOverviewEn" rows="3"></textarea>
-								</div>
-								<div class="mb-3">
-									<label for="stateOverviewEs">Overview (Spanish)</label>
-									<textarea class="form-control" id="stateOverviewEs" rows="3"></textarea>
-								</div>
+								{% endfor %}
 								<button type="submit" class="btn btn-primary">Create New State</button>
 							</form>
 						</div>
@@ -222,6 +219,14 @@
 				</div>
 			</div>
 			<script>
+				// [code, name] of the languages of the texts, in the order the database stores them
+				const textLanguages = {{ text_languages|tojson }};
+				const savedOverview = {{ (area.overview or [])|tojson }};
+
+				function textsByLanguage(fieldId) {
+					return textLanguages.map(([code]) => document.getElementById(`${fieldId}-${code}`).value.trim());
+				}
+
 				document.addEventListener("DOMContentLoaded", function() {
 					initializeForm();
 					InitAreaMap();
@@ -254,8 +259,8 @@
 						'altitude': parseInt(document.getElementById('altitude').value),
 						'zoom': parseInt(document.getElementById('zoom-level').value),
 						'rock_type': document.getElementById('rock_type').value,
-						'overview_en': document.getElementById('overview-en').value,
-						'overview_es': document.getElementById('overview-es').value,
+						'overview': Object.fromEntries(textLanguages.map(([code]) => [code, document.getElementById(`overview-${code}`).value.trim()])),
+						'reviewed': [...document.querySelectorAll('.overview-reviewed:checked')].map(input => input.value),
 						'parkings': JSON.stringify([...document.querySelectorAll('#parking-coordinates-container input')].map(input => ({
 							'parking_latitude': parseFloat(input.value.split(", ")[0]),
 							'parking_longitude': parseFloat(input.value.split(", ")[1])
@@ -287,7 +292,7 @@
 
 				function loadFormData() {
 					let storedData = localStorage.getItem('formData');
-					const currentAreaName = "{{ area.name or 'new' }}";
+					const currentAreaName = {{ (area.name or 'new')|tojson }};
 
 					if (currentAreaName == 'new') {
 						if (storedData) {
@@ -308,7 +313,7 @@
 
 				function loadInitialData() {
 					const initialData = {
-						name: "{{ area.name or '' }}",
+						name: {{ (area.name or '')|tojson }},
 						countryCode: "{{ area.country or '' }}",
 						stateCode: "{{ area.state or '' }}",
 						latitude: "{{ area.latitude or '' }}",
@@ -316,8 +321,7 @@
 						altitude: "{{ area.altitude or '' }}",
 						zoom: "{{ area.zoom or 16 }}",
 						rock_type: "{{ area.rock_type or '' }}",
-						overview_en: "{{ (area.overview[0] if area.overview|length > 0 else '') }}",
-						overview_es: "{{ (area.overview[1] if area.overview|length > 1 else '') }}",
+						overview: {},
         				parkings: {{ area.parkings|default([])|tojson }},
 						links: {{ area.links|default([])|tojson }},
 						guides: {{ area.guides|default([])|tojson }}
@@ -327,6 +331,10 @@
 
 				function populateFormFields(data) {
 					console.log("populateFormFields");
+					// a draft has these lists as text, as they are sent
+					for (const key of ['parkings', 'links', 'guides']) {
+						if (typeof data[key] === 'string') data[key] = JSON.parse(data[key]);
+					}
 					document.getElementById('name').value = data.name;
 					document.getElementById('country-select').value = data.countryCode;
 					updateStatesDropdown();
@@ -338,8 +346,9 @@
 					document.getElementById('altitude').value = isNaN(data.altitude) ? '' : data.altitude;
 					document.getElementById('zoom-level').value = isNaN(data.zoom) ? 16 : data.zoom;
 					document.getElementById('rock_type').value = data.rock_type;
-					document.getElementById('overview-en').value = data.overview_en;
-					document.getElementById('overview-es').value = data.overview_es;
+					textLanguages.forEach(([code], index) => {
+						document.getElementById(`overview-${code}`).value = data.overview?.[code] ?? savedOverview[index] ?? '';
+					});
 					
 					if (Array.isArray(data.parkings)) {
 						data.parkings.forEach(parking => {
@@ -396,15 +405,11 @@
 				document.getElementById('newCountryForm').addEventListener('submit', function(event) {
 					event.preventDefault();
 
-					const countryNameEn = document.getElementById('countryNameEn').value;
-					const countryNameEs = document.getElementById('countryNameEs').value;
 					const countryCode = document.getElementById('countryCode').value;
-					const countryOverviewEn = document.getElementById('countryOverviewEn').value;
-					const countryOverviewEs = document.getElementById('countryOverviewEs').value;
 
 					const postData = {
-						name: [countryNameEn, countryNameEs],
-						overview: [countryOverviewEn, countryOverviewEs],
+						name: textsByLanguage('countryName'),
+						overview: textsByLanguage('countryOverview'),
 						reduced_code: countryCode
 					};
 
@@ -446,15 +451,10 @@
 						return;
 					}
 
-					const stateNameEn = document.getElementById('stateNameEn').value;
-					const stateNameEs = document.getElementById('stateNameEs').value;
-					const stateOverviewEn = document.getElementById('stateOverviewEn').value;
-					const stateOverviewEs = document.getElementById('stateOverviewEs').value;
-
 					const newStateData = {
 						country: selectedCountry,
-						name: [stateNameEn, stateNameEs],
-						overview: [stateOverviewEn, stateOverviewEs]
+						name: textsByLanguage('stateName'),
+						overview: textsByLanguage('stateOverview')
 					};
 
 					fetch('/add-state', {
@@ -776,10 +776,22 @@
 					guideDiv.parentNode.removeChild(guideDiv);
 				}
 
+				// What the texts still need, for the confirmation: empty languages, or translations left as
+				// they were when the English text has changed
+				function pendingTranslations() {
+					const texts = textsByLanguage('overview');
+					const names = (test) => textLanguages.filter((language, index) => index > 0 && test(index)).map(([, name]) => name).join(', ');
+					const empty = names(index => !texts[index]);
+					const unchanged = savedOverview[0] && texts[0] !== savedOverview[0]
+						? names(index => texts[index] && texts[index] === savedOverview[index]) : '';
+					return (empty ? `\n\nWithout description: ${empty}. Those pages will show the English text.` : '')
+						+ (unchanged ? `\n\nThe English text changed and these translations did not: ${unchanged}.` : '');
+				}
+
 				function submitAreaData() {
 					console.log("submit");
 					event.preventDefault();
-					const confirmSubmit = confirm('Are you sure you want to add this new area? This will modify the database.');
+					const confirmSubmit = confirm('Are you sure you want to save this area? This will modify the database.' + pendingTranslations());
 					if (!confirmSubmit) {
 						console.log("not confirmed");
 						return;
@@ -798,6 +810,8 @@
 						alert(data.message);
 						if (data.status === 'success') {
 							console.log("area addes successfully")
+							// saved: otherwise the next edit would start from this draft
+							localStorage.removeItem('formData');
 							//window.location.href = '/areas';  // Redirecting to the areas list page
 						}
 					})

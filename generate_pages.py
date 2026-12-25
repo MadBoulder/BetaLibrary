@@ -114,7 +114,7 @@ def main():
                 name=area[NAME_FIELD],
                 rock_type=utils.zone_helpers.getRockTypeStr(area.get(ROCK_TYPE_FIELD, "")),
                 overview=linkSectors(
-                    overviewHtml(utils.languages.overview('zones', areaCode, area.get(OVERVIEW_FIELD), lang)),
+                    overviewHtml(utils.languages.stored_value(area.get(OVERVIEW_FIELD), lang)),
                     sectors, areaCode, area[NAME_FIELD], lang_prefix=language.detail_prefix),
                 tag_name=area[NAME_FIELD].replace("'", r"\'"),
                 links_list=[dict(link, link=utils.pdf_guides.page_link(link[LINK_FIELD], lang)) for link in links],
@@ -197,7 +197,7 @@ def zonePageEnvironment(language):
     env.filters['format_grade'] = format_grade
     env.filters['format_views'] = utils.helpers.format_views
     env.globals['language'] = utils.languages.get(language)
-    env.globals['localized'] = lambda names: utils.languages.localized_name(names, language)
+    env.globals['localized'] = lambda names: utils.languages.stored_value(names, language)
     env.globals['page_paths'] = utils.languages.page_paths
     env.globals['page_alternates'] = utils.languages.alternates
     env.globals['og_alternates'] = utils.languages.og_alternates
@@ -253,7 +253,7 @@ AREAS_GEOJSON_PATH = 'static/data/areas.geojson'
 def areaCountryNames(country_data, country_code):
     """Country name in each language of utils.languages, in its order (English first)."""
     names = (country_data or {}).get(country_code, {}).get('name', country_code)
-    return [utils.languages.localized_name(names, lang) for lang in utils.languages.LANGUAGES]
+    return [utils.languages.stored_value(names, lang) for lang in utils.languages.LANGUAGES]
 
 
 def areaThumbnail(playlist, size):

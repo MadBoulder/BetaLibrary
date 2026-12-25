@@ -10,6 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from flask import Flask, render_template, send_from_directory, request, abort, session, redirect, url_for, send_file, jsonify, has_request_context, Response
 from flask_caching import Cache
 from flask_babel import Babel, _
+from babel import Locale
 from urllib.parse import urlparse, quote
 from datetime import datetime, timedelta
 from utils.emailProvider import EmailProvider
@@ -382,8 +383,8 @@ def page_url(path):
 
 
 def localized(names, lang=None):
-    """names is [english, spanish] (country and region names): the one in the page's language."""
-    return utils.languages.localized_name(names, lang or get_locale())
+    """names has one text per language (country and region names): the one in the page's language."""
+    return utils.languages.stored_value(names, lang or get_locale())
 
 
 @app.context_processor
@@ -1861,7 +1862,9 @@ def area_editor(areaCode=None):
     else:
         area = {}
         action = "Create"
-    return render_template('area-editor.html', rockTypes=rockTypeMapping, countries=countries, area=area, action=action)
+    return render_template('area-editor.html', rockTypes=rockTypeMapping, countries=countries, area=area, action=action,
+                           text_languages=[(code, Locale(code).english_name) for code in utils.languages.STORED_LANGUAGES],
+                           outdated=utils.languages.outdated_overviews(area))
 
 
 @app.route('/submit-area', methods=['POST'])
@@ -1873,6 +1876,7 @@ def submit_area():
         print(data)
         areaName = utils.helpers.normalizeZoneName(data['name'])
         areaCode = slugify(areaName)
+        overview = [data['overview'].get(code, '') for code in utils.languages.STORED_LANGUAGES]
         areaData = {
             "name": areaName,
             "zone_code": areaCode,
@@ -1883,10 +1887,9 @@ def submit_area():
             "altitude": data['altitude'],
             "zoom": data['zoom'],
             "rock_type": data['rock_type'],
-            "overview": [
-                data['overview_en'],
-                data['overview_es']
-            ],
+            "overview": overview,
+            "overview_sources": utils.languages.overview_sources(
+                utils.database.getValue(f'area_data/{areaCode}'), overview, data.get('reviewed', [])),
             "parkings": json.loads(data['parkings']),
             "links": json.loads(data['links']),
             "guides": json.loads(data['guides'])
@@ -2002,6 +2005,7 @@ def add_country():
         countryData = {
             'name': data['name'],
             'overview': data['overview'],
+            'overview_sources': utils.languages.overview_sources(None, data['overview']),
             'reduced_code': countryReducedCode
         }
 
@@ -2028,6 +2032,7 @@ def add_state():
             stateData['name'] = data['name']
         if 'overview' in data and data['overview'] is not None:
             stateData['overview'] = data['overview']
+            stateData['overview_sources'] = utils.languages.overview_sources(existingStateData, data['overview'])
 
         utils.MadBoulderDatabase.updateState(countryCode, stateCode, stateData)
         return jsonify({'status': 'success', 'message': 'State added/updated successfully'}), 200
