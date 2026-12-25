@@ -521,6 +521,7 @@ MERGED_SECTORS = {
     'rocklands': {'8-rain-day': '8-day-rain'},
     'santa-blocona': {'font-del-ferro': 'la-font-del-ferro'},
     'savassona': {'el-bosc': 'bosc'},
+    'squamish': {'north-wall': 'north-walls'},
     'val-masino': {'pedra-peintada': 'preda-peintada'},
     'zarzalejo': {'cantera': 'la-cantera'},
 }
