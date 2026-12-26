@@ -13,99 +13,49 @@ from shutil import move, copymode
 from slugify import slugify
 from dotenv import load_dotenv
 from functools import lru_cache
-import datetime
+import sys
 import utils.channel
 import utils.MadBoulderDatabase
 import utils.helpers
-import logging
 
 load_dotenv()
 
 ENCODING = 'utf-8'
 CONFIG_FILE = 'config.py'
+MISSING_DAYS_BEFORE_REMOVAL = 7
+MIN_VIDEOS_KEPT = 0.98  # an update that loses more videos than this is not saved
 
 
 def updateData(
     retrieve_data_from_channel=True
 ):
     if retrieve_data_from_channel:
-        retrieveAndUpdateVideoData(resetDatabase=False)
+        retrieveAndUpdateVideoData()
         createOptimizedVideoData()
         retrieveAndUpdatePlaylistData()
     updateBoulderData()
     updateContributorsList()
 
 
-def retrieveAndUpdateVideoData(resetDatabase=False):
-    video_data = []
-    if resetDatabase:
-        print("Regenerating video database")
-        video_data = retrieveVideosFromChannel()
-    else:
-        print("Updating video databse")
-        video_data = updateVideosFromChannel()
+def retrieveAndUpdateVideoData(dry_run=False):
+    print("Updating video database")
+    update = buildVideoUpdate()
+    printVideoUpdate(update)
+    saveDebugJson('video_data.json', update['videos'])
+    saveDebugJson('video_update_report.json', {key: value for key, value in update.items() if key != 'videos'})
 
-    if video_data:
-        print("Videos Retrived: ", len(video_data))
-        utils.MadBoulderDatabase.setVideoData(video_data)
-        
-        saveDebugJson('video_data.json', video_data)
+    if dry_run:
+        print("Dry run: nothing has been written to the database")
+        return update
 
+    # The database is written only here, once the whole update is known to be right
+    utils.MadBoulderDatabase.setVideoData(update['videos'])
+    for old_slug, new_slug in update['moved']:
+        deprecateSlug(old_slug, new_slug)
+    for slug in update['disabled']:
+        disableSlug(slug)
+    return update
 
-def retrieveVideosFromChannel(lastUpdate=None):
-    print("Retrieving videos from channel")
-    
-    try:
-        videoNum = utils.channel.fetchChannelTotalVideoCount()
-        uploadPLaylistId = utils.channel.getUploadPlaylistId()
-        videos = {}
-        page_token=None
-        total_videos_retrieved = 0
-
-        while True:
-            if videos:
-                total_videos_retrieved = 0
-                for area in videos.values():
-                    total_videos_retrieved += len(area)
-            print(str(round(((total_videos_retrieved)/videoNum)*100, 2))+'%')
-
-            if lastUpdate:
-                searchResp = utils.channel.fetchVideoByDate(lastUpdate, page_token)
-                videoIds = [item['id']['videoId'] for item in searchResp['items']]
-            else:
-                searchResp = utils.channel.fetchAllVideoIds(uploadPLaylistId, page_token)
-                videoIds = [item['contentDetails']['videoId'] for item in searchResp['items']]
-
-            if videoIds:
-                videosResponse = utils.channel.fetchVideoDetails(videoIds)
-                for item in videosResponse['items']:
-                    videoId = item['id']
-                    title = item['snippet']['title']
-                    description = item['snippet']['description']
-                    videoInfo = utils.helpers.ExtractInfoFromDescription(title, description)
-
-                    zone_code = videoInfo['zone_code']
-                    partial_slug = videoInfo['partial_slug']
-                    if zone_code not in videos:
-                        videos[zone_code] = {}
-
-                    videos[zone_code][partial_slug] = {
-                        'title': title,
-                        'id': videoId,
-                        'date': item['snippet']['publishedAt'],
-                        'viewCount': item['statistics'].get('viewCount', '0'),
-                        **videoInfo
-                    }
-
-            page_token = searchResp.get('nextPageToken')
-            if not page_token:
-                break
-                
-        return videos
-    except Exception as e:
-        logging.error(f"Failed to retrieve videos: {str(e)}")
-        return None
-    
 
 def encodeSlug(key):
     return key.replace('/', '___')
@@ -114,100 +64,127 @@ def decodeSlug(key):
     return key.replace('___', '/')
 
 
-def updateVideosFromChannel():
-    updatedVideos = updateVideoDatabase()
+def buildVideoUpdate():
+    """
+    Work out the new content of the video database, without writing anything.
 
-    dateSinceLastUpdate = getLastDatabaseVideoUpdateDate().isoformat() + "Z"
-    newVideos = retrieveVideosFromChannel(dateSinceLastUpdate)
-    if newVideos:
-        for zone_code, videos in newVideos.items():
-            if zone_code not in updatedVideos:
-                updatedVideos[zone_code] = {}
-            updatedVideos[zone_code].update(videos)
+    Every run compares the database with the whole uploads playlist of the channel, so a video skipped one
+    day is added the next one. The playlist does not list every video either: the ones that are already in
+    the database are always asked for by their id.
 
-    return updatedVideos
+    A video is removed only when YouTube says that it is not public, or after MISSING_DAYS_BEFORE_REMOVAL
+    days without any answer about it: YouTube sometimes leaves videos out of a response.
+    """
+    stored = {}
+    for area in (utils.MadBoulderDatabase.getAllVideoData() or {}).values():
+        for video in area.values():
+            stored[video['id']] = video
+    if not stored:
+        raise RuntimeError("No video data found in the database")
 
+    channel_ids = utils.channel.fetchUploadedVideoIds()
+    print(f"Videos in the database: {len(stored)}. In the uploads playlist: {len(channel_ids)}")
 
-def updateVideoDatabase():
-    print("updateVideoDatabase")
+    ids = list(dict.fromkeys([*stored, *channel_ids]))
+    details = utils.channel.fetchAllVideoDetails(ids)
+    unanswered = [video_id for video_id in ids if video_id not in details]
+    if unanswered:
+        print(f"Asking again for {len(unanswered)} videos that YouTube left out")
+        details.update(utils.channel.fetchAllVideoDetails(unanswered))
 
-    videoData = utils.MadBoulderDatabase.getAllVideoData()
-    if not videoData:
-        print("No videoData found in database.")
-        return None
-    
-    updatedVideos = {}
+    today = date.today()
+    placed = {}   # slug: video
+    update = {'added': [], 'removed': [], 'missing': [], 'moved': [], 'disabled': [], 'repeated': []}
 
-    video_ids = [video['id'] for area in videoData.values() for video in area.values()]
-    print("video count", len(video_ids))
+    for video_id in ids:
+        old = stored.get(video_id)
+        item = details.get(video_id)
 
-    chunks = [video_ids[i:i + 50] for i in range(0, len(video_ids), 50)]
-
-    for chunk_index, chunk in enumerate(chunks):
-        print(f"Processing batch {chunk_index+1}/{len(chunks)}")
-        
-        videoResponses = utils.channel.fetchVideoDetails(chunk)
-        
-        for videoResponse in videoResponses.get('items', []):
-            videoId = videoResponse['id']
-            videoDetails = videoResponse
-            status = videoDetails['status']['privacyStatus']
-
-            corresponding_video = next((video for area in videoData.values() for video in area.values() if video['id'] == videoId), None)
-            if not corresponding_video:
+        if item is None:
+            if not old:
                 continue
+            since = old.get('missing_since') or str(today)
+            days = (today - date.fromisoformat(since)).days
+            if days >= MISSING_DAYS_BEFORE_REMOVAL:
+                update['removed'].append([old['secure_slug'], video_id, 'no longer on YouTube'])
+                update['disabled'].append(old['secure_slug'])
+                continue
+            update['missing'].append([old['secure_slug'], video_id, since])
+            placeVideo(placed, {**old, 'missing_since': since}, update)
+        elif item['status']['privacyStatus'] != 'public':
+            if old:
+                update['removed'].append([old['secure_slug'], video_id, item['status']['privacyStatus']])
+                update['disabled'].append(old['secure_slug'])
+        else:
+            placeVideo(placed, videoFromDetails(item, old), update)
 
-            zone_code = corresponding_video.get('zone_code')
-            partial_slug = corresponding_video.get('partial_slug')
-            videoSlug = corresponding_video['secure_slug']
+    videos = {}
+    slug_by_id = {}
+    for slug, video in placed.items():
+        slug_by_id[video['id']] = slug
+        videos.setdefault(video['zone_code'], {})[video['partial_slug']] = video
 
-            if(status == 'public'):
-                title = videoDetails['snippet']['title']
-                description = videoDetails['snippet']['description']
-                newVideoInfo = utils.helpers.ExtractInfoFromDescription(title, description)
+    # A slug that still has a video is not redirected nor disabled
+    update['disabled'] = [slug for slug in update['disabled'] if slug not in placed]
+    update['moved'] = [[old['secure_slug'], slug_by_id[video_id]] for video_id, old in stored.items()
+                       if video_id in slug_by_id and slug_by_id[video_id] != old['secure_slug'] and old['secure_slug'] not in placed]
+    update['added'] = [[slug, video_id] for video_id, slug in slug_by_id.items() if video_id not in stored]
 
-                if videoSlug != newVideoInfo['secure_slug']:
-                    print(videoSlug)
-                    print(newVideoInfo['secure_slug'])
-                    print(f"Video with ID {videoId} has changed its url.")
-                    deprecateSlug(videoSlug, newVideoInfo['secure_slug'])
+    if len(placed) < len(stored) * MIN_VIDEOS_KEPT:
+        raise RuntimeError(f"The update would leave {len(placed)} videos of {len(stored)}: nothing has been changed")
 
-                    if zone_code != newVideoInfo['zone_code']:
-                        print(f"Video with ID {videoId} has changed its area.")
-                        zone_code = newVideoInfo['zone_code']
-
-                if zone_code not in updatedVideos:
-                    updatedVideos[zone_code] = {}
-
-                updatedVideo = {
-                    'title': title,
-                    'id': videoId,
-                    'date': videoDetails['snippet']['publishedAt'],
-                    'viewCount': videoDetails['statistics'].get('viewCount', '0'),
-                    **newVideoInfo
-                }
-                updatedVideos[zone_code][newVideoInfo['partial_slug']] = updatedVideo
-            else:
-                print(f"Video with ID {videoId} not public.")
-                disableSlug(videoSlug)
-                if zone_code not in updatedVideos:
-                    updatedVideos[zone_code] = {}
-
-                updatedVideos[zone_code][partial_slug] = None
-        
-        
-    print(f"Updated videos count: {sum(len(zone) for zone in updatedVideos.values())}")
-    return updatedVideos
+    update['videos'] = videos
+    return update
 
 
-def getLastDatabaseVideoUpdateDate():
-    print("getLastDatabaseVideoUpdateDate")
-    lastUpdate = utils.MadBoulderDatabase.getVideoDataDate()
-    print(lastUpdate)       
-    if lastUpdate:
-        return datetime.datetime.strptime(lastUpdate, '%Y-%m-%dT%H:%M:%S.%f')
-    else:
-        return datetime.datetime.now()
+def videoFromDetails(item, old=None):
+    """Database record of a public video. It keeps the slug that it has when it comes from its title."""
+    title = item['snippet']['title']
+    info = utils.helpers.ExtractInfoFromDescription(title, item['snippet']['description'])
+    if old and old['secure_slug'] != info['secure_slug']:
+        title_info = utils.helpers.videoInfoFromTitle(title, info)
+        if title_info and title_info['secure_slug'] == old['secure_slug']:
+            info = title_info
+    return {
+        'title': title,
+        'id': item['id'],
+        'date': item['snippet']['publishedAt'],
+        'viewCount': item['statistics'].get('viewCount', '0'),
+        **info
+    }
+
+
+def placeVideo(placed, video, update):
+    """
+    Put a video in its slug. When another video has it, either the description of one of them has the name of
+    another problem, and that one goes to the slug of its title, or both are the same problem: there is only
+    one video per problem, the latest.
+    """
+    slug = video['secure_slug']
+    other = placed.get(slug)
+    if other is None:
+        placed[slug] = video
+        return
+
+    for wrong, right in ((video, other), (other, video)):
+        title_info = utils.helpers.videoInfoFromTitle(wrong['title'], wrong)
+        if title_info and slugify(title_info['name']) != slugify(wrong['name']):
+            placed[slug] = right
+            placeVideo(placed, {**wrong, **title_info}, update)
+            return
+
+    kept, repeated = (video, other) if video['date'] > other['date'] else (other, video)
+    placed[slug] = kept
+    update['repeated'].append([slug, kept['id'], repeated['id'], repeated['title']])
+
+
+def printVideoUpdate(update):
+    total = sum(len(area) for area in update['videos'].values())
+    print(f"Videos after the update: {total}")
+    for key in ('added', 'removed', 'missing', 'moved', 'repeated'):
+        print(f"{key}: {len(update[key])}")
+        for entry in update[key]:
+            print('  ', *entry)
 
 
 def createOptimizedVideoData():
@@ -470,6 +447,7 @@ def saveDebugJson(fileName, data):
         
 
 if __name__ == '__main__':
-    dry_run=False
-
-    updateData()
+    if '--dry-run' in sys.argv:
+        retrieveAndUpdateVideoData(dry_run=True)
+    else:
+        updateData()

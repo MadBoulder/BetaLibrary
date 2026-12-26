@@ -310,6 +310,25 @@ def ExtractInfoFromDescription(title, description):
 
     return videoInfo
 
+def videoInfoFromTitle(title, info):
+    """
+    info with the name and grade of the title ("Name, grade. Zone") instead of the ones of the description,
+    which sometimes are of another problem. None if the title is not written like that.
+    """
+    match = re.match(r'(?P<name>.+), (?P<grade>[^,.]+)\. .+$', title)
+    if not match:
+        return None
+    name, grade = match['name'].strip(), match['grade'].strip()
+    partial_slug = slugify(name + '-' + grade)
+    return {
+        **info,
+        'name': name,
+        'grade': grade.split(' ')[0],
+        'grade_with_info': grade,
+        'partial_slug': partial_slug,
+        'secure_slug': info['zone_code'] + '/' + partial_slug
+    }
+
 def ExtractField(label, sourceStr, *, stop_at_paren=False, case=Case.none):
     """
     Unified hardened extractor for all MadBoulder YouTube fields.

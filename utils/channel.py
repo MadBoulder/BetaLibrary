@@ -18,6 +18,7 @@ load_dotenv()
 
 YOUTUBE_API_KEY = os.environ['YOUTUBE_API_KEY_HANDLE_DATA']
 MAX_ITEMS_API_QUERY = 50
+API_RETRIES = 3  # for the errors of YouTube's servers
 CLIENT_SECRET_FILE = 'madboulder_channel.json'
 API_NAME = 'youtube'
 API_VERSION = 'v3'
@@ -49,20 +50,6 @@ def getUploadPlaylistId():
     return response['items'][0]['contentDetails']['relatedPlaylists']['uploads']
 
 
-def fetchVideoByDate(publishedAfter, pageToken=None):
-    response = youtube.search().list(
-        part='snippet',
-        channelId=channelId,
-        maxResults=MAX_ITEMS_API_QUERY,
-        type='video',
-        order='date',
-        pageToken=pageToken,
-        publishedAfter=publishedAfter,
-        fields="nextPageToken,items(id/videoId)"
-    ).execute()
-    return response
-
-
 def fetchLastPublishedVideos(numVideos=6):
     response = youtube.search().list(
         part='snippet,id',
@@ -80,8 +67,21 @@ def fetchAllVideoIds(uploadPlaylistId, pageToken=None):
         playlistId=uploadPlaylistId,
         maxResults=MAX_ITEMS_API_QUERY,
         pageToken=pageToken
-    ).execute()
+    ).execute(num_retries=API_RETRIES)
     return response
+
+
+def fetchUploadedVideoIds():
+    """Ids of the videos in the uploads playlist, the latest first. Unlike a search, it does not skip recent ones."""
+    playlistId = getUploadPlaylistId()
+    videoIds = []
+    pageToken = None
+    while True:
+        response = fetchAllVideoIds(playlistId, pageToken)
+        videoIds.extend(item['contentDetails']['videoId'] for item in response['items'])
+        pageToken = response.get('nextPageToken')
+        if not pageToken:
+            return videoIds
 
 
 def fetchPlaylists(pageToken=None):
@@ -101,8 +101,17 @@ def fetchVideoDetails(videoIds):
     response = youtube.videos().list(
         part='snippet,statistics,status',
         id=','.join(videoIds)
-    ).execute()
+    ).execute(num_retries=API_RETRIES)
     return response
+
+
+def fetchAllVideoDetails(videoIds):
+    """{id: details} of any number of videos. The ones that YouTube does not return are left out."""
+    details = {}
+    for i in range(0, len(videoIds), MAX_ITEMS_API_QUERY):
+        response = fetchVideoDetails(videoIds[i:i + MAX_ITEMS_API_QUERY])
+        details.update({item['id']: item for item in response.get('items', [])})
+    return details
 
 
 def searchForVideosByName(videoName, results=5):
