@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+	
+	{% set content_group = 'zone' %}
+	{% set defer_base_js = true %}
+	{% include 'scripts/tracking-tools-scripts.html' %}
+	{% include 'elements/head-resources.html' %}
+	{% include 'scripts/cookie-scripts.html' %}
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}" />
+	
+    <title>Boulder en 鳳来 (Hourai): mapa y tiempo</title>
+	<meta name="description" content="Boulder en 鳳来 (Hourai) (Japón): bloques de roca volcánica con vídeos de beta, mapa y previsión del tiempo.">
+
+	<!-- Weather Widget dependencies -->
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/locale/es.min.js"
+		integrity="sha512-tgY2qswcbQir80Vp67s5ZdbKikl99YmVXp3V/C4Acthk4gI29ONbQ+MR8B5tpESkNoa0N1P7HnSuzC6nOflrwA=="
+		crossorigin="anonymous"></script>
+	
+	<script defer src="{{url_for('static', filename='js/openWeather.js')}}"></script>
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/weather-widget.css') }}" />
+
+	<!-- Zone page: problem list, practical header, lite YouTube players -->
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/zone-page.css') }}" />
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/lite-youtube.css') }}" />
+	<script defer src="{{ url_for('static', filename='js/zone-problems.js') }}"></script>
+	<script defer src="{{ url_for('static', filename='js/yt-ga4.js') }}"></script>
+	<script defer src="{{ url_for('static', filename='js/lite-youtube.js') }}"></script>
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
+	
+	<link rel="canonical" href="https://www.madboulder.org/es/feng-lai-hourai">
+	<link rel="alternate" hreflang="en" href="https://www.madboulder.org/feng-lai-hourai">
+	<link rel="alternate" hreflang="es" href="https://www.madboulder.org/es/feng-lai-hourai">
+	<link rel="alternate" hreflang="de" href="https://www.madboulder.org/de/feng-lai-hourai">
+	<link rel="alternate" hreflang="fr" href="https://www.madboulder.org/fr/feng-lai-hourai">
+	<link rel="alternate" hreflang="x-default" href="https://www.madboulder.org/feng-lai-hourai">
+	<meta property="og:site_name" content="MadBoulder">
+	<meta property="og:type" content="website">
+	<meta property="og:locale" content="es_ES">
+	<meta property="og:locale:alternate" content="en_US">
+	<meta property="og:locale:alternate" content="de_DE">
+	<meta property="og:locale:alternate" content="fr_FR">
+	<meta property="og:title" content="Boulder en 鳳来 (Hourai): mapa y tiempo">
+	<meta property="og:description" content="Boulder en 鳳来 (Hourai) (Japón): bloques de roca volcánica con vídeos de beta, mapa y previsión del tiempo.">
+	<meta property="og:url" content="https://www.madboulder.org/es/feng-lai-hourai">
+	<meta name="twitter:title" content="Boulder en 鳳来 (Hourai): mapa y tiempo">
+	<meta name="twitter:description" content="Boulder en 鳳来 (Hourai) (Japón): bloques de roca volcánica con vídeos de beta, mapa y previsión del tiempo.">
+	<meta property="og:image" content="https://i.ytimg.com/vi/k2XE5CDfxC0/maxresdefault.jpg">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:image" content="https://i.ytimg.com/vi/k2XE5CDfxC0/maxresdefault.jpg">
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "item": "https://www.madboulder.org/es/countries/japan", "name": "Jap\u00f3n", "position": 1}, {"@type": "ListItem", "item": "https://www.madboulder.org/es/feng-lai-hourai", "name": "\u9cf3\u6765 (Hourai)", "position": 2}]}</script>
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Place", "containedInPlace": {"@type": "Country", "name": "Jap\u00f3n"}, "geo": {"@type": "GeoCoordinates", "elevation": 218, "latitude": 35.02145, "longitude": 137.64098}, "name": "\u9cf3\u6765 (Hourai)", "url": "https://www.madboulder.org/es/feng-lai-hourai"}</script>
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [{"@type": "ListItem", "name": "\u30b2\u30eb\u30cb\u30ab\u306e\u5ca9", "position": 1, "url": "https://www.madboulder.org/es/sectors/feng-lai-hourai/gerunikanoyan"}, {"@type": "ListItem", "name": "\u5ca9\u5c0f\u5c4b\u30dc\u30eb\u30c0\u30fc", "position": 2, "url": "https://www.madboulder.org/es/sectors/feng-lai-hourai/yan-xiao-wu-boruda"}, {"@type": "ListItem", "name": "\u82b1\u591c\u53c9\u30a8\u30ea\u30a2", "position": 3, "url": "https://www.madboulder.org/es/sectors/feng-lai-hourai/hua-ye-cha-eria"}], "name": "Sectores de \u9cf3\u6765 (Hourai)", "numberOfItems": 3}</script>
+
+	<!-- Google Ads: adsbygoogle.js once; each .mb-ad placement is filled by ad-slot.js -->
+	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
+	<script defer src="{{ url_for('static', filename='js/ad-slot.js') }}"></script>
+	
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
+	
+
+  </head>
+  <body>
+	
+	{% include 'elements/main-menu.html' %}
+	
+    <main>
+		<!-- Section Header with Breadcrumb, Title, and Tabs -->
+		<div class="mb-section-header" style="padding-bottom: 0;">
+		  <div class="container">
+			<nav aria-label="breadcrumb">
+				<ol class="mb-breadcrumb">
+					<li><a href="/bouldering-areas-list">Todas las zonas</a></li>
+					<li><a href="/es/countries/japan">Japón</a></li>
+					
+				</ol>
+			</nav>
+			<h1 class="mb-section-header-title" style="padding-bottom: var(--space-3);">
+				鳳来 (Hourai)
+			</h1>
+		  </div>
+		  <nav>
+			<div class="mb-tabs-wrapper">
+			<div class="mb-tabs" id="nav-tab" role="tablist">
+				<div class="nav-item" role="presentation">
+					<a class="nav-link active" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
+						<i class="fas fa-info-circle"></i> Info
+					</a>
+				</div>
+				<div class="nav-item" role="presentation">
+					<a class="nav-link" id="nav-problems-tab" href="#problems" data-bs-toggle="tab" data-bs-target="#problems" role="tab" aria-controls="problems" aria-selected="false" tabindex="-1">
+						<i class="fas fa-list"></i> Problemas <span class="mb-badge mb-badge-secondary">7</span>
+					</a>
+				</div>
+				<div class="nav-item" role="presentation">
+					<a class="nav-link" id="nav-sectors-tab" href="#sectors" data-bs-toggle="tab" data-bs-target="#sectors" role="tab" aria-controls="sectors" aria-selected="false" tabindex="-1">
+						<i class="fas fa-layer-group"></i> Sectores
+					</a>
+				</div>
+				<div class="nav-item" role="presentation">
+					<a class="nav-link" id="nav-playlists-tab" href="#playlists" data-bs-toggle="tab" data-bs-target="#playlists" role="tab" aria-controls="playlists" aria-selected="false" tabindex="-1">
+						<i class="fas fa-play-circle"></i> Listas de reproducción
+					</a>
+				</div>
+				<div class="nav-item" role="presentation">
+					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="false" tabindex="-1">
+						<i class="fas fa-cloud-sun"></i> Tiempo
+					</a>
+				</div>
+				<div class="nav-item" role="presentation">
+					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="false" tabindex="-1">
+						<i class="fas fa-map-marked-alt"></i> Mapa
+					</a>
+				</div>
+				<div class="nav-item" role="presentation">
+					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="false" tabindex="-1">
+						<i class="fas fa-chart-bar"></i> Estadísticas
+					</a>
+				</div>
+				
+			</div>
+			</div><!-- .mb-tabs-wrapper -->
+			<script>
+				// Scroll fade indicator for tabs
+				(function() {
+					var wrapper = document.querySelector('.mb-tabs-wrapper');
+					var tabs = document.querySelector('.mb-tabs');
+					if (wrapper && tabs) {
+						function checkScroll() {
+							var canScrollRight = tabs.scrollWidth > tabs.clientWidth &&
+								(tabs.scrollLeft + tabs.clientWidth) < (tabs.scrollWidth - 5);
+							wrapper.classList.toggle('has-scroll-right', canScrollRight);
+						}
+						tabs.addEventListener('scroll', checkScroll);
+						window.addEventListener('resize', checkScroll);
+						setTimeout(checkScroll, 100);
+					}
+				})();
+
+				// jQuery may be deferred: everything below waits for $(fn), in this order (the tab listeners
+				// are bound before checkHash() opens the tab of the URL, as when they ran while parsing).
+				$(function () {
+					$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+						e.preventDefault();
+						var hash = $(e.target).attr('href');
+						history.pushState(null, null, hash);
+					});
+
+					// In-page links to a tab (e.g. "See all problems"): open the tab and bring it into view
+					$(document).on('click', 'a[data-open-tab]', function (e) {
+						var hash = $(this).attr('href');
+						var tab = $('a[data-bs-toggle="tab"][href="' + hash + '"]');
+						if (!tab.length) return;
+						e.preventDefault();
+						tab.tab('show');
+						document.getElementById('nav-tab').scrollIntoView({ behavior: 'smooth', block: 'start' });
+					});
+				});
+
+				$(document).ready(function () {
+					checkHash();
+
+					window.addEventListener('hashchange', function() {
+						checkHash();
+					});
+
+					function checkHash() {
+						var hash = window.location.hash;
+						var tab = hash ? $('a[data-bs-toggle="tab"][href="' + hash + '"]') : $();
+						if (tab.length) {
+							tab.tab('show');
+						} else if (!hash) {
+							$('a[data-bs-toggle="tab"][data-default-tab]').tab('show');
+						}
+					}
+				});
+			</script>
+		  </nav>
+        </div>
+
+        <div class="container" id="pageContent">
+			<!-- Top Ad -->
+			<div class="mb-ad zone-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
+
+			<div class="tab-content" id="myTabContent">
+				<!-- Info Tab -->
+				<div class="tab tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="nav-info-tab">
+					<!-- Practical header: only data that exists for the zone -->
+					<section class="zone-practical" aria-label="Información práctica">
+						<div class="zone-practical-side">
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">Información práctica</h2>
+							<dl class="zone-facts">
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-video" aria-hidden="true"></span>
+									<div>
+										<dt>Betas en vídeo</dt>
+										<dd><a href="#problems" data-open-tab>7</a></dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-mountain" aria-hidden="true"></span>
+									<div>
+										<dt>Roca</dt>
+										<dd>Volcánica</dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-arrow-up" aria-hidden="true"></span>
+									<div>
+										<dt>Altitud</dt>
+										<dd>218 m</dd>
+									</div>
+								</div>
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-cloud-sun" aria-hidden="true"></span>
+									<div>
+										<dt>Lluvia reciente</dt>
+										<dd><a href="/es/comparador-pronostico-tiempo?default=feng-lai-hourai">Consulta el comparador del tiempo</a></dd>
+									</div>
+								</div>
+								
+							</dl>
+						</div>
+						
+<div class="zone-panel zone-guides">
+	<h2 class="zone-panel-title">Guías de 鳳来 (Hourai)</h2>
+	
+	
+	<ul class="zone-guides-links">
+		
+		<li>
+			<i class="fas fa-book" aria-hidden="true"></i>
+			<a href="https://www.rocktopo.net/sub_areas/115" target="_blank" rel="noopener" data-guide-click data-guide-placement="zone_panel" data-guide-name="鳳来ボルダー - RockTopo">鳳来ボルダー - RockTopo</a>
+			<span class="mb-badge mb-badge-primary">Gratis</span>
+		</li>
+		
+		<li>
+			<i class="fas fa-book" aria-hidden="true"></i>
+			<a href="https://freeclimb.jp/activities/deal-with/issue-list/" target="_blank" rel="noopener" data-guide-click data-guide-placement="zone_panel" data-guide-name="Access issues in Japan - JFA">Access issues in Japan - JFA</a>
+			<span class="mb-badge mb-badge-primary">Gratis</span>
+		</li>
+		
+	</ul>
+	
+	
+</div>
+						</div>
+						
+						<div class="zone-panel">
+							
+							<div class="zone-panel-head">
+								<h2 class="zone-panel-title">Problemas más vistos</h2>
+								
+							</div>
+							<ol class="zone-top">
+								
+								<li>
+									<a class="zone-top-thumb" href="/es/problems/feng-lai-hourai/hua-ye-cha-sd-si-duan-8a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/7qfyBwhhUog/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/es/problems/feng-lai-hourai/hua-ye-cha-sd-si-duan-8a">花夜叉SD</a>
+										<span class="zone-top-meta">花夜叉エリア · 1.43k visualizaciones</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">四段 (8A+)</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/es/problems/feng-lai-hourai/yan-san-duan-7c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/DwsNmC1WY5M/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/es/problems/feng-lai-hourai/yan-san-duan-7c">艶</a>
+										<span class="zone-top-meta">977 visualizaciones</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">三段 (7C+)</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/es/problems/feng-lai-hourai/bai-dao-byakudo-5duan-8c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/k2XE5CDfxC0/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/es/problems/feng-lai-hourai/bai-dao-byakudo-5duan-8c">白道 (Byakudo)</a>
+										<span class="zone-top-meta">岩小屋ボルダー · 45 visualizaciones</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">5段+ (8C)</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/es/problems/feng-lai-hourai/batiyuraretuto-si-duan-8a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/cQgJk-gtpnI/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/es/problems/feng-lai-hourai/batiyuraretuto-si-duan-8a">バチュラレット</a>
+										<span class="zone-top-meta">岩小屋ボルダー · 39 visualizaciones</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">四段 (8A)</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/es/problems/feng-lai-hourai/gerunika-sd-san-duan-7c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/fiU1aE6nVkw/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/es/problems/feng-lai-hourai/gerunika-sd-san-duan-7c">ゲルニカ SD</a>
+										<span class="zone-top-meta">ゲルニカの岩 · 32 visualizaciones</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">三段 (7C+)</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/es/problems/feng-lai-hourai/oku-er-duan-7c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/6sISKRoFrqs/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/es/problems/feng-lai-hourai/oku-er-duan-7c">オーク</a>
+										<span class="zone-top-meta">26 visualizaciones</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">二段 (7C)</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/es/problems/feng-lai-hourai/kurara-2-3duan-7c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/2JUB4SyXbrs/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/es/problems/feng-lai-hourai/kurara-2-3duan-7c">クララ</a>
+										<span class="zone-top-meta">23 visualizaciones</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">2_3段 (7C)</span>
+								</li>
+								
+							</ol>
+							
+						</div>
+						
+					</section>
+					
+					<section class="zone-panel zone-sector-links">
+						<h2 class="zone-panel-title">Problemas por sector</h2>
+						<ul class="zone-chips">
+							
+							<li><a href="/es/sectors/feng-lai-hourai/unknown">Sin sector <span class="zone-chip-count">3</span></a></li>
+							
+							<li><a href="/es/sectors/feng-lai-hourai/gerunikanoyan">ゲルニカの岩 <span class="zone-chip-count">1</span></a></li>
+							
+							<li><a href="/es/sectors/feng-lai-hourai/yan-xiao-wu-boruda">岩小屋ボルダー <span class="zone-chip-count">2</span></a></li>
+							
+							<li><a href="/es/sectors/feng-lai-hourai/hua-ye-cha-eria">花夜叉エリア <span class="zone-chip-count">1</span></a></li>
+							
+						</ul>
+					</section>
+					
+
+					<div class="row" style="margin-bottom: var(--space-5);">
+						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
+							<div id="area-thumbnail" title="Foto de 鳳来 (Hourai)" style="border-radius: var(--radius-md); overflow: hidden;">
+								<picture>
+									<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/k2XE5CDfxC0/maxresdefault.jpg">
+									<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/k2XE5CDfxC0/sddefault.jpg">
+									<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/k2XE5CDfxC0/hqdefault.jpg">
+									<img class="img-fluid d-block" src="https://i.ytimg.com/vi/k2XE5CDfxC0/mqdefault.jpg" alt="Foto de 鳳来 (Hourai)" width="320" height="180" style="border-radius: var(--radius-md); width: 100%; height: auto;">
+								</picture>
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div id="general-info" class="overflow-auto d-flex flex-column">
+									<div id="features_info">
+										<h2>Boulder en 鳳来 (Hourai)</h2>
+										<p class="zone-intro">鳳来 (Hourai) es una zona de boulder de roca volcánica en Japón, con 7 bloques en vídeo.</p>
+										
+										<div style="text-align: justify;"><p>Hourai (鳳来), en la prefectura de Aichi, es una de las zonas de boulder más duras de Japón. Los bloques están en el bosque y junto al río, en los alrededores del embalse de Hourai. La roca es toba volcánica, muy blanda y llena de agujeros, y se escala sobre todo en desplomes y techos. La mayoría de los problemas son de 2.º dan en adelante. En Byakudo (白道), un techo de 5.º dan+, Mishika Ishii se convirtió en 2019, con 13 años, en la persona más joven en encadenar un V15.</p><p>La temporada del boulder es el invierno, hasta marzo, y puede hacer mucho frío. Como la roca se rompe con facilidad, cepilla solo con nailon y borra las marcas de magnesio antes de irte. <strong>Está prohibido escalar en la pared de Chiiwa (乳岩) y entrar en el bosque educativo de la ciudad de Okazaki, donde están las zonas Kage no Ōmono (影の大物) y Koyaura (小屋裏).</strong> Aparca solo en los espacios señalados: los problemas de aparcamiento ya han puesto en peligro el acceso.</p></div>
+										
+									</div>
+								{% if session['is_admin'] %}
+									<a href="/edit-area/feng-lai-hourai" class="mb-mt-3" style="font-size: var(--font-sm);">
+										Editar Zona
+									</a>
+								{% endif %}
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Problems Tab: first page in the HTML, the rest from the zone's JSON (static/js/zone-problems.js) -->
+				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="nav-problems-tab">
+					<h2 class="mb-mb-4">7 problemas con vídeo de beta en 鳳来 (Hourai)</h2>
+					
+					<div class="zp" data-zp data-zone="feng-lai-hourai" data-link-prefix="/es" data-src="/static/data/zone-problems/feng-lai-hourai.json?v=7b72e720" data-total="7" data-page-size="30"
+						data-t-showing="Mostrando {shown} de {total} problemas" data-t-views="visualizaciones" data-t-nograde="Sin grado" data-t-error="No se ha podido cargar la lista completa. Vuelve a cargar la página.">
+						<div class="zp-controls">
+							<div class="mb-table-search">
+								<label class="zp-field-label" for="search-problem">Buscar problemas</label>
+								<input id="search-problem" data-zp-search class="form-control" type="search" autocomplete="off" placeholder="Buscar problemas...">
+							</div>
+							<label class="zp-field-label" for="zp-grade">Grado</label>
+							<select id="zp-grade" data-zp-grade>
+								<option value="">Todos los grados</option>
+								
+								<option value="f-5">≤ 5+</option>
+								
+								<option value="f-7">7A – 7C+</option>
+								
+								<option value="f-8">8A – 8C+</option>
+								
+							</select>
+							
+							<label class="zp-field-label" for="zp-sector">Sector</label>
+							<select id="zp-sector" data-zp-sector>
+								<option value="">Todos los sectores</option>
+								
+								<option value="unknown">Sin sector (3)</option>
+								
+								<option value="gerunikanoyan">ゲルニカの岩 (1)</option>
+								
+								<option value="yan-xiao-wu-boruda">岩小屋ボルダー (2)</option>
+								
+								<option value="hua-ye-cha-eria">花夜叉エリア (1)</option>
+								
+							</select>
+							
+							<label class="zp-field-label" for="zp-sort">Ordenar por</label>
+							<select id="zp-sort" data-zp-sort>
+								<option value="views">Más vistos</option>
+								<option value="name">Nombre (A-Z)</option>
+								<option value="grade-desc">Más difíciles primero</option>
+								<option value="grade-asc">Más fáciles primero</option>
+							</select>
+						</div>
+						<p class="zp-count" aria-live="polite">Mostrando 7 de 7 problemas</p>
+						<ol class="zp-list">
+							
+							<li class="zp-row"><a class="zp-thumb" href="/es/problems/feng-lai-hourai/hua-ye-cha-sd-si-duan-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/7qfyBwhhUog/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/es/problems/feng-lai-hourai/hua-ye-cha-sd-si-duan-8a">花夜叉SD</a><span class="zp-meta">花夜叉エリア · 1.43k visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">四段 (8A+)</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/es/problems/feng-lai-hourai/yan-san-duan-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/DwsNmC1WY5M/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/es/problems/feng-lai-hourai/yan-san-duan-7c">艶</a><span class="zp-meta">977 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">三段 (7C+)</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/es/problems/feng-lai-hourai/bai-dao-byakudo-5duan-8c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/k2XE5CDfxC0/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/es/problems/feng-lai-hourai/bai-dao-byakudo-5duan-8c">白道 (Byakudo)</a><span class="zp-meta">岩小屋ボルダー · 45 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">5段+ (8C)</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/es/problems/feng-lai-hourai/batiyuraretuto-si-duan-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/cQgJk-gtpnI/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/es/problems/feng-lai-hourai/batiyuraretuto-si-duan-8a">バチュラレット</a><span class="zp-meta">岩小屋ボルダー · 39 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">四段 (8A)</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/es/problems/feng-lai-hourai/gerunika-sd-san-duan-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/fiU1aE6nVkw/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/es/problems/feng-lai-hourai/gerunika-sd-san-duan-7c">ゲルニカ SD</a><span class="zp-meta">ゲルニカの岩 · 32 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">三段 (7C+)</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/es/problems/feng-lai-hourai/oku-er-duan-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/6sISKRoFrqs/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/es/problems/feng-lai-hourai/oku-er-duan-7c">オーク</a><span class="zp-meta">26 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">二段 (7C)</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/es/problems/feng-lai-hourai/kurara-2-3duan-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/2JUB4SyXbrs/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/es/problems/feng-lai-hourai/kurara-2-3duan-7c">クララ</a><span class="zp-meta">23 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">2_3段 (7C)</span></li>
+							
+						</ol>
+						<p class="zp-empty" hidden>Ningún problema coincide con estos filtros.</p>
+						
+					</div>
+					
+				</div>
+
+				<!-- Sectors Tab -->
+				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="nav-sectors-tab">
+					<h2 class="mb-mb-4">4 sectores en 鳳来 (Hourai)</h2>
+					<div class="container">
+						<div class="mb-table-search">
+							<label class="zp-field-label" for="search-sector">Buscar sectores</label>
+							<input id="search-sector" class="form-control" type="search" autocomplete="off" placeholder="Buscar sectores...">
+						</div>
+						<table id="sectors-table" class="table table-hover" data-zone="feng-lai-hourai">
+							<thead>
+								<tr>
+									<th scope="col" data-sort="text"><button type="button" class="zone-sort-btn">Nombre</button></th>
+									<th scope="col" data-sort="number" class="text-center"><button type="button" class="zone-sort-btn">Problemas</button></th>
+								</tr>
+							</thead>
+							<tbody>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/es/sectors/feng-lai-hourai/unknown" class="table-row-name text-bold">Sin sector</a>
+										</td>
+										<td class="text-center">3</td>
+									</tr>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/es/sectors/feng-lai-hourai/gerunikanoyan" class="table-row-name text-bold">ゲルニカの岩</a>
+										</td>
+										<td class="text-center">1</td>
+									</tr>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/es/sectors/feng-lai-hourai/yan-xiao-wu-boruda" class="table-row-name text-bold">岩小屋ボルダー</a>
+										</td>
+										<td class="text-center">2</td>
+									</tr>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/es/sectors/feng-lai-hourai/hua-ye-cha-eria" class="table-row-name text-bold">花夜叉エリア</a>
+										</td>
+										<td class="text-center">1</td>
+									</tr>
+								
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<!-- Playlists Tab: thumbnails, the player loads on play (youtube-nocookie) -->
+				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="nav-playlists-tab">
+					<h2 class="mb-mb-4">Listas de reproducción de 鳳来 (Hourai)</h2>
+					
+					<div class="zone-playlist-main">
+						<p class="zone-playlist-title">Todos los problemas</p>
+						<lite-youtube playlistid="PLlwn5IhJiUnOJB0N9cbDEQCD-y999LnrJ" title="鳳来 (Hourai)">
+							<img src="https://i.ytimg.com/vi/k2XE5CDfxC0/hqdefault.jpg" alt="" loading="lazy">
+							<a class="lty-playbtn" href="https://www.youtube.com/playlist?list=PLlwn5IhJiUnOJB0N9cbDEQCD-y999LnrJ" target="_blank" rel="noopener"><span class="lty-label">Reproducir: 鳳来 (Hourai)</span></a>
+						</lite-youtube>
+					</div>
+					
+					
+				</div>
+
+				<!-- Weather Tab -->
+				<div class="tab tab-pane fade" id="weather" role="tabpanel" aria-labelledby="nav-weather-tab">
+					<h2 class="mb-mb-4">Previsión del tiempo en 鳳来 (Hourai)</h2>
+					<div id="weather-widget-placeholder"></div>
+					<div class="weatherElement" id="days-since-last-rain">Cargando los días desde la última lluvia...</div>
+					<div class="weatherElement compareWeatherButtonContainer">
+						<a class="mb-btn mb-btn-secondary" href="/es/comparador-pronostico-tiempo?default=feng-lai-hourai">
+							Compara con otra zona
+						</a>
+					</div>
+					<script>
+						$(document).ready(function() {
+							var rainText = {"days": "Ha pasado {days} d\u00eda(s) desde la \u00faltima lluvia.", "many": "Han pasado m\u00e1s de 3 d\u00edas desde la \u00faltima lluvia."};
+							function updateDaysSinceRain() {
+								$('.weather-temperature').each(function() {
+									const openWeatherData = $(this).data('openWeather');
+									if (openWeatherData && typeof openWeatherData.checkDaysSinceRain === 'function') {
+										openWeatherData.checkDaysSinceRain(function(days) {
+											var message = days > 3 ? rainText.many : rainText.days.replace('{days}', days);
+											$('#days-since-last-rain').text(message);
+										});
+									}
+								});
+							}
+
+							function loadWeatherWidget() {
+								if ($('#weather-widget-placeholder').is(':empty')) {
+									$.ajax({
+										url: '/element/weather-widget.html',
+										type: 'GET',
+										data: {
+											lat: "35.02145",
+											lng: "137.64098",
+											zone: "\u9cf3\u6765 (Hourai)",
+											zone_code: "feng-lai-hourai",
+											uniqueId: 'weather-widget-' + "feng-lai-hourai",
+											current_lang: "es"
+										},
+										success: function(data) {
+											$('#weather-widget-placeholder').html(data);
+											updateDaysSinceRain();
+										},
+										error: function(xhr, status, error) {
+											console.error("Error loading weather widget:", error);
+										}
+									});
+								}
+							}
+
+							$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+								var target = $(e.target).attr('href');
+								if (target === "#weather") {
+									loadWeatherWidget();
+								}
+							});
+
+							if (window.location.hash === "#weather") {
+								$('a[data-bs-toggle="tab"][href="#weather"]').tab('show');
+								loadWeatherWidget();
+							}
+						});
+					</script>
+				</div>
+
+				<!-- Map Tab -->
+				<div class="tab tab-pane fade" id="map" role="tabpanel" aria-labelledby="nav-map-tab">
+					<h2 class="mb-mb-4">Mapa de 鳳来 (Hourai)</h2>
+					<div class="container">
+						<div style="position: relative; padding-top: 56%; border-radius: var(--radius-md); overflow: hidden;">
+							<iframe
+								title="Mapa de 鳳来 (Hourai)"
+								src="/es/maps/feng-lai-hourai"
+								frameborder="0"
+								loading="lazy"
+								allowfullscreen
+								style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
+							</iframe>
+						</div>
+					</div>
+				</div>
+
+				<!-- Stats Tab -->
+				<div class="tab tab-pane fade" id="stats" role="tabpanel" aria-labelledby="nav-stats-tab">
+					<h2 class="mb-mb-4">Estadísticas de 鳳来 (Hourai)</h2>
+					<div class="container">
+						<div id="zone-summary" class="row justify-content-center" style="gap: var(--space-4);">
+							
+							<div class="col-auto">
+								<div class="mb-stat-card">
+									<div class="mb-stat-icon">
+										<span class="fas fa-video-camera" aria-hidden="true"></span>
+									</div>
+									<div>
+										<div class="mb-stat-value">7</div>
+										<div class="mb-stat-label">Vídeos</div>
+									</div>
+								</div>
+							</div>
+							
+							<div class="col-auto">
+								<div class="mb-stat-card">
+									<div class="mb-stat-icon">
+										<span class="fas fa-eye" aria-hidden="true"></span>
+									</div>
+									<div>
+										<div class="mb-stat-value">2573</div>
+										<div class="mb-stat-label">Vistas</div>
+									</div>
+								</div>
+							</div>
+							
+							<div class="col-auto">
+								<div class="mb-stat-card">
+									<div class="mb-stat-icon">
+										<span class="fas fa-user" aria-hidden="true"></span>
+									</div>
+									<div>
+										<div class="mb-stat-value">1</div>
+										<div class="mb-stat-label">Contribuidores</div>
+									</div>
+								</div>
+							</div>
+							
+							<div class="col-auto">
+								<div class="mb-stat-card">
+									<div class="mb-stat-icon">
+										<span class="fa fa-map-marked" aria-hidden="true"></span>
+									</div>
+									<div>
+										<div class="mb-stat-value">0</div>
+										<div class="mb-stat-label">Sectores</div>
+									</div>
+								</div>
+							</div>
+							
+						</div>
+					</div>
+				</div>
+
+				
+			</div>
+
+			<!-- Bottom Ad (the former "mid" placement, after the tab content) -->
+			<div class="mb-ad zone-ad zone-ad-bottom" data-mobile-slot="5728767573" data-desktop-slot="4665061365"></div>
+        </div>
+	</main>
+	
+	{% include 'elements/footer.html' %}
+	
+  </body>
+</html>
