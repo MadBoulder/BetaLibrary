@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+	
+	{% set content_group = 'zone' %}
+	{% set defer_base_js = true %}
+	{% include 'scripts/tracking-tools-scripts.html' %}
+	{% include 'elements/head-resources.html' %}
+	{% include 'scripts/cookie-scripts.html' %}
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}" />
+	
+    <title>Boulder en Arco: mapa y tiempo</title>
+	<meta name="description" content="Boulder en Arco (Italia): bloques de caliza con vídeos de beta, mapa y previsión del tiempo.">
+
+	<!-- Weather Widget dependencies -->
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/locale/es.min.js"
+		integrity="sha512-tgY2qswcbQir80Vp67s5ZdbKikl99YmVXp3V/C4Acthk4gI29ONbQ+MR8B5tpESkNoa0N1P7HnSuzC6nOflrwA=="
+		crossorigin="anonymous"></script>
+	
+	<script defer src="{{url_for('static', filename='js/openWeather.js')}}"></script>
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/weather-widget.css') }}" />
+
+	<!-- Zone page: problem list, practical header, lite YouTube players -->
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/zone-page.css') }}" />
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/lite-youtube.css') }}" />
+	<script defer src="{{ url_for('static', filename='js/zone-problems.js') }}"></script>
+	<script defer src="{{ url_for('static', filename='js/yt-ga4.js') }}"></script>
+	<script defer src="{{ url_for('static', filename='js/lite-youtube.js') }}"></script>
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
+	
+	<link rel="canonical" href="https://www.madboulder.org/es/arco">
+	<link rel="alternate" hreflang="en" href="https://www.madboulder.org/arco">
+	<link rel="alternate" hreflang="es" href="https://www.madboulder.org/es/arco">
+	<link rel="alternate" hreflang="de" href="https://www.madboulder.org/de/arco">
+	<link rel="alternate" hreflang="fr" href="https://www.madboulder.org/fr/arco">
+	<link rel="alternate" hreflang="x-default" href="https://www.madboulder.org/arco">
+	<meta property="og:site_name" content="MadBoulder">
+	<meta property="og:type" content="website">
+	<meta property="og:locale" content="es_ES">
+	<meta property="og:locale:alternate" content="en_US">
+	<meta property="og:locale:alternate" content="de_DE">
+	<meta property="og:locale:alternate" content="fr_FR">
+	<meta property="og:title" content="Boulder en Arco: mapa y tiempo">
+	<meta property="og:description" content="Boulder en Arco (Italia): bloques de caliza con vídeos de beta, mapa y previsión del tiempo.">
+	<meta property="og:url" content="https://www.madboulder.org/es/arco">
+	<meta name="twitter:title" content="Boulder en Arco: mapa y tiempo">
+	<meta name="twitter:description" content="Boulder en Arco (Italia): bloques de caliza con vídeos de beta, mapa y previsión del tiempo.">
+	<meta property="og:image" content="https://i.ytimg.com/vi/-pW5gPR15bU/sddefault.jpg">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:image" content="https://i.ytimg.com/vi/-pW5gPR15bU/sddefault.jpg">
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "item": "https://www.madboulder.org/es/countries/italy", "name": "Italia", "position": 1}, {"@type": "ListItem", "item": "https://www.madboulder.org/es/arco", "name": "Arco", "position": 2}]}</script>
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Place", "containedInPlace": {"@type": "Country", "name": "Italia"}, "geo": {"@type": "GeoCoordinates", "elevation": 167, "latitude": 45.92737, "longitude": 10.88993}, "name": "Arco", "url": "https://www.madboulder.org/es/arco"}</script>
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [{"@type": "ListItem", "name": "Marocche di Dro", "position": 1, "url": "https://www.madboulder.org/es/sectors/arco/marocche-di-dro"}, {"@type": "ListItem", "name": "Parete Zebrata", "position": 2, "url": "https://www.madboulder.org/es/sectors/arco/parete-zebrata"}, {"@type": "ListItem", "name": "Prabi", "position": 3, "url": "https://www.madboulder.org/es/sectors/arco/prabi"}], "name": "Sectores de Arco", "numberOfItems": 3}</script>
+
+	<!-- Google Ads: adsbygoogle.js once; each .mb-ad placement is filled by ad-slot.js -->
+	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
+	<script defer src="{{ url_for('static', filename='js/ad-slot.js') }}"></script>
+	
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
+	
+
+  </head>
+  <body>
+	
+	{% include 'elements/main-menu.html' %}
+	
+    <main>
+		<!-- Section Header with Breadcrumb, Title, and Tabs -->
+		<div class="mb-section-header" style="padding-bottom: 0;">
+		  <div class="container">
+			<nav aria-label="breadcrumb">
+				<ol class="mb-breadcrumb">
+					<li><a href="/bouldering-areas-list">Todas las zonas</a></li>
+					<li><a href="/es/countries/italy">Italia</a></li>
+					
+				</ol>
+			</nav>
+			<h1 class="mb-section-header-title" style="padding-bottom: var(--space-3);">
+				Arco
+			</h1>
+		  </div>
+		  <nav>
+			<div class="mb-tabs-wrapper">
+			<div class="mb-tabs" id="nav-tab" role="tablist">
+				<div class="nav-item" role="presentation">
+					<a class="nav-link active" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
+						<i class="fas fa-info-circle"></i> Info
+					</a>
+				</div>
+				<div class="nav-item" role="presentation">
+					<a class="nav-link" id="nav-problems-tab" href="#problems" data-bs-toggle="tab" data-bs-target="#problems" role="tab" aria-controls="problems" aria-selected="false" tabindex="-1">
+						<i class="fas fa-list"></i> Problemas <span class="mb-badge mb-badge-secondary">5</span>
+					</a>
+				</div>
+				<div class="nav-item" role="presentation">
+					<a class="nav-link" id="nav-sectors-tab" href="#sectors" data-bs-toggle="tab" data-bs-target="#sectors" role="tab" aria-controls="sectors" aria-selected="false" tabindex="-1">
+						<i class="fas fa-layer-group"></i> Sectores
+					</a>
+				</div>
+				<div class="nav-item" role="presentation">
+					<a class="nav-link" id="nav-playlists-tab" href="#playlists" data-bs-toggle="tab" data-bs-target="#playlists" role="tab" aria-controls="playlists" aria-selected="false" tabindex="-1">
+						<i class="fas fa-play-circle"></i> Listas de reproducción
+					</a>
+				</div>
+				<div class="nav-item" role="presentation">
+					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="false" tabindex="-1">
+						<i class="fas fa-cloud-sun"></i> Tiempo
+					</a>
+				</div>
+				<div class="nav-item" role="presentation">
+					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="false" tabindex="-1">
+						<i class="fas fa-map-marked-alt"></i> Mapa
+					</a>
+				</div>
+				<div class="nav-item" role="presentation">
+					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="false" tabindex="-1">
+						<i class="fas fa-chart-bar"></i> Estadísticas
+					</a>
+				</div>
+				
+			</div>
+			</div><!-- .mb-tabs-wrapper -->
+			<script>
+				// Scroll fade indicator for tabs
+				(function() {
+					var wrapper = document.querySelector('.mb-tabs-wrapper');
+					var tabs = document.querySelector('.mb-tabs');
+					if (wrapper && tabs) {
+						function checkScroll() {
+							var canScrollRight = tabs.scrollWidth > tabs.clientWidth &&
+								(tabs.scrollLeft + tabs.clientWidth) < (tabs.scrollWidth - 5);
+							wrapper.classList.toggle('has-scroll-right', canScrollRight);
+						}
+						tabs.addEventListener('scroll', checkScroll);
+						window.addEventListener('resize', checkScroll);
+						setTimeout(checkScroll, 100);
+					}
+				})();
+
+				// jQuery may be deferred: everything below waits for $(fn), in this order (the tab listeners
+				// are bound before checkHash() opens the tab of the URL, as when they ran while parsing).
+				$(function () {
+					$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+						e.preventDefault();
+						var hash = $(e.target).attr('href');
+						history.pushState(null, null, hash);
+					});
+
+					// In-page links to a tab (e.g. "See all problems"): open the tab and bring it into view
+					$(document).on('click', 'a[data-open-tab]', function (e) {
+						var hash = $(this).attr('href');
+						var tab = $('a[data-bs-toggle="tab"][href="' + hash + '"]');
+						if (!tab.length) return;
+						e.preventDefault();
+						tab.tab('show');
+						document.getElementById('nav-tab').scrollIntoView({ behavior: 'smooth', block: 'start' });
+					});
+				});
+
+				$(document).ready(function () {
+					checkHash();
+
+					window.addEventListener('hashchange', function() {
+						checkHash();
+					});
+
+					function checkHash() {
+						var hash = window.location.hash;
+						var tab = hash ? $('a[data-bs-toggle="tab"][href="' + hash + '"]') : $();
+						if (tab.length) {
+							tab.tab('show');
+						} else if (!hash) {
+							$('a[data-bs-toggle="tab"][data-default-tab]').tab('show');
+						}
+					}
+				});
+			</script>
+		  </nav>
+        </div>
+
+        <div class="container" id="pageContent">
+			<!-- Top Ad -->
+			<div class="mb-ad zone-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
+
+			<div class="tab-content" id="myTabContent">
+				<!-- Info Tab -->
+				<div class="tab tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="nav-info-tab">
+					<!-- Practical header: only data that exists for the zone -->
+					<section class="zone-practical" aria-label="Información práctica">
+						<div class="zone-practical-side">
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">Información práctica</h2>
+							<dl class="zone-facts">
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-video" aria-hidden="true"></span>
+									<div>
+										<dt>Betas en vídeo</dt>
+										<dd><a href="#problems" data-open-tab>5</a></dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-mountain" aria-hidden="true"></span>
+									<div>
+										<dt>Roca</dt>
+										<dd>Caliza</dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-arrow-up" aria-hidden="true"></span>
+									<div>
+										<dt>Altitud</dt>
+										<dd>167 m</dd>
+									</div>
+								</div>
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-cloud-sun" aria-hidden="true"></span>
+									<div>
+										<dt>Lluvia reciente</dt>
+										<dd><a href="/es/comparador-pronostico-tiempo?default=arco">Consulta el comparador del tiempo</a></dd>
+									</div>
+								</div>
+								
+							</dl>
+						</div>
+						
+<div class="zone-panel zone-guides">
+	<h2 class="zone-panel-title">Guías de Arco</h2>
+	
+	
+	<ul class="zone-guides-links">
+		
+		<li>
+			<i class="fas fa-book" aria-hidden="true"></i>
+			<a href="https://www.provincia.tn.it/en/News/Insights/Marocche-di-Dro-provincial-nature-reserve-permitted-activities-and-prohibitions" target="_blank" rel="noopener" data-guide-click data-guide-placement="zone_panel" data-guide-name="Marocche di Dro nature reserve rules - Provincia di Trento">Marocche di Dro nature reserve rules - Provincia di Trento</a>
+			<span class="mb-badge mb-badge-primary">Gratis</span>
+		</li>
+		
+		<li>
+			<i class="fas fa-book" aria-hidden="true"></i>
+			<a href="https://27crags.com/crags/marocche-di-dro" target="_blank" rel="noopener" data-guide-click data-guide-placement="zone_panel" data-guide-name="Marocche di Dro - 27 Crags">Marocche di Dro - 27 Crags</a>
+			
+		</li>
+		
+	</ul>
+	
+	
+</div>
+						</div>
+						
+						<div class="zone-panel">
+							
+							<div class="zone-panel-head">
+								<h2 class="zone-panel-title">Problemas más vistos</h2>
+								
+							</div>
+							<ol class="zone-top">
+								
+								<li>
+									<a class="zone-top-thumb" href="/es/problems/arco/ne-ho-pieni-i-talloni-8a-sit" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/GgJ2pRRvzok/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/es/problems/arco/ne-ho-pieni-i-talloni-8a-sit">Ne Ho Pieni i Talloni</a>
+										<span class="zone-top-meta">Parete Zebrata · 2.77k visualizaciones</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8A (sit)</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/es/problems/arco/spigolo-atomico-7c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/BLf6ZBy1kQs/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/es/problems/arco/spigolo-atomico-7c">Spigolo atomico</a>
+										<span class="zone-top-meta">Marocche di Dro · 1.36k visualizaciones</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7C</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/es/problems/arco/rombo-di-tuono-7c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/-pW5gPR15bU/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/es/problems/arco/rombo-di-tuono-7c">Rombo di Tuono</a>
+										<span class="zone-top-meta">Prabi · 785 visualizaciones</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7C+</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/es/problems/arco/my-woman-7c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/ATPqKKtlclg/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/es/problems/arco/my-woman-7c">My Woman</a>
+										<span class="zone-top-meta">Marocche di Dro · 472 visualizaciones</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7C</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/es/problems/arco/bomba-atomica-8a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/ocvLLlPLVdY/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/es/problems/arco/bomba-atomica-8a">Bomba atomica</a>
+										<span class="zone-top-meta">Marocche di Dro · 339 visualizaciones</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8A</span>
+								</li>
+								
+							</ol>
+							
+						</div>
+						
+					</section>
+					
+					<section class="zone-panel zone-sector-links">
+						<h2 class="zone-panel-title">Problemas por sector</h2>
+						<ul class="zone-chips">
+							
+							<li><a href="/es/sectors/arco/marocche-di-dro">Marocche di Dro <span class="zone-chip-count">3</span></a></li>
+							
+							<li><a href="/es/sectors/arco/parete-zebrata">Parete Zebrata <span class="zone-chip-count">1</span></a></li>
+							
+							<li><a href="/es/sectors/arco/prabi">Prabi <span class="zone-chip-count">1</span></a></li>
+							
+						</ul>
+					</section>
+					
+
+					<div class="row" style="margin-bottom: var(--space-5);">
+						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
+							<div id="area-thumbnail" title="Foto de Arco" style="border-radius: var(--radius-md); overflow: hidden;">
+								<picture>
+									<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/-pW5gPR15bU/sddefault.jpg">
+									<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/-pW5gPR15bU/sddefault.jpg">
+									<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/-pW5gPR15bU/hqdefault.jpg">
+									<img class="img-fluid d-block" src="https://i.ytimg.com/vi/-pW5gPR15bU/mqdefault.jpg" alt="Foto de Arco" width="320" height="180" style="border-radius: var(--radius-md); width: 100%; height: auto;">
+								</picture>
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div id="general-info" class="overflow-auto d-flex flex-column">
+									<div id="features_info">
+										<h2>Boulder en Arco</h2>
+										<p class="zone-intro">Arco es una zona de boulder de caliza en Italia, con 5 bloques en vídeo.</p>
+										
+										<div style="text-align: justify;"><p>Arco, al norte del lago de Garda, es famoso por la escalada con cuerda, pero también tiene boulder en caliza repartido por el valle del Sarca. Los bloques grandes de <a href="/es/sectors/arco/prabi">Prabi</a> están junto al pueblo, bajo el Monte Colodri, a dos minutos del aparcamiento de la piscina. Son los más accesibles y están muy pulidos. En <a href="/es/sectors/arco/parete-zebrata">Parete Zebrata</a> hay más de cien bloques en el pinar, junto al sendero de las placas del Monte Brento. <a href="/es/sectors/arco/marocche-di-dro">Marocche di Dro</a> es la zona más grande, con más de 440 líneas, casi todas entre 4 y 6C.</p><p><strong>Buena parte de las Marocche es reserva natural: dentro está prohibido escalar y salir de los senderos señalizados.</strong> Solo se puede escalar en los sectores de fuera que indican las guías, como Tamburello. Tampoco se pueden abrir problemas nuevos en la reserva. El invierno, la primavera y el otoño son las mejores épocas; en verano hace demasiado calor. No dejes nada de valor en el coche cuando aparques en Gaggiolo, para ir a Parete Zebrata.</p></div>
+										
+									</div>
+								{% if session['is_admin'] %}
+									<a href="/edit-area/arco" class="mb-mt-3" style="font-size: var(--font-sm);">
+										Editar Zona
+									</a>
+								{% endif %}
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Problems Tab: first page in the HTML, the rest from the zone's JSON (static/js/zone-problems.js) -->
+				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="nav-problems-tab">
+					<h2 class="mb-mb-4">5 problemas con vídeo de beta en Arco</h2>
+					
+					<div class="zp" data-zp data-zone="arco" data-link-prefix="/es" data-src="/static/data/zone-problems/arco.json?v=acd96536" data-total="5" data-page-size="30"
+						data-t-showing="Mostrando {shown} de {total} problemas" data-t-views="visualizaciones" data-t-nograde="Sin grado" data-t-error="No se ha podido cargar la lista completa. Vuelve a cargar la página.">
+						<div class="zp-controls">
+							<div class="mb-table-search">
+								<label class="zp-field-label" for="search-problem">Buscar problemas</label>
+								<input id="search-problem" data-zp-search class="form-control" type="search" autocomplete="off" placeholder="Buscar problemas...">
+							</div>
+							<label class="zp-field-label" for="zp-grade">Grado</label>
+							<select id="zp-grade" data-zp-grade>
+								<option value="">Todos los grados</option>
+								
+								<option value="f-7">7A – 7C+</option>
+								
+								<option value="f-8">8A – 8C+</option>
+								
+							</select>
+							
+							<label class="zp-field-label" for="zp-sector">Sector</label>
+							<select id="zp-sector" data-zp-sector>
+								<option value="">Todos los sectores</option>
+								
+								<option value="marocche-di-dro">Marocche di Dro (3)</option>
+								
+								<option value="parete-zebrata">Parete Zebrata (1)</option>
+								
+								<option value="prabi">Prabi (1)</option>
+								
+							</select>
+							
+							<label class="zp-field-label" for="zp-sort">Ordenar por</label>
+							<select id="zp-sort" data-zp-sort>
+								<option value="views">Más vistos</option>
+								<option value="name">Nombre (A-Z)</option>
+								<option value="grade-desc">Más difíciles primero</option>
+								<option value="grade-asc">Más fáciles primero</option>
+							</select>
+						</div>
+						<p class="zp-count" aria-live="polite">Mostrando 5 de 5 problemas</p>
+						<ol class="zp-list">
+							
+							<li class="zp-row"><a class="zp-thumb" href="/es/problems/arco/ne-ho-pieni-i-talloni-8a-sit" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/GgJ2pRRvzok/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/es/problems/arco/ne-ho-pieni-i-talloni-8a-sit">Ne Ho Pieni i Talloni</a><span class="zp-meta">Parete Zebrata · 2.77k visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">8A (sit)</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/es/problems/arco/spigolo-atomico-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/BLf6ZBy1kQs/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/es/problems/arco/spigolo-atomico-7c">Spigolo atomico</a><span class="zp-meta">Marocche di Dro · 1.36k visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">7C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/es/problems/arco/rombo-di-tuono-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/-pW5gPR15bU/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/es/problems/arco/rombo-di-tuono-7c">Rombo di Tuono</a><span class="zp-meta">Prabi · 785 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">7C+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/es/problems/arco/my-woman-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/ATPqKKtlclg/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/es/problems/arco/my-woman-7c">My Woman</a><span class="zp-meta">Marocche di Dro · 472 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">7C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/es/problems/arco/bomba-atomica-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/ocvLLlPLVdY/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/es/problems/arco/bomba-atomica-8a">Bomba atomica</a><span class="zp-meta">Marocche di Dro · 339 visualizaciones</span></div><span class="mb-badge mb-badge-grade zp-grade">8A</span></li>
+							
+						</ol>
+						<p class="zp-empty" hidden>Ningún problema coincide con estos filtros.</p>
+						
+					</div>
+					
+				</div>
+
+				<!-- Sectors Tab -->
+				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="nav-sectors-tab">
+					<h2 class="mb-mb-4">3 sectores en Arco</h2>
+					<div class="container">
+						<div class="mb-table-search">
+							<label class="zp-field-label" for="search-sector">Buscar sectores</label>
+							<input id="search-sector" class="form-control" type="search" autocomplete="off" placeholder="Buscar sectores...">
+						</div>
+						<table id="sectors-table" class="table table-hover" data-zone="arco">
+							<thead>
+								<tr>
+									<th scope="col" data-sort="text"><button type="button" class="zone-sort-btn">Nombre</button></th>
+									<th scope="col" data-sort="number" class="text-center"><button type="button" class="zone-sort-btn">Problemas</button></th>
+								</tr>
+							</thead>
+							<tbody>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/es/sectors/arco/marocche-di-dro" class="table-row-name text-bold">Marocche di Dro</a>
+										</td>
+										<td class="text-center">3</td>
+									</tr>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/es/sectors/arco/parete-zebrata" class="table-row-name text-bold">Parete Zebrata</a>
+										</td>
+										<td class="text-center">1</td>
+									</tr>
+								
+									<tr class="sector-row">
+										<td>
+											<a href="/es/sectors/arco/prabi" class="table-row-name text-bold">Prabi</a>
+										</td>
+										<td class="text-center">1</td>
+									</tr>
+								
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<!-- Playlists Tab: thumbnails, the player loads on play (youtube-nocookie) -->
+				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="nav-playlists-tab">
+					<h2 class="mb-mb-4">Listas de reproducción de Arco</h2>
+					
+					<div class="zone-playlist-main">
+						<p class="zone-playlist-title">Todos los problemas</p>
+						<lite-youtube playlistid="PLlwn5IhJiUnOc80iW6M5j6eq0w69mdwgG" title="Arco">
+							<img src="https://i.ytimg.com/vi/-pW5gPR15bU/hqdefault.jpg" alt="" loading="lazy">
+							<a class="lty-playbtn" href="https://www.youtube.com/playlist?list=PLlwn5IhJiUnOc80iW6M5j6eq0w69mdwgG" target="_blank" rel="noopener"><span class="lty-label">Reproducir: Arco</span></a>
+						</lite-youtube>
+					</div>
+					
+					
+				</div>
+
+				<!-- Weather Tab -->
+				<div class="tab tab-pane fade" id="weather" role="tabpanel" aria-labelledby="nav-weather-tab">
+					<h2 class="mb-mb-4">Previsión del tiempo en Arco</h2>
+					<div id="weather-widget-placeholder"></div>
+					<div class="weatherElement" id="days-since-last-rain">Cargando los días desde la última lluvia...</div>
+					<div class="weatherElement compareWeatherButtonContainer">
+						<a class="mb-btn mb-btn-secondary" href="/es/comparador-pronostico-tiempo?default=arco">
+							Compara con otra zona
+						</a>
+					</div>
+					<script>
+						$(document).ready(function() {
+							var rainText = {"days": "Ha pasado {days} d\u00eda(s) desde la \u00faltima lluvia.", "many": "Han pasado m\u00e1s de 3 d\u00edas desde la \u00faltima lluvia."};
+							function updateDaysSinceRain() {
+								$('.weather-temperature').each(function() {
+									const openWeatherData = $(this).data('openWeather');
+									if (openWeatherData && typeof openWeatherData.checkDaysSinceRain === 'function') {
+										openWeatherData.checkDaysSinceRain(function(days) {
+											var message = days > 3 ? rainText.many : rainText.days.replace('{days}', days);
+											$('#days-since-last-rain').text(message);
+										});
+									}
+								});
+							}
+
+							function loadWeatherWidget() {
+								if ($('#weather-widget-placeholder').is(':empty')) {
+									$.ajax({
+										url: '/element/weather-widget.html',
+										type: 'GET',
+										data: {
+											lat: "45.92737",
+											lng: "10.88993",
+											zone: "Arco",
+											zone_code: "arco",
+											uniqueId: 'weather-widget-' + "arco",
+											current_lang: "es"
+										},
+										success: function(data) {
+											$('#weather-widget-placeholder').html(data);
+											updateDaysSinceRain();
+										},
+										error: function(xhr, status, error) {
+											console.error("Error loading weather widget:", error);
+										}
+									});
+								}
+							}
+
+							$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+								var target = $(e.target).attr('href');
+								if (target === "#weather") {
+									loadWeatherWidget();
+								}
+							});
+
+							if (window.location.hash === "#weather") {
+								$('a[data-bs-toggle="tab"][href="#weather"]').tab('show');
+								loadWeatherWidget();
+							}
+						});
+					</script>
+				</div>
+
+				<!-- Map Tab -->
+				<div class="tab tab-pane fade" id="map" role="tabpanel" aria-labelledby="nav-map-tab">
+					<h2 class="mb-mb-4">Mapa de Arco</h2>
+					<div class="container">
+						<div style="position: relative; padding-top: 56%; border-radius: var(--radius-md); overflow: hidden;">
+							<iframe
+								title="Mapa de Arco"
+								src="/es/maps/arco"
+								frameborder="0"
+								loading="lazy"
+								allowfullscreen
+								style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
+							</iframe>
+						</div>
+					</div>
+				</div>
+
+				<!-- Stats Tab -->
+				<div class="tab tab-pane fade" id="stats" role="tabpanel" aria-labelledby="nav-stats-tab">
+					<h2 class="mb-mb-4">Estadísticas de Arco</h2>
+					<div class="container">
+						<div id="zone-summary" class="row justify-content-center" style="gap: var(--space-4);">
+							
+							<div class="col-auto">
+								<div class="mb-stat-card">
+									<div class="mb-stat-icon">
+										<span class="fas fa-video-camera" aria-hidden="true"></span>
+									</div>
+									<div>
+										<div class="mb-stat-value">5</div>
+										<div class="mb-stat-label">Vídeos</div>
+									</div>
+								</div>
+							</div>
+							
+							<div class="col-auto">
+								<div class="mb-stat-card">
+									<div class="mb-stat-icon">
+										<span class="fas fa-eye" aria-hidden="true"></span>
+									</div>
+									<div>
+										<div class="mb-stat-value">5729</div>
+										<div class="mb-stat-label">Vistas</div>
+									</div>
+								</div>
+							</div>
+							
+							<div class="col-auto">
+								<div class="mb-stat-card">
+									<div class="mb-stat-icon">
+										<span class="fas fa-user" aria-hidden="true"></span>
+									</div>
+									<div>
+										<div class="mb-stat-value">1</div>
+										<div class="mb-stat-label">Contribuidores</div>
+									</div>
+								</div>
+							</div>
+							
+							<div class="col-auto">
+								<div class="mb-stat-card">
+									<div class="mb-stat-icon">
+										<span class="fa fa-map-marked" aria-hidden="true"></span>
+									</div>
+									<div>
+										<div class="mb-stat-value">0</div>
+										<div class="mb-stat-label">Sectores</div>
+									</div>
+								</div>
+							</div>
+							
+						</div>
+					</div>
+				</div>
+
+				
+			</div>
+
+			<!-- Bottom Ad (the former "mid" placement, after the tab content) -->
+			<div class="mb-ad zone-ad zone-ad-bottom" data-mobile-slot="5728767573" data-desktop-slot="4665061365"></div>
+        </div>
+	</main>
+	
+	{% include 'elements/footer.html' %}
+	
+  </body>
+</html>
