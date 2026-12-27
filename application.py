@@ -2627,7 +2627,10 @@ def page_not_found(error):
 @app.route('/preview-video/<filename>')
 @admin_required
 def preview_video(filename):
-    return send_from_directory(app.config['LOCAL_VIDEOS_FOLDER'], filename)
+    response = send_from_directory(app.config['LOCAL_VIDEOS_FOLDER'], filename)
+    # Chrome refuses the video when this header has a comma and non-ASCII letters
+    response.headers.pop('Content-Disposition', None)
+    return response
 
 
 @app.route('/list-local-videos')
