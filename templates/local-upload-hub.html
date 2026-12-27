@@ -43,7 +43,10 @@
 
             <!-- STEP 2: Upload info (hidden until metadata computed) -->
             <section class="hub-card" id="uploadInformation" style="display: none;">
-                <h2><span class="step-badge">2</span> Upload Information</h2>
+                <div class="card-header-row">
+                    <h2><span class="step-badge">2</span> Upload Information</h2>
+                    <button id="editDetails" type="button" class="btn-secondary-hub" style="width:auto;margin:0;">Edit details</button>
+                </div>
 
                 <div class="form-group">
                     <label for="description">Description</label>
@@ -129,12 +132,15 @@
 
                 <div class="form-group">
                     <label for="modalClimber">Climber</label>
-                    <input type="text"
-                           id="modalClimber"
-                           name="modalClimber"
-                           list="climbersList"
-                           autocomplete="off"
-                           placeholder="Start typing to see suggestions...">
+                    <div class="zone-input-wrapper">
+                        <input type="text"
+                               id="modalClimber"
+                               name="modalClimber"
+                               list="climbersList"
+                               autocomplete="off"
+                               placeholder="Start typing to see suggestions...">
+                        <span id="climberStatus" class="zone-status"></span>
+                    </div>
                 </div>
 
                 <div class="form-group">
@@ -379,6 +385,32 @@
         });
 
         // =============================================
+        // Climber: use the name already on the website
+        // =============================================
+        const climberKey = name => name.normalize('NFD').toLowerCase().replace(/^uploads from /, '').replace(/[^\p{L}\p{N}]/gu, '');
+        const knownClimbers = [...document.querySelectorAll('#climbersList option')].map(o => o.value);
+
+        // "ookami_climber" or "Elisa - ookami_climber" -> "@ookami_climber". Unchanged if there is no single match
+        function matchClimber(name) {
+            if (knownClimbers.includes(name)) return name;
+            const keys = [name, ...name.split(/ [-\/|] /)].map(climberKey).filter(Boolean);
+            for (const key of keys) {
+                const matches = knownClimbers.filter(known => climberKey(known) === key);
+                if (matches.length === 1) return matches[0];
+            }
+            return name;
+        }
+
+        function validateClimber() {
+            const name = document.getElementById('modalClimber').value.trim();
+            const known = knownClimbers.includes(name);
+            const statusEl = document.getElementById('climberStatus');
+            statusEl.textContent = !name ? '\u26A0 Missing' : known ? '\u2713 Known climber' : '\u26A0 New climber';
+            statusEl.className = 'zone-status ' + (known ? 'zone-exists' : 'zone-new');
+        }
+        document.getElementById('modalClimber').addEventListener('input', validateClimber);
+
+        // =============================================
         // Parse filename
         // =============================================
         function parseFileName(fileName) {
@@ -424,17 +456,7 @@
         }
 
         // Load video list on page load
-        fetch('/list-local-videos')
-            .then(response => response.json())
-            .then(data => {
-                const select = document.getElementById('videoFile');
-                data.videos.forEach(video => {
-                    const option = document.createElement('option');
-                    option.value = video;
-                    option.textContent = video;
-                    select.appendChild(option);
-                });
-            });
+        const videosReady = refreshVideoList();
 
         // =============================================
         // Video file selection handler
@@ -463,6 +485,7 @@
                 document.getElementById('modalZone').value = parsedData.zone;
 
                 validateZone(parsedData.zone);
+                validateClimber();
 
                 fetch(`/get-sectors?zone=${encodeURIComponent(parsedData.zone)}`)
                     .then(r => r.json())
@@ -510,7 +533,8 @@
                headers: { 'Content-Type':'application/json' },
                body: JSON.stringify({
                   problem, grade, climber, zone, sector, boulder,
-                  is_short: window.isShortVideo || false
+                  is_short: window.isShortVideo || false,
+                  has_slot: !!requestedSlot()
                })
            })
            .then(response => response.json())
@@ -544,6 +568,7 @@
                     applyTomorrowFallback();
                     scheduleContent.innerHTML = '<div class="schedule-corrected">AI schedule unavailable. Defaulted to tomorrow 07:00 UTC.</div>';
                }
+               applyRequestedSlot();
                document.getElementById('uploadInformation').style.display = 'block';
                document.getElementById('metadataModal').style.display = 'none';
            })
@@ -554,6 +579,7 @@
                document.getElementById('popupSubmitLoading').style.display = 'none';
                alert("Failed to compute metadata. The form will open with empty fields for manual entry.");
                applyTomorrowFallback();
+               applyRequestedSlot();
                document.getElementById('uploadInformation').style.display = 'block';
                document.getElementById('metadataModal').style.display = 'none';
            });
@@ -689,6 +715,56 @@
         document.getElementById('uploadVideoButton').addEventListener('click', startUpload);
         document.getElementById('checkSchedule').addEventListener('click', checkSchedule);
         document.getElementById('refreshVideoList').addEventListener('click', refreshVideoList);
+        document.getElementById('editDetails').addEventListener('click', () => {
+            document.getElementById('metadataModal').style.display = 'flex';
+        });
+
+        // =============================================
+        // Prefill from the video tools dashboard:
+        // ?video=&name=&grade=&zone=&climber=&at=YYYY-MM-DD HH:00:00 (UTC)
+        // It only fills the form in; the upload is still started by hand.
+        // =============================================
+        const prefill = new URLSearchParams(location.search);
+
+        // The slot picked in the dashboard, or null if there is none, it is past, or another video was chosen
+        function requestedSlot() {
+            const at = prefill.get('at');
+            if (!at || prefill.get('video') !== document.getElementById('videoFile').value) return null;
+            if (!/^\d{4}-\d{2}-\d{2} (07|19|23):00:00$/.test(at) || !(new Date(at + 'Z') > new Date())) return null;
+            return at;
+        }
+
+        function applyRequestedSlot() {
+            const at = requestedSlot();
+            if (!at) return;
+            applyScheduleToPickerFromUTC(at);
+            document.getElementById('scheduleContent').innerHTML = '<strong>Slot chosen in your calendar</strong>';
+        }
+
+        async function applyPrefill() {
+            const video = prefill.get('video');
+            if (!video) return;
+            await videosReady;
+            const select = document.getElementById('videoFile');
+            select.value = video;
+            if (select.value !== video) {
+                select.value = '';
+                alert(`"${video}" is not in your upload folder. It may already be uploaded.`);
+                return;
+            }
+            select.dispatchEvent(new Event('change'));
+            const fields = { name: 'modalProblem', grade: 'modalGrade', zone: 'modalZone', climber: 'modalClimber' };
+            for (const [key, id] of Object.entries(fields)) {
+                if (prefill.get(key)) document.getElementById(id).value = prefill.get(key);
+            }
+            const climber = document.getElementById('modalClimber');
+            climber.value = matchClimber(climber.value.trim());
+            validateClimber();
+            validateZone(document.getElementById('modalZone').value);
+            // The details stay open: the dashboard does not know the sector, so the user has to check them
+            document.getElementById('modalSector').focus();
+        }
+        applyPrefill();
     </script>
 </body>
 </html>
