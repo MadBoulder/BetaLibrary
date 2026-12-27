@@ -1014,7 +1014,8 @@ def compute_upload_metadata():
         boulder = data.get('boulder', '')
         is_short = data.get('is_short', False)
         
-        schedule_info = utils.helpers.suggestUploadTime(is_short, climber, grade, zone)
+        # No AI call when the user already picked the slot
+        schedule_info = None if data.get('has_slot') else utils.helpers.suggestUploadTime(is_short, climber, grade, zone)
         description = utils.helpers.generateDescription(problemName, climber, grade, zone, sector, boulder, is_short)
         tags = utils.helpers.generateTags(problemName, zone, grade, sector)
 
