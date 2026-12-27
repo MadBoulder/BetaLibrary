@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Validar · MadBoulder</title><link rel="stylesheet" href="/app.css">
+<style>
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}.tabs [aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 -3px var(--ink)}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:sticky;top:53px;background:var(--bg);padding:8px 0;z-index:1}
+.l{list-style:none;margin:0;padding:0}.p{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 14px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}
+.m{position:relative;width:150px;height:150px;padding:0;border:0;overflow:hidden;background:#111}.m img{width:100%;height:100%;object-fit:cover}.m span{position:absolute;left:6px;bottom:6px;background:rgb(0 0 0/.75);color:#fff;font-size:13px;padding:1px 7px;border-radius:4px}video{width:150px;height:150px;background:#111;border-radius:7px}.p.big{grid-template-columns:1fr}.p.big video{width:100%;height:min(60vh,460px)}
+.f{display:grid;grid-template-columns:2fr 1fr 2fr;gap:8px}.f label{font-size:13px;font-weight:600}.f input{display:block;width:100%;min-height:36px;padding:4px 8px;border:1px solid #8c928d;border-radius:6px;font-weight:400}.src{font-size:14px;color:var(--mute);margin:6px 0 0;overflow-wrap:anywhere}.src a{color:inherit}.note{font-size:14px;margin:4px 0 0}.b{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.new{color:var(--warn)}
+@media(max-width:560px){.p{grid-template-columns:90px minmax(0,1fr)}.m,.p:not(.big) video{width:90px;height:90px}.f{grid-template-columns:1fr 1fr}.f label:first-child{grid-column:1/-1}}
+</style></head><body>
+<nav aria-label="Secciones"></nav>
+<div class="wrap"><h1>Validar nombres y zonas</h1><p class="sum" id="ex"></p><div id="msg" class="err" role="alert" hidden></div>
+<div class="tabs" id="tabs" role="group" aria-label="Grupo"></div>
+<div class="bar"><button id="all" type="button" class="go"></button><button id="undo" type="button" hidden>Deshacer lo último</button><span class="sum" id="st" aria-live="polite"></span></div>
+<ul class="l" id="l"></ul><datalist id="zones"></datalist></div>
+<script src="/app.js"></script>
+<script>
+const $=i=>document.getElementById(i),G=[['seguro','Seguros','La zona sale en el texto original del vídeo.'],['probable','Probables','La zona la he deducido. Míralos uno a uno.'],['grado','Sin grado','La zona sale en el texto, pero el grado no.'],['dup','Posibles repetidos','Ya hay un vídeo publicado con ese nombre en esa zona, o con una imagen parecida.']];
+let g='seguro',D=null,last=[],zs=new Set(),busy=false,seq=0;const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const err=m=>{$('msg').textContent=m||'';$('msg').hidden=!m};
+async function send(items){if(busy||!items.length)return;busy=true;try{const r=await fetch('/api/validate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items})});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'No se ha podido guardar. ¿Sigue abierta la herramienta?');
+ const u=items[0].action==='undo';last=u?[]:items.map(x=>({id:x.id,action:'undo'}));const k=items[0].action,n=items.length;$('st').textContent=u?'Deshecho':n>1?`${n} aceptados`:k==='ok'?'Aceptado':k==='dup'?'Marcado como repetido':'Saltado';err('');
+ if(n===1&&!u){document.querySelector(`[data-id="${items[0].id}"]`)?.remove()}await load(n===1&&!u)}catch(e){err(e.message)}finally{busy=false}}
+function card(p){const inp=(k,l,x={})=>{const i=el('input',{type:'text',name:k,value:p[k],...x});return[el('label',{},l,i),i]};
+ const[a,n]=inp('name','Nombre'),[b,gr]=inp('grade','Grado'),[c,z]=inp('zone','Zona');z.setAttribute('list','zones');const nz=el('p',{className:'note new'});
+ const chk=()=>{nz.textContent=z.value&&!zs.has(norm(z.value))?'Zona nueva: aún no está en MadBoulder.':'';nz.hidden=!nz.textContent};z.oninput=chk;chk();
+ const li=el('li',{className:'p'}),val=action=>({id:p.id,action,name:n.value,grade:gr.value,zone:z.value,climber:p.climber});li.dataset.id=p.id;li.val=val;
+ const m=el('button',{type:'button',className:'m',ariaLabel:'Ver el vídeo'},el('img',{src:'/thumb/'+p.id,alt:'',loading:'lazy'}),el('span',{textContent:'Ver · '+Math.floor(p.dur/60)+':'+String(Math.floor(p.dur%60)).padStart(2,'0')}));
+ m.onclick=()=>{li.classList.add('big');const v=el('video',{src:'/lib/'+p.id,controls:true,playsInline:true});m.replaceWith(v);v.play().catch(()=>{});v.focus()};
+ const B=(t,f,c='')=>el('button',{type:'button',textContent:t,className:c,onclick:f});
+ li.append(m,el('div',{},el('div',{className:'f'},a,b,c),nz,p.note&&el('p',{className:'note',textContent:p.note}),
+  el('p',{className:'src'},p.url?el('a',{href:p.url,target:'_blank',rel:'noopener',textContent:p.text}):p.text,` · ${p.climber}${p.quality==='ok'?'':' · resolución '+p.quality}`),
+  ...p.same.map(s=>el('p',{className:'note'},'Publicado: ',el('a',{href:'https://youtu.be/'+s.id,target:'_blank',rel:'noopener',textContent:s.title}),s.climber?` · ${s.climber}`:'')),
+  el('div',{className:'b'},p.same.length>0&&B('Es repetido',()=>send([{...val('dup'),dup:'https://youtu.be/'+p.same[0].id}]),'go'),B(p.same.length?'No es repetido, aceptar':'Aceptar',()=>send([val('ok')]),p.same.length?'':'go'),B('Saltar',()=>send([val('skip')])))));return li}
+async function load(keep){const n=++seq;try{const r=await fetch('/api/proposals?group='+g);if(!r.ok)throw 0;D=await r.json();if(n!==seq)return;zs=new Set(D.zones.map(norm));if(!$('zones').children.length)$('zones').append(...D.zones.map(z=>el('option',{value:z})));
+ $('tabs').replaceChildren(...G.map(([k,t])=>{const b=el('button',{type:'button',textContent:`${t} (${D.counts[k]||0})`,onclick:()=>{g=k;$('st').textContent='';load();scrollTo(0,0)}});b.setAttribute('aria-pressed',k===g);return b}));
+ $('ex').textContent=G.find(x=>x[0]===g)[2];const have=new Set(keep?[...$('l').children].map(x=>x.dataset.id):[]);
+ if(keep)$('l').append(...D.items.filter(p=>!have.has(p.id)).slice(0,20-have.size).map(card));else $('l').replaceChildren(...D.items.map(card));
+ const k=$('l').children.length;$('all').hidden=g!=='seguro'||!k;$('all').textContent=k===1?'Aceptar este':`Aceptar estos ${k}`;$('undo').hidden=!last.length;if(!k)$('l').replaceChildren(el('li',{className:'sum',textContent:'No queda ninguno en este grupo.'}))}catch{if(n===seq)err('No se ha podido cargar. ¿Sigue abierta la herramienta?')}}
+$('all').onclick=()=>send([...$('l').children].filter(x=>x.val).map(x=>x.val('ok')));$('undo').onclick=()=>send(last);load();
+</script></body></html>

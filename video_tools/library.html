@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Biblioteca · MadBoulder</title><link rel="stylesheet" href="/app.css">
+<style>
+form{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}form label{font-size:14px;font-weight:600;flex:1 1 180px}form input,form select{display:block;width:100%;min-height:38px;padding:5px 9px;border:1px solid #8c928d;border-radius:6px;background:#fff;font-weight:400}
+.l{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:10px}.l:empty{display:none}.l li{display:flex;gap:12px;align-items:center;padding:9px 12px;border-top:1px solid var(--line)}.l li:first-child{border:0}.l .th{width:72px;height:72px}.l div{flex:1;min-width:0}.l strong,.l small{display:block;overflow-wrap:anywhere}.l small{color:var(--mute)}.l .warn{color:var(--warn)}.pg{display:flex;gap:10px;align-items:center;margin-top:14px}
+</style></head><body>
+<nav aria-label="Secciones"></nav>
+<div class="wrap"><h1>Biblioteca</h1><p class="sum" id="sum" aria-live="polite"></p><div id="msg" class="err" role="alert" hidden></div>
+<form id="f"><label>Buscar<input type="search" name="q" placeholder="Bloque, zona o escalador"></label>
+<label>Estado<select name="state"><option value="">Todos</option><option value="listos">Listos para preparar</option><option value="nuevos">Recién llegados</option><option value="datos">Falta el grado o la zona</option><option value="nombre">Falta el nombre</option><option value="repetidos">Posibles repetidos</option><option value="largos">Largos (casi 3 min o más)</option></select></label>
+<label>Escalador o carpeta<select name="author"><option value="">Todos</option></select></label></form>
+<ul class="l" id="l"></ul><div class="pg" id="pg"><button id="a" type="button">Anteriores</button><span id="p"></span><button id="b" type="button">Siguientes</button></div></div>
+<script src="/app.js"></script>
+<script>
+const $=i=>document.getElementById(i),f=$('f');let page=0,seq=0,t,wanted='';
+const err=m=>{$('msg').textContent=m||'';$('msg').hidden=!m},dur=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+async function prepare(v,b){b.disabled=true;try{const r=await fetch('/api/prepare/'+v.id,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw 0;location='/revisar#'+(await r.json()).id}catch{b.disabled=false;err('No se ha podido preparar. ¿Sigue abierta la herramienta?')}}
+async function load(){const n=++seq,q=new URLSearchParams(new FormData(f));if(wanted)q.set('author',wanted);history.replaceState(null,'','?'+q);q.set('page',page);
+ try{const r=await fetch('/api/library?'+q);if(!r.ok)throw 0;const j=await r.json();if(n!==seq)return;err('');
+ if(f.author.options.length<2){f.author.append(...j.authors.map(([a,c])=>el('option',{value:a,textContent:`${a} (${c})`})));f.author.value=wanted;wanted=''}
+ $('sum').textContent=j.total?`${j.total} vídeos`:'Ningún vídeo coincide. Prueba con otra búsqueda u otro estado.';
+ $('l').replaceChildren(...j.items.map(v=>{const b=el('button',{type:'button',textContent:v.queued?'Ver en revisión':'Preparar'});b.onclick=()=>v.queued?location='/revisar#'+v.queued:prepare(v,b);
+  const miss=[!v.name&&'nombre',!v.grade&&'grado',!v.zone&&'zona'].filter(Boolean);
+  return el('li',{},el('img',{className:'th',src:'/thumb/'+v.id,alt:'',loading:'lazy'}),el('div',{},el('strong',{textContent:v.name?`${v.name}${v.grade?', '+v.grade:''}${v.zone?'. '+v.zone:''}`:v.stem}),el('small',{textContent:[v.author,dur(v.dur),`${v.w}×${v.h}`,v.short?'Short':'Normal'].filter(Boolean).join(' · ')}),miss.length>0&&el('small',{className:'warn',textContent:'Falta: '+miss.join(', ')}),v.quality!=='ok'&&el('small',{className:'warn',textContent:`Resolución ${v.quality}`}),v.dup&&el('small',{},el('a',{href:v.dup,target:'_blank',rel:'noopener',textContent:'Posible repetido: ver el publicado'}))),b)}));
+ const P=Math.ceil(j.total/40);$('pg').hidden=P<2;$('p').textContent=`Página ${page+1} de ${P}`;$('a').disabled=!page;$('b').disabled=page+1>=P}catch{if(n===seq)err('No se ha podido cargar. ¿Sigue abierta la herramienta?')}}
+f.onsubmit=e=>{e.preventDefault();load()};f.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{page=0;load()},250)};
+$('a').onclick=()=>{page--;load();scrollTo(0,0)};$('b').onclick=()=>{page++;load();scrollTo(0,0)};
+const u=new URLSearchParams(location.search);f.q.value=u.get('q')||'';f.state.value=u.get('state')||'';wanted=u.get('author')||'';load();
+</script></body></html>
