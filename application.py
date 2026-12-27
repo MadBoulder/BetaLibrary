@@ -1018,21 +1018,9 @@ def compute_upload_metadata():
         description = utils.helpers.generateDescription(problemName, climber, grade, zone, sector, boulder, is_short)
         tags = utils.helpers.generateTags(problemName, zone, grade, sector)
 
-        # YouTube limit: 500 characters total for tags (joined by commas)
-        tags_truncated = False
-        tags_joined = ", ".join(tags)
-        if len(tags_joined) > 500:
-            truncated = []
-            length = 0
-            for tag in tags:
-                addition = len(tag) + (2 if truncated else 0)  # ", " separator
-                if length + addition > 500:
-                    break
-                truncated.append(tag)
-                length += addition
-            tags = truncated
-            tags_joined = ", ".join(tags)
-            tags_truncated = True
+        valid_tags = utils.helpers.sanitizeTags(tags)
+        tags_truncated = len(valid_tags) < len({tag.lower() for tag in tags})
+        tags_joined = ", ".join(valid_tags)
 
         return jsonify({
              'description': description,

@@ -184,8 +184,40 @@ Do you enjoy our content? Please consider supporting what we do:
     return description
 
 
+YOUTUBE_TAGS_MAX_LENGTH = 500
+
+
+def sanitizeTags(tags):
+    """
+    Return the tags as a list YouTube accepts: no commas, '<', '>' or quotes inside a tag,
+    no duplicates, and within the total length limit. Tags that don't fit are dropped.
+
+    YouTube counts the comma between tags, plus two quotes around each tag with spaces.
+    """
+    if not isinstance(tags, str):
+        tags = ",".join(tags)
+
+    result = []
+    seen = set()
+    length = 0
+    for tag in tags.split(","):
+        tag = " ".join(re.sub(r'[<>"]', ' ', tag).split())
+        if not tag or tag.lower() in seen:
+            continue
+        addition = len(tag) + (2 if " " in tag else 0) + (1 if result else 0)
+        if length + addition > YOUTUBE_TAGS_MAX_LENGTH:
+            continue
+        seen.add(tag.lower())
+        result.append(tag)
+        length += addition
+    return result
+
+
 def generateTags(name, zone, grade, sector=None):
     """Generate standardized video tags"""
+    # A comma separates tags, so one inside a name would split it into broken tags
+    name, zone, sector = (" ".join((value or "").replace(",", " ").split()) for value in (name, zone, sector))
+
     tags = [
         "madboulder", "boulder", "bouldering", "escalada", "climbing", "bloc",
         "escalade", "climb", "climber", "mad boulder", "bloque", "klettern",

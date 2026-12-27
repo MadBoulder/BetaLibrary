@@ -1,6 +1,7 @@
 from datetime import datetime
 from flask import render_template
 import utils.channel
+import utils.helpers
 import utils.MadBoulderDatabase
 import re  # Add this import at the top of the file
 
@@ -41,7 +42,7 @@ def process_channel_upload(title, description, tags, scheduled_time, zone_code, 
             video_stream=video_stream,
             title=title,
             description=description,
-            tags=tags if isinstance(tags, list) else [t.strip() for t in tags.split(',')],
+            tags=utils.helpers.sanitizeTags(tags),
             privacy_status='private',
             publish_time=publish_time,
             progress_callback=progress_callback
