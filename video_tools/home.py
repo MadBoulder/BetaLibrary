@@ -107,21 +107,34 @@ def setup(app, load, save, lock, by_name, key, PUB, ROOT, OUT, DATA, ZONES, DEFA
             c = COMP.get(src, {}); v = LIB.get(fid(src)) or {}
             out.append(dict(id=fid(src), kind='comp', why='comp', name=c.get('title') or f.stem, grade='', zone='', author=v.get('author', ''), src=f.name, thumb='/thumb/'+fid(src) if v else '', mb=round(f.stat().st_size/1e6), saved=len(ok), dropped=len(no), listed=max(0, (c.get('ts') or 0)-len(L))))
         return out
+    def uploads(q):
+        # originales de un solo vídeo cuya copia editada ya está en YouTube. Se apunta en uploaded.json porque la lista del canal solo llega a 30 días
+        now = {slugify(v['title']): v['id'] for v in list(sched.get('videos', []))}; out = []; n = Counter(x['src'] for x in q)
+        with lock:
+            UP = J('uploaded.json', {}); new = {s: now[s] for x in q if x['status'] == 'approved' and x.get('output') and (s := slugify(Path(x['output']).stem)) in now and UP.get(s) != now[s]}
+            if new: UP.update(new); t = DATA/'uploaded.tmp'; t.write_text(json.dumps(UP, ensure_ascii=False, indent=1), encoding='utf8'); os.replace(t, DATA/'uploaded.json')
+        for x in q:
+            f = ROOT/x['src']
+            if x['status'] != 'approved' or not x.get('output') or x['src'] in COMP or n[x['src']] > 1 or jobs.get(fid(x['src'])) == 'working' or not f.exists() or (OUT/x['output']).exists(): continue  # si la copia sigue en la carpeta de subidas, aún no se ha subido
+            vid = UP.get(slugify(Path(x['output']).stem))
+            if vid: out.append(dict(id=x['id'], kind='up', why='up', name=x['name'], grade=x['grade'], zone=x['zone'], author=x['climber'], src=f.name, thumb='/thumb/'+fid(x['src']) if fid(x['src']) in LIB else '', mb=round(f.stat().st_size/1e6), url='https://youtu.be/'+vid))
+        return out
+    def disposable(q): return finished(q)+uploads(q)+discarded(q)
     @app.get('/descartados')
     def discarded_page(): return send_from_directory(HERE, 'discarded.html')
     @app.get('/api/discarded')
-    def api_discarded(): return jsonify(items=(lambda q: finished(q)+discarded(q))(load()))
+    def api_discarded(): return jsonify(items=disposable(load()))
     @app.post('/api/trash')
     def do_trash():
         ids = request.json.get('ids'); done = []; errors = []
         if not isinstance(ids, list) or not 0 < len(ids) <= 500: abort(400)
         for i in ids:
             with lock:  # se vuelve a comprobar cada uno: solo sale lo que sigue descartado
-                q = load(); d = next((x for x in finished(q)+discarded(q) if x['id'] == i), None)
+                q = load(); d = next((x for x in disposable(q) if x['id'] == i), None)
                 if not d: errors.append('Uno ya no se puede quitar: ha cambiado desde que abriste la página.'); continue
                 x = next((x for x in q if x['id'] == i), None)
                 if d['kind'] == 'clip': x['status'] = 'removed'; save(q); done.append(i); continue
-                src = next(y['src'] for y in q if fid(y['src']) == i) if d['kind'] == 'comp' else x['src'] if d['why'] == 'review' else LIB[i]['file']; f = (ROOT/src).resolve()
+                src = next(y['src'] for y in q if fid(y['src']) == i) if d['kind'] == 'comp' else x['src'] if d['why'] in ('review', 'up') else LIB[i]['file']; f = (ROOT/src).resolve()
                 try:
                     if not f.is_relative_to(ROOT.resolve()): raise RuntimeError('Está fuera de tu carpeta de vídeos.')
                     trash(f)
@@ -129,7 +142,7 @@ def setup(app, load, save, lock, by_name, key, PUB, ROOT, OUT, DATA, ZONES, DEFA
                 new = not (DATA/'papelera.csv').exists()
                 with (DATA/'papelera.csv').open('a', encoding='utf-8-sig' if new else 'utf8', newline='') as h: csv.writer(h, delimiter=';').writerow([datetime.now().isoformat(timespec='seconds'), str(f), d['name'], d['why']])
                 if d['kind'] == 'comp': save([y for y in q if y['src'] != src or y['status'] == 'approved'])
-                elif x: save([y for y in q if y['id'] != i])
+                elif x and d['kind'] != 'up': save([y for y in q if y['id'] != i])
                 LIB.pop(fid(src), None); done.append(i)
         return jsonify(done=done, errors=errors)
     @app.get('/validar')
@@ -269,7 +282,7 @@ def setup(app, load, save, lock, by_name, key, PUB, ROOT, OUT, DATA, ZONES, DEFA
             d = today+timedelta(days=i); c = day(d, q, P, R, taken, E); days.append(dict(off=i, date=d.isoformat(), slots=[dict(short=x['short'], state='ok' if x['videos'] else 'past' if x['past'] else 'gap') for x in c], missing=sum(not x['videos'] and not x['past'] for x in c), cells=c if i == off else None))
         used = {x['src'] for x in q}; st = Counter(v['state'] for v in list(LIB.values()) if v['file'] not in used); known = {fid(f) for f in COMP}
         return jsonify(wanted=sorted((dict(slot=s, short=k, have=H[(s, k)], n=W[(s, k)]) for s in ('us', 'easy', 'hard') for k in (False, True)), key=lambda x: x['have']), day=off, days=days, youtube=dict(at=sched.get('at'), loading=busy['sched'], error=sched.get('error', '')), ready=R, compilations=[c for c in C if c['n']],
-            counts=dict(download=IN['wanted'](), fresh=len(IN['recent']()), discarded=len(discarded(q))+len(finished(q)), validate=len(proposals()), review=sum(x['status'] == 'pending' for x in q), nozone=sum(x['status'] == 'pending' and not x['zone'] for x in q), ready=sum(not r['uploaded'] for r in R), pool=len(P), nombre=st['nombre'], datos=st['datos'],
+            counts=dict(download=IN['wanted'](), fresh=len(IN['recent']()), discarded=len(disposable(q)), validate=len(proposals()), review=sum(x['status'] == 'pending' for x in q), nozone=sum(x['status'] == 'pending' and not x['zone'] for x in q), ready=sum(not r['uploaded'] for r in R), pool=len(P), nombre=st['nombre'], datos=st['datos'],
             dups=sum(bool(v['dup']) and v['file'] not in used for v in list(LIB.values())), split=sum(1 for c in C if c['n'] and not c['done']), lists=sum(1 for c in C if not c['n'] and c['lines'] >= 3), long=sum(v['dur'] >= 170 and v['quality'] != 'muy baja' and v['id'] not in known for v in list(LIB.values()))))
     @app.get('/api/library')
     def library():
