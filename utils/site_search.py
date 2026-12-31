@@ -2,10 +2,13 @@
 Site search: /area-problem-finder (results page) and /search-api (live results of the menu).
 
 Areas, sectors and problems are searched by name in an index kept in memory. The index is built
-once per process from the area, country and problem data, and rebuilt after the daily update of
-that data (at REFRESH_HOUR:REFRESH_MINUTE, the time the zone data cache of application.py also
-expires). While a new index is being built, searches keep using the previous one; only the first
-search after the process starts waits for the build (a few seconds: the problem data is ~9 MB).
+once per process from the area, country and problem data. Every day (at REFRESH_HOUR:REFRESH_MINUTE)
+the area and country data are read again and, if the problem data was updated after the index was
+built, a new index is built too. Building one takes about 50 MB for a few seconds, and the daily
+update ends in a deploy (a new process), so most days there is nothing to build. While a new index
+is being built, searches keep using the previous one. The first one is built in the background when
+the process starts (a few seconds: the problem data is ~9 MB): a search made meanwhile waits for it
+FIRST_BUILD_WAIT seconds at most, so searches cannot hold all the threads of the site.
 
 It is kept in a module variable and not in flask_caching: the 'simple' cache pickles what it
 stores, so every search would unpickle 16,000 problems.
@@ -19,6 +22,7 @@ import difflib
 import re
 import threading
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeoutError
 from datetime import datetime, timedelta
 
 from slugify import slugify
@@ -86,6 +90,7 @@ class SearchIndex:
 
         self.sectors = []
         self.problems = []
+        climbers = {}  # slug -> {name: number of videos}
         for zone_code, problems in video_data.items():
             area = areas_data.get(zone_code)
             country = (area or {}).get('country', '')
@@ -99,6 +104,9 @@ class SearchIndex:
                 has_sector = sector_code not in UNKNOWN_SECTORS
                 views = _views(problem)
                 name = problem.get('name') or ''
+                if problem.get('climber'):
+                    written = climbers.setdefault(slugify(problem['climber']), {})
+                    written[problem['climber']] = written.get(problem['climber'], 0) + 1
                 self.problems.append({
                     'name': name, 'fold': fold(name),
                     'context': fold(zone_name + ' ' + (sector if has_sector else '')),
@@ -126,6 +134,9 @@ class SearchIndex:
         # default order (no query): problems and sectors by views, areas by name
         self.problems.sort(key=lambda p: -p['views'])
         self.sectors.sort(key=lambda s: -s['views'])
+
+        # one name per contributor (the page of a contributor is its slug): the most used spelling
+        self.climber_names = sorted(max(written, key=written.get) for written in climbers.values())
 
         # names for the "did you mean" suggestions of a search without results
         self._suggestion_pool = {}
@@ -197,13 +208,17 @@ class SearchIndex:
 
 
 # ---- the index of this process ----
-# (index, time it expires), replaced as one value so a request never sees one without the other
+# (index, time it expires, date of its problem data), replaced as one value so a request never sees
+# one without the others
 _state = None
 _lock = threading.Lock()
 _refreshing = False
 # after a failed first build, no new attempt (a 9 MB download) before this time
 _retry_after = None
 FIRST_BUILD_RETRY = timedelta(seconds=60)
+FIRST_BUILD_WAIT = 5
+_first_build = None
+_builder = ThreadPoolExecutor(max_workers=1, thread_name_prefix='search-index')
 REFRESH_RETRY = timedelta(minutes=10)
 
 
@@ -216,6 +231,15 @@ def _next_refresh(now):
     if refresh <= now:
         refresh += timedelta(days=1)
     return refresh
+
+
+def _data_date():
+    """When the problem data was last updated, or None if it cannot be read."""
+    try:
+        return utils.MadBoulderDatabase.getVideoDataDate()
+    except Exception as error:
+        print(f"site_search: could not read the date of the data: {error}")
+        return None
 
 
 def _build():
@@ -233,38 +257,61 @@ def _build():
 def _refresh_in_background():
     global _state, _refreshing
     try:
+        date = _data_date()
+        if date is None:
+            raise SearchUnavailable('Firebase is not answering')  # keep all the data there is
         # the area and country data are cached with lru_cache: read them again
         utils.MadBoulderDatabase.getAreasData.cache_clear()
         utils.MadBoulderDatabase.getCountriesData.cache_clear()
-        index = _build()
-        _state = (index, _next_refresh(datetime.now()))
+        # so that no visitor waits for them (every page uses both, for its footer)
+        utils.MadBoulderDatabase.getAreasData()
+        utils.MadBoulderDatabase.getCountriesData()
+        index, _, built_with = _state
+        if date != built_with:
+            index = _build()
+        _state = (index, _next_refresh(datetime.now()), date)
     except Exception as error:
         print(f"site_search: index refresh failed, keeping the previous one: {error}")
-        _state = (_state[0], datetime.now() + REFRESH_RETRY)
+        _state = (_state[0], datetime.now() + REFRESH_RETRY, _state[2])
     finally:
         _refreshing = False
 
 
+def _build_first():
+    global _state, _retry_after
+    now = datetime.now()
+    try:
+        # read before the data: an update in between is then seen by the next refresh
+        date = _data_date()
+        index = _build()
+    except Exception as error:
+        _retry_after = now + FIRST_BUILD_RETRY
+        print(f"site_search: index build failed, next attempt in 60 s: {error}")
+        raise SearchUnavailable(str(error)) from error
+    _state = (index, _next_refresh(datetime.now()), date)
+
+
+def _start_first_build():
+    """The first build under way (a Future), starting it if there is none."""
+    global _first_build
+    with _lock:
+        if _first_build is None or (_first_build.done() and _state is None):
+            if _retry_after is not None and datetime.now() < _retry_after:
+                raise SearchUnavailable('search index not built yet')
+            _first_build = _builder.submit(_build_first)
+        return _first_build
+
+
 def get_index():
-    """The index of this process; raises SearchUnavailable if it cannot be built now."""
-    global _state, _refreshing, _retry_after
+    """The index of this process; raises SearchUnavailable if there is none yet."""
+    global _refreshing
+    if _state is None:
+        try:
+            _start_first_build().result(timeout=FIRST_BUILD_WAIT)
+        except FutureTimeoutError as error:
+            raise SearchUnavailable('search index being built') from error
     state = _state
-    if state is None:
-        with _lock:
-            if _state is None:
-                now = datetime.now()
-                if _retry_after is not None and now < _retry_after:
-                    raise SearchUnavailable('search index not built yet')
-                try:
-                    index = _build()
-                except Exception as error:
-                    _retry_after = now + FIRST_BUILD_RETRY
-                    print(f"site_search: index build failed, next attempt in 60 s: {error}")
-                    raise SearchUnavailable(str(error)) from error
-                _state = (index, _next_refresh(datetime.now()))
-            state = _state
-        return state[0]
-    index, expires = state
+    index, expires, _ = state
     if datetime.now() >= expires and not _refreshing:
         with _lock:
             if not _refreshing:
@@ -281,20 +328,17 @@ _warm_up_started = False
 
 
 def warm_up():
-    """Build the index in the background (the app calls it on its first request), so the first
-    search does not wait for it. A search made while it is being built waits for it on _lock."""
+    """Start building the index (the app calls it on its first request), so that the first search
+    does not wait for it."""
     global _warm_up_started
     if _warm_up_started:
         return
     _warm_up_started = True
-
-    def build():
-        try:
-            get_index()
-        except SearchUnavailable:
-            # already logged; a search after FIRST_BUILD_RETRY tries again
-            pass
-    threading.Thread(target=build, daemon=True).start()
+    try:
+        _start_first_build()
+    except SearchUnavailable:
+        # a build has just failed; a search after FIRST_BUILD_RETRY tries again
+        pass
 
 
 # ---- parameters of the results page ----

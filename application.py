@@ -6,8 +6,7 @@ import random
 import io
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
-from flask import Flask, render_template, send_from_directory, request, abort, session, redirect, url_for, send_file, jsonify, has_request_context, Response
+from flask import Flask, render_template, send_from_directory, request, abort, session, redirect, url_for, send_file, jsonify, has_request_context, Response, g
 from flask_caching import Cache
 from flask_babel import Babel, _
 from babel import Locale
@@ -17,14 +16,16 @@ from utils.emailProvider import EmailProvider
 import utils.helpers
 import utils.js_helpers
 import utils.languages
+import utils.database
 import utils.zone_helpers
 import utils.MadBoulderDatabase
+import utils.page_reads
+import utils.page_templates
 import utils.channel
 import utils.climber_stats
 import utils.pdf_guides
 from utils.grades import format_grade
 import utils.drive
-import dashboard
 import re
 from urllib.parse import unquote
 from slugify import slugify
@@ -39,17 +40,14 @@ import utils.site_search
 from types import SimpleNamespace
 from bs4 import BeautifulSoup
 
-from bokeh.embed import components
-from bokeh.resources import INLINE
 import mailerlite as MailerLite
 
 
 from firebase_admin import credentials
 from google.oauth2 import service_account
-from google.cloud import recaptchaenterprise_v1
-from google.cloud.recaptchaenterprise_v1 import Assessment
 
 from markupsafe import escape
+from werkzeug.exceptions import HTTPException
 from werkzeug.utils import safe_join, secure_filename
 from itsdangerous import URLSafeTimedSerializer, BadSignature
 from pathlib import Path
@@ -64,6 +62,9 @@ upload_tasks = {}
 
 load_dotenv()  # Take environment variables from .env.  
 
+# Seconds Firebase may take to start answering, instead of the library's 120: see utils/page_reads.py
+utils.database.HTTP_TIMEOUT = 10
+
 # create and configure the application object
 app = Flask(__name__, static_folder='static')
 app.config.from_pyfile('config.py')
@@ -77,6 +78,11 @@ if os.environ.get('FLASK_ENV') == 'production':
         SESSION_COOKIE_SAMESITE='Lax',
     )
 app.secret_key = bytes.fromhex(os.environ.get('SECRET_KEY'))
+# Compiled templates kept in memory (Jinja's default is 400). There are about 22,000 generated pages
+# and crawlers open them one after another, so most of a large cache is pages nobody asks for again.
+# The shared ones (menu, footer, page head...) are in every page and never leave it.
+app.jinja_loader = utils.page_templates.PageLoader(os.path.join(app.root_path, app.template_folder))
+app.jinja_env.cache = utils.page_templates.TemplateCache(100)
 app.jinja_env.filters['format_views'] = utils.helpers.format_views
 app.jinja_env.filters['format_date'] = utils.helpers.format_date
 app.jinja_env.filters['format_grade'] = format_grade
@@ -179,6 +185,8 @@ PDF_GUIDE_FILE_RE = re.compile(r'^/guides/[^/]+/[^/]+\.pdf$')
 # The Cloudflare rule must bypass the cache for requests with the session cookie, and leave the
 # browser TTL to these headers: browsers always ask again, so logging in shows at once.
 PAGE_CDN_SECONDS = 3600
+# a page served without the data Firebase did not answer (its comments, the countries of the footer)
+INCOMPLETE_PAGE_CDN_SECONDS = 60
 
 
 def add_page_cache_headers(response):
@@ -189,20 +197,28 @@ def add_page_cache_headers(response):
     else:
         response.cache_control.public = True
         response.cache_control.max_age = 0
-        response.cache_control.s_maxage = PAGE_CDN_SECONDS
+        response.cache_control.s_maxage = INCOMPLETE_PAGE_CDN_SECONDS if g.get('incomplete_page') else PAGE_CDN_SECONDS
 
 mailerlite = MailerLite.Client({
-    'api_key': os.environ['MAILERLITE_API_KEY']
+    'api_key': os.environ['MAILERLITE_API_KEY'],
+    'timeout': 15,  # seconds, instead of 120
 })
 
 SERVICE_ACCOUNT_FILE = 'madboulder-f1887f0310ec.env'
-credentials = service_account.Credentials.from_service_account_file(SERVICE_ACCOUNT_FILE)
-recaptcha_client = recaptchaenterprise_v1.RecaptchaEnterpriseServiceClient(credentials=credentials)
+
+
+# Only the support form uses it: the library is imported (about 10 MB) when the form is sent
+@lru_cache(maxsize=1)
+def get_recaptcha_client():
+    from google.cloud import recaptchaenterprise_v1
+    credentials = service_account.Credentials.from_service_account_file(SERVICE_ACCOUNT_FILE)
+    return recaptchaenterprise_v1.RecaptchaEnterpriseServiceClient(credentials=credentials)
 
 
 current_progress = 0
 
 mail = EmailProvider(app)
+
 
 def _get_seconds_to_next_time(hour, minute, second):
     """Get seconds until next occurrence of the specified time"""
@@ -215,14 +231,34 @@ def _get_seconds_to_next_time(hour, minute, second):
     return (next_time - now).total_seconds()
 
 
-@cache.cached(
-    timeout=_get_seconds_to_next_time(hour=11, minute=10, second=00),
-    key_prefix='mad_zones'
-)
+# The same object for every request (do not change it): it used to go through flask_caching, which
+# makes a new 2.5 MB copy each time, and every page needs it for its footer. utils.site_search reads
+# it again every day, and saving an area does it too.
 def get_zone_data():
-    return utils.MadBoulderDatabase.getAreasData()
+    return utils.page_reads.site_data(utils.MadBoulderDatabase.getAreasData)
+
+
+def get_country_data():
+    return utils.page_reads.site_data(utils.MadBoulderDatabase.getCountriesData)
+
+
+def get_climber_names():
+    """From the search index, which has just read the problems: utils.MadBoulderDatabase.getContributorNames
+    reads the contributors with all their videos, about 50 MB in memory for a list of names."""
+    try:
+        return utils.site_search.get_index().climber_names
+    except utils.site_search.SearchUnavailable as error:
+        raise utils.page_reads.Unavailable(str(error)) from error
+
+
 def get_playlist_data():
-    return utils.MadBoulderDatabase.getPlaylistsData()
+    return utils.page_reads.site_data(utils.MadBoulderDatabase.getPlaylistsData)
+
+
+@app.errorhandler(utils.page_reads.Unavailable)
+def firebase_unavailable(error):
+    """A page that is nothing without the data that Firebase did not answer."""
+    return 'Service temporarily unavailable. Please try again in a minute.', 503, {'Retry-After': '60'}
 
 def login_required(f):
     @wraps(f)
@@ -282,8 +318,12 @@ def admin_required(f):
 # The languages are listed in utils/languages.py. The language of a page comes from its URL:
 # /es/... is always Spanish and the same page without the prefix is always English, whatever the
 # browser asks for. Pages that only have one URL (account, upload, legal pages...) keep the
-# language the user picked with the switcher (stored in the session) or, failing that, the
-# browser's Accept-Language.
+# language the user picked with the switcher (LANGUAGE_COOKIE) or, failing that, the browser's
+# Accept-Language.
+# The choice has a cookie of its own, written by the switcher (elements/main-menu.html), and not the
+# session: Cloudflare does not cache pages for visitors with a session cookie.
+LANGUAGE_COOKIE = 'language'
+LANGUAGE_COOKIE_SECONDS = 31536000  # 1 year
 app.config['LANGUAGES'] = list(utils.languages.LANGUAGES)
 WEATHER_PATHS = {code: language.weather_path for code, language in utils.languages.LANGUAGES.items()}
 # English pages whose other versions are /<language> + the same path (zones are checked against
@@ -334,14 +374,13 @@ def safe_local_path(path, default='/'):
     return path
 
 
-# Language switcher: goes to the same page in the chosen language when the page has both URLs;
-# otherwise back to the same page, now in that language (kept in the session).
-# The page comes from ?next= (a path of this site) or, for old links, from the referrer.
+# Old links of the language switcher, which now links to the pages themselves: goes to the same page
+# in the chosen language when the page has both URLs; otherwise back to the same page, now in that
+# language. The page comes from ?next= (a path of this site) or from the referrer.
 @app.route('/language/<language>')
 def set_language(language=None):
     if language not in app.config['LANGUAGES']:
         return redirect('/')
-    session['language'] = language
     target = request.args.get('next', '')
     if not target and request.referrer:
         referrer = urlparse(request.referrer)
@@ -357,7 +396,10 @@ def set_language(language=None):
     if paths:
         # a page that does not exist in that language stays in English
         path = paths.get(language, paths[utils.languages.DEFAULT])
-    return redirect(safe_local_path(path) + ('?' + parsed.query if parsed.query else ''))
+    response = redirect(safe_local_path(path) + ('?' + parsed.query if parsed.query else ''))
+    response.set_cookie(LANGUAGE_COOKIE, language, max_age=LANGUAGE_COOKIE_SECONDS,
+                        secure=request.is_secure, samesite='Lax')
+    return response
 
 
 #@babel.localeselector
@@ -369,9 +411,11 @@ def get_locale():
         if language_paths(request.path):
             return utils.languages.DEFAULT
         # A page with a single URL: the language picked with the switcher, else the browser's
-        language = session.get('language') or request.accept_languages.best_match(app.config['LANGUAGES'])
-        if language in app.config['LANGUAGES']:
-            return language
+        # (session: where the choice was kept until January 2027, for sessions that are still open)
+        for language in (request.cookies.get(LANGUAGE_COOKIE), session.get('language')):
+            if language in app.config['LANGUAGES']:
+                return language
+        return request.accept_languages.best_match(app.config['LANGUAGES']) or utils.languages.DEFAULT
     return utils.languages.DEFAULT
 babel.init_app(app, locale_selector=get_locale)
 
@@ -409,11 +453,20 @@ def inject_language():
         page_url=page_url,
     )
 
+# {language: (areas, countries, sitemap)}: every page has the footer, and its data only changes when
+# the areas or the countries are read again
+_footer_sitemaps = {}
+
+
 @app.context_processor
 def inject_footer_sitemap():
+    code = get_locale()
+    kept = _footer_sitemaps.get(code)
     try:
         areas_data = get_zone_data()
-        countries_data = utils.MadBoulderDatabase.getCountriesData()
+        countries_data = get_country_data()
+        if kept and kept[0] is areas_data and kept[1] is countries_data:
+            return dict(footer_sitemap=kept[2])
         sitemap = {}
         for area_code, area in areas_data.items():
             country_code = area.get('country', '')
@@ -448,8 +501,13 @@ def inject_footer_sitemap():
             for s in c['states'].values():
                 s['areas'].sort(key=lambda a: a['name'])
         sorted_sitemap = dict(sorted(sitemap.items(), key=lambda x: x[1]['name']))
+        _footer_sitemaps[code] = (areas_data, countries_data, sorted_sitemap)
         return dict(footer_sitemap=sorted_sitemap)
-    except Exception:
+    except Exception as error:
+        print(f"footer: could not read the areas: {error!r}")
+        if kept:
+            return dict(footer_sitemap=kept[2])
+        g.incomplete_page = True
         return dict(footer_sitemap={})
 
 
@@ -701,9 +759,11 @@ def upload_alias():
 def video_uploader():
     user_uid = session.get('uid')
     user_data = utils.MadBoulderDatabase.getUserData(user_uid)
-    contributors = utils.MadBoulderDatabase.getContributorNames()
-    climbers = contributors
-    playlists = utils.MadBoulderDatabase.getPlaylistsData()
+    try:
+        climbers = get_climber_names()
+    except utils.page_reads.Unavailable:
+        climbers = []  # they are only suggestions for the form
+    playlists = get_playlist_data()
     areas = {}
     for playlist in playlists.values():
         # This will fail if zone_code is missing
@@ -989,8 +1049,7 @@ def local_upload_hub():
         return render_template('local-upload-hub.html', authenticated=False)
     
     try:
-        contributors = utils.MadBoulderDatabase.getContributorNames()
-        climbers = contributors  # Direct assignment since contributors is a list of names
+        climbers = get_climber_names()
     except Exception as e:
         print(f"Error fetching contributor names: {e}")
         climbers = []  # Fallback to empty list if an error occurs
@@ -1425,7 +1484,7 @@ def settings_ratings():
 @admin_required
 def settings_admin_users():
     users_list, admins_list = utils.MadBoulderDatabase.getAllUsers()
-    contributors = utils.MadBoulderDatabase.getContributorNames()
+    contributors = get_climber_names()
     return render_template('settings/settings-admin-users.html', users_list=users_list, contributors=contributors)
 
 
@@ -1925,7 +1984,7 @@ def fetch_altitude():
 @app.route('/guidebooks')
 def guidebooks():
     areas_data = get_zone_data()
-    countries_data = utils.MadBoulderDatabase.getCountriesData()
+    countries_data = get_country_data()
     language = get_locale()
     guides_map = {}  # key: (name, link) -> guide dict with areas list
     for area_code, area in areas_data.items():
@@ -2163,7 +2222,7 @@ def submit_form():
      
 def create_assessment(
     project_id: str, recaptcha_key: str, token: str, recaptcha_action: str
-) -> Assessment:
+):
     """Create an assessment to analyze the risk of a UI action.
     Args:
         project_id: Your Google Cloud Project ID.
@@ -2171,6 +2230,8 @@ def create_assessment(
         token: The generated token obtained from the client.
         recaptcha_action: Action name corresponding to the token.
     """
+
+    from google.cloud import recaptchaenterprise_v1
 
     # Set the properties of the event to be tracked.
     event = recaptchaenterprise_v1.Event()
@@ -2187,7 +2248,7 @@ def create_assessment(
     request.assessment = assessment
     request.parent = project_name
 
-    response = recaptcha_client.create_assessment(request)
+    response = get_recaptcha_client().create_assessment(request)
 
     if not response.token_properties.valid:
         print(
@@ -2212,22 +2273,28 @@ def create_assessment(
     return response
 
 
+def get_site_counts():
+    """(areas, contributors, videos), kept for an hour, or None if they cannot be read now."""
+    counts = cache.get('site_counts')
+    if counts is None:
+        reads = [utils.page_reads.start(read) for read in (
+            utils.MadBoulderDatabase.getAreasCount,
+            utils.MadBoulderDatabase.getContributorsCount,
+            utils.MadBoulderDatabase.getVideoCount)]
+        until = utils.page_reads.deadline()
+        try:
+            counts = tuple(utils.page_reads.result(read, until) for read in reads)
+        except utils.page_reads.Unavailable:
+            return None
+        cache.set('site_counts', counts, timeout=3600)
+    return counts
+
+
 @app.route('/about-us', methods=['GET'])
 def render_about_us():
-    stats_list = [
-        {
-            'text': _('Zones'),
-            'data': utils.MadBoulderDatabase.getAreasCount()
-        },
-        {
-            'text': _('Contributors'),
-            'data': utils.MadBoulderDatabase.getContributorsCount()
-        },
-        {
-            'text': _('Videos'),
-            'data': utils.MadBoulderDatabase.getVideoCount()
-        }
-    ]
+    counts = get_site_counts() or ('–', '–', '–')
+    stats_list = [{'text': text, 'data': count} for text, count in
+                  zip((_('Zones'), _('Contributors'), _('Videos')), counts)]
     return render_template('about-us.html', stats_list=stats_list)
     
     
@@ -2320,6 +2387,9 @@ def statistics_legacy():
     key_prefix='mad_statistics'
 )
 def statistics_charts():
+    # imported here: bokeh, pandas and numpy take about 60 MB and no other page uses them
+    from bokeh.embed import components
+    import dashboard
     return components(dashboard.get_dashboard())
 
 
@@ -2327,6 +2397,7 @@ def statistics_charts():
 @app.route('/admin/statistics')
 @admin_required
 def statistics():
+    from bokeh.resources import INLINE
     # only the charts are cached: the page around them depends on the language
     script, div = statistics_charts()
     # grab the static resources
@@ -2339,7 +2410,7 @@ def statistics():
         plot_div=div,
         js_resources=js_resources,
         css_resources=css_resources,
-        last_update=dashboard.get_last_dashboard_update()
+        last_update=utils.MadBoulderDatabase.getVideoDataDate()
     )
 
 
@@ -2355,7 +2426,10 @@ def render_page(page):
         abort(404)
 
 
-firebase_reads = ThreadPoolExecutor(max_workers=12, thread_name_prefix='firebase-read')
+def problem_page_exists(area, problem_name):
+    """Every problem has a generated page, so its file tells whether the slug is a current one."""
+    path = safe_join(app.root_path, 'templates', 'problems', area, problem_name + EXTENSION)
+    return bool(path) and os.path.isfile(path)
 
 
 # One generated file per problem serves every language: the language comes from the URL
@@ -2364,34 +2438,37 @@ firebase_reads = ThreadPoolExecutor(max_workers=12, thread_name_prefix='firebase
 @app.route('/problems/<string:area>/<string:problem_name>.html')
 def load_problem(area, problem_name):
     print("load problem", area, problem_name)
+    reads = utils.page_reads
     try:
         user_uid = session.get('uid')
-        # Each read is a round trip to Firebase (~0.2 s): they are made at the same time, assuming
-        # that the slug of the URL is the current one. Only an old slug needs a second read.
-        requested_slug = utils.MadBoulderDatabase.createSlug(area, problem_name)
-        slug_read = firebase_reads.submit(utils.MadBoulderDatabase.getProblemSlug, area, problem_name)
-        activity_read = firebase_reads.submit(utils.MadBoulderDatabase.getProblemActivity, requested_slug)
-        project_read = firebase_reads.submit(is_problem_in_projects, user_uid, requested_slug) if user_uid else None
+        # Every read is a round trip to Firebase (~0.2 s) and all of them share one time limit
+        until = reads.deadline()
+        problemSlug = utils.MadBoulderDatabase.createSlug(area, problem_name)
+        if not problem_page_exists(area, problem_name):
+            # an old slug, or a problem that does not exist
+            problemSlug = reads.result(
+                reads.start(utils.MadBoulderDatabase.getProblemSlug, area, problem_name), until)
+            if not problemSlug:
+                print("Problem not found:", area + '/' + problem_name)
+                abort(404)
 
-        problemSlug = slug_read.result()
-        if problemSlug:
-            if problemSlug == requested_slug:
-                activity = activity_read.result()
-                problem_in_projects = project_read.result() if project_read else False
-            else:
-                activity = utils.MadBoulderDatabase.getProblemActivity(problemSlug)
-                problem_in_projects = is_problem_in_projects(user_uid, problemSlug) if user_uid else False
+        activity_read = reads.start(utils.MadBoulderDatabase.getProblemActivity, problemSlug)
+        project_read = reads.start(is_problem_in_projects, user_uid, problemSlug) if user_uid else None
+        activity, comments, problem_in_projects = {}, [], False
+        try:
+            activity = reads.result(activity_read, until)
+            problem_in_projects = reads.result(project_read, until) if user_uid else False
+            comments = with_user_names(activity.get('comments'), until)
+        except reads.Unavailable:
+            # the video and the rest of the page do not need Firebase
+            g.incomplete_page = True
+        ratings = summarize_ratings(activity.get('ratings'), user_uid)
 
-            comments = with_user_names(activity.get('comments'))
-            ratings = summarize_ratings(activity.get('ratings'), user_uid)
+        url = "problems/" + problemSlug + ".html"
+        return render_template(url, problem_in_projects=problem_in_projects, ratings=ratings, comments=comments)
 
-            url = "problems/" + problemSlug + ".html"
-            return render_template(url, problem_in_projects=problem_in_projects, ratings=ratings, comments=comments)
-        else:
-            print("Problem not found:", area + '/' + problem_name)
-            abort(404)
-
-
+    except (HTTPException, reads.Unavailable):
+        raise
     except Exception as e:
         print("An error occurred loading problem:", e)
         abort(404)
@@ -2423,21 +2500,23 @@ def summarize_ratings(ratings, user_uid=None):
     }
 
 
-def comment_author(uid):
-    try:
-        return utils.MadBoulderDatabase.getUserDisplayName(uid) or _('MadBoulder user')
-    except Exception as e:
-        # a deleted account must not take the problem page down
-        print(f"Could not read the author of a comment: {e}")
-        return _('MadBoulder user')
-
-
-def with_user_names(comments):
+def with_user_names(comments, until):
+    """The comments with the name of their authors, read at the same time (see utils.page_reads)."""
     if not comments:
         return []
-    uids = list({comment['user_uid'] for comment in comments.values()})
-    names = dict(zip(uids, map(comment_author, uids)))
-    return [{'id': key, **comment, 'user_name': names[comment['user_uid']]} for key, comment in comments.items()]
+    author_reads = {uid: utils.page_reads.start(utils.MadBoulderDatabase.getUserDisplayName, uid)
+                    for uid in {comment['user_uid'] for comment in comments.values()}}
+    names = {}
+    for uid, read in author_reads.items():
+        try:
+            names[uid] = utils.page_reads.result(read, until)
+        except utils.page_reads.Unavailable:
+            g.incomplete_page = True
+        except Exception as e:
+            # a deleted account must not take the problem page down
+            print(f"Could not read the author of a comment: {e}")
+    return [{'id': key, **comment, 'user_name': names.get(comment['user_uid']) or _('MadBoulder user')}
+            for key, comment in comments.items()]
 
 
 @app.route('/sectors/<string:page>/<string:sector_name>')
@@ -2487,7 +2566,12 @@ def load_state(state_name):
 @app.route('/templates/contributors/<string:contributor_name>.html')
 def load_contributor(contributor_name):
     try:
-        return render_template(f'contributors/{slugify(contributor_name)}.html')
+        name = f'contributors/{slugify(contributor_name)}.html'
+        language = utils.languages.get(get_locale())
+        # the table of videos is put in afterwards (see utils/page_templates.py)
+        return Response(utils.page_templates.with_rows(
+            render_template(name), os.path.join(app.root_path, app.template_folder, name),
+            language.detail_prefix, language.prefix), mimetype='text/html')
     except Exception as e:
         print("An error occurred:", e)
         abort(404)
@@ -2550,7 +2634,7 @@ def pdf_guide(zone_code):
     language = get_locale()
     if not area or language not in guide['summary']:
         abort(404)
-    country = utils.MadBoulderDatabase.getCountriesData().get(area.get('country', ''), {})
+    country = get_country_data().get(area.get('country', ''), {})
     free, paid = utils.pdf_guides.related_guides(zone_code, areas, language, utils.helpers.is_affiliate_link)
     file_path = os.path.join(app.root_path, utils.pdf_guides.pdf_path(zone_code))
     return render_template(

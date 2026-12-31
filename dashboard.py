@@ -12,6 +12,7 @@ from bokeh.plotting import figure
 
 from bokeh.models.callbacks import CustomJS
 
+import utils.database
 import utils.MadBoulderDatabase
 
 NUM_RESULTS = 50
@@ -87,7 +88,8 @@ def get_dashboard():
     its callbacks, as well as data sources.
     """
     # Load data
-    video_data = utils.MadBoulderDatabase.getAllVideoData()
+    # without utils.MadBoulderDatabase.getAllVideoData: its lru_cache would keep the 26 MB in memory
+    video_data = utils.database.getValue('problem_data/items')
 
     # X axis categories
     x_axis_map = {

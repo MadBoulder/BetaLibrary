@@ -15,20 +15,28 @@ import sys
 
 # Errors caused by a pooled HTTP connection that Google closed while idle
 # (e.g. during a long video upload). Retrying opens a fresh connection.
-_CONNECTION_ERRORS = (
+CONNECTION_ERRORS = (
     google.auth.exceptions.TransportError,       # access token refresh
     firebase_admin.exceptions.UnavailableError,  # Realtime Database request
     requests.exceptions.ConnectionError,
 )
 
+# Seconds Firebase may take to start answering (the library's default). The library makes a second
+# attempt by itself. The website lowers it (application.py): its visitors are waiting.
+HTTP_TIMEOUT = 120
+
 
 def _retry_on_connection_error(func):
-    """Retry once when the connection drops. Only for idempotent operations."""
+    """Retry once when the connection drops. Only for idempotent operations. A dropped connection
+    fails at once: an error after HTTP_TIMEOUT means that Firebase does not answer, and is not retried."""
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
+        start = time.monotonic()
         try:
             return func(*args, **kwargs)
-        except _CONNECTION_ERRORS as e:
+        except CONNECTION_ERRORS as e:
+            if time.monotonic() - start >= HTTP_TIMEOUT:
+                raise
             print(f"{func.__name__}: connection error ({e}), retrying once")
             time.sleep(1)
             return func(*args, **kwargs)
@@ -54,7 +62,8 @@ def init():
         if not firebase_admin._apps:
             cred = credentials.Certificate('madboulder.json') 
             firebase_admin.initialize_app(cred, { 
-                'databaseURL': 'https://madboulder.firebaseio.com' 
+                'databaseURL': 'https://madboulder.firebaseio.com',
+                'httpTimeout': HTTP_TIMEOUT
             }) 
 
 
