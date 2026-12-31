@@ -5,6 +5,8 @@ import utils.climber_stats as climber_stats
 import utils.grades as grades
 import utils.helpers as helpers
 import utils.languages as languages
+from utils import search_misses
+from utils.search_typos import distance
 from utils.site_search import SearchIndex, fold
 
 
@@ -115,13 +117,15 @@ def index():
         return {'name': name, 'grade': grade, 'sector': sector, 'viewCount': views,
                 'secure_slug': f'{zone}/{name.lower()}'}
     return SearchIndex(
-        {'albarracin': {'name': 'Albarracín', 'country': 'spain'}, 'la-pedriza': {'name': 'La Pedriza', 'country': 'spain'},
+        {'albarracin': {'name': 'Albarracín', 'country': 'spain', 'state': 'aragon'},
+         'la-pedriza': {'name': 'La Pedriza', 'country': 'spain',
+                        'overview': ['Granite <b>near Madrid</b>. Techno music is not allowed.', 'Granito']},
          'brione': {'name': 'Brione', 'country': 'switzerland'}},
-        {'spain': {'name': ['Spain', 'España']}, 'switzerland': {'name': ['Switzerland', 'Suiza']}, 'chile': {'name': 'Chile'}},
+        {'spain': {'name': ['Spain', 'España'], 'states': {'aragon': {'name': ['Aragon', 'Aragón']}, 'murcia': {'name': 'Murcia'}}}, 'switzerland': {'name': ['Switzerland', 'Suiza']}, 'chile': {'name': 'Chile'}},
         {'albarracin': {'1': problem('albarracin', 'Techo', '7a', 'Techos', '5'),
                         '2': problem('albarracin', 'Techo Dos', 'V10', 'Techos', '900'),
                         '3': {'name': 'Without address'}},
-         'la-pedriza': {'1': problem('la-pedriza', 'Charlotte', '6b', 'Unknown', None)},
+         'la-pedriza': {'1': {**problem('la-pedriza', 'Charlotte', '6b', 'Unknown', None), 'climber': 'Núria Cases'}},
          'brione': {'1': problem('brione', 'Techo', '8a', '', '50')}},
     )
 
@@ -159,6 +163,69 @@ def test_search_without_results(index):
     assert not any(index.search('nothing like this').values())
     assert not any(index.search('  ').values())
     assert index.suggestions('charlote')[0][1]['name'] == 'Charlotte'
+
+
+def test_search_of_countries_regions_and_climbers(index):
+    assert found(index.search('españa'), 'places') == ['/countries/spain']
+    assert found(index.search('aragón'), 'places') == ['/states/aragon']
+    assert found(index.search('nuria cases'), 'climbers') == ['/contributors/nuria-cases']
+    # a region without areas has no page, and a country is not one of the problems of its areas
+    assert not any(index.search('murcia').values())
+    assert found(index.search('spain')) == []
+    assert found(index.search('techo switzerland')) == ['/problems/brione/techo']
+
+
+def test_search_of_a_place_of_a_description(index):
+    assert found(index.search('madrid'), 'mentions') == ['/la-pedriza']
+    # the first word of a sentence is not a name, nor is a word without capital letter
+    assert not index.search('techno')['mentions'] and not index.search('music')['mentions']
+
+
+@pytest.mark.parametrize('written, kind, url', [
+    ('albaraccin', 'areas', '/albarracin'),
+    ('albarasin', None, None),  # too different: only suggested
+    ('lapedriza', 'areas', '/la-pedriza'),
+    ('la pedrza', 'areas', '/la-pedriza'),
+    ('pedriza charlote', 'problems', '/problems/la-pedriza/charlotte'),
+    ('albarracin boulder', 'areas', '/albarracin'),
+])
+def test_search_with_mistakes(index, written, kind, url):
+    results = index.search(written)
+    if kind is None:
+        assert not any(results.values())
+        assert index.suggestions(written)[0][1]['url'] == '/albarracin'
+    else:
+        assert results.order[0] == kind and url in found(results, kind)
+        assert results.similar == ('boulder' not in written)
+
+
+def test_search_with_mistakes_respects_the_filters(index):
+    # it exists in another country: another name is not offered as if it did not
+    assert not any(index.search('albarracin', country='switzerland').values())
+
+
+def test_distance_between_words():
+    assert distance('siurana', 'suirana', 2) == 1
+    assert distance('boquet', 'bouquet', 2) == 1
+    assert distance('boquet', 'brione', 2) == 3
+
+
+# ---- Searches without results ----
+def test_searches_without_results_are_counted(monkeypatch):
+    data = {}
+    monkeypatch.setattr(search_misses.utils.database, 'getValue', lambda path: data.get(path) or (
+        {k.split('/')[1]: v for k, v in data.items()} if path == search_misses.PATH else None))
+    monkeypatch.setattr(search_misses.utils.database, 'setValue', data.__setitem__)
+    for query in ('Guadalest', 'guadalest ', 'Swanage'):
+        search_misses.record(query, 'Mozilla/5.0').result(timeout=5)
+    assert [(m['query'], m['count']) for m in search_misses.get_all()] == [('Guadalest', 2), ('Swanage', 1)]
+
+
+@pytest.mark.parametrize('query, agent', [
+    ('guadalest', 'Googlebot/2.1'), ('guadalest', ''), ('me@example.com', 'Mozilla'), ('+34 600 123 456', 'Mozilla'),
+    ('www.example', 'Mozilla'), ('ab', 'Mozilla'), ('x' * 61, 'Mozilla')])
+def test_searches_that_are_not_kept(query, agent):
+    assert search_misses.key_of(query, agent) is None
 
 
 # ---- Climber stats ----

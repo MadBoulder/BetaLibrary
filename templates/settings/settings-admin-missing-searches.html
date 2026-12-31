@@ -1,0 +1,37 @@
+{% extends 'settings/settings-layout.html' %}
+{% set uses_table = true %}
+
+{% block title %}{{ _("Searches without results") }} <span class="mb-badge mb-badge-info">{{ searches|length }}</span>{% endblock %}
+
+{% block content %}
+<p>{{ _("What people searched and MadBoulder does not have, or has with another name.") }}</p>
+<div class="mb-table-search">
+	<input id="tableSearch" type="search" placeholder="{{ _('Search') }}" aria-label="{{ _('Search') }}">
+</div>
+<div class="mb-table-wrap">
+	<table id="settings-table" class="table table-hover mb-table">
+		<thead>
+			<tr>
+				<th scope="col">{{ _("Search") }}</th>
+				<th scope="col" class="mb-shrink mb-num">{{ _("Times") }}</th>
+				<th scope="col" class="mb-shrink">{{ _("Last time") }}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for search in searches %}
+				<tr>
+					<td><a href="{{ url_for('search', search_query=search.query) }}">{{ search.query }}</a></td>
+					<td class="mb-shrink mb-num">{{ search.count }}</td>
+					<td class="mb-shrink">{{ search.last }}</td>
+				</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+	$(function () { initSettingsTable({ order: [[1, 'desc']] }); });
+</script>
+{% endblock %}

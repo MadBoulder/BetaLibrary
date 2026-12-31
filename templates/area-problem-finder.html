@@ -329,8 +329,8 @@
 					{%- if suggestions %}
 					<p>{{ _("Did you mean:") }}</p>
 					<ul class="finder-suggestions">
-						{%- for kind, item in suggestions %}
-						<li><a href="{{ page_url(item.url) }}">{{ item.name }}{% if kind != 'areas' %} <span class="finder-suggestion-kind">· {{ item.zone }}</span>{% endif %}</a></li>
+						{%- for item, detail in suggestions %}
+						<li><a href="{{ page_url(item.url) }}">{{ place_name(item) if item.names else item.name }}{% if detail %} <span class="finder-suggestion-kind">· {{ detail }}</span>{% endif %}</a></li>
 						{%- endfor %}
 					</ul>
 					{%- endif %}
@@ -344,36 +344,39 @@
 					</div>
 				</section>
 			{%- else %}
-				<p class="finder-summary" aria-live="polite">{{ ngettext("%(num)s result", "%(num)s results", total) }}</p>
+				<p class="finder-summary" aria-live="polite">{% if similar %}{{ _("Nothing is called “%(term)s”. These are the closest names:", term=search_term) }}{% else %}{{ ngettext("%(num)s result", "%(num)s results", total) }}{% endif %}</p>
+				{%- set kind_labels = {'places': _("Countries and regions"), 'areas': _("Areas"), 'sectors': _("Sectors"), 'problems': _("Problems"), 'climbers': _("Contributors"), 'mentions': _("Areas that mention it")} %}
 
 				<!-- Result types: links, so each one has its own URL -->
 				<nav class="finder-filter-tabs" aria-label="{{ _('Result types') }}">
 					<a class="finder-filter-btn{% if not view_type %} active{% endif %}" href="{{ search_url(type=None) }}"{% if not view_type %} aria-current="page"{% endif %}>{{ _("All results") }}</a>
-					{%- for kind, label in [('areas', _('Areas')), ('sectors', _('Sectors')), ('problems', _('Problems'))] %}
-					{%- if totals[kind] %}
-					<a class="finder-filter-btn{% if view_type == kind %} active{% endif %}" href="{{ search_url(type=kind) }}"{% if view_type == kind %} aria-current="page"{% endif %}>{{ label }} <span class="finder-filter-count">{{ totals[kind] }}</span></a>
-					{%- endif %}
+					{%- for kind in kinds %}
+					<a class="finder-filter-btn{% if view_type == kind %} active{% endif %}" href="{{ search_url(type=kind) }}"{% if view_type == kind %} aria-current="page"{% endif %}>{{ kind_labels[kind] }} <span class="finder-filter-count">{{ totals[kind] }}</span></a>
 					{%- endfor %}
 				</nav>
 
-				{%- for kind in ['areas', 'sectors', 'problems'] %}
+				{%- for kind in kinds %}
 				{%- set items = results.get(kind, []) %}
 				{%- if items %}
 				<section id="{{ kind }}_results" class="finder-results-section" aria-labelledby="{{ kind }}_title">
-					<h2 id="{{ kind }}_title" class="finder-section-title">{% if kind == 'areas' %}{{ _("Areas") }}{% elif kind == 'sectors' %}{{ _("Sectors") }}{% else %}{{ _("Problems") }}{% endif %}</h2>
+					<h2 id="{{ kind }}_title" class="finder-section-title">{% if kind == 'mentions' %}{{ _("Areas that mention “%(term)s” in their description", term=search_term) }}{% else %}{{ kind_labels[kind] }}{% endif %}</h2>
 					<ul class="finder-result-list">
 					{%- for item in items %}
 						<li>
 							<a href="{{ page_url(item.url) }}" class="finder-result-item">
 								<div class="finder-result-main">
 									<div class="finder-result-title">
-										<span class="finder-result-name">{{ item.name }}</span>
+										<span class="finder-result-name">{{ place_name(item) if kind == 'places' else item.name }}</span>
 										{%- if kind == 'problems' and item.grade and item.grade|lower != 'unknown' %}
 										<span class="mb-badge mb-badge-grade">{{ item.grade }}</span>
 										{%- endif %}
 									</div>
 									<span class="finder-result-meta">
-									{%- if kind == 'areas' -%}
+									{%- if kind == 'places' -%}
+										{% if item.is_region %}{{ country_name(item.country) }} · {% endif %}{{ ngettext("%(num)s area", "%(num)s areas", item.count) }}
+									{%- elif kind == 'climbers' -%}
+										{{ ngettext("%(num)s video", "%(num)s videos", item.count) }}
+									{%- elif kind in ('areas', 'mentions') -%}
 										{{ country_name(item.country) }}
 									{%- elif kind == 'sectors' -%}
 										{{ item.zone }}{% if item.country %}, {{ country_name(item.country) }}{% endif %} · {{ ngettext("%(num)s problem", "%(num)s problems", item.count) }}
@@ -389,7 +392,7 @@
 					</ul>
 					{%- if not view_type and totals[kind] > items|length %}
 					<a class="finder-see-all" href="{{ search_url(type=kind) }}">
-						{%- if kind == 'areas' %}{{ _("See all %(num)s areas", num=totals[kind]) }}{% elif kind == 'sectors' %}{{ _("See all %(num)s sectors", num=totals[kind]) }}{% else %}{{ _("See all %(num)s problems", num=totals[kind]) }}{% endif %} →</a>
+						{%- if kind == 'areas' %}{{ _("See all %(num)s areas", num=totals[kind]) }}{% elif kind == 'sectors' %}{{ _("See all %(num)s sectors", num=totals[kind]) }}{% elif kind == 'problems' %}{{ _("See all %(num)s problems", num=totals[kind]) }}{% else %}{{ _("See all") }} ({{ totals[kind] }}){% endif %} →</a>
 					{%- endif %}
 				</section>
 				{%- endif %}
