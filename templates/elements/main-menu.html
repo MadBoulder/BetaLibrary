@@ -9,8 +9,6 @@
 {% endif %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/main-menu.css', v='3') }}" />
 {% set nav_path = request.path %}
-{#- The switcher sends the current page: /language/<lang> takes it to the same page in that language #}
-{% set nav_next = request.full_path.rstrip('?')|urlencode %}
 <div class="mb-topnav" id="myTopnav">
 	<a id="logo" class="madboulder-logo" href="{{ lang_prefix or '/' }}">
 		<img
@@ -77,9 +75,16 @@
 					<span class="nav-lang-arrow" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
 				</button>
 				<ul class="nav-sub" id="navLangSub">
+					{#- A link when this page has a URL in that language. A button when it does not (one URL for
+					every language, or a problem or sector in German or French, which stays in English): a link
+					would give crawlers more URLs to follow. The script below remembers the choice. #}
 					{%- for code, option in languages.items() %}
 					<li>
-						<a href="/language/{{ code }}?next={{ nav_next }}" hreflang="{{ code }}" lang="{{ code }}" rel="nofollow"{% if current_lang == code %} aria-current="true"{% endif %}>{{ option.name }}</a>
+						{%- if language_paths and code in language_paths %}
+						<a href="{{ language_paths[code] }}" data-language="{{ code }}" hreflang="{{ code }}" lang="{{ code }}"{% if current_lang == code %} aria-current="true"{% endif %}>{{ option.name }}</a>
+						{%- else %}
+						<button type="button" data-language="{{ code }}"{% if language_paths %} data-path="{{ language_paths['en'] }}"{% endif %} lang="{{ code }}"{% if current_lang == code %} aria-current="true"{% endif %}>{{ option.name }}</button>
+						{%- endif %}
 					</li>
 					{%- endfor %}
 				</ul>
@@ -196,6 +201,24 @@
 		document.addEventListener(type, function (event) {
 			var link = event.target.closest('a[data-login-link]');
 			if (link) link.href = link.pathname + '?caller_url=' + encodeURIComponent(location.origin + location.pathname + location.search);
+		}, true);
+	});
+
+	/* ---------- Language switcher ----------
+	   The choice is kept in a cookie of its own, which the pages with one URL for every language read
+	   (get_locale). Not in the session: Cloudflare does not cache pages for visitors with a session. */
+	['click', 'auxclick'].forEach(function (type) {
+		document.addEventListener(type, function (event) {
+			var option = event.target.closest('#navLangSub [data-language]');
+			if (!option || event.button === 2) return;
+			document.cookie = 'language=' + option.dataset.language + '; path=/; max-age=31536000; samesite=lax'
+				+ (location.protocol === 'https:' ? '; secure' : '');
+			if (option.tagName === 'A') {
+				/* Added on click, so crawlers don't find links with this page's parameters */
+				option.href = option.pathname + location.search;
+			} else if (type === 'click') {
+				location.assign((option.dataset.path || location.pathname) + location.search);
+			}
 		}, true);
 	});
 

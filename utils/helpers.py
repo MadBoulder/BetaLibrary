@@ -6,13 +6,13 @@ import html
 import os
 import os.path
 import shutil
+import utils.database
 import utils.zone_helpers
 import utils.MadBoulderDatabase
 import utils.channel
 from collections import Counter
 from slugify import slugify
 import utils.drive
-from utils.ai_helper import GenerativeAI
 from datetime import datetime
 from enum import Enum
 
@@ -70,7 +70,8 @@ def getMissingAreasCount():
     zones_data = utils.MadBoulderDatabase.getAreasData()
     existing_zone_codes = set(zones_data.keys())
 
-    videoData = utils.MadBoulderDatabase.getAllVideoData()
+    # without utils.MadBoulderDatabase.getAllVideoData: its lru_cache would keep the 26 MB in memory
+    videoData = utils.database.getValue('problem_data/items')
 
     zone_code_counts = Counter()
     for areaCode, problems in videoData.items():
@@ -290,6 +291,8 @@ def suggestUploadTime(is_short, climber, grade, zone):
         'climber': climber
     }
     scheduled_videos = utils.channel.getScheduledVideos()
+    # imported here: the Gemini library takes about 25 MB and the website itself does not use it
+    from utils.ai_helper import GenerativeAI
     recommendation = GenerativeAI().get_schedule_recommendation(video_data, scheduled_videos)
 
     schedule_info = None

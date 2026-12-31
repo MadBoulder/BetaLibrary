@@ -1,6 +1,19 @@
 import os
-from flask_mail import Mail
+import smtplib
+from flask_mail import Connection, Mail
 import utils.emailMessage
+
+# Flask-Mail connects without a time limit: a mail server that does not answer would keep a thread of
+# the site for ever.
+SMTP_TIMEOUT = 20
+
+
+class TimedConnection(Connection):
+    def configure_host(self):
+        host = smtplib.SMTP_SSL(self.mail.server, self.mail.port, timeout=SMTP_TIMEOUT)
+        host.login(self.mail.username, self.mail.password)
+        return host
+
 
 class EmailProvider:
     def __init__(self, app):
@@ -28,7 +41,8 @@ class EmailProvider:
             msg.sender = self.sender
             msg.recipients = recipients or self.mailFeedbackRecipients
 
-            self.mail.send(msg)
+            with TimedConnection(self.mail.state) as connection:
+                connection.send(msg)
             print("Email sent successfully!")
         except Exception as e:
             print(f"Failed to send email: {str(e)}")
