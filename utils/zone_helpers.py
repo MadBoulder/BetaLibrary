@@ -4,16 +4,6 @@ import utils.MadBoulderDatabase
 from functools import lru_cache
 
 
-def get_view_count_from_problems(problems):
-    total_views = sum(int(problem['viewCount']) for problem in problems)
-    return total_views
-
-
-def get_contributor_count_from_problems(problems):
-    contributors = {problem['climber_code'] for problem in problems}
-    return len(contributors)
-
-
 def get_contributor_data(contributor_id):
     contributor = None
     if contributor_id:

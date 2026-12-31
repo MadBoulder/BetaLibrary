@@ -1,0 +1,229 @@
+{#- Numbers, medals and charts of an area. Needs `stats`: one entry of utils.zone_stats.build().
+    Included by area_page_template.html, so its texts are translated when the page is generated. #}
+{%- set level_names = [_("Bronze"), _("Silver"), _("Gold")] %}
+{%- set level_codes = ['bronze', 'silver', 'gold'] %}
+{#- id: (icon, name, how it is won) #}
+{%- set zone_medals = {
+	'videos': ('fa-video', _("Beta library"), _("Videos on MadBoulder")),
+	'people': ('fa-users', _("Meeting point"), _("Different contributors")),
+	'views': ('fa-chart-line', _("Big audience"), _("Views on all its videos")),
+	'hit': ('fa-eye', _("Star problem"), _("Views on one single video")),
+	'sectors': ('fa-map-signs', _("Labyrinth"), _("Different sectors")),
+	'ladder': ('fa-signal', _("For every level"), _("Difficulties in a row, none missing")),
+	'hardest': ('fa-mountain', _("Top level"), _("Hardest problem")),
+	'power': ('fa-dumbbell', _("Powerhouse"), _("Problems of 8A (V11) or harder")),
+	'easy': ('fa-seedling', _("Good place to start"), _("Problems of 5+ (V2) or easier")),
+	'streak': ('fa-fire', _("On a roll"), _("Months in a row with videos")),
+	'recent': ('fa-bolt', _("Hot right now"), _("Videos in the last 12 months")),
+	'years': ('fa-calendar-alt', _("Classic"), _("Different years with videos")),
+	'altitude': ('fa-cloud', _("Head in the clouds"), _("Metres of altitude")),
+	'podium': ('fa-trophy', _("National podium"), _("Position in its country by videos")),
+} %}
+
+{%- macro medal_value(medal) %}
+	{%- set n = medal.value %}
+	{%- if medal.id == 'videos' %}{{ _("%(n)s videos", n=n) }}
+	{%- elif medal.id == 'people' %}{{ _("%(n)s contributors", n=n) }}
+	{%- elif medal.id == 'views' %}{{ _("%(n)s views in total", n=n|format_views) }}
+	{%- elif medal.id == 'hit' %}{{ _("%(n)s views on “%(video)s”", n=n|format_views, video=stats.most_viewed.name) }}
+	{%- elif medal.id == 'sectors' %}{{ _("%(n)s sectors", n=n) }}
+	{%- elif medal.id == 'ladder' %}{{ _("Every grade from %(first)s to %(last)s", first=stats.run_range[0], last=stats.run_range[1]) }}
+	{%- elif medal.id == 'hardest' %}{{ stats.hardest_problem.grade }}: {{ stats.hardest_problem.name }}
+	{%- elif medal.id == 'power' %}{{ _("%(n)s problems of 8A (V11) or harder", n=n) }}
+	{%- elif medal.id == 'easy' %}{{ _("%(n)s problems of 5+ (V2) or easier", n=n) }}
+	{%- elif medal.id == 'streak' %}{{ _("%(n)s months in a row", n=n) }}
+	{%- elif medal.id == 'recent' %}{{ _("%(n)s videos in 12 months", n=n) }}
+	{%- elif medal.id == 'years' %}{{ _("Videos in %(n)s different years", n=n) }}
+	{%- elif medal.id == 'altitude' %}{{ n }} m
+	{%- elif medal.id == 'podium' %}{{ _("No. %(n)s in its country", n=n) }}
+	{%- endif %}
+{%- endmacro %}
+
+{#- What a medal needs, as a short figure: 25, 20k, 8B, 1200 m or No. 3 #}
+{%- macro medal_score(id, value) -%}
+	{%- if id == 'hardest' %}{{ font_scale[value] }}
+	{%- elif id == 'altitude' %}{{ value }} m
+	{%- elif id == 'podium' %}{{ _("No. %(n)s", n=value) }}
+	{%- else %}{{ value|format_views if value >= 10000 else value }}
+	{%- endif %}
+{%- endmacro %}
+
+{%- macro person(row) %}
+<li style="--share: {{ row.share }}%">
+	<span class="mb-zone-person-position">{{ row.position }}</span>
+	<span class="mb-zone-person-name"><a href="/contributors/{{ row.code }}">{{ row.name }}</a>
+		<small>{% if row.hardest %}{{ _("Up to %(grade)s", grade=row.hardest) }} · {% endif %}{{ _("%(n)s views", n=row.views|format_views) }}</small></span>
+	<strong>{{ ngettext("%(num)d video", "%(num)d videos", row.videos) }}</strong>
+</li>
+{%- endmacro %}
+
+{#- Here and not in the head: only this tab needs them #}
+{% raw %}<link rel="stylesheet" href="{{ url_for('static', filename='css/climber-stats.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/zone-stats.css') }}" />{% endraw %}
+
+{% if not stats %}
+<p>{{ _("No video betas yet") }}</p>
+{% else %}
+<div class="mb-zone-stats">
+	<dl class="mb-stat-tiles">
+		<div class="mb-stat-tile"><dt>{{ _("Videos") }}</dt><dd>{{ stats.videos }}</dd></div>
+		<div class="mb-stat-tile"><dt>{{ _("Views") }}</dt><dd>{{ stats.views|format_views }}</dd></div>
+		<div class="mb-stat-tile"><dt>{{ _("Contributors") }}</dt><dd>{% if stats.people %}<a href="#zoneContributors">{{ stats.people }}</a>{% else %}0{% endif %}</dd></div>
+		{% if stats.sectors %}<div class="mb-stat-tile"><dt>{{ _("Sectors") }}</dt><dd><a href="#sectors" data-open-tab>{{ stats.sectors }}</a></dd></div>{% endif %}
+		<div class="mb-stat-tile"><dt>{{ _("On MadBoulder since") }}</dt><dd>{{ stats.since }}</dd></div>
+		{% if stats.country_position %}<div class="mb-stat-tile"><dt>{{ localized(areaInfo.country_name) }}</dt><dd>{{ _("No. %(n)s", n=stats.country_position) }} <small>{{ _("of %(n)s areas by videos", n=stats.country_areas) }}</small></dd></div>{% endif %}
+		<div class="mb-stat-tile"><dt>{{ _("Worldwide") }}</dt><dd>{{ _("No. %(n)s", n=stats.position) }} <small>{{ _("of %(n)s areas by videos", n=stats.total_areas) }}</small></dd></div>
+	</dl>
+
+	<section class="mb-climber-section" aria-labelledby="zoneMedalsTitle">
+		<h3 class="mb-zone-title" id="zoneMedalsTitle">{{ _("Medals") }} <span class="mb-badge mb-badge-info">{{ stats.medals|length }} / {{ zone_medals|length }}</span></h3>
+		{% if stats.medals %}
+		<ul class="mb-medals">
+			{% for medal in stats.medals %}
+			{% set icon, medal_name, how = zone_medals[medal.id] %}
+			<li class="mb-medal mb-medal--{{ level_codes[medal.level - 1] }}">
+				<span class="mb-medal-hold" aria-hidden="true"><i class="fas {{ icon }}"></i></span>
+				<strong>{{ medal_name }}</strong>
+				<span class="mb-medal-value">{{ medal_value(medal) }}</span>
+				{% if medal.record %}
+				<span class="mb-medal-record">{{ _("Record") }}</span>
+				{% else %}
+				<span class="mb-medal-level">{{ level_names[medal.level - 1] }}{% if medal.position %} · {{ _("No. %(n)s", n=medal.position) }}{% endif %}</span>
+				{% endif %}
+			</li>
+			{% endfor %}
+		</ul>
+		{% else %}
+		<p>{{ _("This area has no medals yet.") }}</p>
+		{% endif %}
+
+		{% if stats.goals %}
+		<h4 class="mb-zone-subtitle">{{ _("Next medals") }}</h4>
+		<ul class="mb-goals">
+			{% for goal in stats.goals %}
+			{% set icon, medal_name, how = zone_medals[goal.id] %}
+			<li>
+				<span class="mb-goal-title"><strong>{{ medal_name }}</strong> · {{ level_names[goal.level - 1] }}</span>
+				<span class="mb-goal-count">{{ medal_score(goal.id, goal.value) }} / {{ medal_score(goal.id, goal.needed) }}</span>
+				<span class="mb-goal-bar" aria-hidden="true"><span style="width: {{ goal.share }}%"></span></span>
+				<span class="mb-goal-how">{{ how }}</span>
+			</li>
+			{% endfor %}
+		</ul>
+		{% endif %}
+
+		<details class="mb-medal-help">
+			<summary>{{ _("How to win each medal") }}</summary>
+			<div class="mb-table-wrap">
+				<table class="table mb-table">
+					<thead><tr><th scope="col">{{ _("Medal") }}</th>{% for level in level_names %}<th scope="col" class="mb-num">{{ level }}</th>{% endfor %}</tr></thead>
+					<tbody>
+						{% for id, levels in zone_medal_levels.items() %}
+						<tr><td><strong>{{ zone_medals[id][1] }}</strong><span class="mb-goal-how">{{ zone_medals[id][2] }}</span></td>{% for value in levels %}<td class="mb-num">{{ medal_score(id, value) }}</td>{% endfor %}</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+			<p class="mb-goal-how">{{ _("Medals are recalculated every day. A record is for being the only number one on MadBoulder.") }}</p>
+		</details>
+	</section>
+
+	{% if stats.contributors %}
+	<section class="mb-climber-section" id="zoneContributors" aria-labelledby="zoneContributorsTitle">
+		<h3 class="mb-zone-title" id="zoneContributorsTitle">{{ _("Contributors") }} <span class="mb-badge mb-badge-info">{{ stats.people }}</span></h3>
+		<ol class="mb-zone-people">
+			{% for row in stats.contributors[:top_people] %}{{ person(row) }}{% endfor %}
+		</ol>
+		{% if stats.people > top_people %}
+		<details class="mb-medal-help">
+			<summary>{{ _("See all the contributors (%(n)s)", n=stats.people) }}</summary>
+			<ol class="mb-zone-people" start="{{ top_people + 1 }}">
+				{% for row in stats.contributors[top_people:] %}{{ person(row) }}{% endfor %}
+			</ol>
+		</details>
+		{% endif %}
+		{% if stats.unknown_videos %}<p class="mb-goal-how">{{ _("Videos whose climber is not known: %(n)s", n=stats.unknown_videos) }}</p>{% endif %}
+	</section>
+	{% endif %}
+
+	{% if stats.videos >= 4 %}
+	<section class="mb-climber-section" aria-labelledby="zoneHighlightsTitle">
+		<h3 class="mb-zone-title" id="zoneHighlightsTitle">{{ _("Highlights") }}</h3>
+		<ul class="mb-zone-highlights">
+			{% for case in stats.highlights %}
+			<li>
+				<img src="https://i.ytimg.com/vi/{{ case.id }}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async">
+				<span class="mb-zone-highlight-kind">{{ {'hardest': _("Hardest problem"), 'most_viewed': _("Most viewed video"), 'latest': _("Latest video"), 'first': _("First video")}[case.kind] }}</span>
+				<a href="{{ detail_prefix }}/problems/{{ case.slug }}">{{ case.name }}</a>
+				<small>{% if case.grade and case.grade != 'Unknown' %}{{ case.grade }} · {% endif %}{% if case.kind in ('latest', 'first') %}{{ case.date[8:10] }}/{{ case.date[5:7] }}/{{ case.date[:4] }}{% else %}{{ _("%(n)s views", n=case.views|format_views) }}{% endif %}</small>
+			</li>
+			{% endfor %}
+		</ul>
+	</section>
+
+	<div class="mb-climber-charts">
+		{% if stats.grades|length > 1 %}
+		<section class="mb-chart-card" aria-labelledby="zoneGradesTitle">
+			<h3 class="mb-zone-chart-title" id="zoneGradesTitle">{{ _("Problems by grade") }}</h3>
+			<ol class="mb-grade-chart{% if stats.grades|length > 14 %} mb-grade-chart--many{% endif %}">
+				{% for bar in stats.grades %}
+				<li title="{{ bar.grade }}: {{ bar.videos }}">
+					<span class="mb-grade-count">{{ bar.videos or '' }}</span>
+					<span class="mb-grade-bar" style="height: {{ bar.share }}%"></span>
+					<span class="mb-grade-label{% if '+' in bar.grade %} mb-grade-label--plus{% endif %}">{{ bar.grade }}</span>
+				</li>
+				{% endfor %}
+			</ol>
+			{% if stats.harder_than is not none %}
+			<p class="mb-zone-fact">{% if stats.harder_than >= 50 %}{{ _("On average, harder than %(n)s%% of the areas", n=stats.harder_than) }}{% else %}{{ _("On average, easier than %(n)s%% of the areas", n=100 - stats.harder_than) }}{% endif %}</p>
+			{% endif %}
+			{% if stats.converted %}<p class="mb-goal-how">{{ _("Problems graded in another scale, converted to this one: %(n)s", n=stats.converted) }}</p>{% endif %}
+			{% if stats.without_grade %}<p class="mb-goal-how">{{ _("Problems without a grade: %(n)s", n=stats.without_grade) }}</p>{% endif %}
+		</section>
+		{% endif %}
+
+		{% if stats.growth|length > 1 %}
+		<section class="mb-chart-card" aria-labelledby="zoneGrowthTitle">
+			<h3 class="mb-zone-chart-title" id="zoneGrowthTitle">{{ _("Videos in total, year by year") }}</h3>
+			<div class="mb-zone-growth">
+				<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+					<polygon points="{{ stats.growth[0].x }},100 {% for row in stats.growth %}{{ row.x }},{{ 100 - row.y }} {% endfor %}{{ stats.growth[-1].x }},100"/>
+					<polyline points="{% for row in stats.growth %}{{ row.x }},{{ 100 - row.y }} {% endfor %}"/>
+				</svg>
+				<ol>
+					{% for row in stats.growth %}
+					<li title="{{ row.year }}: +{{ row.new }}" style="--y: {{ row.y }}%"><strong>{{ row.total }}</strong><span>{{ row.year }}</span></li>
+					{% endfor %}
+				</ol>
+			</div>
+		</section>
+		{% endif %}
+
+		<section class="mb-chart-card" aria-labelledby="zoneCalendarTitle">
+			<h3 class="mb-zone-chart-title" id="zoneCalendarTitle">{{ _("Videos per month") }}</h3>
+			<table class="mb-calendar">
+				<thead><tr><td></td>{% for initial in _("J F M A M J J A S O N D").split() %}<th scope="col">{{ initial }}</th>{% endfor %}</tr></thead>
+				<tbody>
+					{% for row in stats.calendar %}
+					<tr><th scope="row">{{ row.year }}</th>{% for count, shade in row.months %}<td{% if shade %} class="mb-shade-{{ shade }}"{% endif %}>{{ count or '' }}</td>{% endfor %}</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+			<p class="mb-goal-how">{{ _("By the date each video was published.") }}</p>
+		</section>
+
+		{% if stats.top_sectors|length > 1 %}
+		<section class="mb-chart-card" aria-labelledby="zoneSectorsTitle">
+			<h3 class="mb-zone-chart-title" id="zoneSectorsTitle">{{ _("Sectors with most videos") }}</h3>
+			<ol class="mb-bars">
+				{% for bar in stats.top_sectors %}
+				<li style="--share: {{ bar.share }}%"><a href="{{ detail_prefix }}/sectors/{{ area_code }}/{{ bar.code }}">{{ bar.name }}</a> <strong>{{ bar.videos }}</strong></li>
+				{% endfor %}
+			</ol>
+			{% if stats.sectors > stats.top_sectors|length %}<p class="mb-goal-how"><a href="#sectors" data-open-tab>{{ _("See all the sectors (%(n)s)", n=stats.sectors) }}</a></p>{% endif %}
+		</section>
+		{% endif %}
+	</div>
+	{% endif %}
+</div>
+{% endif %}
