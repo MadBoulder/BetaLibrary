@@ -8,6 +8,7 @@ import utils.zone_helpers
 import utils.MadBoulderDatabase
 import utils.pdf_guides
 import utils.problem_list
+import utils.sector_cards
 import utils.zone_seo
 import utils.zone_stats
 from utils.grades import FONT_SCALE, format_grade
@@ -93,6 +94,7 @@ def main():
             'json_url': problems_json_url,
             'page_size': utils.problem_list.PAGE_SIZE,
         }
+        sector_cards = utils.sector_cards.build(problem_rows, sectors)
         parkings = utils.problem_list.parking_links(area)
         
         #playlists
@@ -126,6 +128,7 @@ def main():
                 stats=stats.get(areaCode),
                 lang=lang,
                 problem_list=problem_list,
+                sector_cards=sector_cards,
                 parkings=parkings
             )
 

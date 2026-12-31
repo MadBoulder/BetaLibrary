@@ -18,7 +18,7 @@ MEDALS = {
     'views': (20000, 75000, 250000),   # views of all its videos
     'hit': (3500, 10000, 40000),       # views of its most watched video
     'sectors': (4, 10, 20),
-    'ladder': (6, 10, 14),             # difficulties in a row, none missing (see _difficulty)
+    'ladder': (6, 10, 14),             # difficulties in a row, none missing (see difficulty)
     'hardest': tuple(FONT_SCALE.index(g) for g in ('8B', '8C', '9A')),
     'power': (3, 10, 25),              # problems of 8A or harder
     'easy': (3, 10, 35),               # problems of 5+ or easier
@@ -47,7 +47,7 @@ def _views(video):
     return int(video['viewCount'])
 
 
-def _difficulty(index):
+def difficulty(index):
     """Position on V_SCALE of a position on FONT_SCALE. The V grades are the wider steps, so areas graded
     in V and in Font can be compared: every V grade has a Font grade, but not the other way round."""
     return V_SCALE.index(FONT_TO_V.get(FONT_SCALE[index], 'V0'))
@@ -77,7 +77,7 @@ def _numbers(videos, area, today):
     for video in videos:
         if video['climber_code'] not in NOT_A_PERSON:
             people[video['climber_code']].append(video)
-    run, run_from, run_to = longest_run(_difficulty(index) for index, _ in graded)
+    run, run_from, run_to = longest_run(difficulty(index) for index, _ in graded)
     a_year_ago = f'{today.year - 1}{today.isoformat()[4:]}'
 
     return {
@@ -131,7 +131,7 @@ def _grade_bars(own):
     if not own['graded']:
         return []
     scale = V_SCALE if own['in_v'] else FONT_SCALE
-    counts = Counter(_difficulty(index) if own['in_v'] else index for index, _ in own['graded'])
+    counts = Counter(difficulty(index) if own['in_v'] else index for index, _ in own['graded'])
     most = max(counts.values())
     return [{'grade': scale[index], 'videos': counts[index], 'share': _share(counts[index], most)}
             for index in range(min(counts), max(counts) + 1)]
@@ -144,7 +144,7 @@ def _run_range(own):
         return None
     if own['in_v']:
         return V_SCALE[first], V_SCALE[last]
-    inside = [index for index, _ in own['graded'] if first <= _difficulty(index) <= last]
+    inside = [index for index, _ in own['graded'] if first <= difficulty(index) <= last]
     return FONT_SCALE[min(inside)], FONT_SCALE[max(inside)]
 
 
