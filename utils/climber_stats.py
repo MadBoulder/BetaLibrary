@@ -82,7 +82,7 @@ def medal_slug(medal):
     return medal.replace('_', '-')
 
 
-def _month(video):
+def month_number(video):
     return int(video['date'][:4]) * 12 + int(video['date'][5:7]) - 1
 
 
@@ -101,7 +101,7 @@ def time_parts(value):
     return value // YEAR, value % YEAR // MONTH, value % MONTH
 
 
-def _longest_run(numbers):
+def longest_run(numbers):
     """(length, first, last) of the longest run of consecutive numbers."""
     best = (0, None, None)
     start = previous = None
@@ -134,7 +134,7 @@ def _ladder(medal, videos):
         index = step(video['grade_with_info'])
         if index is not None and (index not in example or _views(video) > _views(example[index])):
             example[index] = video
-    length, first, last = _longest_run(example)
+    length, first, last = longest_run(example)
     return {
         'length': length,
         'range': (scale[first], scale[last]) if length else None,
@@ -171,7 +171,7 @@ def _numbers(videos, areas, continents):
     home, home_count = zones.most_common(1)[0]
     ladders = {medal: _ladder(medal, videos) for medal in LADDERS}
     hardest_in = {medal: _hardest(medal, videos) for medal in HARDEST}
-    streak, streak_from, streak_to = _longest_run(_month(v) for v in videos)
+    streak, streak_from, streak_to = longest_run(month_number(v) for v in videos)
     in_continents = defaultdict(list)
     for country, _ in countries.most_common():
         if continents.get(country):
@@ -205,7 +205,7 @@ def _numbers(videos, areas, continents):
         'ladders': ladders,
         'hardest_in': hardest_in,
         'streak_months': range(streak_from, streak_to + 1),
-        'months': Counter(_month(v) for v in videos),
+        'months': Counter(month_number(v) for v in videos),
         'first_and_last': (by_date[0], by_date[-1]),
     }
 
@@ -262,7 +262,7 @@ def _cases(medal, own, videos, zones, areas, country_names, rock_names):
     return []  # videos: all of them are already in the contributor's page
 
 
-def _calendar(months):
+def calendar_rows(months):
     """[{'year': 2026, 'months': [(videos, shade 0-4), ...]}, ...], newest first and with no year missing."""
     most = max(months.values())
     first, last = min(months) // 12, max(months) // 12
@@ -426,7 +426,7 @@ def build(contributors, areas, countries, rock_types):
             'medals': medals,
             'goals': [goal for goal in goals if goal['share'] >= 40][:NEXT_GOALS],
             'leads': leads[code],
-            'calendar': _calendar(own['months']),
+            'calendar': calendar_rows(own['months']),
             'grades': _grade_bars(own['grades']),
             'top_areas': [
                 dict(bar, code=bar['code'] if bar['code'] in areas else None)

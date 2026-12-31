@@ -9,10 +9,10 @@ import utils.MadBoulderDatabase
 import utils.pdf_guides
 import utils.problem_list
 import utils.zone_seo
-from utils.grades import format_grade
+import utils.zone_stats
+from utils.grades import FONT_SCALE, format_grade
 from utils.page_environment import PageEnvironment
 from slugify import slugify
-from flask_babel import Babel, _
 
 LINK_FIELD = 'link'
 NAME_FIELD = 'name'
@@ -55,6 +55,8 @@ def main():
 
     generateFilterBoxElement(template_env)
     generateAreasListPage(template_env, areas, playlistsData)
+
+    stats = utils.zone_stats.build(areas, videoData or {})
 
     # Zone pages: one template for all the languages, rendered once per language.
     # The texts are translated when the page is generated, so each environment has its language.
@@ -100,9 +102,6 @@ def main():
         #country
         areaInfo = utils.zone_helpers.getStateAndCountryInfoFromData(areas, countriesData, areaCode)
 
-        #statistics
-        statistics = generateAreaStatistics(problems_list, playlists)
-
         for lang, language in utils.languages.LANGUAGES.items():
             output = templates[lang].render(
                 problems=problems_list,
@@ -124,7 +123,7 @@ def main():
                 alt=int(area.get(ALTITUDE_FIELD,'0')),
                 zone=area[NAME_FIELD],
                 areaInfo=areaInfo,
-                stats_list=statistics,
+                stats=stats.get(areaCode),
                 lang=lang,
                 problem_list=problem_list,
                 parkings=parkings
@@ -196,6 +195,9 @@ def zonePageEnvironment(language):
     env.globals['page_paths'] = utils.languages.page_paths
     env.globals['page_alternates'] = utils.languages.alternates
     env.globals['og_alternates'] = utils.languages.og_alternates
+    env.globals['zone_medal_levels'] = utils.zone_stats.MEDALS
+    env.globals['top_people'] = utils.zone_stats.TOP_PEOPLE
+    env.globals['font_scale'] = FONT_SCALE
     env.globals['zone_title'] = utils.zone_seo.zone_title
     env.globals['zone_description'] = utils.zone_seo.zone_description
     env.globals['zone_intro'] = utils.zone_seo.zone_intro
@@ -324,38 +326,6 @@ def generateAreasGeoJSON(area_items, country_data, used_countries):
     os.makedirs(os.path.dirname(AREAS_GEOJSON_PATH), exist_ok=True)
     with open(AREAS_GEOJSON_PATH, 'w', encoding='utf-8') as geojson_file:
         json.dump(collection, geojson_file, ensure_ascii=False, separators=(',', ':'))
-
-def generateAreaStatistics(problems, playlists):
-    views_count = utils.zone_helpers.get_view_count_from_problems(problems)
-    contributor_count = utils.zone_helpers.get_contributor_count_from_problems(problems)
-    video_count = len(problems)
-    sector_count =  len(playlists.get('sectors', []))
-    data = [
-        {
-            'logo': 'fas fa-video-camera',
-            'text': _('Videos'),
-            'data': video_count
-        },
-        {
-            'logo': 'fas fa-eye',
-            'text': _('Views'),
-            'data': views_count
-        },
-        {
-            'logo': 'fas fa-user',
-            'text': _('Contributors'),
-            'data': contributor_count
-        },
-        {
-            'logo': 'fa fa-map-marked',
-            'text': _('Sectors'),
-            'data': sector_count
-        }
-    ]
-
-    return data
-
-
 
 if __name__ == '__main__':
     main()
