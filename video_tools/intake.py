@@ -1,10 +1,10 @@
 """Entrada de vídeos: detecta archivos nuevos en tu carpeta, propone sus datos y lista lo que falta descargar.
-La descarga la haces tú con VideoProc o tu extensión: aquí solo se copian enlaces. Solo mueve archivos de Descargas cuando pulsas el botón."""
-import csv, glob, json, os, re, shutil, subprocess, sys, threading, time
+Descarga los de YouTube que eliges con el motor de VideoProc (fetch.py); los de Instagram, tú con tu extensión. Solo mueve archivos de Descargas cuando pulsas el botón."""
+import csv, json, os, re, shutil, subprocess, sys, threading, time
 from collections import Counter, defaultdict
 from pathlib import Path
 from flask import abort, jsonify, request, send_from_directory
-import catalog, front, inventory, mine, wanted
+import catalog, fetch, front, inventory, joins, mine, wanted
 HERE = Path(__file__).resolve().parent
 def ready_to_ask(w): return bool(w['zone'] and w['slot'] and not w['long'] and re.search(r'[^\W\d_]{2}', w['name']) and not re.match(r'(?i)unknown|sin nombre|no name', w['name']))
 def setup(app, c):
@@ -37,7 +37,7 @@ def setup(app, c):
                     try: now[os.path.relpath(p, ROOT)] = os.path.getsize(p)
                     except OSError: pass
         if not now: return  # disco desconectado: no vaciar la biblioteca
-        used = {x['src'] for x in load()}
+        used = joins.used(load())
         for i, v in list(LIB.items()):
             if v['file'] not in now and v['file'] not in used: LIB.pop(i, None); gone.append(i)
         known = {x['file']: 'error' in x for x in c.INV}; back = [f for f in now if known.get(f) is False and c.fid(f) not in LIB and not c.skip(f)]
@@ -109,7 +109,28 @@ def setup(app, c):
             seen[p.name] = s; out.append(dict(file=p.name, mb=round(s/1e6, 1), folder=fo, ready=st['down'].get(p.name) == s and s > 0, kind='YouTube' if hit else 'Instagram'))
         st['down'] = seen; return sorted(out, key=lambda x: x['file'].lower())
     marks = lambda: J(f_marks, {})
-    def recent(): t = time.time()-7*86400; used = {x['src'] for x in load()}; return [v for v in list(LIB.values()) if v.get('added', 0) > t and v['file'] not in used]
+    def recent(): t = time.time()-7*86400; used = joins.used(load()); return [v for v in list(LIB.values()) if v.get('added', 0) > t and v['file'] not in used]
+    def put_marks(ids, s, e=''):
+        with guard:
+            M = marks()
+            for i in ids: M.pop(i, None) if s == '' else M.__setitem__(i, dict(s=s, at=time.time(), **({'e': e} if e else {})))
+            catalog.put(f_marks, M)
+    def info(i):
+        w = next((w for w in missing() if w['id'] == i), None)
+        if not w: return None
+        x = J(catalog.CH, {})[w['chan']]; return dict(title=w['title'], folder=folder_of((x['authors'] or [x['title']])[0], x['title']), file=catalog_name(w['title']) or i)
+    def arrived(i, w):
+        with guard: had.add(catalog.clean(w['title'])); catalog.put(f_had, sorted(had)); cache.pop('want', None)
+        put_marks([i], '')
+    Q = fetch.Queue(DATA/'bajando', ROOT, marks, put_marks, info, arrived)
+    @app.post('/api/download')
+    def download():
+        ids = request.json.get('ids'); W = {w['id'] for w in missing()}
+        if not isinstance(ids, list) or any(i not in W for i in ids): abort(400)
+        if not fetch.engine(): return jsonify(error='No encuentro el descargador de VideoProc 9 en este ordenador.'), 404
+        M = marks(); put_marks([i for i in ids if M.get(i, {}).get('s') != 'queue'], 'queue'); Q.start(); return jsonify(ok=len(ids))
+    @app.post('/api/download/stop')
+    def download_stop(): Q.stop(); return jsonify(ok=True)
     @app.get('/descargar')
     def download_page(): return send_from_directory(HERE, 'download.html')
     @app.get('/api/wanted')
@@ -118,24 +139,21 @@ def setup(app, c):
         have = Counter((w['slot'], w['short']) for w in free if full(w)); slots = sorted((dict(slot=s, short=k, stock=stock[(s, k)], have=have[(s, k)]) for s in ('us', 'easy', 'hard') for k in (False, True)), key=lambda x: x['stock'])
         t = a.get('tab') or f"{slots[0]['slot']}-{int(slots[0]['short'])}"; q = a.get('q', '').lower().split()
         if t == 'pedidos': L = [w for w in W if M.get(w['id'], {}).get('s') == 'asked']
+        elif t in ('cola', 'fallo'): L = [dict(w, error=M[w['id']].get('e', '')) for w in W if M.get(w['id'], {}).get('s') == {'cola': 'queue', 'fallo': 'fail'}[t]]
         elif t == 'no': L = [w for w in W if M.get(w['id'], {}).get('s') == 'no']
         elif t == 'resto': L = [w for w in free if not full(w)]
         else: L = [w for w in free if full(w) and f"{w['slot']}-{int(w['short'])}" == t]
         if a.get('chan'): L = [w for w in L if w['chan'] == a['chan']]
         L = [w for w in L if all(k in f"{w['title']} {w['zone']} {w['author']}".lower() for k in q)]; n = max(0, a.get('page', 0, int)); ch, cat = J(catalog.CH, {}), J(catalog.CAT, {}); per = Counter(w['chan'] for w in free)
-        return jsonify(tab=t, total=len(L), items=L[n*24:n*24+24], slots=slots, resto=sum(not full(w) for w in free), asked=sum(M.get(w['id'], {}).get('s') == 'asked' for w in W), no=sum(M.get(w['id'], {}).get('s') == 'no' for w in W),
+        return jsonify(tab=t, total=len(L), items=L[n*24:n*24+24], slots=slots, resto=sum(not full(w) for w in free), asked=sum(M.get(w['id'], {}).get('s') == 'asked' for w in W), no=sum(M.get(w['id'], {}).get('s') == 'no' for w in W), queue=sum(M.get(w['id'], {}).get('s') == 'queue' for w in W), fail=sum(M.get(w['id'], {}).get('s') == 'fail' for w in W),
             channels=sorted((dict(id=k, title=x['title'], ok=x['ok'], total=len(cat.get(k, {}).get('videos', {})), missing=per[k]) for k, x in ch.items()), key=lambda x: x['title'].lower()), reading=st['read'], at=min((cat[k]['at'] for k in ch if ch[k]['ok'] and k in cat), default=0))
     @app.get('/api/intake')
-    def api_intake(): return jsonify(downloads=downloads(), recent=len(recent()), scanning=st['scan'], error=st['error'], reading=st['read'], folder=str(ROOT), folders=sorted({x['file'].rsplit('\\', 1)[0] for x in c.INV if '\\' in x['file']}, key=str.lower))
+    def api_intake(): return jsonify(dl=Q.state(), downloads=downloads(), recent=len(recent()), scanning=st['scan'], error=st['error'], reading=st['read'], folder=str(ROOT), folders=sorted({x['file'].rsplit('\\', 1)[0] for x in c.INV if '\\' in x['file']}, key=str.lower))
     @app.post('/api/wanted/mark')
     def mark():
         ids, s = request.json.get('ids'), request.json.get('state'); W = {w['id'] for w in missing()}
         if not isinstance(ids, list) or not ids or s not in ('asked', 'no', '') or any(i not in W for i in ids): abort(400)
-        with guard:
-            M = marks()
-            for i in ids: M.pop(i, None) if s == '' else M.__setitem__(i, dict(s=s, at=time.time()))
-            catalog.put(f_marks, M)
-        return jsonify(ok=len(ids))
+        put_marks(ids, s); return jsonify(ok=len(ids))
     @app.post('/api/channels')
     def channel():
         b = request.json; u = str(b.get('url', '')).strip()
@@ -171,9 +189,9 @@ def setup(app, c):
         return jsonify(ok=True)
     @app.post('/api/videoproc')
     def videoproc():
-        L = [p for d in ('ProgramFiles(x86)', 'ProgramFiles') for p in glob.glob(os.path.join(os.environ.get(d, 'C:\\none'), 'Digiarty', 'VideoProc Converter AI*', 'VideoProcConverterAI.exe'))]
+        L = fetch.apps()
         if not L: return jsonify(error='No encuentro VideoProc en este ordenador.'), 404
-        p = max(L, key=lambda p: (int((re.search(r'AI (\d+)', p) or [0, 0])[1]), p))
+        p = L[0]
         if front.bring(p): return jsonify(ok=True)  # ya estaba abierto
         try: os.startfile(p, cwd=os.path.dirname(p))
         except OSError as e: return jsonify(error=f'Windows no ha podido abrir VideoProc: {e.strerror}. Ábrelo tú; los enlaces ya están copiados.'), 500
@@ -181,4 +199,4 @@ def setup(app, c):
     def ideas():
         with guard: M = marks()
         return [w for w in missing() if w['id'] not in M and ready_to_ask(w)]
-    return dict(ideas=ideas, start=lambda: threading.Thread(target=loop, daemon=True).start(), wanted=lambda: sum(ready_to_ask(w) for w in missing() if w['id'] not in marks()), recent=recent, scan=scan)
+    return dict(ideas=ideas, start=lambda: (threading.Thread(target=loop, daemon=True).start(), Q.start()), wanted=lambda: sum(ready_to_ask(w) for w in missing() if w['id'] not in marks()), recent=recent, scan=scan)
