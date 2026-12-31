@@ -6,8 +6,8 @@
 <html lang="{{ lang }}">
   <head>
     <title>{{ _("Bouldering Areas in %(name)s", name=state_name ~ ', ' ~ country_name)|e }} | MadBoulder</title>
-	{%- if intro %}
-	<meta name="description" content="{{ (intro.meta or intro.paragraphs[0]|truncate(155, False, '…', 0))|e }}">
+	{%- if meta_description %}
+	<meta name="description" content="{{ meta_description|e }}">
 	{%- else %}
 	<meta name="description" content="{{ _('List of bouldering areas in %(name)s', name=state_name ~ ', ' ~ country_name)|e }} | MadBoulder">
 	{%- endif %}
@@ -58,21 +58,15 @@
 			<div style="display: flex; justify-content: center; margin-bottom: var(--space-4);">
 				<div class="horizontal-ad-container mb-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
 			</div>
-			{% if intro %}
-			{#- Own text for the region, from data/region_intros.json: shown whole, instead of the Firebase overview.
-			    It is HTML, like the overviews, so that it can have links. #}
+			{% if overview and main_areas %}
+			{#- A region with main areas: its text is shown whole, with links to them. #}
 			<section class="region-intro" aria-labelledby="region-intro-title">
 				<h2 id="region-intro-title">{{ overview_title or _("Bouldering in %(name)s", name=state_name) }}</h2>
-				{% for paragraph in intro.paragraphs %}
-				<p>{{ paragraph|safe }}</p>
-				{% endfor %}
-				{% set intro_areas = intro.areas|select('in', areas)|list %}
-				{% if intro_areas %}
+				{{ overview_html|safe }}
 				<p class="region-intro-areas">
 					<strong>{{ _("Areas to start with:") }}</strong>
-					{% for code in intro_areas %}<a href="{{ lang_prefix }}/{{ code }}">{{ areas[code].name }}</a>{{ ", " if not loop.last }}{% endfor %}
+					{% for code in main_areas %}<a href="{{ lang_prefix }}/{{ code }}">{{ areas[code].name }}</a>{{ ", " if not loop.last }}{% endfor %}
 				</p>
-				{% endif %}
 			</section>
 			{% elif overview %}
 			{% import 'templates/elements/overview-macro.html' as overview_macro with context %}
