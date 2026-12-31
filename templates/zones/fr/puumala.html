@@ -23,10 +23,7 @@
 
 	<!-- Zone page: problem list, practical header, lite YouTube players -->
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/zone-page.css') }}" />
-	<link rel="stylesheet" href="{{ url_for('static', filename='css/lite-youtube.css') }}" />
 	<script defer src="{{ url_for('static', filename='js/zone-problems.js') }}"></script>
-	<script defer src="{{ url_for('static', filename='js/yt-ga4.js') }}"></script>
-	<script defer src="{{ url_for('static', filename='js/lite-youtube.js') }}"></script>
 	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
 	
 	<link rel="canonical" href="https://www.madboulder.org/fr/puumala">
@@ -93,16 +90,13 @@
 						<i class="fas fa-list"></i> Blocs <span class="mb-badge mb-badge-secondary">9</span>
 					</a>
 				</div>
+				
 				<div class="nav-item" role="presentation">
 					<a class="nav-link" id="nav-sectors-tab" href="#sectors" data-bs-toggle="tab" data-bs-target="#sectors" role="tab" aria-controls="sectors" aria-selected="false" tabindex="-1">
-						<i class="fas fa-layer-group"></i> Secteurs
+						<i class="fas fa-layer-group"></i> Secteurs <span class="mb-badge mb-badge-secondary">2</span>
 					</a>
 				</div>
-				<div class="nav-item" role="presentation">
-					<a class="nav-link" id="nav-playlists-tab" href="#playlists" data-bs-toggle="tab" data-bs-target="#playlists" role="tab" aria-controls="playlists" aria-selected="false" tabindex="-1">
-						<i class="fas fa-play-circle"></i> Playlists
-					</a>
-				</div>
+				
 				<div class="nav-item" role="presentation">
 					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="false" tabindex="-1">
 						<i class="fas fa-cloud-sun"></i> Météo
@@ -167,6 +161,8 @@
 
 					function checkHash() {
 						var hash = window.location.hash;
+						// the playlists had their own tab: old links open the problems
+						if (hash === '#playlists') hash = '#problems';
 						var tab = hash ? $('a[data-bs-toggle="tab"][href="' + hash + '"]') : $();
 						if (tab.length) {
 							tab.tab('show');
@@ -258,7 +254,7 @@
 							
 							<div class="zone-panel-head">
 								<h2 class="zone-panel-title">Blocs les plus vus</h2>
-								
+								<a href="#problems" data-open-tab>Tout voir (9) <span aria-hidden="true">&rarr;</span></a>
 							</div>
 							<ol class="zone-top">
 								
@@ -307,93 +303,86 @@
 									<span class="mb-badge mb-badge-grade">7B</span>
 								</li>
 								
-								<li>
-									<a class="zone-top-thumb" href="/problems/puumala/noitavaimo-7c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/j_w6DNL9zvA/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
-									<div style="min-width: 0;">
-										<a class="zone-top-name" href="/problems/puumala/noitavaimo-7c">Noitavaimo</a>
-										<span class="zone-top-meta">Hurissalo · 29 vues</span>
-									</div>
-									<span class="mb-badge mb-badge-grade">7C</span>
-								</li>
-								
-								<li>
-									<a class="zone-top-thumb" href="/problems/puumala/sisun-suklaa-7c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/nfgGiL85zak/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
-									<div style="min-width: 0;">
-										<a class="zone-top-name" href="/problems/puumala/sisun-suklaa-7c">Sisun suklaa</a>
-										<span class="zone-top-meta">Hurissalo · 27 vues</span>
-									</div>
-									<span class="mb-badge mb-badge-grade">7C</span>
-								</li>
-								
-								<li>
-									<a class="zone-top-thumb" href="/problems/puumala/klonkku-8a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/kJPo1_1ZCpc/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
-									<div style="min-width: 0;">
-										<a class="zone-top-name" href="/problems/puumala/klonkku-8a">Klonkku</a>
-										<span class="zone-top-meta">Hurissalo · 22 vues</span>
-									</div>
-									<span class="mb-badge mb-badge-grade">8A</span>
-								</li>
-								
-								<li>
-									<a class="zone-top-thumb" href="/problems/puumala/toinen-linja-7c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/RQiubfrBe38/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
-									<div style="min-width: 0;">
-										<a class="zone-top-name" href="/problems/puumala/toinen-linja-7c">Toinen-Linja</a>
-										<span class="zone-top-meta">Hurissalo · 18 vues</span>
-									</div>
-									<span class="mb-badge mb-badge-grade">7C</span>
-								</li>
-								
 							</ol>
-							
 						</div>
 						
 					</section>
+				</div>
+				
+				<!-- Sectors Tab: search, grade filter and order in static/js/zone-problems.js -->
+				<div class="tab tab-pane fade zone-in-info" id="sectors" role="tabpanel" aria-labelledby="nav-sectors-tab">
 					
-					<section class="zone-panel zone-sector-links">
-						<h2 class="zone-panel-title">Blocs par secteur</h2>
-						<ul class="zone-chips">
-							
-							<li><a href="/sectors/puumala/hurissalo">Hurissalo <span class="zone-chip-count">4</span></a></li>
-							
-							<li><a href="/sectors/puumala/lokkio">Lökkiö <span class="zone-chip-count">5</span></a></li>
-							
-						</ul>
-					</section>
-					
+<h2 class="mb-mb-4">2 secteurs à Puumala</h2>
+<div data-zs data-zone="puumala" data-t-matching="{n} blocs sur {total}">
+	
+	<p class="zs-note">Les barres montrent les blocs par cotation, du plus facile au plus dur du site.</p>
+	<ul class="zs-list">
+		
+		<li class="zs-card" data-problems="5" data-hardest="77" data-bands="f-7:5">
+			<img class="zs-photo" src="https://i.ytimg.com/vi/AxwxZNvzkGo/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async">
+			<div class="zs-body">
+				<a class="zs-name" href="/sectors/puumala/lokkio">Lökkiö</a>
+				<span class="zs-count">5 blocs</span>
+				<span class="zs-grades">7B – 7C+</span>
+				<svg class="zs-chart" viewBox="0 0 19 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20v-20h4v20zM10 20v-5h4v5z"/></svg>
+			</div>
+		</li>
+		
+		<li class="zs-card" data-problems="4" data-hardest="80" data-bands="f-7:3 f-8:1">
+			<img class="zs-photo" src="https://i.ytimg.com/vi/j_w6DNL9zvA/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async">
+			<div class="zs-body">
+				<a class="zs-name" href="/sectors/puumala/hurissalo">Hurissalo</a>
+				<span class="zs-count">4 blocs</span>
+				<span class="zs-grades">7C – 8A</span>
+				<svg class="zs-chart" viewBox="0 0 19 20" preserveAspectRatio="none" aria-hidden="true"><path d="M5 20v-20h4v20zM15 20v-7h4v7z"/></svg>
+			</div>
+		</li>
+		
+	</ul>
+	
+	<p class="zp-empty zs-empty" hidden>Aucun secteur ne correspond à ces filtres.</p>
+</div>
+				</div>
+				
 
-					<div class="row" style="margin-bottom: var(--space-5);">
-						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
-							<div id="area-thumbnail" title="Photo : Puumala" style="border-radius: var(--radius-md); overflow: hidden;">
-								<picture>
-									<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/eBBIYxZqcXo/maxresdefault.jpg">
-									<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/eBBIYxZqcXo/sddefault.jpg">
-									<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/eBBIYxZqcXo/hqdefault.jpg">
-									<img class="img-fluid d-block" src="https://i.ytimg.com/vi/eBBIYxZqcXo/mqdefault.jpg" alt="Photo : Puumala" width="320" height="180" style="border-radius: var(--radius-md); width: 100%; height: auto;">
-								</picture>
-							</div>
+				<!-- Text of the area: part of the Info tab -->
+				<div class="zone-about">
+				<div class="row" style="margin-bottom: var(--space-5);">
+					<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
+						<div id="area-thumbnail" title="Photo : Puumala" style="border-radius: var(--radius-md); overflow: hidden;">
+							<picture>
+								<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/eBBIYxZqcXo/maxresdefault.jpg">
+								<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/eBBIYxZqcXo/sddefault.jpg">
+								<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/eBBIYxZqcXo/hqdefault.jpg">
+								<img class="img-fluid d-block" src="https://i.ytimg.com/vi/eBBIYxZqcXo/mqdefault.jpg" alt="Photo : Puumala" width="320" height="180" style="border-radius: var(--radius-md); width: 100%; height: auto;">
+							</picture>
 						</div>
-						<div class="col-md-6">
-							<div id="general-info" class="overflow-auto d-flex flex-column">
-									<div id="features_info">
-										<h2>Faire du bloc : Puumala</h2>
-										<p class="zone-intro">Puumala est un site de bloc en Finlande (granite), avec 9 blocs en vidéo.</p>
-										
-										<div style="text-align: justify;"><p>Puumala est une commune de l'est de la Finlande, au bord du lac Saimaa, avec deux sites de bloc principaux, un de chaque côté du village. <a href="/sectors/puumala/hurissalo">Hurissalo</a> se trouve à l'ouest, sur la deuxième plus grande île du lac, et c'est l'un des plus anciens de l'est du pays : environ 150 passages jusqu'au 8A, sur des blocs dispersés dans la forêt, avec de belles lignes aux prises franches. <a href="/sectors/puumala/lokkio">Lökkiö</a>, à l'est, en compte environ 130, jusqu'au 8A+, mais la plupart n'ont pas de croquis dans le topo en ligne.</p><p>Les deux sites sont à environ 40 km à vol d'oiseau : choisissez-en un par jour. En vous garant, laissez le passage aux riverains et aux engins agricoles. À Hurissalo West, un groupe de blocs à part, <strong>la grimpe est limitée et il est interdit de se garer près des blocs Kauppa-autokivet, situés sur un terrain privé</strong>. Garez-vous à Tollonvuori et restez discrets, car il y a des maisons à proximité. Il faut une autorisation pour faire du feu.</p></div>
-										
-									</div>
-								{% if session['is_admin'] %}
-									<a href="/edit-area/puumala" class="mb-mt-3" style="font-size: var(--font-sm);">
-										Editar Zona
-									</a>
-								{% endif %}
-							</div>
+					</div>
+					<div class="col-md-6">
+						<div id="general-info" class="overflow-auto d-flex flex-column">
+								<div id="features_info">
+									<h2>Faire du bloc : Puumala</h2>
+									<p class="zone-intro">Puumala est un site de bloc en Finlande (granite), avec 9 blocs en vidéo.</p>
+									
+									<div style="text-align: justify;"><p>Puumala est une commune de l'est de la Finlande, au bord du lac Saimaa, avec deux sites de bloc principaux, un de chaque côté du village. <a href="/sectors/puumala/hurissalo">Hurissalo</a> se trouve à l'ouest, sur la deuxième plus grande île du lac, et c'est l'un des plus anciens de l'est du pays : environ 150 passages jusqu'au 8A, sur des blocs dispersés dans la forêt, avec de belles lignes aux prises franches. <a href="/sectors/puumala/lokkio">Lökkiö</a>, à l'est, en compte environ 130, jusqu'au 8A+, mais la plupart n'ont pas de croquis dans le topo en ligne.</p><p>Les deux sites sont à environ 40 km à vol d'oiseau : choisissez-en un par jour. En vous garant, laissez le passage aux riverains et aux engins agricoles. À Hurissalo West, un groupe de blocs à part, <strong>la grimpe est limitée et il est interdit de se garer près des blocs Kauppa-autokivet, situés sur un terrain privé</strong>. Garez-vous à Tollonvuori et restez discrets, car il y a des maisons à proximité. Il faut une autorisation pour faire du feu.</p></div>
+									
+								</div>
+							{% if session['is_admin'] %}
+								<a href="/edit-area/puumala" class="mb-mt-3" style="font-size: var(--font-sm);">
+									Editar Zona
+								</a>
+							{% endif %}
 						</div>
 					</div>
 				</div>
+				</div>
 
 				<!-- Problems Tab: first page in the HTML, the rest from the zone's JSON (static/js/zone-problems.js) -->
-				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="nav-problems-tab">
+				<div class="tab tab-pane fade zone-in-info" id="problems" role="tabpanel" aria-labelledby="nav-problems-tab">
 					<h2 class="mb-mb-4">9 blocs avec vidéo beta : Puumala</h2>
+					
+					
+					<p><a class="zone-playlist-link" href="https://www.youtube.com/playlist?list=PLlwn5IhJiUnOGWirzU4vQ4JOCKBMP9hbN" target="_blank" rel="noopener"><i class="fab fa-youtube" aria-hidden="true"></i> Tout regarder à la suite sur YouTube</a></p>
 					
 					<div class="zp" data-zp data-zone="puumala" data-link-prefix="" data-src="/static/data/zone-problems/puumala.json?v=32434b40" data-total="9" data-page-size="30"
 						data-t-showing="{shown} blocs affichés sur {total}" data-t-views="vues" data-t-nograde="Sans cotation" data-t-error="La liste complète n’a pas pu être chargée. Veuillez recharger la page.">
@@ -455,57 +444,6 @@
 						<p class="zp-empty" hidden>Aucun bloc ne correspond à ces filtres.</p>
 						
 					</div>
-					
-				</div>
-
-				<!-- Sectors Tab -->
-				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="nav-sectors-tab">
-					<h2 class="mb-mb-4">2 secteurs : Puumala</h2>
-					<div class="container">
-						<div class="mb-table-search">
-							<label class="zp-field-label" for="search-sector">Rechercher un secteur</label>
-							<input id="search-sector" class="form-control" type="search" autocomplete="off" placeholder="Rechercher un secteur...">
-						</div>
-						<table id="sectors-table" class="table table-hover" data-zone="puumala">
-							<thead>
-								<tr>
-									<th scope="col" data-sort="text"><button type="button" class="zone-sort-btn">Nom</button></th>
-									<th scope="col" data-sort="number" class="text-center"><button type="button" class="zone-sort-btn">Blocs</button></th>
-								</tr>
-							</thead>
-							<tbody>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/puumala/hurissalo" class="table-row-name text-bold">Hurissalo</a>
-										</td>
-										<td class="text-center">4</td>
-									</tr>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/puumala/lokkio" class="table-row-name text-bold">Lökkiö</a>
-										</td>
-										<td class="text-center">5</td>
-									</tr>
-								
-							</tbody>
-						</table>
-					</div>
-				</div>
-
-				<!-- Playlists Tab: thumbnails, the player loads on play (youtube-nocookie) -->
-				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="nav-playlists-tab">
-					<h2 class="mb-mb-4">Playlists : Puumala</h2>
-					
-					<div class="zone-playlist-main">
-						<p class="zone-playlist-title">Tous les blocs</p>
-						<lite-youtube playlistid="PLlwn5IhJiUnOGWirzU4vQ4JOCKBMP9hbN" title="Puumala">
-							<img src="https://i.ytimg.com/vi/eBBIYxZqcXo/hqdefault.jpg" alt="" loading="lazy">
-							<a class="lty-playbtn" href="https://www.youtube.com/playlist?list=PLlwn5IhJiUnOGWirzU4vQ4JOCKBMP9hbN" target="_blank" rel="noopener"><span class="lty-label">Lire : Puumala</span></a>
-						</lite-youtube>
-					</div>
-					
 					
 				</div>
 

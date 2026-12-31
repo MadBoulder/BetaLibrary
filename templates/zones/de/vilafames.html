@@ -23,10 +23,7 @@
 
 	<!-- Zone page: problem list, practical header, lite YouTube players -->
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/zone-page.css') }}" />
-	<link rel="stylesheet" href="{{ url_for('static', filename='css/lite-youtube.css') }}" />
 	<script defer src="{{ url_for('static', filename='js/zone-problems.js') }}"></script>
-	<script defer src="{{ url_for('static', filename='js/yt-ga4.js') }}"></script>
-	<script defer src="{{ url_for('static', filename='js/lite-youtube.js') }}"></script>
 	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
 	
 	<link rel="canonical" href="https://www.madboulder.org/de/vilafames">
@@ -95,16 +92,13 @@
 						<i class="fas fa-list"></i> Boulder <span class="mb-badge mb-badge-secondary">33</span>
 					</a>
 				</div>
+				
 				<div class="nav-item" role="presentation">
 					<a class="nav-link" id="nav-sectors-tab" href="#sectors" data-bs-toggle="tab" data-bs-target="#sectors" role="tab" aria-controls="sectors" aria-selected="false" tabindex="-1">
-						<i class="fas fa-layer-group"></i> Sektoren
+						<i class="fas fa-layer-group"></i> Sektoren <span class="mb-badge mb-badge-secondary">5</span>
 					</a>
 				</div>
-				<div class="nav-item" role="presentation">
-					<a class="nav-link" id="nav-playlists-tab" href="#playlists" data-bs-toggle="tab" data-bs-target="#playlists" role="tab" aria-controls="playlists" aria-selected="false" tabindex="-1">
-						<i class="fas fa-play-circle"></i> Playlists
-					</a>
-				</div>
+				
 				<div class="nav-item" role="presentation">
 					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="false" tabindex="-1">
 						<i class="fas fa-cloud-sun"></i> Wetter
@@ -175,6 +169,8 @@
 
 					function checkHash() {
 						var hash = window.location.hash;
+						// the playlists had their own tab: old links open the problems
+						if (hash === '#playlists') hash = '#problems';
 						var tab = hash ? $('a[data-bs-toggle="tab"][href="' + hash + '"]') : $();
 						if (tab.length) {
 							tab.tab('show');
@@ -346,112 +342,150 @@
 									<span class="mb-badge mb-badge-grade">6A+</span>
 								</li>
 								
-								<li>
-									<a class="zone-top-thumb" href="/problems/vilafames/meteoro-6c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/sXdSlvUSftY/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
-									<div style="min-width: 0;">
-										<a class="zone-top-name" href="/problems/vilafames/meteoro-6c">Meteoro</a>
-										<span class="zone-top-meta">Camino Viejo · 1.24k Aufrufe</span>
-									</div>
-									<span class="mb-badge mb-badge-grade">6C</span>
-								</li>
-								
-								<li>
-									<a class="zone-top-thumb" href="/problems/vilafames/t-rex-7a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/6042cKOPocw/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
-									<div style="min-width: 0;">
-										<a class="zone-top-name" href="/problems/vilafames/t-rex-7a">T-Rex</a>
-										<span class="zone-top-meta">1.2k Aufrufe</span>
-									</div>
-									<span class="mb-badge mb-badge-grade">7A</span>
-								</li>
-								
-								<li>
-									<a class="zone-top-thumb" href="/problems/vilafames/sense-pressa-6b" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/XqEJX-EHIls/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
-									<div style="min-width: 0;">
-										<a class="zone-top-name" href="/problems/vilafames/sense-pressa-6b">Sense pressa</a>
-										<span class="zone-top-meta">Camino Viejo · 1.16k Aufrufe</span>
-									</div>
-									<span class="mb-badge mb-badge-grade">6B</span>
-								</li>
-								
-								<li>
-									<a class="zone-top-thumb" href="/problems/vilafames/manuchanclas-7b" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/ovg9EI2F1aI/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
-									<div style="min-width: 0;">
-										<a class="zone-top-name" href="/problems/vilafames/manuchanclas-7b">Manuchanclas</a>
-										<span class="zone-top-meta">Fisuras · 1.08k Aufrufe</span>
-									</div>
-									<span class="mb-badge mb-badge-grade">7B+</span>
-								</li>
-								
-								<li>
-									<a class="zone-top-thumb" href="/problems/vilafames/panico-al-7a-7a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/eqyOWjK_VzU/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
-									<div style="min-width: 0;">
-										<a class="zone-top-name" href="/problems/vilafames/panico-al-7a-7a">Pánico al 7a</a>
-										<span class="zone-top-meta">Camino Viejo · 1.07k Aufrufe</span>
-									</div>
-									<span class="mb-badge mb-badge-grade">7A</span>
-								</li>
-								
 							</ol>
-							
-							<a class="mb-btn mb-btn-secondary zone-top-all" href="#problems" data-open-tab>Alle 33 Boulder ansehen</a>
-							
 						</div>
 						
 					</section>
+				</div>
+				
+				<!-- Sectors Tab: search, grade filter and order in static/js/zone-problems.js -->
+				<div class="tab tab-pane fade zone-in-info" id="sectors" role="tabpanel" aria-labelledby="nav-sectors-tab">
 					
-					<section class="zone-panel zone-sector-links">
-						<h2 class="zone-panel-title">Boulder nach Sektor</h2>
-						<ul class="zone-chips">
-							
-							<li><a href="/sectors/vilafames/camino-viejo">Camino Viejo <span class="zone-chip-count">21</span></a></li>
-							
-							<li><a href="/sectors/vilafames/el-cubo">El Cubo <span class="zone-chip-count">1</span></a></li>
-							
-							<li><a href="/sectors/vilafames/fisuras">Fisuras <span class="zone-chip-count">1</span></a></li>
-							
-							<li><a href="/sectors/vilafames/fundacion">Fundación <span class="zone-chip-count">2</span></a></li>
-							
-							<li><a href="/sectors/vilafames/unknown">Ohne Sektor <span class="zone-chip-count">7</span></a></li>
-							
-							<li><a href="/sectors/vilafames/vilabloc">Vilabloc <span class="zone-chip-count">1</span></a></li>
-							
-						</ul>
-					</section>
-					
+<h2 class="mb-mb-4">5 Sektoren in Vilafamés</h2>
+<div data-zs data-zone="vilafames" data-t-matching="{n} von {total} Bouldern">
+	
+	<div class="zp-controls zp-no-sector">
+		<div class="mb-table-search">
+			<label class="zp-field-label" for="search-sector">Sektoren suchen</label>
+			<input id="search-sector" data-zs-search class="form-control" type="search" autocomplete="off" placeholder="Sektoren suchen...">
+		</div>
+		<label class="zp-field-label" for="zs-grade">Grad</label>
+		<select id="zs-grade" data-zs-grade autocomplete="off">
+			<option value="">Alle Grade</option>
+			
+			<option value="f-6">6A – 6C+</option>
+			
+			<option value="f-7">7A – 7C+</option>
+			
+			<option value="f-8">8A – 8C+</option>
+			
+		</select>
+		<label class="zp-field-label" for="zs-sort">Sortieren nach</label>
+		<select id="zs-sort" data-zs-sort autocomplete="off">
+			<option value="problems">Meiste Boulder</option>
+			<option value="name">Name (A-Z)</option>
+			<option value="grade-desc">Schwerste zuerst</option>
+		</select>
+	</div>
+	
+	<p class="zs-note">Die Balken zeigen die Boulder pro Grad, vom leichtesten bis zum schwersten des Gebiets.</p>
+	<ul class="zs-list">
+		
+		<li class="zs-card" data-problems="21" data-hardest="73" data-bands="f-7:7 f-6:13 none:1">
+			<img class="zs-photo" src="https://i.ytimg.com/vi/DbZk9_IECnE/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async">
+			<div class="zs-body">
+				<a class="zs-name" href="/sectors/vilafames/camino-viejo">Camino Viejo</a>
+				<span class="zs-count">21 Boulder</span>
+				<span class="zs-grades">6A – 7B</span>
+				<svg class="zs-chart" viewBox="0 0 44 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20v-20h4v20zM5 20v-20h4v20zM10 20v-12h4v12zM15 20v-12h4v12zM20 20v-4h4v4zM25 20v-12h4v12z"/></svg>
+			</div>
+		</li>
+		
+		<li class="zs-card" data-problems="2" data-hardest="70" data-bands="f-7:1 f-6:1">
+			<img class="zs-photo" src="https://i.ytimg.com/vi/0n34GCQWPAM/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async">
+			<div class="zs-body">
+				<a class="zs-name" href="/sectors/vilafames/fundacion">Fundación</a>
+				<span class="zs-count">2 Boulder</span>
+				<span class="zs-grades">6C – 7A</span>
+				<svg class="zs-chart" viewBox="0 0 44 20" preserveAspectRatio="none" aria-hidden="true"><path d="M10 20v-20h4v20zM15 20v-20h4v20z"/></svg>
+			</div>
+		</li>
+		
+		<li class="zs-card" data-problems="1" data-hardest="70" data-bands="f-7:1">
+			<img class="zs-photo" src="https://i.ytimg.com/vi/rxAz9KlieRY/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async">
+			<div class="zs-body">
+				<a class="zs-name" href="/sectors/vilafames/el-cubo">El Cubo</a>
+				<span class="zs-count">1 Boulder</span>
+				<span class="zs-grades">7A</span>
+				<svg class="zs-chart" viewBox="0 0 44 20" preserveAspectRatio="none" aria-hidden="true"><path d="M15 20v-20h4v20z"/></svg>
+			</div>
+		</li>
+		
+		<li class="zs-card" data-problems="1" data-hardest="74" data-bands="f-7:1">
+			<img class="zs-photo" src="https://i.ytimg.com/vi/ovg9EI2F1aI/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async">
+			<div class="zs-body">
+				<a class="zs-name" href="/sectors/vilafames/fisuras">Fisuras</a>
+				<span class="zs-count">1 Boulder</span>
+				<span class="zs-grades">7B+</span>
+				<svg class="zs-chart" viewBox="0 0 44 20" preserveAspectRatio="none" aria-hidden="true"><path d="M25 20v-20h4v20z"/></svg>
+			</div>
+		</li>
+		
+		<li class="zs-card" data-problems="1" data-hardest="70" data-bands="f-7:1">
+			<img class="zs-photo" src="https://i.ytimg.com/vi/8_5H55BmHS8/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async">
+			<div class="zs-body">
+				<a class="zs-name" href="/sectors/vilafames/vilabloc">Vilabloc</a>
+				<span class="zs-count">1 Boulder</span>
+				<span class="zs-grades">7A</span>
+				<svg class="zs-chart" viewBox="0 0 44 20" preserveAspectRatio="none" aria-hidden="true"><path d="M15 20v-20h4v20z"/></svg>
+			</div>
+		</li>
+		
+		<li class="zs-card" data-problems="7" data-hardest="80" data-bands="f-7:2 none:4 f-8:1" data-unnamed>
+			<img class="zs-photo" src="https://i.ytimg.com/vi/6042cKOPocw/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async">
+			<div class="zs-body">
+				<a class="zs-name" href="/sectors/vilafames/unknown">Ohne Sektor</a>
+				<span class="zs-count">7 Boulder</span>
+				<span class="zs-grades">7A – 8A</span>
+				<svg class="zs-chart" viewBox="0 0 44 20" preserveAspectRatio="none" aria-hidden="true"><path d="M15 20v-20h4v20zM30 20v-20h4v20zM40 20v-20h4v20z"/></svg>
+			</div>
+		</li>
+		
+	</ul>
+	
+	<p class="zp-empty zs-empty" hidden>Keine Sektoren passen zu diesen Filtern.</p>
+</div>
+				</div>
+				
 
-					<div class="row" style="margin-bottom: var(--space-5);">
-						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
-							<div id="area-thumbnail" title="Foto von Vilafamés" style="border-radius: var(--radius-md); overflow: hidden;">
-								<picture>
-									<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/3mqx5OrOzLI/maxresdefault.jpg">
-									<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/3mqx5OrOzLI/sddefault.jpg">
-									<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/3mqx5OrOzLI/hqdefault.jpg">
-									<img class="img-fluid d-block" src="https://i.ytimg.com/vi/3mqx5OrOzLI/mqdefault.jpg" alt="Foto von Vilafamés" width="320" height="180" style="border-radius: var(--radius-md); width: 100%; height: auto;">
-								</picture>
-							</div>
+				<!-- Text of the area: part of the Info tab -->
+				<div class="zone-about">
+				<div class="row" style="margin-bottom: var(--space-5);">
+					<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
+						<div id="area-thumbnail" title="Foto von Vilafamés" style="border-radius: var(--radius-md); overflow: hidden;">
+							<picture>
+								<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/3mqx5OrOzLI/maxresdefault.jpg">
+								<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/3mqx5OrOzLI/sddefault.jpg">
+								<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/3mqx5OrOzLI/hqdefault.jpg">
+								<img class="img-fluid d-block" src="https://i.ytimg.com/vi/3mqx5OrOzLI/mqdefault.jpg" alt="Foto von Vilafamés" width="320" height="180" style="border-radius: var(--radius-md); width: 100%; height: auto;">
+							</picture>
 						</div>
-						<div class="col-md-6">
-							<div id="general-info" class="overflow-auto d-flex flex-column">
-									<div id="features_info">
-										<h2>Bouldern in Vilafamés</h2>
-										<p class="zone-intro">Vilafamés ist ein Bouldergebiet in Spanien (Sandstein) mit über 30 Bouldern auf Video, die meisten zwischen 6A+ und 7B+.</p>
-										
-										<div style="text-align: justify;"><p>In Vilafamés, gleich außerhalb des Dorfes und eine kurze Fahrt von Castellón in Ostspanien entfernt, boulderst du an Rodeno, dem gleichen roten Sandstein wie in Albarracín. Der lokale Führer umfasst mehr als 150 Boulder, die meisten im 6. Grad. <a href="/sectors/vilafames/fundacion">Fundación</a> wurde als erster Sektor erschlossen: Felsbänder und einzelne Blöcke mit gutem Absprunggelände, ideal für den Anfang. <a href="/sectors/vilafames/camino-viejo">Camino Viejo</a> hat die schwersten Sloper, an Blöcken, die entlang einer Römerstraße verstreut liegen. <a href="/sectors/vilafames/el-cubo">El Cubo</a> ist klein, mit hohen Linien und gutem Absprunggelände.</p><p>Die Bouldersaison in Vilafamés geht von Herbst bis Frühling, und selbst im Januar gibt es T-Shirt-Tage. Meide Fundación im Sommer am Nachmittag. Für Camino Viejo parkst du außerhalb des Dorfes an der CV-160, wo vier oder fünf Autos Platz haben; El Cubo ist von dort etwa 20 Minuten zu Fuß entfernt. Nach Fundación fährst du durch das alte Dorf mit sehr engen Straßen, versuch es also nicht mit dem Wohnmobil.</p></div>
-										
-									</div>
-								{% if session['is_admin'] %}
-									<a href="/edit-area/vilafames" class="mb-mt-3" style="font-size: var(--font-sm);">
-										Editar Zona
-									</a>
-								{% endif %}
-							</div>
+					</div>
+					<div class="col-md-6">
+						<div id="general-info" class="overflow-auto d-flex flex-column">
+								<div id="features_info">
+									<h2>Bouldern in Vilafamés</h2>
+									<p class="zone-intro">Vilafamés ist ein Bouldergebiet in Spanien (Sandstein) mit über 30 Bouldern auf Video, die meisten zwischen 6A+ und 7B+.</p>
+									
+									<div style="text-align: justify;"><p>In Vilafamés, gleich außerhalb des Dorfes und eine kurze Fahrt von Castellón in Ostspanien entfernt, boulderst du an Rodeno, dem gleichen roten Sandstein wie in Albarracín. Der lokale Führer umfasst mehr als 150 Boulder, die meisten im 6. Grad. <a href="/sectors/vilafames/fundacion">Fundación</a> wurde als erster Sektor erschlossen: Felsbänder und einzelne Blöcke mit gutem Absprunggelände, ideal für den Anfang. <a href="/sectors/vilafames/camino-viejo">Camino Viejo</a> hat die schwersten Sloper, an Blöcken, die entlang einer Römerstraße verstreut liegen. <a href="/sectors/vilafames/el-cubo">El Cubo</a> ist klein, mit hohen Linien und gutem Absprunggelände.</p><p>Die Bouldersaison in Vilafamés geht von Herbst bis Frühling, und selbst im Januar gibt es T-Shirt-Tage. Meide Fundación im Sommer am Nachmittag. Für Camino Viejo parkst du außerhalb des Dorfes an der CV-160, wo vier oder fünf Autos Platz haben; El Cubo ist von dort etwa 20 Minuten zu Fuß entfernt. Nach Fundación fährst du durch das alte Dorf mit sehr engen Straßen, versuch es also nicht mit dem Wohnmobil.</p></div>
+									
+								</div>
+							{% if session['is_admin'] %}
+								<a href="/edit-area/vilafames" class="mb-mt-3" style="font-size: var(--font-sm);">
+									Editar Zona
+								</a>
+							{% endif %}
 						</div>
 					</div>
 				</div>
+				</div>
 
 				<!-- Problems Tab: first page in the HTML, the rest from the zone's JSON (static/js/zone-problems.js) -->
-				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="nav-problems-tab">
+				<div class="tab tab-pane fade zone-in-info" id="problems" role="tabpanel" aria-labelledby="nav-problems-tab">
 					<h2 class="mb-mb-4">33 Boulder mit Beta-Video in Vilafamés</h2>
+					
+					
+					<p><a class="zone-playlist-link" href="https://www.youtube.com/playlist?list=PLlwn5IhJiUnPfhIZQzFfYZI0J_Ovj2opq" target="_blank" rel="noopener"><i class="fab fa-youtube" aria-hidden="true"></i> Alle hintereinander auf YouTube ansehen</a></p>
 					
 					<div class="zp" data-zp data-zone="vilafames" data-link-prefix="" data-src="/static/data/zone-problems/vilafames.json?v=51b09de6" data-total="33" data-page-size="30"
 						data-t-showing="{shown} von {total} Bouldern werden angezeigt" data-t-views="Aufrufe" data-t-nograde="Ohne Grad" data-t-error="Die vollständige Liste konnte nicht geladen werden. Bitte lade die Seite neu.">
@@ -568,96 +602,6 @@
 						
 						<button type="button" class="mb-btn mb-btn-secondary zp-more">Mehr anzeigen</button>
 						
-					</div>
-					
-				</div>
-
-				<!-- Sectors Tab -->
-				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="nav-sectors-tab">
-					<h2 class="mb-mb-4">6 Sektoren in Vilafamés</h2>
-					<div class="container">
-						<div class="mb-table-search">
-							<label class="zp-field-label" for="search-sector">Sektoren suchen</label>
-							<input id="search-sector" class="form-control" type="search" autocomplete="off" placeholder="Sektoren suchen...">
-						</div>
-						<table id="sectors-table" class="table table-hover" data-zone="vilafames">
-							<thead>
-								<tr>
-									<th scope="col" data-sort="text"><button type="button" class="zone-sort-btn">Name</button></th>
-									<th scope="col" data-sort="number" class="text-center"><button type="button" class="zone-sort-btn">Boulder</button></th>
-								</tr>
-							</thead>
-							<tbody>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/vilafames/camino-viejo" class="table-row-name text-bold">Camino Viejo</a>
-										</td>
-										<td class="text-center">21</td>
-									</tr>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/vilafames/el-cubo" class="table-row-name text-bold">El Cubo</a>
-										</td>
-										<td class="text-center">1</td>
-									</tr>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/vilafames/fisuras" class="table-row-name text-bold">Fisuras</a>
-										</td>
-										<td class="text-center">1</td>
-									</tr>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/vilafames/fundacion" class="table-row-name text-bold">Fundación</a>
-										</td>
-										<td class="text-center">2</td>
-									</tr>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/vilafames/unknown" class="table-row-name text-bold">Ohne Sektor</a>
-										</td>
-										<td class="text-center">7</td>
-									</tr>
-								
-									<tr class="sector-row">
-										<td>
-											<a href="/sectors/vilafames/vilabloc" class="table-row-name text-bold">Vilabloc</a>
-										</td>
-										<td class="text-center">1</td>
-									</tr>
-								
-							</tbody>
-						</table>
-					</div>
-				</div>
-
-				<!-- Playlists Tab: thumbnails, the player loads on play (youtube-nocookie) -->
-				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="nav-playlists-tab">
-					<h2 class="mb-mb-4">Playlists zu Vilafamés</h2>
-					
-					<div class="zone-playlist-main">
-						<p class="zone-playlist-title">Alle Boulder</p>
-						<lite-youtube playlistid="PLlwn5IhJiUnPfhIZQzFfYZI0J_Ovj2opq" title="Vilafamés">
-							<img src="https://i.ytimg.com/vi/3mqx5OrOzLI/hqdefault.jpg" alt="" loading="lazy">
-							<a class="lty-playbtn" href="https://www.youtube.com/playlist?list=PLlwn5IhJiUnPfhIZQzFfYZI0J_Ovj2opq" target="_blank" rel="noopener"><span class="lty-label">Abspielen: Vilafamés</span></a>
-						</lite-youtube>
-					</div>
-					
-					
-					<div class="zone-playlists">
-						
-						<div>
-							<p class="zone-playlist-title">Camino Viejo</p>
-							<lite-youtube playlistid="PLlwn5IhJiUnOxlUUqnBGt7CtN7Q5CXhLn" title="Camino Viejo">
-								<img src="https://i.ytimg.com/vi/H0tHEUnJLzQ/mqdefault.jpg" alt="" loading="lazy">
-								<a class="lty-playbtn" href="https://www.youtube.com/playlist?list=PLlwn5IhJiUnOxlUUqnBGt7CtN7Q5CXhLn" target="_blank" rel="noopener"><span class="lty-label">Abspielen: Camino Viejo</span></a>
-							</lite-youtube>
-						</div>
 						
 					</div>
 					
