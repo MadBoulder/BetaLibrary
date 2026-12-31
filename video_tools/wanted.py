@@ -28,10 +28,9 @@ class Finder:
         out = []; mine = [(norm(re.sub(r'\(.*?\)', '', v['name'] or '')), v) for v in s.whose([chan['title'], *chan['authors']])]; mine = [(n, v) for n, v in mine if len(n) > 5 and not n.startswith('-unknown')]
         for i, v in videos.items():
             t, d = v['t'], v['d']
-            if catalog.clean(t) in local or not 8 <= v['dur'] <= 1800 or NOT.search(t) or re.search(r'(?i)#(?:sportclimbing|tradclimbing|indoor\w*|moonboard|kilter\w*)', t+d): continue
-            n = norm(t)
-            if any(k in n for k, _ in mine): continue  # ya publicado de este escalador
+            if catalog.clean(t) in local: continue
+            n = norm(t); why = 'Demasiado corto' if v['dur'] < 8 else 'Dura más de media hora' if v['dur'] > 1800 else 'Parece vía, sala u otra cosa' if NOT.search(t) or re.search(r'(?i)#(?:sportclimbing|tradclimbing|indoor\w*|moonboard|kilter\w*)', t+d) else 'Ya publicado de este escalador' if any(k in n for k, _ in mine) else ''
             w = s.data(v); nm, g, z = w['name'], w['grade'], w['zone']; same = [x for x in s.byn.get(norm(nm), []) if z and slugify(x['zone'] or '') == slugify(z)]
-            if same: continue  # una sola beta por bloque
-            out.append(dict(id=i, title=t, date=v['date'], dur=v['dur'], short=v['short'], name=nm, grade=g, zone=z, slot=s.slot(z, g, v['short']) if g else None, long=v['dur'] > 300))
+            if same and not why: why = 'Ya hay una beta de ese bloque'
+            out.append(dict(id=i, title=t, date=v['date'], dur=v['dur'], short=v['short'], name=nm, grade=g, zone=z, slot=s.slot(z, g, v['short']) if g else None, long=v['dur'] > 300, why=why))  # why: por qué no te lo propongo
         return out

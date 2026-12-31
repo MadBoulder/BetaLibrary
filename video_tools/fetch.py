@@ -2,7 +2,7 @@
 import glob, os, re, shutil, subprocess, threading, time
 from pathlib import Path
 MIN_FREE = 10e9  # no llenar el disco
-BLOCK = re.compile(r'not a bot|HTTP Error 429|rate.?limit', re.I); GONE = re.compile(r'private|unavailable|removed|not available', re.I)
+BLOCK = re.compile(r'not a bot|HTTP Error 429|rate.?limit', re.I); NET = re.compile(r'WinError 100\d\d|WinError 110\d\d|timed? ?out|getaddrinfo|connection (?:was|aborted|reset|refused)|unreachable', re.I); GONE = re.compile(r'private|unavailable|removed|not available', re.I)
 def apps(): return sorted((p for d in ('ProgramFiles(x86)', 'ProgramFiles') for p in glob.glob(os.path.join(os.environ.get(d, 'C:\\none'), 'Digiarty', 'VideoProc Converter AI*', 'VideoProcConverterAI.exe'))), key=lambda p: (int((re.search(r'AI (\d+)', p) or [0, 0])[1]), p), reverse=True)
 def engine():
     """Python, descargador (mejor el que VideoProc mantiene al día) y carpeta del programa."""
@@ -12,8 +12,8 @@ def engine():
             e = e/'youtube'/'downloader-dlp'/'downloader'
             if py.exists() and e.exists(): return py, e, d
 def command(eng, vid, stage):
-    py, e, d = eng
-    return [str(py), '-I', str(e), '--ignore-config', '--no-playlist', '--newline', '--socket-timeout', '30', '--retries', '5', '--js-runtimes', f"deno:{d/'youtube'/'deno'}", '--ffmpeg-location', str(d),
+    py, e, d = eng  # -4: en algunas redes YouTube corta las descargas por IPv6
+    return [str(py), '-I', str(e), '--ignore-config', '--no-playlist', '-4', '--newline', '--socket-timeout', '30', '--retries', '5', '--js-runtimes', f"deno:{d/'youtube'/'deno'}", '--ffmpeg-location', str(d),
             '-S', 'res:1080,vcodec:h264,ext:mp4:m4a', '--merge-output-format', 'mp4', '--remux-video', 'mp4', '--progress-template', 'download:PCT %(progress._percent_str)s', '-o', str(stage/f'{vid}.%(ext)s'), 'https://www.youtube.com/watch?v='+vid]
 class Queue:
     """marks()/mark(ids, estado, error) guardan la cola en disco; info(id) da título y carpeta de destino, o None si ya no hace falta."""
@@ -60,6 +60,7 @@ class Queue:
             if s.skip: return False
             if code or not f.exists():
                 if BLOCK.search(err): s.msg = 'YouTube ha frenado las descargas. Espera un rato y pulsa «Seguir».'; return False
+                if NET.search(err): s.msg = 'Falla la conexión a internet. No se ha perdido nada: pulsa «Seguir» cuando vaya bien.'; return False
                 s.mark([vid], 'fail', 'Ya no está disponible en YouTube.' if GONE.search(err) else 'No se ha podido descargar: '+(re.sub(r'^ERROR:\s*(\[\w+\]\s*[\w-]+:\s*)?', '', err)[:160] or 'error desconocido')); return True
             to.parent.mkdir(parents=True, exist_ok=True); shutil.move(str(f), str(to)); s.count += 1; s.done(vid, w); return True
         finally:

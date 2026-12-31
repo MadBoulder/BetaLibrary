@@ -77,13 +77,13 @@ def setup(app, load, save, lock, by_name, key, PUB, ROOT, OUT, DATA, ZONES, DEFA
     props = lambda: {**J('auto_proposals.json', {}), **J('proposals.json', {})}
     def parts(): return joins.groups(LIB, props(), key)
     def proposals():
-        out = []; P = props(); G = joins.groups(LIB, P, key)
+        out = []; B = IN['better'](); P = props(); G = joins.groups(LIB, P, key)
         for i, p in P.items():
             v = LIB.get(i)
             if v and i in G:  # partes de un mismo vídeo: se validan juntas, en la primera
                 if G[i][0]['id'] != i: continue
                 v = joins.whole(v, G[i])
-            if not v or i in NAMES or v['state'] == 'completo': continue
+            if not v or i in NAMES or i in B or v['state'] == 'completo': continue  # en B: está en YouTube, no hace falta ni validarlo
             same = [dict(id=x['id'], title=x['title'], climber=x['climber']) for x in by_name.get(key(p['name']), []) if slugify(x['zone']) == slugify(p['zone'])][:2] if key(p['name']) else []
             if not same and v['dup']: m = v['dup'].split('/')[-1]; same = [dict(id=x['id'], title=x['title'], climber=x['climber']) for x in PUB['videos'] if x['id'] == m and slugify(x['zone']) == slugify(p['zone'])]
             out.append(dict(p, id=i, climber=p['climber'] or v['author'], dur=v['dur'], short=v['short'], quality=v['quality'], parts=v.get('parts', 1), lone=i not in G and joins.lone(P, i), files=[x['file'] for x in G.get(i, [v])], same=same, group='dup' if same else 'probable' if not p['sure'] else 'grado' if not p['grade'] else 'seguro'))
@@ -98,6 +98,9 @@ def setup(app, load, save, lock, by_name, key, PUB, ROOT, OUT, DATA, ZONES, DEFA
         for i, n in list(NAMES.items()):
             v = LIB.get(i)
             if n['action'] == 'dup' and v and v['file'] not in seen: out.append(dict(id=i, kind='file', why='dup', name=v['name'], grade=v['grade'], zone=v['zone'], author=v['author'], src=v['stem'], thumb='/thumb/'+i, dup=v['dup'], mb=round((ROOT/v['file']).stat().st_size/1e6) if (ROOT/v['file']).exists() else 0))
+        for i, b in IN['better']().items():  # de Instagram, y ya tienes el mismo de YouTube
+            v = LIB.get(i)
+            if v and b['here'] and v['file'] not in seen and NAMES.get(i, {}).get('action') != 'dup': out.append(dict(id=i, kind='file', why='yt', name=v['name'] or b['title'], grade=v['grade'] if v['name'] else '', zone=v['zone'] if v['name'] else '', author=v['author'], src=v['stem'], thumb='/thumb/'+i, dup='https://youtu.be/'+b['yt'], pub=b['pub'], mb=round((ROOT/v['file']).stat().st_size/1e6) if (ROOT/v['file']).exists() else 0))
         return out
     def finished(q):
         # recopilatorios de los que ya no queda nada por sacar: cada trozo está exportado (o ya en YouTube) o descartado
@@ -215,8 +218,9 @@ def setup(app, load, save, lock, by_name, key, PUB, ROOT, OUT, DATA, ZONES, DEFA
         return out
     def published(n, z): return any(slugify(v['zone']) == slugify(z) for v in by_name.get(key(n), []))
     def pool(q):
-        used = joins.used(q); P = props(); G = joins.groups(LIB, P, key); seen = {slugify(f"{v['title']}") for v in sched.get('videos', [])}; out = []
+        used = joins.used(q); B = IN['better'](); P = props(); G = joins.groups(LIB, P, key); seen = {slugify(f"{v['title']}") for v in sched.get('videos', [])}; out = []
         for v in list(LIB.values()):
+            if v['id'] in B: continue  # el de YouTube tiene mejor calidad
             if v['id'] in G:  # en partes: solo se propone entero, a nombre de la primera
                 if G[v['id']][0] is not v or any(x['file'] in used for x in G[v['id']]): continue
                 v = joins.whole(v, G[v['id']])
