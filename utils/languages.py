@@ -87,6 +87,11 @@ def stored_value(values, code):
     return values[index] if len(values) > index and values[index] else values[0]
 
 
+def own_value(values, code):
+    """The value for a language of a stored list, '' if it is not translated."""
+    return dict(zip(STORED_LANGUAGES, values or [])).get(code) or ''
+
+
 def text_id(text):
     """Short fingerprint of an English text."""
     return hashlib.md5((text or '').encode('utf-8')).hexdigest()[:10]

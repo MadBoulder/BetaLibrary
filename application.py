@@ -1991,10 +1991,13 @@ def add_country():
         countryReducedCode = data['reduced_code'].lower()
         countryCode = slugify(data['name'][0])
 
+        # A country that already exists keeps the rest of its data: its regions are inside
+        existingCountryData = utils.database.getValue(f'country_data/{countryCode}') or {}
         countryData = {
+            **existingCountryData,
             'name': data['name'],
             'overview': data['overview'],
-            'overview_sources': utils.languages.overview_sources(None, data['overview']),
+            'overview_sources': utils.languages.overview_sources(existingCountryData, data['overview']),
             'reduced_code': countryReducedCode
         }
 
@@ -2019,7 +2022,8 @@ def add_state():
         stateData = dict(existingStateData)
         if 'name' in data and data['name']:
             stateData['name'] = data['name']
-        if 'overview' in data and data['overview'] is not None:
+        # The form sends empty texts when they are not filled in: they do not erase the ones of a region
+        if any(data.get('overview') or []):
             stateData['overview'] = data['overview']
             stateData['overview_sources'] = utils.languages.overview_sources(existingStateData, data['overview'])
 

@@ -60,7 +60,8 @@ def invented_data(names):
         }},
         'country_data': {'spain': {'code': 'es',
             'name': ['Spain', 'España', 'Spanien', 'Espagne'], 'overview': ['A <b>sunny</b> country.'] * 4,
-            'states': {'aragon': {'name': ['Aragon', 'Aragón', 'Aragonien', 'Aragon'], 'overview': ['Dry.'] * 4}},
+            'states': {'aragon': {'name': ['Aragon', 'Aragón', 'Aragonien', 'Aragon'], 'overview': ['<b>Dry</b> air.<br><br>See <a href="/x">the blog</a>.'] * 4,
+                                  'meta_description': ['Own description'] * 3, 'main_areas': [zone_code, 'gone']}},
         }},
         'problem_data': {'items': {zone_code: videos}},
         'playlist_data': {'items': {zone_code: {
@@ -94,7 +95,7 @@ def site(tmp_path_factory):
         generated if Path(path) == ROOT / 'templates' else []))
     for name in generated:
         (folder / 'templates' / name).mkdir()
-    for path in ('data/region_intros.json', 'translations', 'static/images/marker'):
+    for path in ('translations', 'static/images/marker'):
         (folder / path).parent.mkdir(parents=True, exist_ok=True)
         if (ROOT / path).is_dir():
             shutil.copytree(ROOT / path, folder / path)
@@ -165,6 +166,18 @@ def test_generated_pages_work(client, generated, kind):
         assert ' '.join(names[SHOWN[kind]].split()) in ' '.join(soup.body.get_text(' ').split()), path
         # a quote in a name would add attributes that do not exist
         assert not [tag.name for tag in soup.find_all(True) if 'q"' in tag.attrs or 'q&quot;' in tag.attrs], path
+
+
+def test_text_of_a_region_with_main_areas(client, generated):
+    """It is shown whole, with its links and the main areas that exist; the description, in its language."""
+    names, _ = generated
+    for prefix, description in (('', 'Own description'), ('/de', 'Own description'), ('/fr', None)):
+        soup = BeautifulSoup(client.get(f'{prefix}/states/aragon').data, 'html.parser')
+        intro = soup.select_one('.region-intro')
+        assert intro.find('b', string='Dry') and len(intro.find_all('p')) == 3
+        assert [link['href'] for link in intro.find_all('a')] == ['/x', f'{prefix}/{slugify(names["Zone"])}']
+        content = soup.find('meta', attrs={'name': 'description'})['content']
+        assert content == description if description else 'Own description' not in content
 
 
 def test_overviews_keep_their_html(client, generated):

@@ -54,12 +54,19 @@ The languages of the site are listed in `utils/languages.py`. Being in that list
 1. Create the language catalog: `$ pybabel init -i messages.pot -d translations -l [LOCALE]`, where `[LOCALE]` should be replaced by the new locale (`de`). Translate it and compile it (see below).
 2. Create `templates/[LOCALE]/home.html` and `templates/[LOCALE]/[WEATHER_SLUG].html` from the ones in `templates/es`.
 3. Add the title, description and first sentence of the zones to `TEXTS` in `utils/zone_seo.py`.
-4. Add the locale at the end of `STORED_LANGUAGES` in `utils/languages.py`: the database keeps the names and overviews of zones, countries and regions as lists in that order, and the forms of `/add-area` and `/edit-area/[ZONE]` get a field for it. Write those texts, and the `[LOCALE]` and `meta_[LOCALE]` ones in `data/region_intros.json`. `overview_sources` keeps a fingerprint (`text_id`) of the English text each overview was translated from: when it is edited afterwards, the form and `check_language.py` say that the translation is outdated.
+4. Add the locale at the end of `STORED_LANGUAGES` in `utils/languages.py`: the database keeps the names and overviews of zones, countries and regions as lists in that order, and the forms of `/add-area` and `/edit-area/[ZONE]` get a field for it. Write those texts, and the `meta_description` of the regions that have one, a list in the same order. `overview_sources` keeps a fingerprint (`text_id`) of the English text each overview was translated from: when it is edited afterwards, the form and `check_language.py` say that the translation is outdated.
 5. Optional: add the language to the texts of `utils/pdf_guides.py`. The guide pages only exist in the languages they are written in.
 6. Add the entry to `LANGUAGES`. With `detail_pages=False` the problem and sector pages are not published in that language and the links go to the English ones.
 7. In the Cloudflare dashboard, leave `/[LOCALE]/maps/` out of the "Cache public pages" rule, as `/es/maps/` is.
 
 The next daily update generates the pages and the sitemaps.
+
+#### Texts of the regions
+
+They are in the database, in `country_data/[COUNTRY]/states/[REGION]`: `name` and `overview` (paragraphs separated by `<br><br>`), lists in the order of `STORED_LANGUAGES`. Two optional fields, which the forms keep but do not edit:
+
+- `meta_description`: list in the same order with the description for search engines, at most 155 characters. Without it, the page has a generic one.
+- `main_areas`: codes of the areas linked under the text ("Areas to start with"), in order. Only those in the region are shown. With them, the text is shown whole instead of cut with a "Show more" button.
 
 #### Extracting/Updating translations
 

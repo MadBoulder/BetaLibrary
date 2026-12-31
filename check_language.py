@@ -8,7 +8,6 @@ import sys
 from babel.messages.mofile import read_mo
 from babel.messages.pofile import read_po
 
-import generate_country_pages
 import utils.languages
 import utils.MadBoulderDatabase
 import utils.zone_seo
@@ -64,10 +63,9 @@ def missing(lang):
     if lang != utils.languages.DEFAULT:
         countries = utils.MadBoulderDatabase.getCountriesData()
         states = {code: state for country in countries.values() for code, state in (country.get('states') or {}).items()}
-        intros = generate_country_pages.load_region_intros()
         index = utils.languages.STORED_LANGUAGES.index(lang) if stored else None
         items = {'area_data': utils.MadBoulderDatabase.getAreasData(), 'country_data': countries,
-                 'country_data states': {code: state for code, state in states.items() if code not in intros}}
+                 'country_data states': states}
 
         def lacks(texts):
             """Has an English text and not one in this language."""
@@ -85,9 +83,8 @@ def missing(lang):
             # the English text was edited after translating it: the form of the zone shows it too
             report(sorted(key for key, record in records.items() if lang in utils.languages.outdated_overviews(record)),
                    f'database: overviews of {kind}', 'translated from an older English text')
-        left = [code for code, intro in intros.items() if not intro.get(lang) or not intro.get('meta_' + lang)]
-        need(not left, generate_country_pages.REGION_INTROS_FILE,
-             f'"{lang}" and "meta_{lang}" missing in {len(left)} of {len(intros)} regions')
+        report(sorted(code for code, state in states.items() if lacks(state.get('meta_description'))),
+               'database: meta_description of country_data states', 'missing')
 
     # last, because it publishes the language
     need(language, 'utils/languages.py', 'entry in LANGUAGES: add it when everything else is done')
