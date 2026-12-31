@@ -14,7 +14,7 @@ def engine():
 def command(eng, vid, stage):
     py, e, d = eng  # -4: en algunas redes YouTube corta las descargas por IPv6
     return [str(py), '-I', str(e), '--ignore-config', '--no-playlist', '-4', '--newline', '--socket-timeout', '30', '--retries', '5', '--js-runtimes', f"deno:{d/'youtube'/'deno'}", '--ffmpeg-location', str(d),
-            '-S', 'res:1080,vcodec:h264,ext:mp4:m4a', '--merge-output-format', 'mp4', '--remux-video', 'mp4', '--progress-template', 'download:PCT %(progress._percent_str)s', '-o', str(stage/f'{vid}.%(ext)s'), 'https://www.youtube.com/watch?v='+vid]
+            '-S', 'res,vcodec:h264,ext:mp4:m4a', '--merge-output-format', 'mp4', '--remux-video', 'mp4', '--progress-template', 'download:PCT %(progress._percent_str)s', '-o', str(stage/f'{vid}.%(ext)s'), 'https://www.youtube.com/watch?v='+vid]
 class Queue:
     """marks()/mark(ids, estado, error) guardan la cola en disco; info(id) da título y carpeta de destino, o None si ya no hace falta."""
     def __init__(s, stage, root, marks, mark, info, done):
