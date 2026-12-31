@@ -1,11 +1,11 @@
 import os
-from jinja2 import Environment, FileSystemLoader
 import utils.helpers
 import utils.pdf_guides
 import utils.zone_helpers
 import utils.MadBoulderDatabase
 import utils.channel
 from utils.grades import format_grade
+from utils.page_environment import PageEnvironment
 from slugify import slugify
 
 CLIMBER_FIELD = 'climber'
@@ -161,8 +161,7 @@ def main():
     dir_path_countries = 'templates/problems'
     utils.helpers.empty_and_create_dir(dir_path_countries)
 
-    template_loader = FileSystemLoader(searchpath='.')
-    template_env = Environment(loader=template_loader)
+    template_env = PageEnvironment()
     template_env.filters['format_grade'] = format_grade
     # The page is generated once for both languages: the data the served page needs goes in as a
     # tojson literal (Jinja parses it). ensure_ascii=False keeps accents and emoji as they are.

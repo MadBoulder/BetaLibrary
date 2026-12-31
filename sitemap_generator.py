@@ -1,6 +1,7 @@
 import os
 import subprocess
 from urllib.parse import urlparse
+from xml.sax.saxutils import escape
 from bs4 import BeautifulSoup
 
 import utils.languages
@@ -154,7 +155,7 @@ def create_sitemap(xml_filename, html_files, pdf_files=[], lastmods=None, url_fr
                 continue
             print(canonical_url)
             f.write('  <url>\n')
-            f.write(f'    <loc>{canonical_url}</loc>\n')
+            f.write(f'    <loc>{escape(canonical_url)}</loc>\n')
             lastmod = lastmods.get(os.path.relpath(html_file, ROOT_DIR).replace('\\', '/'))
             if lastmod:
                 f.write(f'    <lastmod>{lastmod}</lastmod>\n')
@@ -167,7 +168,7 @@ def create_sitemap(xml_filename, html_files, pdf_files=[], lastmods=None, url_fr
             for pdf_url in construct_pdf_urls(pdf_file):
                 print(pdf_url)
                 f.write('  <url>\n')
-                f.write(f'    <loc>{pdf_url}</loc>\n')
+                f.write(f'    <loc>{escape(pdf_url)}</loc>\n')
                 f.write('  </url>\n')
 
         f.write('</urlset>\n')

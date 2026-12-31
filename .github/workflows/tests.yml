@@ -1,0 +1,40 @@
+name: Tests
+
+on:
+  pull_request:
+    paths-ignore:  # the website does not use them
+      - "blog-static/**"
+      - "video_tools/**"
+      - "**.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to the same pull request cancels the run of the previous one
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    # No secrets: the tests bring invented ones (tests/fakes.py)
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install Dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Run the Tests
+        run: python -m pytest tests

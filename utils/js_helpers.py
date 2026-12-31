@@ -1,5 +1,6 @@
 import utils.helpers
 import re
+from utils.page_environment import escape_map_name
 
 PLACEHOLDER = '_placeholder'
 GM_PLACEHOLDER = 'GM_PH'
@@ -132,7 +133,8 @@ def generate_area_popup_html(name, area_code, video_count, thumbnail, country=''
     if country:
         country_name = country[0] if isinstance(country, list) else country
         location.append(country_name)
-    location_str = ', '.join(location)
+    location_str = escape_map_name(', '.join(location))
+    name = escape_map_name(name)
     
     return f'''
         <a href="/{area_code}" target="_blank" class="area-popup">

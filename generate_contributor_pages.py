@@ -1,10 +1,11 @@
-from jinja2 import Environment, FileSystemLoader
 import utils.climber_stats
 import utils.helpers
 import utils.MadBoulderDatabase
 import utils.zone_helpers
 from slugify import slugify
 from utils.grades import format_grade
+from utils.page_environment import PageEnvironment
+from markupsafe import Markup
 
 
 def main():
@@ -17,13 +18,13 @@ def main():
     contributors = utils.MadBoulderDatabase.getContributorsList()
     areasData = utils.MadBoulderDatabase.getAreasData()
 
-    template_loader = FileSystemLoader(searchpath='.')
-    template_env = Environment(loader=template_loader)
+    template_env = PageEnvironment()
     template_env.filters['format_views'] = utils.helpers.format_views
     template_env.filters['format_grade'] = format_grade
     template_env.filters['contributor_name'] = utils.climber_stats.contributor_display_name
-    # numbers, texts, lists and dicts as Jinja reads them back; ascii() keeps any text on its quotes
-    template_env.filters['jinja_literal'] = ascii
+    # numbers, texts, lists and dicts as Jinja reads them back; ascii() keeps any text on its quotes.
+    # Only for a {% set %}: there Jinja reads a text as a text, whatever it has inside.
+    template_env.filters['jinja_literal'] = lambda value: Markup(ascii(value))
     template_env.filters['medal_slug'] = utils.climber_stats.medal_slug
 
     climbers, rankings = utils.climber_stats.build(
