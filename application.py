@@ -16,6 +16,7 @@ from utils.emailProvider import EmailProvider
 import utils.helpers
 import utils.js_helpers
 import utils.languages
+import utils.sectors
 import utils.database
 import utils.zone_helpers
 import utils.MadBoulderDatabase
@@ -552,42 +553,9 @@ def language_redirects(prefix):
     ]
 
 
-# Sectors that were duplicated because their videos spelled the name differently. The videos are
-# already fixed on YouTube, so the old page is no longer generated: {zone: {old sector: sector}}.
-MERGED_SECTORS = {
-    'black-mountain': {'lower-basin': 'boulder-basin', 'velvet-ridge': 'boulder-basin',
-                       'summit-facemat-area': 'summit'},
-    'buttermilk-country': {'main': 'buttermilks-main', 'peabody-boulders': 'buttermilks-main',
-                           'get-carter-boulder': 'get-carter', 'dal-es-camp': 'dale-s-camp'},
-    'cavallers': {'prat': 'el-prat'},
-    'chironico': {'shattental': 'schattental'},
-    'crevillente': {'hermitetes': 'ermitetes'},
-    'el-cogul': {'l-albages-el-turonet': 'albages-el-turonet'},
-    'fontainebleau': {'apremon-envers': 'apremont-envers'},
-    'gottardo': {'ecastasy': 'ecstasy'},
-    'happy-boulders': {'east-rim-area': 'east-rim', 'west-rim-area': 'west-rim',
-                       'central-happiness-area': 'central-happiness',
-                       'cenral-happiness': 'central-happiness'},
-    'holy-boulders': {'hagle-road': 'hagler-road'},
-    'joe-s-valley': {'dairy-canyon': 'right-fork', 'right-sign-area': 'left-fork',
-                     'area-51': 'new-joe-s'},
-    'la-jonquera': {'la-joieria-1': 'joieria', 'mon-amour': 'mont-amour'},
-    'la-roca-del-valles': {'gustasso': 'gustassu'},
-    'lake-tahoe': {'the-platinum-boulders': 'platinum-boulders'},
-    'orlu': {'cour-de-miracles': 'cour-des-miracles', 'cours-des-miracles': 'cour-des-miracles'},
-    'rmnp': {'chaos-canyon-lower': 'lower-chaos-canyon', 'chaos-canyon-upper': 'upper-chaos-canyon'},
-    'rocklands': {'8-rain-day': '8-day-rain'},
-    'santa-blocona': {'font-del-ferro': 'la-font-del-ferro'},
-    'savassona': {'el-bosc': 'bosc'},
-    'squamish': {'north-wall': 'north-walls'},
-    'val-masino': {'pedra-peintada': 'preda-peintada'},
-    'zarzalejo': {'cantera': 'la-cantera'},
-}
-
-
 def merged_sector_redirects(prefix):
     return [(rf'^{prefix}/sectors/{zone}/{old}$', f'{prefix}/sectors/{zone}/{sector}')
-            for zone, sectors in MERGED_SECTORS.items() for old, sector in sectors.items()]
+            for zone, sectors in utils.sectors.MERGED_SECTORS.items() for old, sector in sectors.items()]
 
 
 for language in utils.languages.translated():
@@ -2099,13 +2067,11 @@ def proxy_metadata():
 
 @app.route('/<string:sitemap_name>.xml')
 def sitemap_file(sitemap_name):
-    if re.match(r'sitemap(-\w+)?', sitemap_name):
-        print(sitemap_name)
-        sitemap_filename = f'{sitemap_name}.xml'   
-        return send_file(sitemap_filename, mimetype='application/xml')
-    else:
-        return "Invalid sitemap name"
-    
+    sitemap_filename = os.path.join(app.root_path, f'{sitemap_name}.xml')
+    if not re.fullmatch(r'sitemap(-\w+)*', sitemap_name) or not os.path.isfile(sitemap_filename):
+        abort(404)
+    return send_file(sitemap_filename, mimetype='application/xml')
+
 
 @app.route('/countries.json')
 def countries_json():

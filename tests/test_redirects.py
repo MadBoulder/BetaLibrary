@@ -4,6 +4,7 @@ import os
 import pytest
 
 import application
+import utils.sectors
 
 # One example, or more, of each rule of LEGACY_REDIRECTS
 OLD_ADDRESSES = [
@@ -67,7 +68,7 @@ def test_never_to_another_site(client):
 
 def test_merged_sectors(client):
     """Each old sector goes to one that exists, in every language with sector pages."""
-    for zone, sectors in application.MERGED_SECTORS.items():
+    for zone, sectors in utils.sectors.MERGED_SECTORS.items():
         for old, new in sectors.items():
             assert os.path.isfile(f'templates/sectors/{zone}/{new}.html'), f'{zone}/{new} has no page'
             for prefix in ('', '/es'):

@@ -174,6 +174,13 @@ def test_overviews_keep_their_html(client, generated):
     assert BeautifulSoup(client.get('/countries/spain').data, 'html.parser').find('b', string='sunny')
 
 
+def test_map_of_a_boulder_has_its_name(client, generated):
+    names, _ = generated
+    html = client.get(addresses(names)['boulders'][0]).get_data(as_text=True)
+    popup = next(line for line in html.splitlines() if 'bindPopup' in line)
+    assert 'Boulder' in popup.split('Boulder Location')[0], popup
+
+
 def test_generated_pages_pass_the_safety_check(generated):
     _, folder = generated
     pages = check_update.generated_pages(check_update.Folder(str(folder)))
