@@ -1,5 +1,4 @@
 import io
-from googleapiclient.http import MediaIoBaseUpload
 from googleapiclient.http import MediaIoBaseDownload
 from googleapiclient.discovery import build
 from google.oauth2 import service_account
@@ -53,44 +52,6 @@ def getFileMetadata(file_id):
     except Exception as e:
         print(f"Error fetching file metadata: {e}")
         return None
-
-
-def upload(file, renamed_filename, properties):
-    print("upload_to_google_drive")
-    try:
-        drive_service = build('drive', 'v3', credentials=credentials)
-        if drive_service:
-            file_metadata = {
-                'name': renamed_filename,
-                'parents': [CUSTOM_FOLDER_ID],
-                'properties': _fit_drive_properties(properties)
-            }
-
-            video_content = file.read()
-            media = MediaIoBaseUpload(io.BytesIO(video_content), mimetype='video/mp4', chunksize=1024*1024, resumable=True)
-            
-            request = drive_service.files().create(
-                body=file_metadata,
-                media_body=media,
-                fields='id'
-            )
-                        
-            response = None
-            global current_progress
-            current_progress = 0
-            while response is None:
-                status, response = request.next_chunk()
-                if status:
-                    print("Uploaded %d%%." % int(status.progress() * 100))
-                    current_progress = status.progress() * 100
-            current_progress = 100
-
-            print("Upload of {} is complete.".format(renamed_filename))
-            return response.get('id')
-        else:
-            raise Exception("Upload failed: Couldn't create Drive service")
-    except Exception as e:
-        raise Exception(e)
 
 
 def create_upload_session(renamed_filename, properties, size):

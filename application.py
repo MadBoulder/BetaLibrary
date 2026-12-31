@@ -802,34 +802,6 @@ def requested_upload_mb():
     return max(1, size // (1024 * 1024)) if size <= MAX_VIDEO_BYTES else 1
 
 
-@app.route('/upload-file', methods=['POST'])
-@limiter.limit("10 per hour")
-def upload_file():
-    print("upload_file")
-    uploaded_file = request.files.get('file')
-
-    if uploaded_file and file_extension(uploaded_file.filename) in VIDEO_EXTENSIONS:
-        try:
-            properties = SimpleNamespace(**get_upload_form_properties())
-
-            renamed_file = rename_file(uploaded_file.filename, properties.name, properties.grade, properties.zone)
-            
-            file_id = utils.drive.upload(uploaded_file, renamed_file, vars(properties))
-
-            permissionNewsletter = request.form.get('permission-newsletter')
-            if permissionNewsletter and properties.email:
-                register_new_subscriber(properties.email)
-
-            mail.sendNewVideoBeta(properties, renamed_file, file_id)
-
-            return jsonify({"message": "File uploaded, renamed, and notification sent successfully"}), 200
-        except Exception as e:
-            print(f"Upload failed: {str(e)}")
-            return jsonify({"error": "Internal server error occurred"}), 500
-    else:
-        return jsonify({"error": "File upload failed. Please check your request."}), 400
-
-
 def get_upload_form_properties():
     return {
         'name': request.form.get('name', ''),
