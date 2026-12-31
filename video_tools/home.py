@@ -5,7 +5,7 @@ from pathlib import Path
 from datetime import date, datetime, timedelta, timezone
 from flask import abort, jsonify, request, send_file, send_from_directory
 from slugify import slugify
-import intake, schedule, split
+import intake, joins, schedule, split
 import wanted
 from functools import lru_cache
 from types import SimpleNamespace
@@ -74,22 +74,27 @@ def setup(app, load, save, lock, by_name, key, PUB, ROOT, OUT, DATA, ZONES, DEFA
     def add(x):  # un archivo recién llegado
         ADDED.update(J('added.json', {})); v = entry(x)
         if v: BASE[v['id']] = dict(v); LIB[v['id']] = v; apply(v['id'])
+    props = lambda: {**J('auto_proposals.json', {}), **J('proposals.json', {})}
+    def parts(): return joins.groups(LIB, props(), key)
     def proposals():
-        out = []
-        for i, p in {**J('auto_proposals.json', {}), **J('proposals.json', {})}.items():
+        out = []; P = props(); G = joins.groups(LIB, P, key)
+        for i, p in P.items():
             v = LIB.get(i)
+            if v and i in G:  # partes de un mismo vídeo: se validan juntas, en la primera
+                if G[i][0]['id'] != i: continue
+                v = joins.whole(v, G[i])
             if not v or i in NAMES or v['state'] == 'completo': continue
             same = [dict(id=x['id'], title=x['title'], climber=x['climber']) for x in by_name.get(key(p['name']), []) if slugify(x['zone']) == slugify(p['zone'])][:2] if key(p['name']) else []
             if not same and v['dup']: m = v['dup'].split('/')[-1]; same = [dict(id=x['id'], title=x['title'], climber=x['climber']) for x in PUB['videos'] if x['id'] == m and slugify(x['zone']) == slugify(p['zone'])]
-            out.append(dict(p, id=i, climber=p['climber'] or v['author'], dur=v['dur'], short=v['short'], quality=v['quality'], same=same, group='dup' if same else 'probable' if not p['sure'] else 'grado' if not p['grade'] else 'seguro'))
+            out.append(dict(p, id=i, climber=p['climber'] or v['author'], dur=v['dur'], short=v['short'], quality=v['quality'], parts=v.get('parts', 1), lone=i not in G and joins.lone(P, i), files=[x['file'] for x in G.get(i, [v])], same=same, group='dup' if same else 'probable' if not p['sure'] else 'grado' if not p['grade'] else 'seguro'))
         return out
     def discarded(q):
-        out = []; alive = Counter(x['src'] for x in q if x['status'] != 'discarded')
+        out = []; alive = Counter(f for x in q if x['status'] != 'discarded' for f in joins.files(x)); mb = lambda x: round(sum((ROOT/f).stat().st_size for f in joins.files(x) if (ROOT/f).exists())/1e6)
         for x in q:
             if x['status'] != 'discarded': continue
-            v = LIB.get(fid(x['src'])); clip = x['src'] in COMP or bool(alive[x['src']]) or sum(y['src'] == x['src'] for y in q) > 1; f = ROOT/x['src']
-            out.append(dict(id=x['id'], kind='clip' if clip else 'file', why='review', name=x['name'], grade=x['grade'], zone=x['zone'], author=x['climber'], src=x['src'].split('\\')[-1], thumb=f"/thumb/{fid(x['src'])}?t={(x['start']+x['end'])/2:.0f}" if v else '', mb=round(f.stat().st_size/1e6) if not clip and f.exists() else 0))
-        seen = {x['src'] for x in q}
+            v = LIB.get(fid(x['src'])); clip = x['src'] in COMP or bool(alive[x['src']]) or sum(y['src'] == x['src'] for y in q) > 1
+            out.append(dict(id=x['id'], kind='clip' if clip else 'file', why='review', name=x['name'], grade=x['grade'], zone=x['zone'], author=x['climber'], src=x['src'].split('\\')[-1], thumb=f"/thumb/{fid(x['src'])}?t={(x['start']+x['end'])/2:.0f}" if v else '', mb=mb(x) if not clip else 0))
+        seen = joins.used(q)
         for i, n in list(NAMES.items()):
             v = LIB.get(i)
             if n['action'] == 'dup' and v and v['file'] not in seen: out.append(dict(id=i, kind='file', why='dup', name=v['name'], grade=v['grade'], zone=v['zone'], author=v['author'], src=v['stem'], thumb='/thumb/'+i, dup=v['dup'], mb=round((ROOT/v['file']).stat().st_size/1e6) if (ROOT/v['file']).exists() else 0))
@@ -114,10 +119,10 @@ def setup(app, load, save, lock, by_name, key, PUB, ROOT, OUT, DATA, ZONES, DEFA
             UP = J('uploaded.json', {}); new = {s: now[s] for x in q if x['status'] == 'approved' and x.get('output') and (s := slugify(Path(x['output']).stem)) in now and UP.get(s) != now[s]}
             if new: UP.update(new); t = DATA/'uploaded.tmp'; t.write_text(json.dumps(UP, ensure_ascii=False, indent=1), encoding='utf8'); os.replace(t, DATA/'uploaded.json')
         for x in q:
-            f = ROOT/x['src']
-            if x['status'] != 'approved' or not x.get('output') or x['src'] in COMP or n[x['src']] > 1 or jobs.get(fid(x['src'])) == 'working' or not f.exists() or (OUT/x['output']).exists(): continue  # si la copia sigue en la carpeta de subidas, aún no se ha subido
+            F = [f for n_ in joins.files(x) if (f := ROOT/n_).exists()]
+            if x['status'] != 'approved' or not x.get('output') or x['src'] in COMP or n[x['src']] > 1 or jobs.get(fid(x['src'])) == 'working' or not F or (OUT/x['output']).exists(): continue  # si la copia sigue en la carpeta de subidas, aún no se ha subido
             vid = UP.get(slugify(Path(x['output']).stem))
-            if vid: out.append(dict(id=x['id'], kind='up', why='up', name=x['name'], grade=x['grade'], zone=x['zone'], author=x['climber'], src=f.name, thumb='/thumb/'+fid(x['src']) if fid(x['src']) in LIB else '', mb=round(f.stat().st_size/1e6), url='https://youtu.be/'+vid))
+            if vid: out.append(dict(id=x['id'], kind='up', why='up', name=x['name'], grade=x['grade'], zone=x['zone'], author=x['climber'], src=', '.join(f.name for f in F), thumb='/thumb/'+fid(x['src']) if fid(x['src']) in LIB else '', mb=round(sum(f.stat().st_size for f in F)/1e6), url='https://youtu.be/'+vid))
         return out
     def disposable(q): return finished(q)+uploads(q)+discarded(q)
     @app.get('/descartados')
@@ -134,16 +139,20 @@ def setup(app, load, save, lock, by_name, key, PUB, ROOT, OUT, DATA, ZONES, DEFA
                 if not d: errors.append('Uno ya no se puede quitar: ha cambiado desde que abriste la página.'); continue
                 x = next((x for x in q if x['id'] == i), None)
                 if d['kind'] == 'clip': x['status'] = 'removed'; save(q); done.append(i); continue
-                src = next(y['src'] for y in q if fid(y['src']) == i) if d['kind'] == 'comp' else x['src'] if d['why'] in ('review', 'up') else LIB[i]['file']; f = (ROOT/src).resolve()
+                src = next(y['src'] for y in q if fid(y['src']) == i) if d['kind'] == 'comp' else x['src'] if d['why'] in ('review', 'up') else LIB[i]['file']; S = joins.files(x) if x and x['src'] == src else [src]; F = [(ROOT/s).resolve() for s in S]; gone = []
                 try:
-                    if not f.is_relative_to(ROOT.resolve()): raise RuntimeError('Está fuera de tu carpeta de vídeos.')
-                    trash(f)
-                except RuntimeError as e: errors.append(f"{d['name'] or d['src']}: {e}"); continue
+                    if not all(f.is_relative_to(ROOT.resolve()) for f in F): raise RuntimeError('Está fuera de tu carpeta de vídeos.')
+                    if x: joins.forget(ROOT, DATA, x) if all(f.exists() for f in F) else None
+                    for f in F:
+                        if f.exists() or len(F) == 1: trash(f); gone.append(f)
+                except RuntimeError as e: errors.append(f"{d['name'] or d['src']}: {e}")
                 new = not (DATA/'papelera.csv').exists()
-                with (DATA/'papelera.csv').open('a', encoding='utf-8-sig' if new else 'utf8', newline='') as h: csv.writer(h, delimiter=';').writerow([datetime.now().isoformat(timespec='seconds'), str(f), d['name'], d['why']])
+                with (DATA/'papelera.csv').open('a', encoding='utf-8-sig' if new else 'utf8', newline='') as h: csv.writer(h, delimiter=';').writerows([datetime.now().isoformat(timespec='seconds'), str(f), d['name'], d['why']] for f in gone)
+                if len(F) > 1 and any(f.exists() for f in F) or len(F) == 1 and not gone: continue  # algo no se ha podido tirar: sigue en la lista
                 if d['kind'] == 'comp': save([y for y in q if y['src'] != src or y['status'] == 'approved'])
                 elif x and d['kind'] != 'up': save([y for y in q if y['id'] != i])
-                LIB.pop(fid(src), None); done.append(i)
+                for s in S: LIB.pop(fid(s), None)
+                done.append(i)
         return jsonify(done=done, errors=errors)
     @app.get('/validar')
     def validate_page(): return send_from_directory(HERE, 'validate.html')
@@ -165,10 +174,15 @@ def setup(app, load, save, lock, by_name, key, PUB, ROOT, OUT, DATA, ZONES, DEFA
             if a == 'dup' and not re.fullmatch(r'https://youtu\.be/[\w-]{11}', u): abort(400)
             ok.append((i, dict(d, action=a, dup=u, at=datetime.now().isoformat(timespec='seconds'))))
         with lock:
+            G = parts()
             for i, d in ok:
-                if d['action'] == 'undo': NAMES.pop(i, None)
-                else: NAMES[i] = d
-                apply(i)
+                if d['action'] == 'undo':
+                    rest = [k for k, n in NAMES.items() if n.get('with') == i]
+                    for k in (i, *rest): NAMES.pop(k, None)
+                else:
+                    rest = [v['id'] for v in G.get(i, []) if v['id'] != i and v['id'] not in NAMES]; NAMES[i] = d
+                    for k in rest: NAMES[k] = dict(d, **{'with': i})
+                for k in (i, *rest): apply(k)
             t = names_file.with_suffix('.tmp'); t.write_text(json.dumps(NAMES, ensure_ascii=False, indent=1), encoding='utf8'); t.replace(names_file)
         return jsonify(ok=len(ok))
     sched = dict(J('schedule.json', {})); busy = {'sched': False}; seen_files = set(); jobs = {}
@@ -201,8 +215,12 @@ def setup(app, load, save, lock, by_name, key, PUB, ROOT, OUT, DATA, ZONES, DEFA
         return out
     def published(n, z): return any(slugify(v['zone']) == slugify(z) for v in by_name.get(key(n), []))
     def pool(q):
-        used = {x['src'] for x in q}; seen = {slugify(f"{v['title']}") for v in sched.get('videos', [])}; out = []
+        used = joins.used(q); P = props(); G = joins.groups(LIB, P, key); seen = {slugify(f"{v['title']}") for v in sched.get('videos', [])}; out = []
         for v in list(LIB.values()):
+            if v['id'] in G:  # en partes: solo se propone entero, a nombre de la primera
+                if G[v['id']][0] is not v or any(x['file'] in used for x in G[v['id']]): continue
+                v = joins.whole(v, G[v['id']])
+            elif joins.lone(P, v['id']): continue  # falta la otra parte
             if v['state'] != 'completo' or not v['sure'] or v['dup'] or v['quality'] == 'muy baja' or v['file'] in used or not 8 <= v['dur'] <= 300: continue
             if slugify(v['name']) in ('unknown', '') or (not v.get('confirmed') and published(v['name'], v['zone'])) or slugify(f"{v['name']}, {v['grade']}. {v['zone']}") in seen: continue
             out.append(v)
@@ -275,18 +293,18 @@ def setup(app, load, save, lock, by_name, key, PUB, ROOT, OUT, DATA, ZONES, DEFA
         q = load(); P, R = pool(q), ready(q); names = {r['file'] for r in R}
         if seen_files-names and not busy['sched']: refresh()  # algo ha salido de la carpeta de subidas: se habrá subido
         seen_files.clear(); seen_files.update(names); C = comps(q); taken = set(); today = date.today(); off = max(0, min(6, request.args.get('day', 1, int))); days = []
-        used = {x['src'] for x in q}
-        E = [dict(id=p['id'], kind='proposal', name=p['name'], grade=p['grade'], zone=p['zone'], author=p['climber'], short=p['short'], quality=p['quality'], slot=slot_of(p['zone'], p['grade'], p['short'], LIB[p['id']]['file'])) for p in proposals() if p['group'] in ('seguro', 'probable') and p['name'] and p['zone'] and p['grade'] and p['quality'] != 'muy baja' and 8 <= p['dur'] <= 300 and LIB[p['id']]['file'] not in used]
+        used = joins.used(q)
+        E = [dict(id=p['id'], kind='proposal', name=p['name'], grade=p['grade'], zone=p['zone'], author=p['climber'], short=p['short'], quality=p['quality'], parts=p['parts'], slot=slot_of(p['zone'], p['grade'], p['short'], LIB[p['id']]['file'])) for p in proposals() if p['group'] in ('seguro', 'probable') and p['name'] and p['zone'] and p['grade'] and p['quality'] != 'muy baja' and 8 <= p['dur'] <= 300 and not p['lone'] and not used & set(p['files'])]
         W = Counter((w['slot'], w['short']) for w in IN['ideas']()); H = Counter((slot_of(v['zone'], v['grade'], v['short'], v['file']), v['short']) for v in P)
         for i in range(7):
             d = today+timedelta(days=i); c = day(d, q, P, R, taken, E); days.append(dict(off=i, date=d.isoformat(), slots=[dict(short=x['short'], state='ok' if x['videos'] else 'past' if x['past'] else 'gap') for x in c], missing=sum(not x['videos'] and not x['past'] for x in c), cells=c if i == off else None))
-        used = {x['src'] for x in q}; st = Counter(v['state'] for v in list(LIB.values()) if v['file'] not in used); known = {fid(f) for f in COMP}
+        st = Counter(v['state'] for v in list(LIB.values()) if v['file'] not in used); known = {fid(f) for f in COMP}
         return jsonify(wanted=sorted((dict(slot=s, short=k, have=H[(s, k)], n=W[(s, k)]) for s in ('us', 'easy', 'hard') for k in (False, True)), key=lambda x: x['have']), day=off, days=days, youtube=dict(at=sched.get('at'), loading=busy['sched'], error=sched.get('error', '')), ready=R, compilations=[c for c in C if c['n']],
             counts=dict(download=IN['wanted'](), fresh=len(IN['recent']()), discarded=len(disposable(q)), validate=len(proposals()), review=sum(x['status'] == 'pending' for x in q), nozone=sum(x['status'] == 'pending' and not x['zone'] for x in q), ready=sum(not r['uploaded'] for r in R), pool=len(P), nombre=st['nombre'], datos=st['datos'],
             dups=sum(bool(v['dup']) and v['file'] not in used for v in list(LIB.values())), split=sum(1 for c in C if c['n'] and not c['done']), lists=sum(1 for c in C if not c['n'] and c['lines'] >= 3), long=sum(v['dur'] >= 170 and v['quality'] != 'muy baja' and v['id'] not in known for v in list(LIB.values()))))
     @app.get('/api/library')
     def library():
-        a = request.args; w = slugify(a.get('q', '')).split('-'); q = load(); used = {x['src']: x for x in q}; P = {v['id'] for v in pool(q)}; st = a.get('state', ''); L = []; fresh = IN['recent']()
+        a = request.args; w = slugify(a.get('q', '')).split('-'); q = load(); used = {f: x for x in q for f in joins.files(x)}; G = parts(); P = {v['id'] for v in pool(q)}; st = a.get('state', ''); L = []; fresh = IN['recent']()
         for v in list(LIB.values()):
             if a.get('author') and v['author'] != a['author']: continue
             if st == 'listos' and v['id'] not in P or st in ('nombre', 'datos') and v['state'] != st or st == 'repetidos' and not v['dup'] or st == 'nuevos' and v not in fresh or st == 'largos' and (v['dur'] < 170 or v['quality'] == 'muy baja'): continue
@@ -294,7 +312,7 @@ def setup(app, load, save, lock, by_name, key, PUB, ROOT, OUT, DATA, ZONES, DEFA
             if w != [''] and not all(k in slugify(f"{v['stem']} {v['name']} {v['zone']} {v['author']}") for k in w): continue
             L.append(v)
         if st == 'nuevos': L.sort(key=lambda v: -v['added'])
-        n = max(0, a.get('page', 0, int)); return jsonify(total=len(L), items=[dict(v, queued=used[v['file']]['id'] if v['file'] in used else '') for v in L[n*40:n*40+40]], authors=Counter(v['author'] for v in list(LIB.values()) if v['author']).most_common())
+        n = max(0, a.get('page', 0, int)); return jsonify(total=len(L), items=[dict(v, part=[G[v['id']].index(v)+1, len(G[v['id']])] if v['id'] in G else None, queued=used[v['file']]['id'] if v['file'] in used else '') for v in L[n*40:n*40+40]], authors=Counter(v['author'] for v in list(LIB.values()) if v['author']).most_common())
     slots = threading.Semaphore(3)
     @app.get('/thumb/<i>')
     def thumb(i):
@@ -304,14 +322,44 @@ def setup(app, load, save, lock, by_name, key, PUB, ROOT, OUT, DATA, ZONES, DEFA
     def prepare(i):
         v = LIB.get(i) or abort(404)
         if v['state'] != 'completo' and (p := next((p for p in proposals() if p['id'] == i), None)): v = {**v, 'name': p['name'], 'grade': p['grade'], 'zone': p['zone'], 'author': p['climber'], 'sure': p['sure']}  # propuesta: se confirma en Revisar
+        q = load(); L = parts().get(i, []); solo = any(x['file'] in joins.used(q) for x in L); F = [x['file'] for x in L] if L and not solo else [v['file']]  # si otra parte ya está en revisión por separado, esta también
+        if v['file'] in joins.used(q): F = []
+        try: end = length(F) if len(F) > 1 else v['dur']
+        except (RuntimeError, OSError) as e: return jsonify(error=str(e)), 500
         with lock:
-            q = load(); x = next((x for x in q if x['src'] == v['file']), None)
+            q = load(); x = next((x for x in q if v['file'] in joins.files(x)), None)
             if not x:
-                note = ' '.join(s for s in ('Falta el nombre.' if not v['name'] else '', '' if v['sure'] else 'El nombre no es seguro.', f"Archivo: {v['stem']}", f"Instagram: https://www.instagram.com/p/{v['ig']}/" if v['ig'] else '') if s)
+                note = ' '.join(s for s in ('Falta el nombre.' if not v['name'] else '', '' if v['sure'] else 'El nombre no es seguro.', f"Archivo: {v['stem']}", f"Instagram: https://www.instagram.com/p/{v['ig']}/" if v['ig'] else '', 'Es solo una parte y no tienes el resto: no está completo.' if not L and joins.lone(props(), i) else '') if s)
                 m = re.match(r'https://youtu\.be/(.+)', v['dup']); pv = next((p for p in PUB['videos'] if m and p['id'] == m[1]), None)
-                x = {**DEFAULTS, **dict(id=i, src=v['file'], name=v['name'], grade=v['grade'], zone=v['zone'], climber=v['author'], start=0, end=round(v['dur'], 2), speed=1, light=1, stab=False, mute=False, status='pending', note=note, dups=[dict(id=pv['id'], title=pv['title'], climber=pv['climber'])] if pv else [], error='', output='')}
+                x = {**DEFAULTS, **dict(id=i, src=F[0], join=F if len(F) > 1 else [], solo=bool(L) and solo, name=v['name'], grade=v['grade'], zone=v['zone'], climber=v['author'], start=0, end=round(end, 2), speed=1, light=1, stab=False, mute=False, status='pending', note=note, dups=[dict(id=pv['id'], title=pv['title'], climber=pv['climber'])] if pv else [], error='', output='')}
                 q.append(x); save(q)
         return jsonify(id=x['id'])
+    def length(F): return joins.probe(joins.origin(ROOT, DATA, dict(src=F[0], join=F)))[2]
+    def siblings(x):
+        # los vídeos de su misma publicación, para unir, separar u ordenar en Revisar
+        L = joins.siblings(LIB, x['src']); return [dict(id=v['id'], file=v['file'], n=joins.split(v['file'])[1], dur=v['dur'], name=v['name']) for v in L] if len(L) > 1 else []
+    def rejoin(i, F, solo):
+        end = length(F) if len(F) > 1 else LIB[fid(F[0])]['dur']
+        with lock:
+            q = load(); x = next((x for x in q if x['id'] == i), None)
+            if not x or x['status'] != 'pending' or any(y['id'] != i and set(F) & set(joins.files(y)) for y in q): raise RuntimeError('Ha cambiado mientras lo unía. Vuelve a cargar la página.')
+            x.update(src=F[0], join=F if len(F) > 1 else [], solo=solo, start=0, end=round(end, 2), fast=[], error=''); save(q); return x  # otro vídeo: el recorte de antes ya no vale
+    @app.post('/api/item/<i>/join')
+    def join(i):
+        F = request.json.get('files'); q = load(); x = next((x for x in q if x['id'] == i), None) or abort(404); ok = {v['file'] for v in joins.siblings(LIB, x['src'])}
+        if not isinstance(F, list) or not 0 < len(F) <= 20 or not all(isinstance(f, str) and f in ok for f in F) or len(set(F)) != len(F): abort(400)
+        if x['status'] != 'pending': return jsonify(error='Devuélvelo a pendientes para cambiar las partes.'), 409
+        if any(y['id'] != i and set(F) & set(joins.files(y)) for y in q): return jsonify(error='Esa parte ya está en otro vídeo de esta lista. Descártalo y quítalo de la lista primero.'), 409
+        try: return jsonify(rejoin(i, F, len(F) == 1))
+        except (RuntimeError, OSError) as e: return jsonify(error=str(e)), 409
+    def complete():
+        # lo que se preparó suelto antes de saber unir partes, si aún no se ha recortado
+        G = parts()
+        for x in load():
+            L = G.get(fid(x['src'])); F = [v['file'] for v in L or []]
+            if not L or x['status'] != 'pending' or x.get('join') or x.get('solo') or x['start'] or x.get('fast') or abs(x['end']-LIB[fid(x['src'])]['dur']) > .3: continue
+            try: rejoin(x['id'], F, False)
+            except (RuntimeError, OSError) as e: print('No he podido unir', F, e)
     @app.post('/api/split/<i>')
     def do_split(i):
         f = next((f for f, c in COMP.items() if fid(f) == i and c['ts']), None) or abort(404)
@@ -332,4 +380,4 @@ def setup(app, load, save, lock, by_name, key, PUB, ROOT, OUT, DATA, ZONES, DEFA
             except Exception as e: jobs[i] = 'error: '+str(e)[:150]
         threading.Thread(target=go, daemon=True).start(); return jsonify(ok=True)
     IN = intake.setup(app, SimpleNamespace(ROOT=ROOT, DATA=DATA, LIB=LIB, INV=INV, PUB=PUB, ZONES=ZONES, GRADE=GRADE, guess_name=guess_name, level=level, slot_of=slot_of, pool=pool, lock=lock, load=load, by_name=by_name, key=key, fid=fid, skip=talk, add=add))
-    return dict(intake=IN, parse=parse_list, pool=pool, LIB=LIB, slot_of=slot_of)
+    return dict(siblings=siblings, complete=complete, intake=IN, parse=parse_list, pool=pool, LIB=LIB, slot_of=slot_of)

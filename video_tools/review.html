@@ -28,6 +28,7 @@ main{padding:10px;gap:6px}.form{padding:6px 12px}.act{bottom:-6px;padding:8px 0;
 @media(max-width:760px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}.stage{flex:none;height:36vh;height:36dvh;min-height:150px}main{overflow:visible;padding-bottom:6px}.form{border:0;border-top:1px solid var(--line)}.tl{--h:44px;height:70px}.row button{min-height:34px;padding:3px 11px;font-size:15px}}
 @media(max-width:760px) and (min-width:520px){.g{grid-template-columns:repeat(4,minmax(0,1fr))}.w2{grid-column:span 2}.cks{display:flex;gap:20px}#dim{grid-column:span 3;align-self:center}#chk{grid-column:span 2}.dup{margin-top:4px}.dup img{width:64px;height:36px}}
 .fl{display:flex;justify-content:space-between;align-items:end;min-height:30px}.fl label{margin-bottom:3px}.rs{min-height:24px;padding:0 8px;font-size:13px;border:0;background:none;text-decoration:underline}.fr{display:flex;gap:6px;align-items:center}.fr input[type=range]{flex:1;min-width:0;accent-color:var(--ink)}.fr .st{flex:none;width:34px;min-height:34px;padding:0;font-size:18px;line-height:1}.form .fr input[type=number]{flex:none;width:66px;min-height:34px;padding:3px 6px;text-align:right;appearance:textfield;-moz-appearance:textfield}.fr input::-webkit-inner-spin-button{appearance:none;margin:0}.fr span{width:14px;color:var(--mute);font-size:14px}
+.pt ol{list-style:none;margin:6px 0 0;padding:0}.pt li{display:flex;gap:6px;align-items:center;padding:4px 0}.pt img{width:40px;height:40px;object-fit:cover;border-radius:4px;background:#ddd}.pt li span{flex:1;min-width:0;line-height:1.3}.pt small{display:block;color:var(--mute)}.pt button{min-height:32px;padding:2px 9px;font-size:14px}
 </style></head><body>
 <div class="app">
 <aside aria-label="Vídeos"><a class="home" href="/">← Inicio</a><h1>Revisión de vídeos</h1><p class="sum" id="sum"></p><div id="lists"></div></aside>
@@ -38,6 +39,7 @@ main{padding:10px;gap:6px}.form{padding:6px 12px}.act{bottom:-6px;padding:8px 0;
 <p class="sum keys"><kbd>Espacio</kbd> reproducir · <kbd>I</kbd> empieza aquí · <kbd>O</kbd> acaba aquí · <kbd>←</kbd> <kbd>→</kbd> 1 s (con <kbd>Mayús</kbd>, 0,1 s) · <kbd>A</kbd> aprobar · <kbd>D</kbd> descartar</p></main>
 <form class="form" id="f" autocomplete="off" novalidate>
 <div id="note" class="box warn" hidden></div><div id="msg" class="box err" role="alert" hidden></div>
+<section id="pt" class="box pt" aria-label="Partes del vídeo" hidden></section>
 <fieldset id="fs" class="g">
 <div class="w2"><label for="name">Nombre del bloque</label><input type="text" id="name" required></div>
 <div><label for="grade">Grado</label><input type="text" id="grade" placeholder="V5 o 6c+"></div><div><label for="zone">Zona</label><input type="text" id="zone" list="zones" required><datalist id="zones"></datalist></div>
@@ -56,7 +58,8 @@ main{padding:10px;gap:6px}.form{padding:6px 12px}.act{bottom:-6px;padding:8px 0;
 </fieldset><p class="file" id="file"></p>
 <div class="act" id="act"></div></form></div>
 <script>
-const $=i=>document.getElementById(i),v=$('v');let px=.5,py=.5,items=[],cur=null,lo=0,hi=1,saveT,chkT,fast=[];
+const $=i=>document.getElementById(i),v=$('v');let px=.5,py=.5,items=[],cur=null,lo=0,hi=1,saveT,chkT,fast=[],loaded='';
+const media=x=>'/media/'+x.id+'?v='+encodeURIComponent(x.join?.length?x.join.join('|'):x.src).replaceAll("'",'%27');
 const F=['name','grade','zone','climber'],fmt=t=>{t=Math.max(0,t);return Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0')};
 async function api(u,b){const r=await fetch(u,b===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'No se ha podido completar. ¿Sigue abierta la herramienta?');return j}
 function err(t){$('msg').textContent=t||'';$('msg').hidden=!t}
@@ -66,9 +69,9 @@ function lists(){const G=[['pending','Por revisar'],['rendering','Exportando'],[
  $('sum').textContent=`${n('pending')} por revisar, ${n('approved')} listos, ${n('discarded')} descartados`;
  $('lists').replaceChildren(...G.filter(g=>n(g[0])).flatMap(([s,t])=>[el('h2',{textContent:t}),el('ul',{},...items.filter(x=>st(x)===s).map(x=>{const b=el('button',{className:'it',type:'button',onclick:()=>open_(x.id)},x.name||'Sin nombre',el('small',{textContent:[x.grade,x.zone||'falta la zona',Math.round(x.end-x.start)+' s'].filter(Boolean).join(' · ')}));if(x.dups?.length&&s==='pending')b.append(el('small',{className:'w',textContent:'Posible repetido'}));b.setAttribute('aria-current',x.id===cur?.id);return el('li',{},b)}))]));document.querySelector('.it[aria-current=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})}
 async function flush(){clearTimeout(saveT);if(cur&&cur.status==='pending'&&cur.dirty){const c=cur,d=val();c.dirty=false;try{Object.assign(c,await api('/api/item/'+c.id,d))}catch(e){c.dirty=true;err(e.message)}}}
-async function open_(id){await flush();const x=items.find(i=>i.id===id);if(!x)return;const src='/media/'+x.id;const same=cur&&cur.src===x.src;cur=x;err(x.error);
+async function open_(id){await flush();const x=items.find(i=>i.id===id);if(!x)return;const src=media(x),same=loaded&&loaded.split('?')[1]===src.split('?')[1];loaded=same?loaded:src;cur=x;err(x.error);
  F.forEach(k=>$(k).value=x[k]||'');$('start').value=x.start;$('endt').value=x.end;$('speed').value=x.speed;$('light').value=x.light;$('contrast').value=x.contrast;$('stab').checked=x.stab;$('mute').checked=x.mute;$('aspect').value=x.aspect;$('size').value=x.size;$('zoom').value=x.zoom;px=x.cx;py=x.cy;fast=(x.fast||[]).map(p=>({...p}));
- $('note').textContent=x.note||'';$('note').hidden=!x.note;const ro=x.status!=='pending';$('fs').disabled=ro;$('setA').disabled=$('setB').disabled=$('addF').disabled=ro;$('tl').classList.toggle('ro',ro);$('hA').disabled=$('hB').disabled=ro;partRows();
+ $('note').textContent=x.note||'';$('note').hidden=!x.note;const ro=x.status!=='pending';$('fs').disabled=ro;$('setA').disabled=$('setB').disabled=$('addF').disabled=ro;$('tl').classList.toggle('ro',ro);$('hA').disabled=$('hB').disabled=ro;partRows();joinBox();
  v.pause();want=null;if(!same){film.src='';film.key='';v.src=src;v.onloadedmetadata=()=>{v.currentTime=x.start;view();look()}}else v.currentTime=x.start;view();
  acts();look();check();lists()}
 function look(){const a=+$('start').value,b=+$('endt').value;line();rate();v.style.filter=`brightness(${$('light').value}) contrast(${$('contrast').value})`;v.muted=$('mute').checked;FINE.forEach(show);tick();frame();
@@ -100,8 +103,8 @@ const r1=t=>Math.max(0,Math.round(t*10)/10),pos=t=>Math.min(100,Math.max(0,(t-lo
 function view(){const d=v.duration||+$('endt').value+10,a=+$('start').value,b=+$('endt').value;if(d<=240){lo=0;hi=d}else{const m=Math.max(10,(b-a)*.25);lo=Math.max(0,a-m);hi=Math.min(d,b+m)}strip()}
 function seek(t){want=t;if(!v.seeking){v.currentTime=t;want=null}$('ph').style.left=pos(t)+'%'}
 v.onseeked=()=>{if(want!==null){v.currentTime=want;want=null}else tick()};
-let stripN=0;async function strip(){const c=$('film'),W=c.clientWidth,H=c.clientHeight;if(!W||!v.videoWidth||!cur)return;const key=[cur.src,lo,hi,W,H].join();if(film.key===key)return;film.key=key;const me=++stripN,D=devicePixelRatio||1,n=Math.max(1,Math.round(W/Math.max(34,H*v.videoWidth/v.videoHeight))),w=W/n,g=c.getContext('2d');c.width=W*D;c.height=H*D;g.scale(D,D);
- const wait=e=>new Promise(r=>{const t=setTimeout(r,6000);film.addEventListener(e,()=>{clearTimeout(t);r()},{once:true})});if(!film.src.endsWith('/media/'+cur.id)){film.src='/media/'+cur.id;await wait('loadeddata')}
+let stripN=0;async function strip(){const c=$('film'),W=c.clientWidth,H=c.clientHeight;if(!W||!v.videoWidth||!cur)return;const key=[media(cur),lo,hi,W,H].join();if(film.key===key)return;film.key=key;const me=++stripN,D=devicePixelRatio||1,n=Math.max(1,Math.round(W/Math.max(34,H*v.videoWidth/v.videoHeight))),w=W/n,g=c.getContext('2d');c.width=W*D;c.height=H*D;g.scale(D,D);
+ const wait=e=>new Promise(r=>{const t=setTimeout(r,6000);film.addEventListener(e,()=>{clearTimeout(t);r()},{once:true})});if(!film.src.endsWith(loaded)){film.src=loaded;await wait('loadeddata')}
  const s=Math.max(w/v.videoWidth,H/v.videoHeight),sw=w/s,sh=H/s;for(let i=0;i<n&&me===stripN;i++){const p=wait('seeked');film.currentTime=Math.min(lo+(i+.5)*(hi-lo)/n,film.duration-.05);await p;if(me!==stripN)return;g.drawImage(film,(v.videoWidth-sw)/2,(v.videoHeight-sh)/2,sw,sh,i*w,0,w+.5,H)}}
 function line(){const a=+$('start').value,b=+$('endt').value,W=$('strip').clientWidth,A=pos(a),B=pos(b),put=(e,o)=>Object.assign($(e).style,o);put('offA',{left:0,width:A+'%'});put('offB',{left:B+'%',right:0});put('keep',{left:A+'%',width:Math.max(0,B-A)+'%'});put('hA',{left:`calc(${A}% - 14px)`});put('hB',{left:B+'%'});
  for(const [h,t,n,m] of [['hA',a,0,b-2],['hB',b,a+2,v.duration||b]]){const e=$(h);e.setAttribute('aria-valuenow',t);e.setAttribute('aria-valuemin',n);e.setAttribute('aria-valuemax',m);e.setAttribute('aria-valuetext',fmt(t))}
@@ -129,6 +132,11 @@ async function check(){const c=cur;if(!c)return;const z=$('zone').value;const r=
  const img=(c.dups||[]),ids=new Set(img.map(d=>d.id)),same=r.same.filter(d=>!ids.has(d.id));
  if(img.length||same.length)o.push(el('div',{className:'box warn'},el('strong',{textContent:'Quizá ya está publicado'}),...img.map(d=>card(d,'La imagen coincide')),...same.map(d=>card(d,'Mismo nombre, de '+(d.climber||'autor desconocido')))));
  if(z.trim()&&!r.zone_known)o.push(el('div',{className:'box warn',textContent:`«${z.trim()}» es una zona nueva: revisa cómo está escrita.`}));$('chk').replaceChildren(...o)}
+// Partes de la misma publicación de Instagram: unirlas, ordenarlas o separarlas
+function joinBox(){const x=cur,L=x.parts||[],b=$('pt');b.hidden=L.length<2;if(b.hidden)return;const on=x.join?.length?x.join:[x.src],by=Object.fromEntries(L.map(p=>[p.file,p])),ro=x.status!=='pending',off=L.filter(p=>!on.includes(p.file));
+ const go=(t,label,files)=>{const e=el('button',{type:'button',textContent:t,disabled:ro,onclick:guard(async()=>{$('pt').querySelectorAll('button').forEach(b=>b.disabled=true);$('ptS').textContent='Preparando el vídeo…';try{await flush();put(await api(`/api/item/${x.id}/join`,{files}))}finally{if(cur===x)await open_(x.id)}})});e.setAttribute('aria-label',label);return e};
+ const row=(p,i,...k)=>el('li',{},el('img',{src:'/thumb/'+p.id,alt:''}),el('span',{},i<0?'Sin unir':`Parte ${i+1}`,el('small',{textContent:`Vídeo ${p.n} de la publicación, ${fmt(p.dur)}`+(i<0&&p.name&&p.name!==x.name?`. ${p.name}`:'')})),...k);
+ b.replaceChildren(el('strong',{textContent:on.length>1?`Unido de ${on.length} partes`:'La publicación tiene más vídeos'}),el('div',{id:'ptS',role:'status'}),el('ol',{},...on.map((f,i)=>row(by[f]||{id:'',n:'?',dur:0},i,...(on.length>1?[...(i?[go('↑',`Poner antes la parte ${i+1}`,[...on.slice(0,i-1),f,on[i-1],...on.slice(i+1)])]:[]),go('Quitar',`Quitar la parte ${i+1}`,on.filter(g=>g!==f))]:[]))),...off.map(p=>row(p,-1,go('Unir',`Unir el vídeo ${p.n}`,L.map(q=>q.file).filter(f=>f===p.file||on.includes(f)))))))}
 function acts(){const b=(t,c,f)=>el('button',{type:'button',textContent:t,className:c,onclick:f}),s=cur.status;$('act').replaceChildren(...(s==='pending'?[b('Descartar','no',discard),b('Aprobar','go',approve)]:s==='rendering'?[el('p',{textContent:'Exportando…'})]:s==='discarded'?[b('Recuperar','',reopen),b('Ver descartados','',()=>location='/descartados')]:cur.exported?[b('Editar','',reopen),b('Subir','go',upload)]:[b('Volver a pendientes','',reopen)]))}
 // Si vienes de un hueco del calendario, la hora acompaña a ese vídeo hasta el formulario de subida
 const slot={id:location.hash.slice(1),at:new URLSearchParams(location.search).get('at')};

@@ -7,7 +7,7 @@ from pathlib import Path
 from dotenv import dotenv_values
 from flask import Flask, abort, jsonify, request, send_file, send_from_directory
 from slugify import slugify
-import home
+import home, joins
 HERE = Path(__file__).resolve().parent; DATA = Path(os.environ.get('REVIEW_DATA', HERE/'data')); QUEUE = Path(os.environ.get('REVIEW_QUEUE', DATA/'queue.json'))
 ROOT = Path(os.environ.get('REVIEW_ROOT', Path.home()/'Videos'/'VideoProc Converter'))
 OUT = Path(os.environ.get('REVIEW_OUT') or dotenv_values(HERE.parent/'.env')['LOCAL_VIDEOS_FOLDER'])
@@ -39,7 +39,7 @@ def tempo(s):
     return ','.join(o+[f'atempo={s:.6f}'])
 EDIT = {'name': str, 'grade': str, 'zone': str, 'climber': str, 'start': float, 'end': float, 'speed': float, 'light': float, 'contrast': float, 'stab': bool, 'mute': bool, 'aspect': str, 'zoom': float, 'cx': float, 'cy': float, 'size': int, 'fast': parts}
 ASPECTS = {'': None, '16:9': 16/9, '9:16': 9/16, '1:1': 1, '4:5': 4/5, '4:3': 4/3, '3:4': 3/4}; SIZES = (0, 720, 1080, 1440, 2160)
-DEFAULTS = {'aspect': '', 'zoom': 1.0, 'cx': .5, 'cy': .5, 'size': 0, 'contrast': 1.0, 'fast': []}  # encuadre: posición 0-1 dentro del hueco libre; size = lado corto
+DEFAULTS = {'aspect': '', 'zoom': 1.0, 'cx': .5, 'cy': .5, 'size': 0, 'contrast': 1.0, 'fast': [], 'join': [], 'solo': False}  # join = partes unidas, en orden; solo = separado a mano. Encuadre: posición 0-1 dentro del hueco libre; size = lado corto
 
 def load(): return [{**DEFAULTS, **x} for x in json.loads(QUEUE.read_text(encoding='utf8'))] if QUEUE.exists() else []
 def save(q): t = QUEUE.with_suffix('.tmp'); t.write_text(json.dumps(q, ensure_ascii=False, indent=1), encoding='utf8'); os.replace(t, QUEUE)
@@ -66,14 +66,14 @@ def no_filename(r):
 @app.get('/')
 def page(): return send_from_directory(HERE, 'home.html')
 @app.get('/api/items')
-def items(): return jsonify(items=[dict(x, filename=filename(x), exported=bool(x.get('output')) and (OUT/x['output']).exists()) for x in load() if x['status'] != 'removed' and (ROOT/x['src']).exists()], zones=ZONES, out=str(OUT))
+def items(): return jsonify(items=[dict(x, parts=tools['siblings'](x), filename=filename(x), exported=bool(x.get('output')) and (OUT/x['output']).exists()) for x in load() if x['status'] != 'removed' and all((ROOT/f).exists() for f in joins.files(x))], zones=ZONES, out=str(OUT))
 @app.get('/api/check')
 def check(): z = request.args.get('zone', ''); return jsonify(same=same_name(request.args.get('name', '')), zone_known=slugify(z) in {slugify(x) for x in ZONES})
 @app.get('/media/<i>')
 def media(i):
-    p = (ROOT/get(i)['src']).resolve()
-    if not p.is_relative_to(ROOT.resolve()): abort(403)
-    return send_file(p, conditional=True)
+    x = get(i)
+    if not all((ROOT/f).resolve().is_relative_to(ROOT.resolve()) for f in joins.files(x)): abort(403)
+    return send_file(joins.origin(ROOT, DATA, x), conditional=True)
 def clean(body):
     try: d = {k: t(body[k]) for k, t in EDIT.items() if k in body}
     except (TypeError, ValueError, KeyError): abort(400)
@@ -102,7 +102,7 @@ def reopen(i):
     with lock:
         it = get(i)
         if it['status'] == 'rendering': return jsonify(error='Se está exportando.'), 409
-        if not (ROOT/it['src']).exists(): return jsonify(error='El vídeo original ya no está en su carpeta, así que no se puede rehacer.'), 409  # sin esto se perdería el recorte
+        if not all((ROOT/f).exists() for f in joins.files(it)): return jsonify(error='El vídeo original ya no está en su carpeta, así que no se puede rehacer.'), 409  # sin esto se perdería el recorte
         f = OUT/it['output'] if it.get('output') else None
         if f and f.exists():
             if f.stat().st_size != it.get('output_size'): return jsonify(error='El archivo exportado ha cambiado; no lo borro.'), 409
@@ -123,8 +123,8 @@ def render(it):
     tmp = OUT/f'.{uuid.uuid4().hex}.part'; trf = f'{uuid.uuid4().hex}.trf'
     try:
         with render_slot:
-            OUT.mkdir(parents=True, exist_ok=True)
-            base = ['ffmpeg','-v','error','-y','-ss',str(it['start']),'-t',str(it['end']-it['start']),'-i',str(ROOT/it['src'])]
+            OUT.mkdir(parents=True, exist_ok=True); src = str(joins.origin(ROOT, DATA, it))
+            base = ['ffmpeg','-v','error','-y','-ss',str(it['start']),'-t',str(it['end']-it['start']),'-i',src]
             def run(a):
                 r = subprocess.run(a, capture_output=True, text=True, encoding='utf8', errors='replace', cwd=DATA)
                 if r.returncode: raise RuntimeError(r.stderr.strip()[-300:] or f'ffmpeg se ha cerrado (código {r.returncode})')
@@ -146,7 +146,7 @@ def render(it):
                 for n, (x, y, s) in enumerate(seg): e += (f'if(lt(T,{y}),' if n < len(seg)-1 else '') + f'{out:.6f}+(T-{x})/{s}' + (',' if n < len(seg)-1 else ''); out += (y-x)/s
                 vf.append(f"setpts='({e}{')'*(len(seg)-1)})/TB'")
             a = ['-an'] if it['mute'] else ['-c:a','aac','-b:a','160k'] + (['-af',tempo(seg[0][2])] if len(seg) == 1 and seg[0][2] != 1 else [])
-            if len(seg) > 1 and not it['mute'] and subprocess.run(['ffprobe','-v','error','-select_streams','a:0','-show_entries','stream=index','-of','csv=p=0',str(ROOT/it['src'])], capture_output=True, text=True).stdout.strip():
+            if len(seg) > 1 and not it['mute'] and subprocess.run(['ffprobe','-v','error','-select_streams','a:0','-show_entries','stream=index','-of','csv=p=0',src], capture_output=True, text=True).stdout.strip():
                 n = len(seg); au = '[aud]'
                 a += ['-filter_complex', f"[0:a:0]asplit={n}"+''.join(f'[s{k}]' for k in range(n))+';'+''.join(f'[s{k}]atrim={x}:{y},asetpts=PTS-STARTPTS,{tempo(s)}[t{k}];' for k, (x, y, s) in enumerate(seg))+''.join(f'[t{k}]' for k in range(n))+f'concat=n={n}:v=0:a=1[aud]']
             f = ['-vf', ','.join(vf)] if vf else []; tail = ['-map_chapters','-1','-dn','-map','0:v:0','-map',au,*f,*a,'-pix_fmt','yuv420p','-movflags','+faststart','-f','mp4',str(tmp)]
@@ -163,4 +163,4 @@ if __name__ == '__main__':
     for x in q:
         if x['status'] == 'rendering': x.update(status='pending', output='', error='La exportación se interrumpió.')
     if q: save(q)
-    tools['intake']['start'](); app.run('127.0.0.1', PORT, threaded=True)
+    tools['complete'](); tools['intake']['start'](); app.run('127.0.0.1', PORT, threaded=True)

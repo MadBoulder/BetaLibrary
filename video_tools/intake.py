@@ -4,7 +4,7 @@ import csv, json, os, re, shutil, subprocess, sys, threading, time
 from collections import Counter, defaultdict
 from pathlib import Path
 from flask import abort, jsonify, request, send_from_directory
-import catalog, fetch, front, inventory, mine, wanted
+import catalog, fetch, front, inventory, joins, mine, wanted
 HERE = Path(__file__).resolve().parent
 def ready_to_ask(w): return bool(w['zone'] and w['slot'] and not w['long'] and re.search(r'[^\W\d_]{2}', w['name']) and not re.match(r'(?i)unknown|sin nombre|no name', w['name']))
 def setup(app, c):
@@ -37,7 +37,7 @@ def setup(app, c):
                     try: now[os.path.relpath(p, ROOT)] = os.path.getsize(p)
                     except OSError: pass
         if not now: return  # disco desconectado: no vaciar la biblioteca
-        used = {x['src'] for x in load()}
+        used = joins.used(load())
         for i, v in list(LIB.items()):
             if v['file'] not in now and v['file'] not in used: LIB.pop(i, None); gone.append(i)
         known = {x['file']: 'error' in x for x in c.INV}; back = [f for f in now if known.get(f) is False and c.fid(f) not in LIB and not c.skip(f)]
@@ -109,7 +109,7 @@ def setup(app, c):
             seen[p.name] = s; out.append(dict(file=p.name, mb=round(s/1e6, 1), folder=fo, ready=st['down'].get(p.name) == s and s > 0, kind='YouTube' if hit else 'Instagram'))
         st['down'] = seen; return sorted(out, key=lambda x: x['file'].lower())
     marks = lambda: J(f_marks, {})
-    def recent(): t = time.time()-7*86400; used = {x['src'] for x in load()}; return [v for v in list(LIB.values()) if v.get('added', 0) > t and v['file'] not in used]
+    def recent(): t = time.time()-7*86400; used = joins.used(load()); return [v for v in list(LIB.values()) if v.get('added', 0) > t and v['file'] not in used]
     def put_marks(ids, s, e=''):
         with guard:
             M = marks()
