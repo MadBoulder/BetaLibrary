@@ -91,3 +91,20 @@ def test_an_update_that_loses_many_videos_is_refused(update):
 def test_an_empty_database_is_refused(update):
     with pytest.raises(RuntimeError, match='No video data'):
         update([], ['new'], [answer('new')])
+
+
+def test_video_with_the_old_name_of_a_merged_sector(update):
+    """The page of the old sector redirects, so nobody could open it: the video goes to the other one."""
+    def video(video_id, name, sector, zone='Buttermilk Country'):
+        item = answer(video_id, name, 'V8', title=f'{name}, V8. {zone}')
+        item['snippet']['description'] = f'Name: {name}\nGrade: V8\nClimber: Ana\nZone: {zone}\nSector: {sector}\n'
+        return item
+
+    answers = [video('id1', 'One', 'Buttermilks Main'), video('id2', 'Two', 'Main'),
+               video('id3', 'Three', 'Main', zone='Albarracín'), video('id4', 'Four', 'Get Carter')]
+    result = update([(answers[0], {})], [item['id'] for item in answers], answers)
+    sectors = {video['name']: (video['sector'], video['sector_code'])
+               for zone in result['videos'].values() for video in zone.values()}
+    assert sectors == {'One': ('Buttermilks Main', 'buttermilks-main'), 'Two': ('Buttermilks Main', 'buttermilks-main'),
+                       'Three': ('Main', 'main'), 'Four': ('Get Carter', 'get-carter')}
+    assert result['merged_sectors'] == [['buttermilk-country/two-v8', 'Main', 'Buttermilks Main']]

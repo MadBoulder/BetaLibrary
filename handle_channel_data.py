@@ -17,6 +17,7 @@ import sys
 import utils.channel
 import utils.MadBoulderDatabase
 import utils.helpers
+import utils.sectors
 
 load_dotenv()
 
@@ -118,6 +119,8 @@ def buildVideoUpdate():
         else:
             placeVideo(placed, videoFromDetails(item, old), update)
 
+    update['merged_sectors'] = utils.sectors.merge_sectors(placed.values())
+
     videos = {}
     slug_by_id = {}
     for slug, video in placed.items():
@@ -181,7 +184,7 @@ def placeVideo(placed, video, update):
 def printVideoUpdate(update):
     total = sum(len(area) for area in update['videos'].values())
     print(f"Videos after the update: {total}")
-    for key in ('added', 'removed', 'missing', 'moved', 'repeated'):
+    for key in ('added', 'removed', 'missing', 'moved', 'repeated', 'merged_sectors'):
         print(f"{key}: {len(update[key])}")
         for entry in update[key]:
             print('  ', *entry)

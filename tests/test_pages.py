@@ -39,10 +39,9 @@ def check_language_and_links(client, path, language, languages):
     assert soup.title.text.strip()
     assert soup.find('link', rel='canonical')['href'].rstrip('/') == (SITE + path).rstrip('/')
     links = alternates(soup)
-    # the home page has no x-default
-    assert set(links) - {'x-default'} == set(languages)
+    assert set(links) == {*languages, 'x-default'}
     assert links[language].rstrip('/') == (SITE + path).rstrip('/')
-    assert links.get('x-default', links['en']) == links['en']
+    assert links['x-default'] == links['en']
     return links
 
 
@@ -128,3 +127,14 @@ def test_not_found_is_not_kept(client):
 
 def test_static_files_are_kept(client):
     assert client.get('/static/css/layout.css').cache_control.public
+
+
+@pytest.mark.parametrize('path', ['/sitemap.xml', '/sitemap-problems-es.xml'])
+def test_sitemap(client, path):
+    response = client.get(path)
+    assert (response.status_code, response.mimetype) == (200, 'application/xml')
+
+
+@pytest.mark.parametrize('path', ['/sitemap-nothing.xml', '/sitemapnothing.xml', '/nothing.xml', '/sitemap-..xml'])
+def test_unknown_sitemap(client, path):
+    assert client.get(path).status_code == 404
