@@ -1,9 +1,11 @@
-// Medals of a contributor: each one opens a panel with its ranking and what is behind it.
+// Medals of a contributor or an area: each one opens a panel with its ranking.
 // /contributors/<name>#medal-first opens that panel directly.
 (function () {
 	function open(id) {
 		var dialog = id && document.getElementById(id);
 		if (!dialog || !dialog.matches('dialog.mb-medal-dialog') || dialog.open) return;
+		// in a tab that is not open the panel would not be seen, but it would block the page
+		if (dialog.closest('.tab-pane:not(.active)')) return;
 		dialog.showModal();
 		// the browser scrolls down when it focuses the close button of the sticky header
 		dialog.scrollTop = 0;

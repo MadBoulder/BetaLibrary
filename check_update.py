@@ -39,6 +39,7 @@ MAX_LOST_PAGES = {
     'states': 8,       # 2 regions in 4 languages
     'countries': 4,    # 1 country in 4 languages
     'medals': 2,
+    'area-medals': 2,
 }
 # The pages of a zone stay in templates/ when the zone is gone, so the zones are counted in the areas list
 MAX_LOST_ZONES = 3

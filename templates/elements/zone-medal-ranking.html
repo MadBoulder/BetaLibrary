@@ -1,0 +1,52 @@
+{#- Page of a medal of the areas: its levels and which areas have it. Needs `ranking`: one entry of the rankings
+    of utils.zone_stats.build(), and `country_names`. The page is served in the language of each visitor. #}
+{%- from 'elements/zone-medal-texts.html' import zone_medals, level_names, level_codes, medal_score with context %}
+{%- set needed = zone_medal_levels[ranking.id] %}
+
+<ul class="mb-medal-levels">
+	{% for level in (3, 2, 1) %}
+	{% set score = medal_score(ranking.id, needed[level - 1]) %}
+	<li class="mb-medal mb-medal--{{ level_codes[level - 1] }}">
+		<span class="mb-medal-hold" aria-hidden="true"><i class="fas {{ zone_medals[ranking.id][0] }}"></i></span>
+		<strong>{{ level_names[level - 1] }}</strong>
+		<span class="mb-medal-value">{{ score if ranking.id == 'podium' else _("From %(n)s", n=score) }}</span>
+		<span class="mb-medal-level">{{ ngettext("%(num)s area has it", "%(num)s areas have it", ranking.holders[level - 1]) }}</span>
+	</li>
+	{% endfor %}
+</ul>
+
+<div class="mb-table-wrap">
+	<table class="table table-hover mb-table mb-medal-ranking">
+		<thead>
+			<tr>
+				<th scope="col" class="mb-shrink"><span aria-hidden="true">#</span><span class="visually-hidden">{{ _("Position") }}</span></th>
+				<th scope="col">{{ _("Area") }}</th>
+				<th scope="col" class="mb-num">{{ _("Videos") if ranking.id == 'podium' else zone_medals[ranking.id][2] }}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for row in ranking.rows %}
+			<tr>
+				<td class="mb-shrink"><span class="mb-rank{{ ' mb-rank-top' if row.position <= 3 }}">{{ row.position }}</span></td>
+				<td>
+					<a class="table-row-name" href="{{ lang_prefix }}/{{ row.code }}#stats">{{ row.name }}</a>
+					{% if row.record %}<span class="mb-medal-record">{{ _("Record") }}</span>{% endif %}
+					<span class="mb-medal-examples">{{ localized(country_names[row.country]) if row.country in country_names }}
+						{%- if row.case %} · <a href="{{ detail_prefix }}/problems/{{ row.case.slug }}">{{ row.case.name }}</a>{% endif %}
+						{%- if row.range %} · {{ row.range[0] }} – {{ row.range[1] }}{% endif %}</span>
+				</td>
+				<td class="mb-num"><span class="mb-medal-dot mb-medal--{{ level_codes[row.level - 1] }}" title="{{ level_names[row.level - 1] }}"><span class="visually-hidden">{{ level_names[row.level - 1] }}</span></span>{{ medal_score('videos' if ranking.id == 'podium' else ranking.id, row.value) }}</td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+</div>
+<p class="mb-goal-how mb-medal-ranking-note">{{ _("The rankings are recalculated every day.") }}</p>
+
+<section class="mb-climber-section" aria-labelledby="otherMedalsTitle">
+	<h2 id="otherMedalsTitle">{{ _("Other medals") }}</h2>
+	<p class="mb-leads">
+		{% for id in zone_medal_levels if id != ranking.id %}<a href="/area-medals/{{ id }}">{{ zone_medals[id][1] }}</a>
+		{% endfor %}
+	</p>
+</section>

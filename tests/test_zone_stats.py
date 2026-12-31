@@ -16,7 +16,7 @@ def build(**areas):
     """{code: stats} of areas given as lists of videos, all of them in the same country."""
     return utils.zone_stats.build(
         {code: {'name': code, 'country': 'spain', 'altitude': 100} for code in areas},
-        {code: {item['secure_slug']: item for item in videos} for code, videos in areas.items()}, TODAY)
+        {code: {item['secure_slug']: item for item in videos} for code, videos in areas.items()}, TODAY)[0]
 
 
 def medals(stats):
@@ -69,3 +69,32 @@ def test_growth_has_every_year_and_recent_only_the_last_twelve_months():
 
 def test_areas_without_videos_have_no_stats():
     assert build(a=[video(1)], b=[]).keys() == {'a'}
+
+
+def rankings(videos, countries):
+    """The rankings of areas given as {code: number of videos} and {code: country}."""
+    return utils.zone_stats.build(
+        {code: {'name': code, 'country': countries[code]} for code in videos},
+        {code: {str(n): video(n) for n in range(count)} for code, count in videos.items()}, TODAY)
+
+
+def test_ranking_of_a_medal_has_every_area_that_won_it():
+    _, found = rankings({'a': 30, 'b': 90, 'c': 30, 'd': 2}, dict.fromkeys('abcd', 'spain'))
+    assert [(row['code'], row['position'], row['level'], row['record']) for row in found['videos']['rows']] == [
+        ('b', 1, 2, True), ('a', 2, 1, False), ('c', 2, 1, False)]
+    assert found['videos']['holders'] == [3, 1, 0]
+
+
+def test_ranking_of_the_podium_goes_by_country():
+    videos = {'a': 9, 'b': 8, 'c': 7, 'd': 6, 'e': 20, 'f': 2, 'g': 1, 'h': 1, 'alone': 50}
+    _, found = rankings(videos, {**dict.fromkeys('abcd', 'spain'), **dict.fromkeys('efgh', 'italy'), 'alone': 'peru'})
+    assert [(row['code'], row['position'], row['value']) for row in found['podium']['rows']] == [
+        ('a', 1, 9), ('b', 2, 8), ('c', 3, 7), ('e', 1, 20), ('f', 2, 2), ('g', 3, 1), ('h', 3, 1)]
+
+
+def test_panel_of_a_medal_has_the_first_areas_and_the_closest_ones():
+    stats, _ = rankings({f'z{n}': 40 - n for n in range(12)}, {f'z{n}': 'spain' for n in range(12)})
+    assert [row['code'] for row in medals(stats['z8'])['videos']['panel']] == [
+        'z0', 'z1', 'z2', 'z3', 'z4', 'z6', 'z7', 'z8', 'z9', 'z10']
+    assert [row['code'] for row in medals(stats['z0'])['podium']['panel']] == ['z0', 'z1', 'z2', 'z3', 'z4']
+    assert medals(stats['z0'])['podium']['areas'] == 12

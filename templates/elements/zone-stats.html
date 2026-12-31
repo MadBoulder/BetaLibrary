@@ -1,24 +1,6 @@
 {#- Numbers, medals and charts of an area. Needs `stats`: one entry of utils.zone_stats.build().
     Included by area_page_template.html, so its texts are translated when the page is generated. #}
-{%- set level_names = [_("Bronze"), _("Silver"), _("Gold")] %}
-{%- set level_codes = ['bronze', 'silver', 'gold'] %}
-{#- id: (icon, name, how it is won) #}
-{%- set zone_medals = {
-	'videos': ('fa-video', _("Beta library"), _("Videos on MadBoulder")),
-	'people': ('fa-users', _("Meeting point"), _("Different contributors")),
-	'views': ('fa-chart-line', _("Big audience"), _("Views on all its videos")),
-	'hit': ('fa-eye', _("Star problem"), _("Views on one single video")),
-	'sectors': ('fa-map-signs', _("Labyrinth"), _("Different sectors")),
-	'ladder': ('fa-signal', _("For every level"), _("Difficulties in a row, none missing")),
-	'hardest': ('fa-mountain', _("Top level"), _("Hardest problem")),
-	'power': ('fa-dumbbell', _("Powerhouse"), _("Problems of 8A (V11) or harder")),
-	'easy': ('fa-seedling', _("Good place to start"), _("Problems of 5+ (V2) or easier")),
-	'streak': ('fa-fire', _("On a roll"), _("Months in a row with videos")),
-	'recent': ('fa-bolt', _("Hot right now"), _("Videos in the last 12 months")),
-	'years': ('fa-calendar-alt', _("Classic"), _("Different years with videos")),
-	'altitude': ('fa-cloud', _("Head in the clouds"), _("Metres of altitude")),
-	'podium': ('fa-trophy', _("National podium"), _("Position in its country by videos")),
-} %}
+{%- from 'templates/elements/zone-medal-texts.html' import zone_medals, level_names, level_codes, medal_score with context %}
 
 {%- macro medal_value(medal) %}
 	{%- set n = medal.value %}
@@ -36,15 +18,6 @@
 	{%- elif medal.id == 'years' %}{{ _("Videos in %(n)s different years", n=n) }}
 	{%- elif medal.id == 'altitude' %}{{ n }} m
 	{%- elif medal.id == 'podium' %}{{ _("No. %(n)s in its country", n=n) }}
-	{%- endif %}
-{%- endmacro %}
-
-{#- What a medal needs, as a short figure: 25, 20k, 8B, 1200 m or No. 3 #}
-{%- macro medal_score(id, value) -%}
-	{%- if id == 'hardest' %}{{ font_scale[value] }}
-	{%- elif id == 'altitude' %}{{ value }} m
-	{%- elif id == 'podium' %}{{ _("No. %(n)s", n=value) }}
-	{%- else %}{{ value|format_views if value >= 10000 else value }}
 	{%- endif %}
 {%- endmacro %}
 
@@ -83,16 +56,41 @@
 			{% set icon, medal_name, how = zone_medals[medal.id] %}
 			<li class="mb-medal mb-medal--{{ level_codes[medal.level - 1] }}">
 				<span class="mb-medal-hold" aria-hidden="true"><i class="fas {{ icon }}"></i></span>
-				<strong>{{ medal_name }}</strong>
+				<strong><a class="mb-medal-open" href="#medal-{{ medal.id }}" aria-haspopup="dialog">{{ medal_name }}</a></strong>
 				<span class="mb-medal-value">{{ medal_value(medal) }}</span>
 				{% if medal.record %}
 				<span class="mb-medal-record">{{ _("Record") }}</span>
 				{% else %}
-				<span class="mb-medal-level">{{ level_names[medal.level - 1] }}{% if medal.position %} · {{ _("No. %(n)s", n=medal.position) }}{% endif %}</span>
+				<span class="mb-medal-level">{{ level_names[medal.level - 1] }}{% if medal.id != 'podium' %} · {{ _("No. %(n)s", n=medal.position) }}{% endif %}</span>
 				{% endif %}
 			</li>
 			{% endfor %}
 		</ul>
+
+		{% for medal in stats.medals %}
+		{% set icon, medal_name, how = zone_medals[medal.id] %}
+		<dialog class="mb-medal-dialog mb-medal--{{ level_codes[medal.level - 1] }}" id="medal-{{ medal.id }}" aria-labelledby="medal-{{ medal.id }}-title">
+			<div class="mb-medal-dialog-body">
+				<header>
+					<span class="mb-medal-hold" aria-hidden="true"><i class="fas {{ icon }}"></i></span>
+					<div>
+						<h3 id="medal-{{ medal.id }}-title">{{ medal_name }}</h3>
+						<p>{{ medal_value(medal) }}</p>
+					</div>
+					<form method="dialog"><button class="mb-medal-close" aria-label="{{ _('Close') }}"><i class="fas fa-times" aria-hidden="true"></i></button></form>
+				</header>
+				<h4>{{ _("Ranking") }}{% if medal.id == 'podium' %}: {{ localized(areaInfo.country_name) }}{% endif %}</h4>
+				<p class="mb-goal-how">{% if medal.record %}{{ _("Nobody is ahead: this is the record of MadBoulder.") }}{% else %}{{ _("No. %(rank)s of %(total)s areas", rank=medal.position, total=medal.areas) }}{% endif %} · {{ how }}</p>
+				<ol class="mb-medal-neighbours">
+					{% for row in medal.panel %}
+					<li{% if row.code == area_code %} class="mb-medal-own"{% endif %}><span class="mb-medal-position">{{ row.position }}</span> {% if row.code == area_code %}<span>{{ row.name }}</span>{% else %}<a href="{{ lang_prefix }}/{{ row.code }}#stats">{{ row.name }}</a>{% endif %} <strong>{{ medal_score('videos' if medal.id == 'podium' else medal.id, row.value) }}</strong></li>
+					{% endfor %}
+				</ol>
+				<a class="mb-btn mb-btn-secondary" href="/area-medals/{{ medal.id }}">{{ _("See the full ranking") }}</a>
+			</div>
+		</dialog>
+		{% endfor %}
+		{% raw %}<script defer src="{{ url_for('static', filename='js/medal-dialogs.js') }}"></script>{% endraw %}
 		{% else %}
 		<p>{{ _("This area has no medals yet.") }}</p>
 		{% endif %}
@@ -103,7 +101,7 @@
 			{% for goal in stats.goals %}
 			{% set icon, medal_name, how = zone_medals[goal.id] %}
 			<li>
-				<span class="mb-goal-title"><strong>{{ medal_name }}</strong> · {{ level_names[goal.level - 1] }}</span>
+				<span class="mb-goal-title"><strong><a href="/area-medals/{{ goal.id }}">{{ medal_name }}</a></strong> · {{ level_names[goal.level - 1] }}</span>
 				<span class="mb-goal-count">{{ medal_score(goal.id, goal.value) }} / {{ medal_score(goal.id, goal.needed) }}</span>
 				<span class="mb-goal-bar" aria-hidden="true"><span style="width: {{ goal.share }}%"></span></span>
 				<span class="mb-goal-how">{{ how }}</span>
@@ -119,12 +117,12 @@
 					<thead><tr><th scope="col">{{ _("Medal") }}</th>{% for level in level_names %}<th scope="col" class="mb-num">{{ level }}</th>{% endfor %}</tr></thead>
 					<tbody>
 						{% for id, levels in zone_medal_levels.items() %}
-						<tr><td><strong>{{ zone_medals[id][1] }}</strong><span class="mb-goal-how">{{ zone_medals[id][2] }}</span></td>{% for value in levels %}<td class="mb-num">{{ medal_score(id, value) }}</td>{% endfor %}</tr>
+						<tr><td><strong><a href="/area-medals/{{ id }}">{{ zone_medals[id][1] }}</a></strong><span class="mb-goal-how">{{ zone_medals[id][2] }}</span></td>{% for value in levels %}<td class="mb-num">{{ medal_score(id, value) }}</td>{% endfor %}</tr>
 						{% endfor %}
 					</tbody>
 				</table>
 			</div>
-			<p class="mb-goal-how">{{ _("Medals are recalculated every day. A record is for being the only number one on MadBoulder.") }}</p>
+			<p class="mb-goal-how">{{ _("Medals are recalculated every day. A record is for being the only number one on MadBoulder.") }} <a href="/area-medals">{{ _("See all the medals") }}</a></p>
 		</details>
 	</section>
 
