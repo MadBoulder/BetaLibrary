@@ -58,7 +58,7 @@ def setup(app, c):
             for f, x in J(DATA/'cross.json', {}).items():
                 i = c.fid(f); s, y = (x['hits'] or [[0, '']])[0]
                 if s < 45 or i in keep or i not in LIB or y not in cat or cat[y]['dur'] > max(300, 2*dur.get(f, 0)) or M.get(y, {}).get('s') == 'no': continue  # 45: mismo vídeo sin duda; un recopilatorio largo no lo sustituye
-                w = W.get(y); here = catalog.clean(cat[y]['t']) in mine_ or bool(w and w['why'].startswith('Ya '))
+                w = W.get(y); here = catalog.clean(cat[y]['t']) in mine_ or bool(w and w['why'].startswith('Ya ') and 'creo' not in w['why'])
                 if here or w: out[i] = dict(yt=y, here=here, title=cat[y]['t'], pub=catalog.clean(cat[y]['t']) not in mine_)
             cache['better'] = out; return out
     @app.post('/api/keep')
@@ -211,6 +211,7 @@ def setup(app, c):
             elif not re.fullmatch(r'\d{4}-\d\d-\d\d', d) or d > time.strftime('%Y-%m-%d'): return jsonify(error='Esa fecha no vale.'), 400
             with guard: S = J(f_ig, {}); S.setdefault(k, {}).update({'user': m[1]} if u is not None else {'upto': d}); catalog.put(f_ig, S)
             return jsonify(ok=True)
+        if d == 'hoy': d = next((x['read'] for x in chans() if x['id'] == k and not x.get('only')), '')  # ya los vi: hasta la última vez que se miró el canal
         if k not in J(catalog.CH, {}) or d and not re.fullmatch(r'\d{4}-\d\d-\d\d', d) or d > time.strftime('%Y-%m-%d'): return jsonify(error='Esa fecha no vale.'), 400
         set_upto(k, d); return jsonify(ok=True)
     @app.post('/api/ig/open')
