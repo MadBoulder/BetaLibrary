@@ -7,7 +7,7 @@
 		window.signOut = signOut;
 	</script>
 {% endif %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/main-menu.css', v='3') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main-menu.css', v='4') }}" />
 {% set nav_path = request.path %}
 <div class="mb-topnav" id="myTopnav">
 	<a id="logo" class="madboulder-logo" href="{{ lang_prefix or '/' }}">
@@ -284,207 +284,34 @@
 		showFadedBackground(false);
 	}
 
-	/* ---------- Menu search with live results ---------- */
-	(function () {
-		const inputSearchElement = document.getElementById('menuSearchInput');
-		if (!inputSearchElement) return;
-
-		const searchElement = document.getElementById('searchElement');
-		const searchContainerResults = document.querySelector('#searchResultsContainer');
-		const labels = {
-			problems: {{ _("Problems")|tojson }},
-			areas: {{ _("Areas")|tojson }},
-			sectors: {{ _("Sectors")|tojson }},
+	/* ---------- Search: live results in static/js/live-search.js ---------- */
+	window.mbSearch = {
+		lang: {{ current_lang|tojson }},
+		texts: {
+			kinds: {
+				places: {{ _("Countries and regions")|tojson }},
+				areas: {{ _("Areas")|tojson }},
+				sectors: {{ _("Sectors")|tojson }},
+				problems: {{ _("Problems")|tojson }},
+				climbers: {{ _("Contributors")|tojson }},
+				mentions: {{ _("Areas that mention it")|tojson }},
+			},
+			search: {{ _("Search")|tojson }},
 			searching: {{ _("Searching...")|tojson }},
 			showAll: {{ _("Show all %(count)s results for “%(query)s”", count="__COUNT__", query="__QUERY__")|tojson }},
 			noResults: {{ _("No results found")|tojson }},
-		};
-		// links stay in the page's language ('/es' or '')
-		const langPrefix = {{ lang_prefix|tojson }};
-		// the same for problems and sectors, which not every language has
-		const detailPrefix = {{ detail_prefix|tojson }};
-
-		inputSearchElement.addEventListener('focus', function () {
-			searchElement.classList.add('above-faded-background');
-			showFadedBackground(true);
-		});
-
-		document.addEventListener('click', function (event) {
-			if (!inputSearchElement.contains(event.target) && !searchContainerResults.contains(event.target)) {
-				searchElement.classList.remove('above-faded-background');
-				showFadedBackground(false);
-				searchContainerResults.innerHTML = '';
-			}
-		});
-
-		let debounceTimer;
-		const debounceDelay = 300;
-		let lastQuery = '';
-		let controller;
-
-		inputSearchElement.addEventListener('input', function () {
-			clearTimeout(debounceTimer);
-			const currentQuery = this.value;
-			if (currentQuery.length >= 4 && currentQuery.length > lastQuery.length) {
-				debounceTimer = setTimeout(() => {
-					if (!searchContainerResults.querySelector('.search-results')) {
-						const searchResults = document.createElement('div');
-						searchResults.classList.add('search-results');
-						searchContainerResults.append(searchResults);
-					}
-					showLoading();
-					performSearch(currentQuery);
-				}, debounceDelay);
-			}
-			lastQuery = currentQuery;
-		});
-
-		function performSearch(query) {
-			if (controller) controller.abort();
-			controller = new AbortController();
-
-			fetch(`/search-api?query=${encodeURIComponent(query)}`, { signal: controller.signal })
-				.then(response => response.json())
-				.then(data => {
-					hideLoading();
-					displayResults(query, data.areas || [], data.sectors || [], data.problems || [], data.totals);
-				})
-				.catch(error => {
-					if (error.name !== 'AbortError') {
-						console.error('Error fetching search results:', error);
-						hideLoading();
-					}
-				});
-		}
-
-		inputSearchElement.addEventListener('keyup', function (event) {
-			if (event.key === "Enter") {
-				clearTimeout(debounceTimer);
-				if (controller) controller.abort();
-				event.preventDefault();
-			}
-		});
-
-		function resultsBox() {
-			return searchContainerResults.querySelector('.search-results');
-		}
-
-		function showLoading() {
-			const searchResults = resultsBox();
-			searchResults.innerHTML = '';
-			const loadingContainer = document.createElement('div');
-			loadingContainer.className = 'loading';
-			const loadingElement = document.createElement('div');
-			loadingElement.classList.add('spinner-border', 'text-primary');
-			loadingElement.setAttribute('role', 'status');
-			loadingElement.innerHTML = '<span class="visually-hidden"></span>';
-			loadingElement.firstChild.textContent = labels.searching;
-			loadingContainer.append(loadingElement);
-			searchResults.append(loadingContainer);
-		}
-
-		function hideLoading() {
-			const searchResults = resultsBox();
-			if (searchResults) searchResults.innerHTML = '';
-		}
-
-		function escapeHtml(text) {
-			const div = document.createElement('div');
-			div.textContent = text == null ? '' : String(text);
-			return div.innerHTML;
-		}
-
-		function highlightMatch(text, query) {
-			const idx = text.toLowerCase().indexOf(query.toLowerCase());
-			if (idx === -1) return escapeHtml(text);
-			const endIdx = idx + query.length;
-			return escapeHtml(text.slice(0, idx)) + '<strong>' + escapeHtml(text.slice(idx, endIdx)) + '</strong>' + escapeHtml(text.slice(endIdx));
-		}
-
-		function displayResults(currentQuery, areas, sectors, problems, totals) {
-			const searchResults = resultsBox();
-			if (!searchResults) return;
-			searchResults.innerHTML = '';
-			const maxItemsToShow = 4;
-			// the API sends the first items of each type and, in totals, how many there are
-			const totalCount = totals
-				? (totals.areas || 0) + (totals.sectors || 0) + (totals.problems || 0)
-				: areas.length + sectors.length + problems.length;
-			if (totalCount > 0) {
-				if (problems.length > 0) {
-					const problemsSection = document.createElement('div');
-					problemsSection.className = 'search-section';
-					problemsSection.textContent = labels.problems;
-					searchResults.appendChild(problemsSection);
-
-					problems.slice(0, maxItemsToShow).forEach(([problemId, problem]) => {
-						const problemElement = document.createElement('a');
-						problemElement.className = 'search-result';
-						problemElement.href = `${detailPrefix}/problems/${problem.secure_slug}`;
-						problemElement.innerHTML = `
-							${highlightMatch(problem.name, currentQuery)}
-							<div class="grade">${escapeHtml(problem.grade)}</div>
-							<div class="description">${escapeHtml(problem.zone)}</div>
-						`;
-						searchResults.appendChild(problemElement);
-					});
-				}
-
-				if (areas.length > 0) {
-					const areasSection = document.createElement('div');
-					areasSection.className = 'search-section';
-					areasSection.textContent = labels.areas;
-					searchResults.appendChild(areasSection);
-
-					areas.slice(0, maxItemsToShow).forEach(([areaId, area]) => {
-						const areaElement = document.createElement('a');
-						areaElement.className = 'search-result';
-						areaElement.href = `${langPrefix}/${areaId}`;
-						areaElement.innerHTML = `
-							${highlightMatch(area.name, currentQuery)}
-							<div class="description">${escapeHtml(area.country)}</div>
-						`;
-						searchResults.appendChild(areaElement);
-					});
-				}
-
-				if (sectors.length > 0) {
-					const sectorsSection = document.createElement('div');
-					sectorsSection.className = 'search-section';
-					sectorsSection.textContent = labels.sectors;
-					searchResults.appendChild(sectorsSection);
-
-					sectors.slice(0, maxItemsToShow).forEach(([sectorId, sector]) => {
-						const sectorElement = document.createElement('a');
-						sectorElement.className = 'search-result';
-						sectorElement.href = `${detailPrefix}${sector.url}`;
-						sectorElement.innerHTML = `
-							${highlightMatch(sector.name, currentQuery)}
-							<div class="description">${escapeHtml(sector.zone)}</div>
-						`;
-						searchResults.appendChild(sectorElement);
-					});
-				}
-				const findMoreElement = document.createElement('a');
-				findMoreElement.className = 'show-more btn btn-primary-madboulder text-bold';
-				findMoreElement.href = `/area-problem-finder?search_query=${encodeURIComponent(currentQuery)}`;
-				findMoreElement.textContent = labels.showAll
-					.replace('__COUNT__', totalCount)
-					.replace('__QUERY__', currentQuery);
-				searchResults.appendChild(findMoreElement);
-			} else {
-				const noResultsContainer = document.createElement('div');
-				noResultsContainer.className = 'text-center';
-				const noResultsText = document.createElement('p');
-				noResultsText.className = 'mt-3 text-bold';
-				noResultsText.textContent = labels.noResults;
-				noResultsContainer.appendChild(noResultsText);
-				searchResults.appendChild(noResultsContainer);
-			}
-		}
-
-		document.getElementById('menuSearchForm').addEventListener('submit', function () {
-			searchElement.classList.add('above-faded-background');
+			similar: {{ _("Nothing has exactly that name. These are the closest:")|tojson }},
+			didYouMean: {{ _("Did you mean:")|tojson }},
+			recent: {{ _("Recent")|tojson }},
+			popular: {{ _("Popular areas")|tojson }},
+			clear: {{ _("Clear")|tojson }},
+		},
+	};
+	(function () {
+		const form = document.getElementById('menuSearchForm');
+		if (!form) return;
+		form.addEventListener('submit', function () {
+			document.getElementById('searchElement').classList.add('above-faded-background');
 			showFadedBackground(true);
 			document.getElementById('searchingModal').style.display = 'block';
 		});
@@ -536,3 +363,4 @@
 		if (userMenuButton) userMenuButton.style.display = 'none';
 	}
 </script>
+<script src="{{ url_for('static', filename='js/live-search.js') }}" defer></script>

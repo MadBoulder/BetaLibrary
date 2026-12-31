@@ -37,6 +37,7 @@ import requests
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from flask_talisman import Talisman
+import utils.search_misses
 import utils.site_search
 from types import SimpleNamespace
 from bs4 import BeautifulSoup
@@ -406,6 +407,9 @@ def set_language(language=None):
 #@babel.localeselector
 def get_locale():
     if has_request_context():
+        # the requests of the menu's search box say the language of the page they are in
+        if request.path.startswith('/search-api') and request.args.get('lang') in utils.languages.LANGUAGES:
+            return request.args['lang']
         language = utils.languages.from_path(request.path)
         if language != utils.languages.DEFAULT:
             return language
@@ -423,6 +427,8 @@ babel.init_app(app, locale_selector=get_locale)
 
 def page_url(path):
     """An English path (/albarracin, /problems/<slug>) in the page's language, if it exists in it."""
+    if path.startswith('/contributors/'):
+        return path  # one address for every language
     language = utils.languages.get(get_locale())
     return (language.detail_prefix if DETAIL_PATH_RE.match(path) else language.prefix) + path
 
@@ -656,6 +662,9 @@ def search():
         pages = 1
         shown = {k: results[k][:utils.site_search.PREVIEW_SIZE[k]] for k in utils.site_search.TYPES}
     suggestions = index.suggestions(params['search_query']) if (params['search_query'] and not total) else []
+    # not from a developer's computer: it writes to the database of the site
+    if params['search_query'] and not total and not has_filters and os.environ.get('FLASK_ENV') == 'production':
+        utils.search_misses.record(params['search_query'], request.user_agent.string)
 
     def search_url(**changes):
         """URL of this search with some parameters changed (None or '' removes one)."""
@@ -668,6 +677,8 @@ def search():
         search_term=params['search_query'],
         params=params,
         results=shown,
+        kinds=results.order,
+        similar=results.similar,
         totals=totals,
         total=total,
         searched=searched,
@@ -675,7 +686,8 @@ def search():
         view_type=kind,
         page=page,
         pages=pages,
-        suggestions=suggestions,
+        suggestions=[(item, search_item_detail(kind, item)) for kind, item in suggestions],
+        place_name=lambda place: localized(place['names']),
         grade_options=utils.site_search.grade_options(),
         country_options=utils.site_search.country_options(localized),
         country_name=lambda code: utils.site_search.country_name(code, localized),
@@ -683,12 +695,51 @@ def search():
     )
 
 
+def search_item_detail(kind, item):
+    """The text that tells a result from others with the same name: where it is, or what it is."""
+    country = utils.site_search.country_name(item['country'], localized) if item['country'] else ''
+    if kind == 'places':
+        return _('Region') + ' · ' + country if item['is_region'] else _('Country')
+    if kind == 'climbers':
+        return _('MadBoulder contributor')
+    return country if kind in ('areas', 'mentions') else item['zone']
+
+
+def search_api_item(kind, item):
+    """A result as the menu shows it. Its address is in the language of the page."""
+    result = {'name': localized(item['names']) if kind == 'places' else item['name'],
+              'detail': search_item_detail(kind, item), 'url': page_url(item['url'])}
+    if kind == 'problems' and item['grade'] and item['grade'].lower() != 'unknown':
+        result['grade'] = item['grade']
+    return result
+
+
+@app.route('/search-api/popular', methods=['GET'])
+@limiter.limit("60 per minute")
+def search_api_popular():
+    """The most watched areas: what the menu's search box offers before anything is written."""
+    try:
+        areas = utils.site_search.get_index().popular_areas
+    except utils.site_search.SearchUnavailable:
+        return jsonify({'items': []}), 503
+    response = jsonify({'items': [search_api_item('areas', area) for area in areas]})
+    if request.args.get('lang') in utils.languages.LANGUAGES:
+        # the same for everybody: the language is in the address
+        response.cache_control.public = True
+        response.cache_control.max_age = 3600
+    return response
+
+
 @app.route('/search-api', methods=['GET'])
-@limiter.limit("30 per minute")
+@limiter.limit("120 per minute")
 def search_api():
     """
-    Live results of the menu's search box: the first API_LIMIT items of each type as [[id, item]]
-    lists, and in totals how many there are of each type.
+    Live results of the menu's search box: in groups, the first API_LIMIT items of each type, the type
+    with the best match first; in totals, how many there are of each type; and, if there are none, the
+    closest names in suggestions. ?lang= is the language of the page.
+
+    areas, sectors and problems, as [[id, item]] lists, are for the pages that Cloudflare or a browser
+    still keep with the previous menu. They can be removed from February 2027.
     """
     query = (request.args.get('query') or '').strip()[:utils.site_search.MAX_QUERY_LENGTH]
     empty = {'areas': [], 'sectors': [], 'problems': [], 'totals': {'areas': 0, 'sectors': 0, 'problems': 0}}
@@ -699,7 +750,13 @@ def search_api():
     except utils.site_search.SearchUnavailable:
         return jsonify(empty), 503
     limit = utils.site_search.API_LIMIT
+    found = any(results.values())
+    suggestions = [] if found else utils.site_search.get_index().suggestions(query)
     return jsonify({
+        'groups': [{'kind': kind, 'items': [search_api_item(kind, item) for item in results[kind][:limit]]}
+                   for kind in results.order],
+        'similar': results.similar,
+        'suggestions': [search_api_item(kind, item) for kind, item in suggestions],
         'areas': [[a['code'], {'name': a['name'], 'country': utils.site_search.country_name(a['country'], localized)}]
                   for a in results['areas'][:limit]],
         'sectors': [['%s/%s' % (s['zone_code'], s['code']), {'name': s['name'], 'zone': s['zone'], 'url': s['url']}]
@@ -1449,6 +1506,13 @@ def settings_admin_missing_areas():
     print("settings_admin_missing_areas")
     sortedMissingAreasCount = utils.helpers.getMissingAreasCount()
     return render_template('settings/settings-admin-missing-areas.html', sortedMissingAreasCount=sortedMissingAreasCount)
+
+
+@app.route('/settings/admin/missing-searches', methods=['GET'])
+@admin_required
+def settings_admin_missing_searches():
+    return render_template('settings/settings-admin-missing-searches.html',
+                           searches=utils.search_misses.get_all())
 
 
 @app.route('/settings/admin/comments', methods=['GET'])

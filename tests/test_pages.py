@@ -1,5 +1,7 @@
 """The main pages answer in every language, with the right language, addresses and cache."""
 import pytest
+
+import application
 from bs4 import BeautifulSoup
 
 import utils.languages
@@ -138,3 +140,46 @@ def test_sitemap(client, path):
 @pytest.mark.parametrize('path', ['/sitemap-nothing.xml', '/sitemapnothing.xml', '/nothing.xml', '/sitemap-..xml'])
 def test_unknown_sitemap(client, path):
     assert client.get(path).status_code == 404
+
+
+# ---- Search ----
+def test_search_page_with_a_mistake(client):
+    page = client.get('/area-problem-finder?search_query=albaracin').get_data(as_text=True)
+    assert 'href="/albarracin"' in page
+
+
+def test_live_results(client):
+    answer = client.get('/search-api?lang=es&query=albarracin').get_json()
+    assert answer['groups'][0]['kind'] == 'areas'
+    assert answer['groups'][0]['items'][0]['url'] == '/es/albarracin'
+    # for the pages that were kept with the previous menu
+    assert answer['areas'][0][0] == 'albarracin'
+
+
+def test_addresses_of_the_results(client):
+    """Every type of result links to a page that exists, in the language of the page."""
+    with application.app.test_request_context('/es/albarracin'):
+        assert application.page_url('/countries/spain') == '/es/countries/spain'
+        assert application.page_url('/states/aragon') == '/es/states/aragon'
+        assert application.page_url('/contributors/nuria-cases') == '/contributors/nuria-cases'
+    for path in ('/es/countries/spain', '/es/states/aragon', '/contributors/nuria-cases'):
+        assert client.get(path).status_code == 200
+
+
+def test_live_suggestions(client):
+    answer = client.get('/search-api?lang=en&query=albarasin').get_json()
+    assert not answer['groups'] and answer['suggestions'][0]['url'] == '/albarracin'
+
+
+def test_popular_areas(client):
+    response = client.get('/search-api/popular?lang=fr')
+    assert response.get_json()['items'][0]['url'] == '/fr/albarracin'
+    assert response.cache_control.public
+
+
+def test_admin_page_of_searches_without_results(log_in, monkeypatch):
+    monkeypatch.setattr(application, 'is_current_admin', lambda uid: True)
+    monkeypatch.setattr(application.utils.search_misses, 'get_all',
+                        lambda: [{'query': 'Guadalest', 'count': 3, 'last': '2026-12-31'}])
+    page = log_in(is_admin=True).get('/settings/admin/missing-searches')
+    assert page.status_code == 200 and 'Guadalest' in page.get_data(as_text=True)
