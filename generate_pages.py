@@ -1,6 +1,5 @@
 import os
 import re
-from jinja2 import Environment, FileSystemLoader
 import json
 import html
 import utils.helpers
@@ -11,8 +10,7 @@ import utils.pdf_guides
 import utils.problem_list
 import utils.zone_seo
 from utils.grades import format_grade
-from babel.support import Translations
-from jinja2.ext import i18n as jinja_i18n
+from utils.page_environment import PageEnvironment
 from slugify import slugify
 from flask_babel import Babel, _
 
@@ -53,8 +51,7 @@ def main():
     playlistsData = utils.MadBoulderDatabase.getPlaylistsData()
     videoData = utils.MadBoulderDatabase.getAllVideoData()
 
-    template_loader = FileSystemLoader(searchpath='.')
-    template_env = Environment(loader=template_loader)
+    template_env = PageEnvironment()
 
     generateFilterBoxElement(template_env)
     generateAreasListPage(template_env, areas, playlistsData)
@@ -191,9 +188,7 @@ def linkSectors(overview, sectors, areaCode, areaName, lang_prefix=''):
 
 def zonePageEnvironment(language):
     """Jinja environment for the zone, country and region pages, with _() translating to language ('es')."""
-    env = Environment(loader=FileSystemLoader(searchpath='.'), extensions=[jinja_i18n])
-    translations = Translations() if language == utils.languages.DEFAULT else Translations.load('translations', [language])
-    env.install_gettext_translations(translations, newstyle=True)
+    env = PageEnvironment(language)
     env.filters['format_grade'] = format_grade
     env.filters['format_views'] = utils.helpers.format_views
     env.globals['language'] = utils.languages.get(language)

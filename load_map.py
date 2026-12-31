@@ -5,6 +5,7 @@ import json
 import os
 import utils.js_helpers
 import utils.MadBoulderDatabase
+from utils.page_environment import escape_map_name
 
 POPUP_WIDTH = 100
 WIDTH_MULTIPLIER = 15
@@ -171,7 +172,7 @@ def load_map(areaCode, areaData, datafile, generate_ids, return_html=True):
     zoomed_out_icon._id = generate_ids.next_id()  # reassign id
     sectors_marker = folium.Marker(
         location=[areaData['latitude'], areaData['longitude']],
-        tooltip=areaData['name'],
+        tooltip=escape_map_name(areaData['name']),
         icon=zoomed_out_icon
     )
     sectors_marker._id = generate_ids.next_id()  # reassign id
@@ -289,7 +290,7 @@ def load_general_map(areaData, generate_ids, return_html=True):
         area_marker = folium.Marker(
             location=[area['latitude'], area['longitude']],
             tooltip=folium.Tooltip(
-                area['name'],
+                escape_map_name(area['name']),
                 permanent=True,
                 direction='bottom',
                 className='area-label',

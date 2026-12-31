@@ -1,10 +1,10 @@
 import os
-from jinja2 import Environment, FileSystemLoader
 import utils.helpers
 import utils.zone_helpers
 import utils.MadBoulderDatabase
 from slugify import slugify
 from utils.grades import format_grade
+from utils.page_environment import PageEnvironment
 
 NAME_FIELD = 'name'
 ZONE_FIELD = 'zone'
@@ -38,7 +38,7 @@ def main():
     dir_path_countries = 'templates/boulders'
     utils.helpers.empty_and_create_dir(dir_path_countries)
 
-    template_env = Environment(loader=FileSystemLoader(searchpath='.'))
+    template_env = PageEnvironment()
     template_env.filters['format_grade'] = format_grade
 
     for area_code, boulders in all_areas_with_boulders.items():

@@ -1,12 +1,12 @@
 import html
 import os
 import re
-from jinja2 import Environment, FileSystemLoader
 import utils.helpers
 import utils.zone_helpers
 import utils.MadBoulderDatabase
 import utils.problem_list
 from utils.grades import format_grade
+from utils.page_environment import PageEnvironment
 from slugify import slugify
 from generate_pages import overviewHtml
 
@@ -42,8 +42,7 @@ def main():
     playlistsData = utils.MadBoulderDatabase.getPlaylistsData()
     sectorsData = utils.MadBoulderDatabase.getSectorsData()
 
-    template_loader = FileSystemLoader(searchpath='.')
-    template_env = Environment(loader=template_loader)
+    template_env = PageEnvironment()
     template_env.filters['format_grade'] = format_grade
     # The page is generated once for both languages: the data the served page needs goes in as a
     # tojson literal (Jinja parses it). ensure_ascii=False keeps accents and emoji as they are.

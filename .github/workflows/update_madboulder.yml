@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "0 6 * * *"  # Runs daily at 6 AM UTC
   workflow_dispatch:  # Allows manual trigger
+    inputs:
+      allow_large_changes:
+        description: "Publish even if many pages, zones or videos disappear (only if you know why)"
+        type: boolean
+        default: false
 
 # One run at a time: two would generate the same files and their commits would conflict
 concurrency:
@@ -59,6 +64,11 @@ jobs:
             exit 1
           fi
           echo "script_success=true" >> $GITHUB_OUTPUT
+
+      # Compares the new pages with the published ones. If they are broken, or too many have gone, it
+      # fails and the next steps do not run: the website stays as it was. See check_update.py.
+      - name: Check the New Pages
+        run: python check_update.py ${{ inputs.allow_large_changes && '--allow-large-changes' || '' }}
 
       - name: Commit and Push Changes
         if: steps.update_script.outputs.script_success == 'true'
