@@ -38,10 +38,7 @@
 
 	<!-- Zone page: problem list, practical header, lite YouTube players -->
 	<link rel="stylesheet" href="{{ url_for('static', filename='css/zone-page.css') }}" />
-	<link rel="stylesheet" href="{{ url_for('static', filename='css/lite-youtube.css') }}" />
 	<script defer src="{{ url_for('static', filename='js/zone-problems.js') }}"></script>
-	<script defer src="{{ url_for('static', filename='js/yt-ga4.js') }}"></script>
-	<script defer src="{{ url_for('static', filename='js/lite-youtube.js') }}"></script>
 	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
 	{% endraw %}
 	{%- set site_url = 'https://www.madboulder.org' %}
@@ -155,16 +152,13 @@
 						<i class="fas fa-list"></i> {{ _("Problems") }} <span class="mb-badge mb-badge-secondary">{{ total_problems }}</span>
 					</a>
 				</div>
+				{% if sector_cards.named %}
 				<div class="nav-item" role="presentation">
 					<a class="nav-link" id="nav-sectors-tab" href="#sectors" data-bs-toggle="tab" data-bs-target="#sectors" role="tab" aria-controls="sectors" aria-selected="false" tabindex="-1">
-						<i class="fas fa-layer-group"></i> {{ _("Sectors") }}
+						<i class="fas fa-layer-group"></i> {{ _("Sectors") }} <span class="mb-badge mb-badge-secondary">{{ sector_cards.named }}</span>
 					</a>
 				</div>
-				<div class="nav-item" role="presentation">
-					<a class="nav-link" id="nav-playlists-tab" href="#playlists" data-bs-toggle="tab" data-bs-target="#playlists" role="tab" aria-controls="playlists" aria-selected="false" tabindex="-1">
-						<i class="fas fa-play-circle"></i> {{ _("Playlists") }}
-					</a>
-				</div>
+				{% endif %}
 				<div class="nav-item" role="presentation">
 					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="false" tabindex="-1">
 						<i class="fas fa-cloud-sun"></i> {{ _("Weather") }}
@@ -235,6 +229,8 @@
 
 					function checkHash() {
 						var hash = window.location.hash;
+						// the playlists had their own tab: old links open the problems
+						if (hash === '#playlists') hash = '#problems';
 						var tab = hash ? $('a[data-bs-toggle="tab"][href="' + hash + '"]') : $();
 						if (tab.length) {
 							tab.tab('show');
@@ -317,13 +313,14 @@
 						</div>
 						{% if problem_list.top %}
 						<div class="zone-panel">
-							{% set more_problems = total_problems > problem_list.top|length %}
+							{#- As many as fill the height of the column of the guidebooks; 5 on phones (css/zone-page.css) #}
+							{% set top_size = {0: 5, 1: 5, 2: 7}.get(guides_list|length, 10) %}
 							<div class="zone-panel-head">
 								<h2 class="zone-panel-title">{{ _("Most viewed problems") }}</h2>
-								{% if more_problems %}<a href="#problems" data-open-tab>{{ _("See all (%(n)s)", n=total_problems) }} <span aria-hidden="true">&rarr;</span></a>{% endif %}
+								{% if total_problems > 5 %}<a href="#problems" data-open-tab>{{ _("See all (%(n)s)", n=total_problems) }} <span aria-hidden="true">&rarr;</span></a>{% endif %}
 							</div>
 							<ol class="zone-top">
-								{% for problem in problem_list.top %}
+								{% for problem in problem_list.top[:top_size] %}
 								<li>
 									{% if problem.id %}<a class="zone-top-thumb" href="{{ detail_prefix }}/problems/{{ problem.slug }}" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/{{ problem.id }}/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>{% else %}<span class="zone-top-thumb" aria-hidden="true"></span>{% endif %}
 									<div style="min-width: 0;">
@@ -334,9 +331,6 @@
 								</li>
 								{% endfor %}
 							</ol>
-							{% if more_problems %}
-							<a class="mb-btn mb-btn-secondary zone-top-all" href="#problems" data-open-tab>{{ _("See all %(n)s problems", n=total_problems) }}</a>
-							{% endif %}
 						</div>
 						{% else %}
 						<div class="zone-panel">
@@ -346,54 +340,57 @@
 						</div>
 						{% endif %}
 					</section>
+				</div>
 
-					{#- Links to every sector page (and so to every problem, the list below only carries its first page) #}
-					{% if sectors %}
-					<section class="zone-panel zone-sector-links">
-						<h2 class="zone-panel-title">{{ _("Problems by sector") }}</h2>
-						<ul class="zone-chips">
-							{% for sector in sectors %}
-							<li><a href="{{ detail_prefix }}/sectors/{{ area_code }}/{{ sector[1] }}">{{ _("No sector") if sector[0] == 'Unknown' else sector[0] }} <span class="zone-chip-count">{{ sector[2] }}</span></a></li>
-							{% endfor %}
-						</ul>
-					</section>
-					{% endif %}
+				{#- The Info tab goes on with the first sectors, the text and the problems: the panes of those
+				    tabs, also shown while Info is open (css/zone-page.css), so nothing is in the page twice. #}
+				{% if sector_cards.named %}
+				<!-- Sectors Tab: search, grade filter and order in static/js/zone-problems.js -->
+				<div class="tab tab-pane fade zone-in-info" id="sectors" role="tabpanel" aria-labelledby="nav-sectors-tab">
+					{% include 'templates/elements/zone-sectors.html' %}
+				</div>
+				{% endif %}
 
-					<div class="row" style="margin-bottom: var(--space-5);">
-						<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
-							<div id="area-thumbnail" title="{{ _('Photo of %(name)s', name=name) }}" style="border-radius: var(--radius-md); overflow: hidden;">
-								<picture>
-									<source media="(min-width: 1200px)" sizes="605px" srcset="{{ playlists['thumbnails']['maxres'] or playlists['thumbnails']['standard'] }}">
-									<source media="(min-width: 997px)" sizes="450px" srcset="{{ playlists['thumbnails']['standard'] or playlists['thumbnails']['high'] }}">
-									<source media="(min-width: 768px)" sizes="330px" srcset="{{ playlists['thumbnails']['high'] or playlists['thumbnails']['medium'] }}">
-									<img class="img-fluid d-block" src="{{ playlists['thumbnails']['medium'] or playlists['thumbnails']['default'] }}" alt="{{ _('Photo of %(name)s', name=name) }}" width="320" height="180" style="border-radius: var(--radius-md); width: 100%; height: auto;">
-								</picture>
-							</div>
+				<!-- Text of the area: part of the Info tab -->
+				<div class="zone-about">
+				<div class="row" style="margin-bottom: var(--space-5);">
+					<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
+						<div id="area-thumbnail" title="{{ _('Photo of %(name)s', name=name) }}" style="border-radius: var(--radius-md); overflow: hidden;">
+							<picture>
+								<source media="(min-width: 1200px)" sizes="605px" srcset="{{ playlists['thumbnails']['maxres'] or playlists['thumbnails']['standard'] }}">
+								<source media="(min-width: 997px)" sizes="450px" srcset="{{ playlists['thumbnails']['standard'] or playlists['thumbnails']['high'] }}">
+								<source media="(min-width: 768px)" sizes="330px" srcset="{{ playlists['thumbnails']['high'] or playlists['thumbnails']['medium'] }}">
+								<img class="img-fluid d-block" src="{{ playlists['thumbnails']['medium'] or playlists['thumbnails']['default'] }}" alt="{{ _('Photo of %(name)s', name=name) }}" width="320" height="180" style="border-radius: var(--radius-md); width: 100%; height: auto;">
+							</picture>
 						</div>
-						<div class="col-md-6">
-							<div id="general-info" class="overflow-auto d-flex flex-column">
-									<div id="features_info">
-										<h2>{{ _("Bouldering in %(name)s", name=name) }}</h2>
-										{#- Opens the text with facts: it is what Google shows when it skips the description #}
-										<p class="zone-intro">{{ zone_intro(name, seo_country, seo_rock, problem_list.total, problem_list.grades, lang)|e }}</p>
-										{% if overview %}
-										<div style="text-align: justify;">{{ overview | safe }}</div>
-										{% endif %}
-									</div>
-								{% raw %}{% if session['is_admin'] %}{% endraw %}
-									<a href="/edit-area/{{area_code}}" class="mb-mt-3" style="font-size: var(--font-sm);">
-										Editar Zona
-									</a>
-								{% raw %}{% endif %}{% endraw %}
-							</div>
+					</div>
+					<div class="col-md-6">
+						<div id="general-info" class="overflow-auto d-flex flex-column">
+								<div id="features_info">
+									<h2>{{ _("Bouldering in %(name)s", name=name) }}</h2>
+									{#- Opens the text with facts: it is what Google shows when it skips the description #}
+									<p class="zone-intro">{{ zone_intro(name, seo_country, seo_rock, problem_list.total, problem_list.grades, lang)|e }}</p>
+									{% if overview %}
+									<div style="text-align: justify;">{{ overview | safe }}</div>
+									{% endif %}
+								</div>
+							{% raw %}{% if session['is_admin'] %}{% endraw %}
+								<a href="/edit-area/{{area_code}}" class="mb-mt-3" style="font-size: var(--font-sm);">
+									Editar Zona
+								</a>
+							{% raw %}{% endif %}{% endraw %}
 						</div>
 					</div>
 				</div>
+				</div>
 
 				<!-- Problems Tab: first page in the HTML, the rest from the zone's JSON (static/js/zone-problems.js) -->
-				<div class="tab tab-pane fade" id="problems" role="tabpanel" aria-labelledby="nav-problems-tab">
+				<div class="tab tab-pane fade{{ ' zone-in-info' if total_problems > 5 }}" id="problems" role="tabpanel" aria-labelledby="nav-problems-tab">
 					<h2 class="mb-mb-4">{{ _("%(n)s boulder problems with video beta in %(name)s", n=total_problems, name=name) }}</h2>
 					{% if total_problems %}
+					{% if playlists and playlists['id'] %}
+					<p><a class="zone-playlist-link" href="https://www.youtube.com/playlist?list={{ playlists['id'] }}" target="_blank" rel="noopener"><i class="fab fa-youtube" aria-hidden="true"></i> {{ _("Watch them all in a row on YouTube") }}</a></p>
+					{% endif %}
 					<div class="zp" data-zp data-zone="{{ area_code }}" data-link-prefix="{{ detail_prefix }}" data-src="{{ problem_list.json_url }}" data-total="{{ total_problems }}" data-page-size="{{ problem_list.page_size }}"
 						data-t-showing="{{ _('Showing {shown} of {total} problems') }}" data-t-views="{{ _('views') }}" data-t-nograde="{{ _('No grade') }}" data-t-error="{{ _('The full list could not be loaded. Please reload the page.') }}">
 						<div class="zp-controls{{ ' zp-no-sector' if sectors|length < 2 }}">
@@ -434,69 +431,13 @@
 						<p class="zp-empty" hidden>{{ _("No problems match these filters.") }}</p>
 						{% if total_problems > problem_list.rows|length %}
 						<button type="button" class="mb-btn mb-btn-secondary zp-more">{{ _("Show more") }}</button>
+						{#- An area without sectors: this page has a link to every problem, for search engines #}
+						{% if not sector_cards.named and sectors %}<p class="zp-all"><a href="{{ detail_prefix }}/sectors/{{ area_code }}/{{ sectors[0][1] }}">{{ _("See all %(n)s problems", n=total_problems) }}</a></p>{% endif %}
 						{% endif %}
 					</div>
 					{% else %}
 					<p>{{ _("Have you climbed here? Upload the first beta video of %(name)s.", name=name) }}</p>
 					<a class="mb-btn mb-btn-primary" href="/video-uploader">{{ _("Upload beta") }}</a>
-					{% endif %}
-				</div>
-
-				<!-- Sectors Tab -->
-				<div class="tab tab-pane fade" id="sectors" role="tabpanel" aria-labelledby="nav-sectors-tab">
-					<h2 class="mb-mb-4">{{ _("%(n)s sectors in %(name)s", n=sectors|length, name=name) }}</h2>
-					<div class="container">
-						<div class="mb-table-search">
-							<label class="zp-field-label" for="search-sector">{{ _("Search sectors") }}</label>
-							<input id="search-sector" class="form-control" type="search" autocomplete="off" placeholder="{{ _('Search sectors...') }}">
-						</div>
-						<table id="sectors-table" class="table table-hover" data-zone="{{ area_code }}">
-							<thead>
-								<tr>
-									<th scope="col" data-sort="text"><button type="button" class="zone-sort-btn">{{ _("Name") }}</button></th>
-									<th scope="col" data-sort="number" class="text-center"><button type="button" class="zone-sort-btn">{{ _("Problems") }}</button></th>
-								</tr>
-							</thead>
-							<tbody>
-								{% for sector in sectors %}
-									<tr class="sector-row">
-										<td>
-											<a href="{{ detail_prefix }}/sectors/{{area_code}}/{{sector[1]}}" class="table-row-name text-bold">{{ _("No sector") if sector[0] == 'Unknown' else sector[0] }}</a>
-										</td>
-										<td class="text-center">{{ sector[2] }}</td>
-									</tr>
-								{% endfor %}
-							</tbody>
-						</table>
-					</div>
-				</div>
-
-				<!-- Playlists Tab: thumbnails, the player loads on play (youtube-nocookie) -->
-				<div class="tab tab-pane fade" id="playlists" role="tabpanel" aria-labelledby="nav-playlists-tab">
-					<h2 class="mb-mb-4">{{ _("Playlists of %(name)s", name=name) }}</h2>
-					{% if playlists and playlists['id'] %}
-					{%- set thumbs = playlists['thumbnails'] or {} %}
-					<div class="zone-playlist-main">
-						<p class="zone-playlist-title">{{ _("All the problems") }}</p>
-						<lite-youtube playlistid="{{ playlists['id'] }}" title="{{ name }}">
-							<img src="{{ thumbs['high'] or thumbs['medium'] or thumbs['default'] }}" alt="" loading="lazy">
-							<a class="lty-playbtn" href="https://www.youtube.com/playlist?list={{ playlists['id'] }}" target="_blank" rel="noopener"><span class="lty-label">{{ _("Play: %(title)s", title=name) }}</span></a>
-						</lite-youtube>
-					</div>
-					{% endif %}
-					{% if playlists and 'sectors' in playlists %}
-					<div class="zone-playlists">
-						{% for sector in playlists['sectors'].values() %}
-						{%- set sthumbs = sector['thumbnails'] or {} %}
-						<div>
-							<p class="zone-playlist-title">{{ sector['name'] }}</p>
-							<lite-youtube playlistid="{{ sector['id'] }}" title="{{ sector['name'] }}">
-								<img src="{{ sthumbs['medium'] or sthumbs['high'] or sthumbs['default'] }}" alt="" loading="lazy">
-								<a class="lty-playbtn" href="https://www.youtube.com/playlist?list={{ sector['id'] }}" target="_blank" rel="noopener"><span class="lty-label">{{ _("Play: %(title)s", title=sector['name']) }}</span></a>
-							</lite-youtube>
-						</div>
-						{% endfor %}
-					</div>
 					{% endif %}
 				</div>
 
