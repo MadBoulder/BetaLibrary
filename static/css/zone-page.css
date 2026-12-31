@@ -134,6 +134,11 @@
 	border-top: 0;
 	padding-top: 0;
 }
+@media (max-width: 991px) {
+	.zone-top li:nth-child(n+6) {
+		display: none;
+	}
+}
 .zone-top li::before {
 	content: counter(top);
 	font-weight: var(--font-weight-bold);
@@ -173,10 +178,6 @@
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
-}
-.zone-top-all {
-	width: 100%;
-	margin-top: var(--space-3);
 }
 .zone-see-all {
 	display: inline-block;
@@ -269,39 +270,27 @@
 	font-size: var(--font-xs);
 }
 
-/* Links to every sector */
-.zone-sector-links {
-	margin-bottom: var(--space-5);
+/* ---- The Info tab goes on with the panes of the sectors and the problems ---- */
+#info.active ~ .zone-in-info {
+	display: block;
+	margin-bottom: var(--space-6, 2rem);
+	opacity: 1;
 }
-.zone-chips {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--space-2);
+#info:not(.active) ~ .zone-about {
+	display: none;
 }
-.zone-chips a {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--space-2);
-	padding: var(--space-1) var(--space-3);
-	border: 1px solid var(--color-border);
-	border-radius: var(--radius-full);
-	color: var(--color-text);
-	font-size: var(--font-sm);
-	font-weight: var(--font-weight-semibold);
-	text-decoration: none;
-	line-height: 1.6;
+/* there, the sectors are only a taste: the first 8, without filters */
+#info.active ~ #sectors .zp-controls,
+#info.active ~ #sectors .zs-card:nth-child(n+9) {
+	display: none;
 }
-.zone-chips a:hover {
-	border-color: var(--color-primary);
-	background: var(--color-primary-light);
+.zs-all {
+	display: none;
+	width: fit-content;
+	margin: var(--space-4) auto 0;
 }
-.zone-chip-count {
-	font-size: var(--font-xs);
-	font-weight: var(--font-weight-normal);
-	color: var(--color-text-secondary);
+#info.active ~ #sectors .zs-all {
+	display: block;
 }
 
 /* ---- Problem list ---- */
@@ -415,46 +404,125 @@
 	display: block;
 	margin: var(--space-4) auto 0;
 }
+.zp-all {
+	margin: var(--space-3) 0 0;
+	font-size: var(--font-sm);
+	text-align: center;
+}
 .zp-is-loading .zp-list {
 	opacity: 0.6;
 	transition: opacity 0.2s;
 }
 
-/* ---- Sectors table: header buttons for sorting ---- */
-.zone-sort-btn {
-	background: none;
-	border: 0;
+/* ---- Sectors tab ---- */
+.zs-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+	gap: var(--space-4);
+	margin: 0;
 	padding: 0;
-	font: inherit;
+	list-style: none;
+}
+.zs-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-md);
+	background: var(--color-surface, #fff);
+	overflow: hidden;
+}
+.zs-card[hidden] {
+	display: none;
+}
+.zs-card:hover {
+	border-color: var(--color-primary);
+	box-shadow: var(--shadow-md);
+}
+.zs-photo {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 16 / 9;
+	object-fit: cover;
+	background: var(--color-bg-muted, #f1f3f5);
+}
+.zs-body {
+	display: grid;
+	flex: 1;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 2px var(--space-3);
+	align-content: start;
+	padding: var(--space-3);
+}
+.zs-name {
+	grid-column: 1 / -1;
+	color: var(--color-text);
+	font-weight: var(--font-weight-bold);
+	text-decoration: none;
+	overflow-wrap: anywhere;
+}
+/* the whole card can be clicked */
+.zs-name::after {
+	position: absolute;
+	inset: 0;
+	border-radius: var(--radius-md);
+	content: "";
+}
+.zs-name:focus-visible {
+	outline: 0;
+}
+.zs-name:focus-visible::after {
+	outline: 3px solid #1a1a1a;
+	outline-offset: -3px;
+}
+.zs-count,
+.zs-grades {
+	font-size: var(--font-sm);
+}
+.zs-count {
+	color: #4b5563;
+}
+.zs-grades {
 	font-weight: var(--font-weight-semibold);
-	color: inherit;
-	cursor: pointer;
+	white-space: nowrap;
 }
-.zone-sort-btn::after {
-	content: ' \2195';
-	color: var(--color-text-muted);
-	font-size: 0.85em;
+.zs-chart {
+	grid-column: 1 / -1;
+	width: 100%;
+	height: 28px;
+	margin-top: var(--space-2);
+	border-bottom: 1px solid var(--color-border-strong);
+	fill: var(--color-primary);
 }
-th[aria-sort="ascending"] .zone-sort-btn::after {
-	content: ' \2191';
+.zs-note {
+	margin: 0 0 var(--space-4);
+	color: #4b5563;
+	font-size: var(--font-sm);
 }
-th[aria-sort="descending"] .zone-sort-btn::after {
-	content: ' \2193';
+@media (max-width: 575px) {
+	.zs-list {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-2);
+	}
+	.zs-card {
+		flex-direction: row;
+	}
+	.zs-photo {
+		width: 116px;
+		aspect-ratio: auto;
+	}
 }
 
-/* ---- Playlists ---- */
-.zone-playlists {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-	gap: var(--space-4);
-}
-.zone-playlist-title {
+.zone-playlist-link {
+	color: var(--color-text);
+	font-size: var(--font-sm);
 	font-weight: var(--font-weight-semibold);
-	margin: 0 0 var(--space-2);
+	text-decoration-color: var(--color-primary);
+	text-underline-offset: 3px;
 }
-.zone-playlist-main {
-	max-width: 720px;
-	margin: 0 auto var(--space-5);
+.zone-playlist-link .fa-youtube {
+	color: #c00;
 }
 .zone-video {
 	max-width: 960px;

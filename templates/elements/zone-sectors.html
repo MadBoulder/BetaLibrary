@@ -1,0 +1,45 @@
+{#- Sectors tab of an area; its first 8 cards are also part of the Info tab. Needs `sector_cards`: utils.sector_cards.build(). Included by
+    area_page_template.html, so its texts are translated when the page is generated. #}
+{%- set many = sector_cards.cards|length > 5 %}
+<h2 class="mb-mb-4">{{ ngettext("%(num)s sector in %(name)s", "%(num)s sectors in %(name)s", sector_cards.named, name=name) }}</h2>
+<div data-zs data-zone="{{ area_code }}" data-t-matching="{{ _('{n} of {total} problems') }}">
+	{% if many %}
+	<div class="zp-controls zp-no-sector">
+		<div class="mb-table-search">
+			<label class="zp-field-label" for="search-sector">{{ _("Search sectors") }}</label>
+			<input id="search-sector" data-zs-search class="form-control" type="search" autocomplete="off" placeholder="{{ _('Search sectors...') }}">
+		</div>
+		<label class="zp-field-label" for="zs-grade">{{ _("Grade") }}</label>
+		<select id="zs-grade" data-zs-grade autocomplete="off">
+			<option value="">{{ _("All grades") }}</option>
+			{% for band, label in problem_list.bands if band != 'none' %}
+			<option value="{{ band }}">{{ label }}</option>
+			{% endfor %}
+		</select>
+		<label class="zp-field-label" for="zs-sort">{{ _("Sort by") }}</label>
+		<select id="zs-sort" data-zs-sort autocomplete="off">
+			<option value="problems">{{ _("Most problems") }}</option>
+			<option value="name">{{ _("Name (A-Z)") }}</option>
+			<option value="grade-desc">{{ _("Hardest first") }}</option>
+		</select>
+	</div>
+	{% endif %}
+	{% if sector_cards.cards|selectattr('chart')|list|length > 1 %}<p class="zs-note">{{ _("The bars show the problems of each grade, from the easiest to the hardest in the area.") }}</p>{% endif %}
+	<ul class="zs-list">
+		{% for card in sector_cards.cards %}
+		<li class="zs-card" data-problems="{{ card.problems }}" data-hardest="{{ card.hardest_key }}" data-bands="{{ card.bands }}"{% if not card.name %} data-unnamed{% endif %}>
+			{% if card.photo %}<img class="zs-photo" src="https://i.ytimg.com/vi/{{ card.photo }}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async">{% endif %}
+			<div class="zs-body">
+				<a class="zs-name" href="{{ detail_prefix }}/sectors/{{ area_code }}/{{ card.code }}">{{ card.name or _("No sector") }}</a>
+				<span class="zs-count">{{ ngettext("%(num)s problem", "%(num)s problems", card.problems) }}</span>
+				{% if card.hardest %}<span class="zs-grades">{{ card.easiest }}{% if card.easiest != card.hardest %} – {{ card.hardest }}{% endif %}</span>{% endif %}
+				{% if card.chart and sector_cards.cards|length > 1 %}<svg class="zs-chart" viewBox="0 0 {{ sector_cards.chart_width }} {{ sector_cards.chart_height }}" preserveAspectRatio="none" aria-hidden="true"><path d="{{ card.chart }}"/></svg>{% endif %}
+			</div>
+		</li>
+		{% endfor %}
+	</ul>
+	{% if sector_cards.cards|length > 8 %}
+	<a class="mb-btn mb-btn-secondary zs-all" href="#sectors" data-open-tab>{{ _("See all %(n)s sectors", n=sector_cards.named) }}</a>
+	{% endif %}
+	<p class="zp-empty zs-empty" hidden>{{ _("No sectors match these filters.") }}</p>
+</div>

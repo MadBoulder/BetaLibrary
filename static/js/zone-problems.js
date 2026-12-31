@@ -7,9 +7,9 @@
  * the first time it is needed: when the list is filtered, sorted, searched or extended, or when
  * the problems tab is opened. A sector page sets data-sector and only shows that sector.
  *
- * Also handles the sectors table of the zone page (search and sorting) and sends the GA4 event
+ * Also handles the sectors of the zone page (search, grade filter and order) and sends the GA4 event
  * zone_filter_use once per filter_type and page: problem_search, grade_filter, sector_filter,
- * problem_sort, sector_search, sector_sort.
+ * problem_sort, sector_search, sector_grade, sector_sort.
  */
 (function () {
 	'use strict';
@@ -220,44 +220,68 @@
 		if (this.more) this.more.hidden = n >= rows.length;
 	};
 
-	// ---- Sectors table of the zone page: search by name and sort by column ----
-	function SectorTable(table, search, zone) {
-		var tbody = table.tBodies[0];
-		if (!tbody) return;
-		var rows = Array.prototype.slice.call(tbody.rows);
-		var state = { col: -1, dir: 1 };
-		Array.prototype.forEach.call(table.querySelectorAll('th[data-sort]'), function (th, col) {
-			var btn = th.querySelector('button');
-			if (!btn) return;
-			btn.addEventListener('click', function () {
-				track('sector_sort', zone);
-				state.dir = state.col === col ? -state.dir : (th.getAttribute('data-sort') === 'number' ? -1 : 1);
-				state.col = col;
-				var numeric = th.getAttribute('data-sort') === 'number';
-				rows.sort(function (a, b) {
-					var x = a.cells[col].textContent.trim(), y = b.cells[col].textContent.trim();
-					var r = numeric ? (parseFloat(x) || 0) - (parseFloat(y) || 0) : fold(x).localeCompare(fold(y));
-					return r * state.dir;
-				});
-				rows.forEach(function (r) { tbody.appendChild(r); });
-				Array.prototype.forEach.call(table.querySelectorAll('th[data-sort]'), function (other) {
-					other.removeAttribute('aria-sort');
-				});
-				th.setAttribute('aria-sort', state.dir === 1 ? 'ascending' : 'descending');
+	// ---- Sectors of the zone page: search by name, filter by grade and order ----
+	function SectorCards(root) {
+		var list = root.querySelector('.zs-list');
+		var search = root.querySelector('[data-zs-search]');
+		var grade = root.querySelector('[data-zs-grade]');
+		var sort = root.querySelector('[data-zs-sort]');
+		var empty = root.querySelector('.zs-empty');
+		var zone = root.getAttribute('data-zone') || '';
+		var cards = Array.prototype.map.call(list.children, function (node, index) {
+			var bands = {};
+			(node.getAttribute('data-bands') || '').split(' ').forEach(function (pair) {
+				var parts = pair.split(':');
+				bands[parts[0]] = parseInt(parts[1], 10) || 0;
 			});
+			var count = node.querySelector('.zs-count');
+			return {
+				node: node, index: index, bands: bands, count: count, countText: count.textContent,
+				problems: parseInt(node.getAttribute('data-problems'), 10) || 0,
+				hardest: parseFloat(node.getAttribute('data-hardest')),
+				name: fold(node.querySelector('.zs-name').textContent), unnamed: node.hasAttribute('data-unnamed')
+			};
 		});
-		if (search) {
-			var timer;
-			search.addEventListener('input', function () {
-				var q = fold(search.value.trim());
-				rows.forEach(function (r) {
-					var name = r.querySelector('.table-row-name');
-					r.hidden = !!q && fold(name ? name.textContent : '').indexOf(q) === -1;
-				});
-				clearTimeout(timer);
-				if (search.value.trim().length >= 2) timer = setTimeout(function () { track('sector_search', zone); }, 1000);
+
+		function update() {
+			var q = fold(search.value.trim());
+			var band = grade.value;
+			var shown = 0;
+			cards.forEach(function (card) {
+				card.matching = band ? card.bands[band] || 0 : card.problems;
+				card.node.hidden = !card.matching || (!!q && card.name.indexOf(q) === -1);
+				if (!card.node.hidden) shown++;
+				card.count.textContent = band
+					? root.getAttribute('data-t-matching').replace('{n}', card.matching).replace('{total}', card.problems)
+					: card.countText;
 			});
+			cards.slice().sort(function (a, b) {
+				var order = a.unnamed - b.unnamed;
+				if (order) return order;
+				if (sort.value === 'name') order = a.name.localeCompare(b.name);
+				else if (sort.value === 'grade-desc') order = b.hardest - a.hardest;
+				else order = b.matching - a.matching;
+				return order || a.index - b.index;
+			}).forEach(function (card) { list.appendChild(card.node); });
+			empty.hidden = shown !== 0;
 		}
+
+		var timer;
+		search.addEventListener('input', function () {
+			update();
+			clearTimeout(timer);
+			if (search.value.trim().length >= 2) timer = setTimeout(function () { track('sector_search', zone); }, 1000);
+		});
+		grade.addEventListener('change', function () { track('sector_grade', zone); update(); });
+		sort.addEventListener('change', function () { track('sector_sort', zone); update(); });
+		// the Info tab shows the first sectors without the filters: there, none is applied
+		document.addEventListener('show.bs.tab', function (e) {
+			if (!e.target || e.target.getAttribute('href') !== '#info') return;
+			search.value = '';
+			grade.value = '';
+			sort.selectedIndex = 0;
+			update();
+		});
 	}
 
 	function init() {
@@ -276,8 +300,8 @@
 				});
 			})(pl);
 		}
-		var table = document.getElementById('sectors-table');
-		if (table) SectorTable(table, document.getElementById('search-sector'), table.getAttribute('data-zone') || '');
+		var sectors = document.querySelector('[data-zs]');
+		if (sectors && sectors.querySelector('[data-zs-search]')) SectorCards(sectors);
 	}
 
 	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
