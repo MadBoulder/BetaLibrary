@@ -538,6 +538,9 @@ LEGACY_REDIRECTS = [
     (r'^/(?:templates/zones/es|es)/moes-valley(?:\.html)?$', '/es/moe-s-valley'),
     (r'^/sectors/moes-valley/([^/]+)$', '/sectors/moe-s-valley/{0}'),
     (r'^/es/sectors/moes-valley/([^/]+)$', '/es/sectors/moe-s-valley/{0}'),
+    # Nykiö was a sector of Helsinki before Hyvinkää had its own area
+    (r'^/sectors/helsinki/nykio$', '/sectors/hyvinkaa/nykio'),
+    (r'^/es/sectors/helsinki/nykio$', '/es/sectors/hyvinkaa/nykio'),
     # old sector URL
     (r'^/([^/]+)/sector/([^/]+)$', '/sectors/{0}/{1}'),
     # internal template paths and .html variants of canonical URLs
