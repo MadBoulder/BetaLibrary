@@ -23,6 +23,7 @@ import generate_contributor_pages
 import generate_country_pages
 import generate_maps
 import generate_pages
+import utils.zone_stats
 import generate_problem_pages
 import generate_sector_pages
 import sitemap_generator
@@ -234,3 +235,18 @@ def test_sitemap(tmp_path, monkeypatch):
     assert latest == '2024-05-01'
     assert check_update.sitemap_urls(sitemap.read_bytes()) == ['https://www.madboulder.org/a?b=1&c=2']
     assert [node.text for node in ElementTree.parse(sitemap).iter(check_update.SITEMAP_TAG + 'lastmod')] == ['2024-05-01']
+
+
+@pytest.mark.parametrize('language', ['en', 'es', 'de', 'fr'])
+def test_medals_of_the_areas(client, generated, language):
+    """Every medal has its page, in the language of the visitor, and the list links to all of them."""
+    headers = {'Accept-Language': language}
+    soup = BeautifulSoup(client.get('/area-medals', headers=headers).data, 'html.parser')
+    assert soup.html['lang'] == language
+    links = [link['href'] for link in soup.select('.mb-medals a')]
+    assert links == [f'/area-medals/{medal}' for medal in utils.zone_stats.MEDALS]
+    for link in links:
+        response = client.get(link, headers=headers)
+        assert response.status_code == 200, link
+        assert '1764' not in response.get_data(as_text=True), link
+    assert client.get('/area-medals/no-such-medal').status_code == 404

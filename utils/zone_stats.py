@@ -41,6 +41,8 @@ HARDER_MIN_PROBLEMS = 10   # with a grade, to compare how hard an area is
 TOP_PEOPLE = 10            # the rest are folded
 TOP_SECTORS = 8
 NEXT_GOALS = 3
+PANEL_TOP = 5              # in the panel of a medal, the first areas
+PANEL_AROUND = 2           # and the ones just above and just below
 
 
 def _views(video):
@@ -122,6 +124,13 @@ def _positions(values):
     return {code: first[value] for code, value in values.items()}
 
 
+def _panel(code, ranked):
+    """The rows of a ranking for the panel of a medal: the first ones and those around the area."""
+    index = ranked.index(code)
+    return [ranked[other] for other in range(len(ranked))
+            if other < PANEL_TOP or abs(other - index) <= PANEL_AROUND]
+
+
 def _share(value, most):
     return round(100 * value / most, 1)
 
@@ -198,7 +207,11 @@ def _highlights(own):
 
 
 def build(areas, videos, today=None):
-    """{area code: the `stats` that templates/elements/zone-stats.html shows}, for the areas with videos."""
+    """(stats, rankings).
+
+    stats: {area code: what templates/elements/zone-stats.html shows}, for the areas with videos.
+    rankings: {medal: what templates/elements/zone-medal-ranking.html shows}, with the areas that have it.
+    """
     today = today or date.today()
     in_area = {code: list(videos[code].values()) for code in areas if videos.get(code)}
     numbers = {code: _numbers(in_area[code], areas[code], today) for code in in_area}
@@ -219,6 +232,43 @@ def build(areas, videos, today=None):
     firsts = {medal: sum(place == 1 for place in places.values()) for medal, places in position.items()}
     holders = {medal: Counter(_level(medal, value) for value in values[medal].values()) for medal in MEDALS}
 
+    # every medal has its ranking: with the same value goes first who has more videos. The podium is one
+    # ranking per country, and in its page first go the countries with more videos.
+    position['podium'] = values['podium']
+    in_country = Counter()
+    for code, own in numbers.items():
+        in_country[areas[code].get('country')] += own['values']['videos']
+
+    def ranked(medal, codes):
+        def order(code):
+            country = areas[code].get('country') or ''
+            return ((-in_country[country], country, values[medal][code]) if medal == 'podium'
+                    else (-values[medal][code],), -values['videos'][code], areas[code]['name'])
+        return sorted(codes, key=order)
+
+    order = {medal: ranked(medal, numbers) for medal in MEDALS if medal != 'podium'}
+
+    def is_record(medal, code):
+        return medal not in NOT_RECORDS and position[medal][code] == 1 and firsts[medal] == 1
+
+    def row(medal, code):
+        return {'code': code, 'name': areas[code]['name'], 'position': position[medal][code],
+                # the figure of the podium is the videos: the position is already there
+                'value': values['videos' if medal == 'podium' else medal][code]}
+
+    rankings = {}
+    for medal in MEDALS:
+        rows = []
+        for code in ranked(medal, [code for code, value in values[medal].items() if _level(medal, value)]):
+            own = numbers[code]
+            rows.append(dict(
+                row(medal, code), country=areas[code].get('country') or '', level=_level(medal, values[medal][code]),
+                record=is_record(medal, code),
+                case=own['most_viewed'] if medal == 'hit' else own['hardest'] if medal == 'hardest' else None,
+                range=_run_range(own) if medal == 'ladder' else None))
+        rankings[medal] = {'id': medal, 'rows': rows, 'total_areas': len(numbers),
+                           'holders': [sum(line['level'] >= level for line in rows) for level in (1, 2, 3)]}
+
     # how hard each area is: the average position of its grades
     average = {code: sum(index for index, _ in own['graded']) / len(own['graded'])
                for code, own in numbers.items() if len(own['graded']) >= HARDER_MIN_PROBLEMS}
@@ -230,10 +280,13 @@ def build(areas, videos, today=None):
             value = own['values'][medal]
             level = _level(medal, value)
             if level:
-                place = position[medal][code] if medal in position else None
+                place = position[medal][code]
+                # the podium is only among the areas of its country
+                others = order[medal] if medal != 'podium' else ranked(medal, countries[areas[code]['country']])
                 medals.append({
                     'id': medal, 'level': level, 'value': value, 'position': place,
-                    'record': medal not in NOT_RECORDS and place == 1 and firsts[medal] == 1,
+                    'record': is_record(medal, code),
+                    'areas': len(others), 'panel': [row(medal, other) for other in _panel(code, others)],
                     'holders': sum(holders[medal][other] for other in range(level, len(LEVELS) + 1)),
                 })
             if level < len(LEVELS) and medal not in NOT_GOALS and value:
@@ -271,4 +324,4 @@ def build(areas, videos, today=None):
             'calendar': calendar_rows(Counter(map(month_number, in_area[code]))),
             'top_sectors': _sectors(in_area[code]),
         }
-    return stats
+    return stats, rankings

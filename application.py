@@ -24,8 +24,9 @@ import utils.page_reads
 import utils.page_templates
 import utils.channel
 import utils.climber_stats
+import utils.zone_stats
 import utils.pdf_guides
-from utils.grades import format_grade
+from utils.grades import FONT_SCALE, format_grade
 import utils.drive
 import re
 from urllib.parse import unquote
@@ -91,6 +92,9 @@ app.jinja_env.filters['format_grade'] = format_grade
 # for the medals of the contributors' pages (elements/climber-stats.html)
 app.jinja_env.globals['climber_medals'] = utils.climber_stats.MEDALS
 app.jinja_env.globals['grade_scales'] = utils.climber_stats.HARDEST_SCALES
+# for the pages of the medals of the areas (elements/zone-medal-ranking.html)
+app.jinja_env.globals['zone_medal_levels'] = utils.zone_stats.MEDALS
+app.jinja_env.globals['font_scale'] = FONT_SCALE
 app.jinja_env.filters['medal_slug'] = utils.climber_stats.medal_slug
 app.jinja_env.filters['time_parts'] = utils.climber_stats.time_parts
 babel = Babel(app)
@@ -2594,6 +2598,19 @@ def load_medal(medal_name):
     if medal_name not in map(utils.climber_stats.medal_slug, utils.climber_stats.MEDALS):
         abort(404)
     return render_template(f'medals/{medal_name}.html')
+
+
+# Medals of the areas, the same
+@app.route('/area-medals')
+def load_area_medals():
+    return render_template('area-medals/index.html')
+
+
+@app.route('/area-medals/<string:medal>')
+def load_area_medal(medal):
+    if medal not in utils.zone_stats.MEDALS:
+        abort(404)
+    return render_template(f'area-medals/{medal}.html')
 
 
 # the only expression in the maps, written by utils/js_helpers.py

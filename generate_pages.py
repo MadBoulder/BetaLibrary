@@ -14,6 +14,7 @@ import utils.zone_stats
 from utils.grades import FONT_SCALE, format_grade
 from utils.page_environment import PageEnvironment
 from slugify import slugify
+from markupsafe import Markup
 
 LINK_FIELD = 'link'
 NAME_FIELD = 'name'
@@ -57,7 +58,8 @@ def main():
     generateFilterBoxElement(template_env)
     generateAreasListPage(template_env, areas, playlistsData)
 
-    stats = utils.zone_stats.build(areas, videoData or {})
+    stats, rankings = utils.zone_stats.build(areas, videoData or {})
+    generateMedalPages(rankings, countriesData)
 
     # Zone pages: one template for all the languages, rendered once per language.
     # The texts are translated when the page is generated, so each environment has its language.
@@ -205,6 +207,27 @@ def zonePageEnvironment(language):
     env.globals['zone_description'] = utils.zone_seo.zone_description
     env.globals['zone_intro'] = utils.zone_seo.zone_intro
     return env
+
+
+def generateMedalPages(rankings, countries):
+    """The ranking of each medal of the areas, and the list of medals. They are served in the language of
+    the visitor, like the ones of the contributors (generate_contributor_pages.py)."""
+    folder = 'templates/area-medals'
+    utils.helpers.empty_and_create_dir(folder)
+    env = PageEnvironment()
+    # as Jinja reads it back, only for a {% set %}: see generate_contributor_pages.py
+    env.filters['jinja_literal'] = lambda value: Markup(ascii(value))
+    template = env.get_template('templates/templates/area_medal_page_template.html')
+    for medal, ranking in rankings.items():
+        shown = {row['country'] for row in ranking['rows']}
+        names = {code: country['name'] for code, country in countries.items() if code in shown}
+        with open(f'{folder}/{medal}.html', 'w', encoding='utf-8') as page:
+            page.write(template.render(ranking=ranking, country_names=names))
+    # in the list, only who leads each one
+    leaders = [dict(ranking, rows=ranking['rows'][:1], tied=sum(row['position'] == 1 for row in ranking['rows']) - 1)
+               for ranking in rankings.values()]
+    with open(f'{folder}/index.html', 'w', encoding='utf-8') as page:
+        page.write(template.render(rankings=leaders))
 
 
 def generateFilterBoxElement(template_env):

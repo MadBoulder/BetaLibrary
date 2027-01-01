@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="{% raw %}{{ current_lang }}{% endraw %}">
+  <head>
+	{% raw %}
+	{% from 'elements/zone-medal-texts.html' import zone_medals with context %}
+	{% endraw %}
+	{#- With `ranking`, the page of a medal; without it, the list of all of them #}
+	{% if ranking %}
+    <title>{% raw %}{{ zone_medals['{% endraw %}{{ ranking.id }}{% raw %}'][1] }} · {{ _("Medals of the areas") }}{% endraw %} | MadBoulder</title>
+	<meta name="description" content="{% raw %}{{ zone_medals['{% endraw %}{{ ranking.id }}{% raw %}'][2] }}: {{ _("ranking of the bouldering areas on MadBoulder") }}{% endraw %}">
+	<link rel="canonical" href="https://www.madboulder.org/area-medals/{{ ranking.id }}">
+	{% else %}
+    <title>{% raw %}{{ _("Medals of the areas") }}{% endraw %} | MadBoulder</title>
+	<meta name="description" content="{% raw %}{{ _("Every medal that a bouldering area can win, and which one leads each ranking.") }}{% endraw %}">
+	<link rel="canonical" href="https://www.madboulder.org/area-medals">
+	{% endif %}
+	{% raw %}
+	{% set content_group = 'listing' %}
+	{% set defer_base_js = true %}
+	{% include 'scripts/tracking-tools-scripts.html' %}
+	{% include 'elements/head-resources.html' %}
+	{% include 'scripts/cookie-scripts.html' %}
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}" />
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/contributors.css') }}" />
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/climber-stats.css') }}" />
+	{% endraw %}
+	<!-- Google Ads-->
+	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
+	<script defer src="{% raw %}{{ url_for('static', filename='js/ad-slot.js') }}{% endraw %}"></script>
+	{% raw %}
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
+	{% endraw %}
+  </head>
+  <body>
+	{% raw %}
+	{% include 'elements/main-menu.html' %}
+	{% endraw %}
+	<main>
+		<div class="mb-section-header">
+			<div class="container">
+				<nav aria-label="breadcrumb">
+					<ol class="mb-breadcrumb">
+						<li><a href="/bouldering-areas-list">{% raw %}{{ _("All Areas") }}{% endraw %}</a></li>
+						{% if ranking %}<li><a href="/area-medals">{% raw %}{{ _("Medals of the areas") }}{% endraw %}</a></li>{% endif %}
+					</ol>
+				</nav>
+			</div>
+			{% if ranking %}
+			<h1 class="mb-section-header-title">{% raw %}{{ zone_medals['{% endraw %}{{ ranking.id }}{% raw %}'][1] }}{% endraw %}</h1>
+			<p class="mb-page-lead">{% raw %}{{ zone_medals['{% endraw %}{{ ranking.id }}{% raw %}'][2] }}{% endraw %}</p>
+			{% else %}
+			<h1 class="mb-section-header-title">{% raw %}{{ _("Medals of the areas") }}{% endraw %}</h1>
+			<p class="mb-page-lead">{% raw %}{{ _("Every medal that a bouldering area can win, and which one leads each ranking.") }}{% endraw %}</p>
+			{% endif %}
+		</div>
+		<div class="container mb-climber-page" id="mainContainer">
+			<!-- Top Ads -->
+			<div style="display: flex;justify-content: center;">
+				<div class="horizontal-ad-container mb-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
+			</div>
+			{# written as a literal: the include runs on each request, in the visitor's language #}
+			{% if ranking %}
+			{% raw %}{% set ranking = {% endraw %}{{ ranking|jinja_literal }}{% raw %} %}{% endraw %}
+			{% raw %}{% set country_names = {% endraw %}{{ country_names|jinja_literal }}{% raw %} %}{% endraw %}
+			{% raw %}{% include 'elements/zone-medal-ranking.html' %}{% endraw %}
+			{% else %}
+			{% raw %}{% set rankings = {% endraw %}{{ rankings|jinja_literal }}{% raw %} %}{% endraw %}
+			{% raw %}{% include 'elements/zone-medals-list.html' %}{% endraw %}
+			{% endif %}
+		</div>
+	</main>
+	{% raw %}
+	{% include 'elements/footer.html' %}
+	{% endraw %}
+  </body>
+</html>

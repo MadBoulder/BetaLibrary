@@ -1,0 +1,17 @@
+{#- List of the medals of the areas, with who leads each one. Needs `rankings`, see generate_pages.py #}
+{%- from 'elements/zone-medal-texts.html' import zone_medals, medal_score with context %}
+<ul class="mb-medals mb-medals--list">
+	{% for ranking in rankings %}
+	{% set icon, name, how = zone_medals[ranking.id] %}
+	{% set leader = ranking.rows[0] %}
+	<li class="mb-medal mb-medal--gold">
+		<span class="mb-medal-hold" aria-hidden="true"><i class="fas {{ icon }}"></i></span>
+		<strong><a class="mb-medal-open" href="/area-medals/{{ ranking.id }}">{{ name }}</a></strong>
+		<span class="mb-medal-value">{{ how }}</span>
+		{% if leader %}
+		<span class="mb-medal-level">{% if ranking.id != 'podium' %}{{ _("Leading: %(name)s", name=leader.name) }}{% if ranking.tied %} {{ _("and %(n)s more", n=ranking.tied) }}{% endif %} · {{ medal_score(ranking.id, leader.value) }}{% endif %}
+			<span class="mb-medal-rarity">{{ ngettext("%(num)s area has it", "%(num)s areas have it", ranking.holders[0]) }}</span></span>
+		{% endif %}
+	</li>
+	{% endfor %}
+</ul>

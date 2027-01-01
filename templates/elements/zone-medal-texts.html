@@ -1,0 +1,30 @@
+{#- Names and texts of the medals of the areas. Import it "with context": the texts are in the language of the
+    page, both when it is generated (zone-stats.html) and when it is served (zone-medal-ranking.html). #}
+{%- set level_names = [_("Bronze"), _("Silver"), _("Gold")] %}
+{%- set level_codes = ['bronze', 'silver', 'gold'] %}
+{#- id: (icon, name, how it is won) #}
+{%- set zone_medals = {
+	'videos': ('fa-video', _("Beta library"), _("Videos on MadBoulder")),
+	'people': ('fa-users', _("Meeting point"), _("Different contributors")),
+	'views': ('fa-chart-line', _("Big audience"), _("Views on all its videos")),
+	'hit': ('fa-eye', _("Star problem"), _("Views on one single video")),
+	'sectors': ('fa-map-signs', _("Labyrinth"), _("Different sectors")),
+	'ladder': ('fa-signal', _("For every level"), _("Difficulties in a row, none missing")),
+	'hardest': ('fa-mountain', _("Top level"), _("Hardest problem")),
+	'power': ('fa-dumbbell', _("Powerhouse"), _("Problems of 8A (V11) or harder")),
+	'easy': ('fa-seedling', _("Good place to start"), _("Problems of 5+ (V2) or easier")),
+	'streak': ('fa-fire', _("On a roll"), _("Months in a row with videos")),
+	'recent': ('fa-bolt', _("Hot right now"), _("Videos in the last 12 months")),
+	'years': ('fa-calendar-alt', _("Classic"), _("Different years with videos")),
+	'altitude': ('fa-cloud', _("Head in the clouds"), _("Metres of altitude")),
+	'podium': ('fa-trophy', _("National podium"), _("Position in its country by videos")),
+} %}
+
+{#- What a medal needs, as a short figure: 25, 20k, 8B, 1200 m or No. 3 #}
+{%- macro medal_score(id, value) -%}
+	{%- if id == 'hardest' %}{{ font_scale[value] }}
+	{%- elif id == 'altitude' %}{{ value }} m
+	{%- elif id == 'podium' %}{{ _("No. %(n)s", n=value) }}
+	{%- else %}{{ value|format_views if value >= 10000 else value }}
+	{%- endif %}
+{%- endmacro %}
