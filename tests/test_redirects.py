@@ -22,6 +22,8 @@ OLD_ADDRESSES = [
     ('/es/moes-valley', '/es/moe-s-valley'),
     ('/sectors/moes-valley/x', '/sectors/moe-s-valley/x'),
     ('/es/sectors/moes-valley/x', '/es/sectors/moe-s-valley/x'),
+    ('/sectors/helsinki/nykio', '/sectors/hyvinkaa/nykio'),
+    ('/es/sectors/helsinki/nykio', '/es/sectors/hyvinkaa/nykio'),
     ('/albarracin/sector/techos', '/sectors/albarracin/techos'),
     ('/albarracin.html', '/albarracin'),
     ('/templates/zones/albarracin.html', '/albarracin'),
