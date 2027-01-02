@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+	
+	{% set content_group = 'zone' %}
+	{% set defer_base_js = true %}
+	{% include 'scripts/tracking-tools-scripts.html' %}
+	{% include 'elements/head-resources.html' %}
+	{% include 'scripts/cookie-scripts.html' %}
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}" />
+	
+    <title>Bouldern in Hyvinkää: Karte &amp; Wetter</title>
+	<meta name="description" content="Bouldern in Hyvinkää (Finnland): Boulder (Erstarrungsgestein) mit Beta-Videos, Karte und Wettervorhersage.">
+
+	<!-- Weather Widget dependencies -->
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/moment.min.js"></script>
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.27.0/locale/de.min.js"
+		integrity="sha512-2xPqgWwEg9s0xYZzGEXtrNPzReBmd9u7ZNv2g9zcJxW7zOONVdZHhtlUC4lSJ/dG0Nf7Nh366o/yxatDTyofSA=="
+		crossorigin="anonymous"></script>
+	
+	<script defer src="{{url_for('static', filename='js/openWeather.js')}}"></script>
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/weather-widget.css') }}" />
+
+	<!-- Zone page: problem list, practical header, lite YouTube players -->
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/zone-page.css') }}" />
+	<script defer src="{{ url_for('static', filename='js/zone-problems.js') }}"></script>
+	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/js/all.min.js" crossorigin="anonymous"></script>
+	
+	<link rel="canonical" href="https://www.madboulder.org/de/hyvinkaa">
+	<link rel="alternate" hreflang="en" href="https://www.madboulder.org/hyvinkaa">
+	<link rel="alternate" hreflang="es" href="https://www.madboulder.org/es/hyvinkaa">
+	<link rel="alternate" hreflang="de" href="https://www.madboulder.org/de/hyvinkaa">
+	<link rel="alternate" hreflang="fr" href="https://www.madboulder.org/fr/hyvinkaa">
+	<link rel="alternate" hreflang="x-default" href="https://www.madboulder.org/hyvinkaa">
+	<meta property="og:site_name" content="MadBoulder">
+	<meta property="og:type" content="website">
+	<meta property="og:locale" content="de_DE">
+	<meta property="og:locale:alternate" content="en_US">
+	<meta property="og:locale:alternate" content="es_ES">
+	<meta property="og:locale:alternate" content="fr_FR">
+	<meta property="og:title" content="Bouldern in Hyvinkää: Karte &amp; Wetter">
+	<meta property="og:description" content="Bouldern in Hyvinkää (Finnland): Boulder (Erstarrungsgestein) mit Beta-Videos, Karte und Wettervorhersage.">
+	<meta property="og:url" content="https://www.madboulder.org/de/hyvinkaa">
+	<meta name="twitter:title" content="Bouldern in Hyvinkää: Karte &amp; Wetter">
+	<meta name="twitter:description" content="Bouldern in Hyvinkää (Finnland): Boulder (Erstarrungsgestein) mit Beta-Videos, Karte und Wettervorhersage.">
+	<meta property="og:image" content="https://i.ytimg.com/vi/hSbZfbhjXgs/maxresdefault.jpg">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:image" content="https://i.ytimg.com/vi/hSbZfbhjXgs/maxresdefault.jpg">
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "item": "https://www.madboulder.org/de/countries/finland", "name": "Finnland", "position": 1}, {"@type": "ListItem", "item": "https://www.madboulder.org/de/hyvinkaa", "name": "Hyvink\u00e4\u00e4", "position": 2}]}</script>
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Place", "containedInPlace": {"@type": "Country", "name": "Finnland"}, "geo": {"@type": "GeoCoordinates", "elevation": 121, "latitude": 60.63114, "longitude": 24.86036}, "name": "Hyvink\u00e4\u00e4", "url": "https://www.madboulder.org/de/hyvinkaa"}</script>
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [{"@type": "ListItem", "name": "Ketunkallio", "position": 1, "url": "https://www.madboulder.org/sectors/hyvinkaa/ketunkallio"}, {"@type": "ListItem", "name": "Nyki\u00f6", "position": 2, "url": "https://www.madboulder.org/sectors/hyvinkaa/nykio"}, {"@type": "ListItem", "name": "Piilolampi", "position": 3, "url": "https://www.madboulder.org/sectors/hyvinkaa/piilolampi"}, {"@type": "ListItem", "name": "Usmi", "position": 4, "url": "https://www.madboulder.org/sectors/hyvinkaa/usmi"}], "name": "Sektoren von Hyvink\u00e4\u00e4", "numberOfItems": 4}</script>
+
+	<!-- Google Ads: adsbygoogle.js once; each .mb-ad placement is filled by ad-slot.js -->
+	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2946344276077058" crossorigin="anonymous"></script>
+	<script defer src="{{ url_for('static', filename='js/ad-slot.js') }}"></script>
+	
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/google-ads.css') }}" />
+	
+
+  </head>
+  <body>
+	
+	{% include 'elements/main-menu.html' %}
+	
+    <main>
+		<!-- Section Header with Breadcrumb, Title, and Tabs -->
+		<div class="mb-section-header" style="padding-bottom: 0;">
+		  <div class="container">
+			<nav aria-label="breadcrumb">
+				<ol class="mb-breadcrumb">
+					<li><a href="/bouldering-areas-list">Alle Gebiete</a></li>
+					<li><a href="/de/countries/finland">Finnland</a></li>
+					
+				</ol>
+			</nav>
+			<h1 class="mb-section-header-title" style="padding-bottom: var(--space-3);">
+				Hyvinkää
+			</h1>
+		  </div>
+		  <nav>
+			<div class="mb-tabs-wrapper">
+			<div class="mb-tabs" id="nav-tab" role="tablist">
+				<div class="nav-item" role="presentation">
+					<a class="nav-link active" data-default-tab id="nav-info-tab" href="#info" data-bs-toggle="tab" data-bs-target="#info" role="tab" aria-controls="info" aria-selected="true">
+						<i class="fas fa-info-circle"></i> Infos
+					</a>
+				</div>
+				<div class="nav-item" role="presentation">
+					<a class="nav-link" id="nav-problems-tab" href="#problems" data-bs-toggle="tab" data-bs-target="#problems" role="tab" aria-controls="problems" aria-selected="false" tabindex="-1">
+						<i class="fas fa-list"></i> Boulder <span class="mb-badge mb-badge-secondary">8</span>
+					</a>
+				</div>
+				
+				<div class="nav-item" role="presentation">
+					<a class="nav-link" id="nav-sectors-tab" href="#sectors" data-bs-toggle="tab" data-bs-target="#sectors" role="tab" aria-controls="sectors" aria-selected="false" tabindex="-1">
+						<i class="fas fa-layer-group"></i> Sektoren <span class="mb-badge mb-badge-secondary">4</span>
+					</a>
+				</div>
+				
+				<div class="nav-item" role="presentation">
+					<a class="nav-link" id="nav-weather-tab" href="#weather" data-bs-toggle="tab" data-bs-target="#weather" role="tab" aria-controls="weather" aria-selected="false" tabindex="-1">
+						<i class="fas fa-cloud-sun"></i> Wetter
+					</a>
+				</div>
+				<div class="nav-item" role="presentation">
+					<a class="nav-link" id="nav-map-tab" href="#map" data-bs-toggle="tab" data-bs-target="#map" role="tab" aria-controls="map" aria-selected="false" tabindex="-1">
+						<i class="fas fa-map-marked-alt"></i> Karte
+					</a>
+				</div>
+				<div class="nav-item" role="presentation">
+					<a class="nav-link" id="nav-stats-tab" href="#stats" data-bs-toggle="tab" data-bs-target="#stats" role="tab" aria-controls="stats" aria-selected="false" tabindex="-1">
+						<i class="fas fa-chart-bar"></i> Statistiken
+					</a>
+				</div>
+				
+			</div>
+			</div><!-- .mb-tabs-wrapper -->
+			<script>
+				// Scroll fade indicator for tabs
+				(function() {
+					var wrapper = document.querySelector('.mb-tabs-wrapper');
+					var tabs = document.querySelector('.mb-tabs');
+					if (wrapper && tabs) {
+						function checkScroll() {
+							var canScrollRight = tabs.scrollWidth > tabs.clientWidth &&
+								(tabs.scrollLeft + tabs.clientWidth) < (tabs.scrollWidth - 5);
+							wrapper.classList.toggle('has-scroll-right', canScrollRight);
+						}
+						tabs.addEventListener('scroll', checkScroll);
+						window.addEventListener('resize', checkScroll);
+						setTimeout(checkScroll, 100);
+					}
+				})();
+
+				// jQuery may be deferred: everything below waits for $(fn), in this order (the tab listeners
+				// are bound before checkHash() opens the tab of the URL, as when they ran while parsing).
+				$(function () {
+					$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+						e.preventDefault();
+						var hash = $(e.target).attr('href');
+						history.pushState(null, null, hash);
+					});
+
+					// In-page links to a tab (e.g. "See all problems"): open the tab and bring it into view
+					$(document).on('click', 'a[data-open-tab]', function (e) {
+						var hash = $(this).attr('href');
+						var tab = $('a[data-bs-toggle="tab"][href="' + hash + '"]');
+						if (!tab.length) return;
+						e.preventDefault();
+						tab.tab('show');
+						document.getElementById('nav-tab').scrollIntoView({ behavior: 'smooth', block: 'start' });
+					});
+				});
+
+				$(document).ready(function () {
+					checkHash();
+
+					window.addEventListener('hashchange', function() {
+						checkHash();
+					});
+
+					function checkHash() {
+						var hash = window.location.hash;
+						// the playlists had their own tab: old links open the problems
+						if (hash === '#playlists') hash = '#problems';
+						var tab = hash ? $('a[data-bs-toggle="tab"][href="' + hash + '"]') : $();
+						if (tab.length) {
+							tab.tab('show');
+						} else if (!hash) {
+							$('a[data-bs-toggle="tab"][data-default-tab]').tab('show');
+						}
+					}
+				});
+			</script>
+		  </nav>
+        </div>
+
+        <div class="container" id="pageContent">
+			<!-- Top Ad -->
+			<div class="mb-ad zone-ad" data-mobile-slot="6780320321" data-desktop-slot="5515340112"></div>
+
+			<div class="tab-content" id="myTabContent">
+				<!-- Info Tab -->
+				<div class="tab tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="nav-info-tab">
+					<!-- Practical header: only data that exists for the zone -->
+					<section class="zone-practical" aria-label="Praktische Infos">
+						<div class="zone-practical-side">
+						<div class="zone-panel">
+							<h2 class="zone-panel-title">Praktische Infos</h2>
+							<dl class="zone-facts">
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-video" aria-hidden="true"></span>
+									<div>
+										<dt>Beta-Videos</dt>
+										<dd><a href="#problems" data-open-tab>8</a></dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-mountain" aria-hidden="true"></span>
+									<div>
+										<dt>Gestein</dt>
+										<dd>Erstarrungsgestein</dd>
+									</div>
+								</div>
+								
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-arrow-up" aria-hidden="true"></span>
+									<div>
+										<dt>Höhe</dt>
+										<dd>121 m</dd>
+									</div>
+								</div>
+								
+								<div class="zone-fact">
+									<span class="zone-fact-icon fas fa-cloud-sun" aria-hidden="true"></span>
+									<div>
+										<dt>Letzter Regen</dt>
+										<dd><a href="/de/wettervergleich-bouldern?default=hyvinkaa">Zum Wettervergleich</a></dd>
+									</div>
+								</div>
+								
+							</dl>
+						</div>
+						
+<div class="zone-panel zone-guides">
+	<h2 class="zone-panel-title">Boulderführer für Hyvinkää</h2>
+	
+	
+	<ul class="zone-guides-links">
+		
+		<li>
+			<i class="fas fa-book" aria-hidden="true"></i>
+			<a href="https://thetopo.com/crags/piilolampi-hyvinkaa" target="_blank" rel="noopener" data-guide-click data-guide-placement="zone_panel" data-guide-name="Piilolampi - TheTopo">Piilolampi - TheTopo</a>
+			
+		</li>
+		
+		<li>
+			<i class="fas fa-book" aria-hidden="true"></i>
+			<a href="https://thetopo.com/crags/usmi" target="_blank" rel="noopener" data-guide-click data-guide-placement="zone_panel" data-guide-name="Usmi - TheTopo">Usmi - TheTopo</a>
+			
+		</li>
+		
+		<li>
+			<i class="fas fa-book" aria-hidden="true"></i>
+			<a href="https://thetopo.com/crags/nykio" target="_blank" rel="noopener" data-guide-click data-guide-placement="zone_panel" data-guide-name="Nykiö - TheTopo">Nykiö - TheTopo</a>
+			
+		</li>
+		
+	</ul>
+	
+	
+</div>
+						</div>
+						
+						<div class="zone-panel">
+							
+							<div class="zone-panel-head">
+								<h2 class="zone-panel-title">Meistgesehene Boulder</h2>
+								<a href="#problems" data-open-tab>Alle ansehen (8) <span aria-hidden="true">&rarr;</span></a>
+							</div>
+							<ol class="zone-top">
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/hyvinkaa/aarimmaisyysurheilija-7c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/kIoFkClFpDg/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/hyvinkaa/aarimmaisyysurheilija-7c">Äärimmäisyysurheilija</a>
+										<span class="zone-top-meta">Nykiö · 3.08k Aufrufe</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7C+</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/hyvinkaa/paha-maailma-8a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/e2A13XzrfMk/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/hyvinkaa/paha-maailma-8a">Paha maailma</a>
+										<span class="zone-top-meta">Nykiö · 1.19k Aufrufe</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">8A</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/hyvinkaa/spa-7c" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/yIMtRHUAzhQ/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/hyvinkaa/spa-7c">Spa</a>
+										<span class="zone-top-meta">Nykiö · 141 Aufrufe</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7C</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/hyvinkaa/varttiselka-7a" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/R32P1s66WLA/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/hyvinkaa/varttiselka-7a">Varttiselkä</a>
+										<span class="zone-top-meta">Usmi · 108 Aufrufe</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7A</span>
+								</li>
+								
+								<li>
+									<a class="zone-top-thumb" href="/problems/hyvinkaa/guano-7b" tabindex="-1" aria-hidden="true"><img src="https://i.ytimg.com/vi/hSbZfbhjXgs/mqdefault.jpg" alt="" width="80" height="45" loading="lazy" decoding="async"></a>
+									<div style="min-width: 0;">
+										<a class="zone-top-name" href="/problems/hyvinkaa/guano-7b">Guano</a>
+										<span class="zone-top-meta">Piilolampi · 88 Aufrufe</span>
+									</div>
+									<span class="mb-badge mb-badge-grade">7B</span>
+								</li>
+								
+							</ol>
+						</div>
+						
+					</section>
+				</div>
+				
+				<!-- Sectors Tab: search, grade filter and order in static/js/zone-problems.js -->
+				<div class="tab tab-pane fade zone-in-info" id="sectors" role="tabpanel" aria-labelledby="nav-sectors-tab">
+					
+<h2 class="mb-mb-4">4 Sektoren in Hyvinkää</h2>
+<div data-zs data-zone="hyvinkaa" data-t-matching="{n} von {total} Bouldern">
+	
+	<p class="zs-note">Die Balken zeigen die Boulder pro Grad, vom leichtesten bis zum schwersten des Gebiets.</p>
+	<ul class="zs-list">
+		
+		<li class="zs-card" data-problems="4" data-hardest="80" data-bands="f-7:3 f-8:1">
+			<img class="zs-photo" src="https://i.ytimg.com/vi/kIoFkClFpDg/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async">
+			<div class="zs-body">
+				<a class="zs-name" href="/sectors/hyvinkaa/nykio">Nykiö</a>
+				<span class="zs-count">4 Boulder</span>
+				<span class="zs-grades">7A – 8A</span>
+				<svg class="zs-chart" viewBox="0 0 29 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20v-20h4v20zM15 20v-20h4v20zM20 20v-20h4v20zM25 20v-20h4v20z"/></svg>
+			</div>
+		</li>
+		
+		<li class="zs-card" data-problems="2" data-hardest="73" data-bands="f-7:2">
+			<img class="zs-photo" src="https://i.ytimg.com/vi/R32P1s66WLA/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async">
+			<div class="zs-body">
+				<a class="zs-name" href="/sectors/hyvinkaa/usmi">Usmi</a>
+				<span class="zs-count">2 Boulder</span>
+				<span class="zs-grades">7A – 7B</span>
+				<svg class="zs-chart" viewBox="0 0 29 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20v-20h4v20zM10 20v-20h4v20z"/></svg>
+			</div>
+		</li>
+		
+		<li class="zs-card" data-problems="1" data-hardest="73" data-bands="f-7:1">
+			<img class="zs-photo" src="https://i.ytimg.com/vi/uBtwv0L7Z_w/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async">
+			<div class="zs-body">
+				<a class="zs-name" href="/sectors/hyvinkaa/ketunkallio">Ketunkallio</a>
+				<span class="zs-count">1 Boulder</span>
+				<span class="zs-grades">7B</span>
+				<svg class="zs-chart" viewBox="0 0 29 20" preserveAspectRatio="none" aria-hidden="true"><path d="M10 20v-20h4v20z"/></svg>
+			</div>
+		</li>
+		
+		<li class="zs-card" data-problems="1" data-hardest="73" data-bands="f-7:1">
+			<img class="zs-photo" src="https://i.ytimg.com/vi/hSbZfbhjXgs/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async">
+			<div class="zs-body">
+				<a class="zs-name" href="/sectors/hyvinkaa/piilolampi">Piilolampi</a>
+				<span class="zs-count">1 Boulder</span>
+				<span class="zs-grades">7B</span>
+				<svg class="zs-chart" viewBox="0 0 29 20" preserveAspectRatio="none" aria-hidden="true"><path d="M10 20v-20h4v20z"/></svg>
+			</div>
+		</li>
+		
+	</ul>
+	
+	<p class="zp-empty zs-empty" hidden>Keine Sektoren passen zu diesen Filtern.</p>
+</div>
+				</div>
+				
+
+				<!-- Text of the area: part of the Info tab -->
+				<div class="zone-about">
+				<div class="row" style="margin-bottom: var(--space-5);">
+					<div class="col-md-6" style="align-self: center; margin-bottom: var(--space-4);">
+						<div id="area-thumbnail" title="Foto von Hyvinkää" style="border-radius: var(--radius-md); overflow: hidden;">
+							<picture>
+								<source media="(min-width: 1200px)" sizes="605px" srcset="https://i.ytimg.com/vi/hSbZfbhjXgs/maxresdefault.jpg">
+								<source media="(min-width: 997px)" sizes="450px" srcset="https://i.ytimg.com/vi/hSbZfbhjXgs/sddefault.jpg">
+								<source media="(min-width: 768px)" sizes="330px" srcset="https://i.ytimg.com/vi/hSbZfbhjXgs/hqdefault.jpg">
+								<img class="img-fluid d-block" src="https://i.ytimg.com/vi/hSbZfbhjXgs/mqdefault.jpg" alt="Foto von Hyvinkää" width="320" height="180" style="border-radius: var(--radius-md); width: 100%; height: auto;">
+							</picture>
+						</div>
+					</div>
+					<div class="col-md-6">
+						<div id="general-info" class="overflow-auto d-flex flex-column">
+								<div id="features_info">
+									<h2>Bouldern in Hyvinkää</h2>
+									<p class="zone-intro">Hyvinkää ist ein Bouldergebiet in Finnland (Erstarrungsgestein) mit 8 Bouldern auf Video.</p>
+									
+									<div style="text-align: justify;"><p>Hyvinkää liegt rund 50 km nördlich von Helsinki im Süden Finnlands und hat mehrere Bouldersektoren rund um die Stadt. Der größte ist <a href="/sectors/hyvinkaa/piilolampi">Piilolampi</a> mit etwa 240 Bouldern und Blöcken direkt am Parkplatz. In <a href="/sectors/hyvinkaa/usmi">Usmi</a> kommen rund 120 in einem sehr schönen Wald dazu, fast alle leichter als 7A. Der Fels ist in beiden Gabbro, dunkler als Granit und ohne Quarz, er schont also die Haut. Dafür heizt er sich in der Sonne stark auf und verliert Reibung: Such dir im Sommer Schatten.</p><p><a href="/sectors/hyvinkaa/nykio">Nykiö</a> ist offen und sonnig, trocknet schnell und hat eine etwa 40 Grad überhängende Wand. Der Zugang ist heikel: Der Weg ist privat, stell dein Auto also auf einen der zwei markierten Plätze und blockiere nicht die Zufahrt zu den Feldern. Im Frühling gibt es Kreuzottern. Nach Usmi darfst du zwischen 22 und 6 Uhr nicht mit dem Auto fahren. <strong>In Usminkallio, einer Wand in der Nähe, ist das Klettern vom 1. Februar bis 30. Juni verboten, weil dort ein Uhu brütet.</strong></p></div>
+									
+								</div>
+							{% if session['is_admin'] %}
+								<a href="/edit-area/hyvinkaa" class="mb-mt-3" style="font-size: var(--font-sm);">
+									Editar Zona
+								</a>
+							{% endif %}
+						</div>
+					</div>
+				</div>
+				</div>
+
+				<!-- Problems Tab: first page in the HTML, the rest from the zone's JSON (static/js/zone-problems.js) -->
+				<div class="tab tab-pane fade zone-in-info" id="problems" role="tabpanel" aria-labelledby="nav-problems-tab">
+					<h2 class="mb-mb-4">8 Boulder mit Beta-Video in Hyvinkää</h2>
+					
+					
+					<p><a class="zone-playlist-link" href="https://www.youtube.com/playlist?list=PLlwn5IhJiUnMgJxVxnOmwpFb-k4lSb_tv" target="_blank" rel="noopener"><i class="fab fa-youtube" aria-hidden="true"></i> Alle hintereinander auf YouTube ansehen</a></p>
+					
+					<div class="zp" data-zp data-zone="hyvinkaa" data-link-prefix="" data-src="/static/data/zone-problems/hyvinkaa.json?v=62f8405a" data-total="8" data-page-size="30"
+						data-t-showing="{shown} von {total} Bouldern werden angezeigt" data-t-views="Aufrufe" data-t-nograde="Ohne Grad" data-t-error="Die vollständige Liste konnte nicht geladen werden. Bitte lade die Seite neu.">
+						<div class="zp-controls">
+							<div class="mb-table-search">
+								<label class="zp-field-label" for="search-problem">Boulder suchen</label>
+								<input id="search-problem" data-zp-search class="form-control" type="search" autocomplete="off" placeholder="Boulder suchen...">
+							</div>
+							<label class="zp-field-label" for="zp-grade">Grad</label>
+							<select id="zp-grade" data-zp-grade>
+								<option value="">Alle Grade</option>
+								
+								<option value="f-7">7A – 7C+</option>
+								
+								<option value="f-8">8A – 8C+</option>
+								
+							</select>
+							
+							<label class="zp-field-label" for="zp-sector">Sektor</label>
+							<select id="zp-sector" data-zp-sector>
+								<option value="">Alle Sektoren</option>
+								
+								<option value="ketunkallio">Ketunkallio (1)</option>
+								
+								<option value="nykio">Nykiö (4)</option>
+								
+								<option value="piilolampi">Piilolampi (1)</option>
+								
+								<option value="usmi">Usmi (2)</option>
+								
+							</select>
+							
+							<label class="zp-field-label" for="zp-sort">Sortieren nach</label>
+							<select id="zp-sort" data-zp-sort>
+								<option value="views">Meistgesehen</option>
+								<option value="name">Name (A-Z)</option>
+								<option value="grade-desc">Schwerste zuerst</option>
+								<option value="grade-asc">Leichteste zuerst</option>
+							</select>
+						</div>
+						<p class="zp-count" aria-live="polite">8 von 8 Bouldern werden angezeigt</p>
+						<ol class="zp-list">
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/hyvinkaa/aarimmaisyysurheilija-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/kIoFkClFpDg/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/hyvinkaa/aarimmaisyysurheilija-7c">Äärimmäisyysurheilija</a><span class="zp-meta">Nykiö · 3.08k Aufrufe</span></div><span class="mb-badge mb-badge-grade zp-grade">7C+</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/hyvinkaa/paha-maailma-8a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/e2A13XzrfMk/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/hyvinkaa/paha-maailma-8a">Paha maailma</a><span class="zp-meta">Nykiö · 1.19k Aufrufe</span></div><span class="mb-badge mb-badge-grade zp-grade">8A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/hyvinkaa/spa-7c" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/yIMtRHUAzhQ/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/hyvinkaa/spa-7c">Spa</a><span class="zp-meta">Nykiö · 141 Aufrufe</span></div><span class="mb-badge mb-badge-grade zp-grade">7C</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/hyvinkaa/varttiselka-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/R32P1s66WLA/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/hyvinkaa/varttiselka-7a">Varttiselkä</a><span class="zp-meta">Usmi · 108 Aufrufe</span></div><span class="mb-badge mb-badge-grade zp-grade">7A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/hyvinkaa/guano-7b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/hSbZfbhjXgs/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/hyvinkaa/guano-7b">Guano</a><span class="zp-meta">Piilolampi · 88 Aufrufe</span></div><span class="mb-badge mb-badge-grade zp-grade">7B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/hyvinkaa/trave-del-oso-grande-7b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/lPsGVCKGKiw/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/hyvinkaa/trave-del-oso-grande-7b">Trave del oso grande</a><span class="zp-meta">Usmi · 77 Aufrufe</span></div><span class="mb-badge mb-badge-grade zp-grade">7B</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/hyvinkaa/alien-love-doll-7a" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/4nVfb8Zxc_w/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/hyvinkaa/alien-love-doll-7a">Alien love doll</a><span class="zp-meta">Nykiö · 72 Aufrufe</span></div><span class="mb-badge mb-badge-grade zp-grade">7A</span></li>
+							
+							<li class="zp-row"><a class="zp-thumb" href="/problems/hyvinkaa/lopen-uupunut-7b" tabindex="-1" aria-hidden="true"><img loading="lazy" decoding="async" alt="" width="112" height="63" src="https://i.ytimg.com/vi/uBtwv0L7Z_w/mqdefault.jpg"></a><div class="zp-main"><a class="zp-name" href="/problems/hyvinkaa/lopen-uupunut-7b">Lopen uupunut</a><span class="zp-meta">Ketunkallio · 60 Aufrufe</span></div><span class="mb-badge mb-badge-grade zp-grade">7B</span></li>
+							
+						</ol>
+						<p class="zp-empty" hidden>Keine Boulder passen zu diesen Filtern.</p>
+						
+					</div>
+					
+				</div>
+
+				<!-- Weather Tab -->
+				<div class="tab tab-pane fade" id="weather" role="tabpanel" aria-labelledby="nav-weather-tab">
+					<h2 class="mb-mb-4">Wettervorhersage für Hyvinkää</h2>
+					<div id="weather-widget-placeholder"></div>
+					<div class="weatherElement" id="days-since-last-rain">Tage seit dem letzten Regen werden geladen...</div>
+					<div class="weatherElement compareWeatherButtonContainer">
+						<a class="mb-btn mb-btn-secondary" href="/de/wettervergleich-bouldern?default=hyvinkaa">
+							Mit einem anderen Gebiet vergleichen
+						</a>
+					</div>
+					<script>
+						$(document).ready(function() {
+							var rainText = {"days": "Der letzte Regen ist {days} Tag(e) her.", "many": "Der letzte Regen ist mehr als 3 Tage her."};
+							function updateDaysSinceRain() {
+								$('.weather-temperature').each(function() {
+									const openWeatherData = $(this).data('openWeather');
+									if (openWeatherData && typeof openWeatherData.checkDaysSinceRain === 'function') {
+										openWeatherData.checkDaysSinceRain(function(days) {
+											var message = days > 3 ? rainText.many : rainText.days.replace('{days}', days);
+											$('#days-since-last-rain').text(message);
+										});
+									}
+								});
+							}
+
+							function loadWeatherWidget() {
+								if ($('#weather-widget-placeholder').is(':empty')) {
+									$.ajax({
+										url: '/element/weather-widget.html',
+										type: 'GET',
+										data: {
+											lat: "60.63114",
+											lng: "24.86036",
+											zone: "Hyvink\u00e4\u00e4",
+											zone_code: "hyvinkaa",
+											uniqueId: 'weather-widget-' + "hyvinkaa",
+											current_lang: "de"
+										},
+										success: function(data) {
+											$('#weather-widget-placeholder').html(data);
+											updateDaysSinceRain();
+										},
+										error: function(xhr, status, error) {
+											console.error("Error loading weather widget:", error);
+										}
+									});
+								}
+							}
+
+							$('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+								var target = $(e.target).attr('href');
+								if (target === "#weather") {
+									loadWeatherWidget();
+								}
+							});
+
+							if (window.location.hash === "#weather") {
+								$('a[data-bs-toggle="tab"][href="#weather"]').tab('show');
+								loadWeatherWidget();
+							}
+						});
+					</script>
+				</div>
+
+				<!-- Map Tab -->
+				<div class="tab tab-pane fade" id="map" role="tabpanel" aria-labelledby="nav-map-tab">
+					<h2 class="mb-mb-4">Karte von Hyvinkää</h2>
+					<div class="container">
+						<div style="position: relative; padding-top: 56%; border-radius: var(--radius-md); overflow: hidden;">
+							<iframe
+								title="Karte von Hyvinkää"
+								src="/de/maps/hyvinkaa"
+								frameborder="0"
+								loading="lazy"
+								allowfullscreen
+								style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
+							</iframe>
+						</div>
+					</div>
+				</div>
+
+				<!-- Stats Tab -->
+				<div class="tab tab-pane fade" id="stats" role="tabpanel" aria-labelledby="nav-stats-tab">
+					<h2 class="mb-mb-4">Statistiken zu Hyvinkää</h2>
+					
+<link rel="stylesheet" href="{{ url_for('static', filename='css/climber-stats.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/zone-stats.css') }}" />
+
+
+<div class="mb-zone-stats">
+	<dl class="mb-stat-tiles">
+		<div class="mb-stat-tile"><dt>Videos</dt><dd>8</dd></div>
+		<div class="mb-stat-tile"><dt>Aufrufe</dt><dd>4.81k</dd></div>
+		<div class="mb-stat-tile"><dt>Mitwirkende</dt><dd><a href="#zoneContributors">2</a></dd></div>
+		<div class="mb-stat-tile"><dt>Sektoren</dt><dd><a href="#sectors" data-open-tab>4</a></dd></div>
+		<div class="mb-stat-tile"><dt>Bei MadBoulder seit</dt><dd>2024</dd></div>
+		<div class="mb-stat-tile"><dt>Finnland</dt><dd>Platz 6 <small>von 18 Gebieten nach Videos</small></dd></div>
+		<div class="mb-stat-tile"><dt>Weltweit</dt><dd>Platz 266 <small>von 428 Gebieten nach Videos</small></dd></div>
+	</dl>
+
+	<section class="mb-climber-section" aria-labelledby="zoneMedalsTitle">
+		<h3 class="mb-zone-title" id="zoneMedalsTitle">Medaillen <span class="mb-badge mb-badge-info">2 / 14</span></h3>
+		
+		<ul class="mb-medals">
+			
+			
+			<li class="mb-medal mb-medal--bronze">
+				<span class="mb-medal-hold" aria-hidden="true"><i class="fas fa-bolt"></i></span>
+				<strong><a class="mb-medal-open" href="#medal-recent" aria-haspopup="dialog">Gerade angesagt</a></strong>
+				<span class="mb-medal-value">6 Videos in 12 Monaten</span>
+				
+				<span class="mb-medal-level">Bronze · Platz 71</span>
+				
+			</li>
+			
+			
+			<li class="mb-medal mb-medal--bronze">
+				<span class="mb-medal-hold" aria-hidden="true"><i class="fas fa-map-signs"></i></span>
+				<strong><a class="mb-medal-open" href="#medal-sectors" aria-haspopup="dialog">Labyrinth</a></strong>
+				<span class="mb-medal-value">4 Sektoren</span>
+				
+				<span class="mb-medal-level">Bronze · Platz 93</span>
+				
+			</li>
+			
+		</ul>
+
+		
+		
+		<dialog class="mb-medal-dialog mb-medal--bronze" id="medal-recent" aria-labelledby="medal-recent-title">
+			<div class="mb-medal-dialog-body">
+				<header>
+					<span class="mb-medal-hold" aria-hidden="true"><i class="fas fa-bolt"></i></span>
+					<div>
+						<h3 id="medal-recent-title">Gerade angesagt</h3>
+						<p>6 Videos in 12 Monaten</p>
+					</div>
+					<form method="dialog"><button class="mb-medal-close" aria-label="Schließen"><i class="fas fa-times" aria-hidden="true"></i></button></form>
+				</header>
+				<h4>Rangliste</h4>
+				<p class="mb-goal-how">Nr. 71 von 428 Gebieten · Videos in den letzten 12 Monaten</p>
+				<ol class="mb-medal-neighbours">
+					
+					<li><span class="mb-medal-position">1</span> <a href="/de/cocalzinho-de-goias#stats">Cocalzinho de Goiás</a> <strong>236</strong></li>
+					
+					<li><span class="mb-medal-position">2</span> <a href="/de/fontainebleau#stats">Fontainebleau</a> <strong>105</strong></li>
+					
+					<li><span class="mb-medal-position">3</span> <a href="/de/sneznik#stats">Sněžník</a> <strong>83</strong></li>
+					
+					<li><span class="mb-medal-position">4</span> <a href="/de/modrin#stats">Modřín</a> <strong>73</strong></li>
+					
+					<li><span class="mb-medal-position">5</span> <a href="/de/peak-district#stats">Peak District</a> <strong>48</strong></li>
+					
+					<li><span class="mb-medal-position">71</span> <a href="/de/guanella-pass#stats">Guanella Pass</a> <strong>6</strong></li>
+					
+					<li><span class="mb-medal-position">71</span> <a href="/de/cheng-keqi-jogasaki#stats">城ヶ崎 (Jogasaki)</a> <strong>6</strong></li>
+					
+					<li class="mb-medal-own"><span class="mb-medal-position">71</span> <span>Hyvinkää</span> <strong>6</strong></li>
+					
+					<li><span class="mb-medal-position">71</span> <a href="/de/rhiw-goch#stats">Rhiw Goch</a> <strong>6</strong></li>
+					
+					<li><span class="mb-medal-position">71</span> <a href="/de/xia-ren-tian-shimonita#stats">下仁田 (Shimonita)</a> <strong>6</strong></li>
+					
+				</ol>
+				<a class="mb-btn mb-btn-secondary" href="/area-medals/recent">Ganze Rangliste ansehen</a>
+			</div>
+		</dialog>
+		
+		
+		<dialog class="mb-medal-dialog mb-medal--bronze" id="medal-sectors" aria-labelledby="medal-sectors-title">
+			<div class="mb-medal-dialog-body">
+				<header>
+					<span class="mb-medal-hold" aria-hidden="true"><i class="fas fa-map-signs"></i></span>
+					<div>
+						<h3 id="medal-sectors-title">Labyrinth</h3>
+						<p>4 Sektoren</p>
+					</div>
+					<form method="dialog"><button class="mb-medal-close" aria-label="Schließen"><i class="fas fa-times" aria-hidden="true"></i></button></form>
+				</header>
+				<h4>Rangliste</h4>
+				<p class="mb-goal-how">Nr. 93 von 428 Gebieten · Verschiedene Sektoren</p>
+				<ol class="mb-medal-neighbours">
+					
+					<li><span class="mb-medal-position">1</span> <a href="/de/fontainebleau#stats">Fontainebleau</a> <strong>154</strong></li>
+					
+					<li><span class="mb-medal-position">2</span> <a href="/de/la-pedriza#stats">La Pedriza</a> <strong>60</strong></li>
+					
+					<li><span class="mb-medal-position">3</span> <a href="/de/rocklands#stats">Rocklands</a> <strong>54</strong></li>
+					
+					<li><span class="mb-medal-position">4</span> <a href="/de/peak-district#stats">Peak District</a> <strong>30</strong></li>
+					
+					<li><span class="mb-medal-position">5</span> <a href="/de/lake-tahoe#stats">Lake Tahoe</a> <strong>28</strong></li>
+					
+					<li><span class="mb-medal-position">93</span> <a href="/de/lofoten#stats">Lofoten</a> <strong>4</strong></li>
+					
+					<li><span class="mb-medal-position">93</span> <a href="/de/skykomish#stats">Skykomish</a> <strong>4</strong></li>
+					
+					<li class="mb-medal-own"><span class="mb-medal-position">93</span> <span>Hyvinkää</span> <strong>4</strong></li>
+					
+					<li><span class="mb-medal-position">93</span> <a href="/de/lles-de-cerdanya#stats">Lles de Cerdanya</a> <strong>4</strong></li>
+					
+					<li><span class="mb-medal-position">93</span> <a href="/de/glees#stats">Glees</a> <strong>4</strong></li>
+					
+				</ol>
+				<a class="mb-btn mb-btn-secondary" href="/area-medals/sectors">Ganze Rangliste ansehen</a>
+			</div>
+		</dialog>
+		
+		<script defer src="{{ url_for('static', filename='js/medal-dialogs.js') }}"></script>
+		
+
+		
+		<h4 class="mb-zone-subtitle">Nächste Medaillen</h4>
+		<ul class="mb-goals">
+			
+			
+			<li>
+				<span class="mb-goal-title"><strong><a href="/area-medals/hit">Star-Boulder</a></strong> · Bronze</span>
+				<span class="mb-goal-count">3081 / 3500</span>
+				<span class="mb-goal-bar" aria-hidden="true"><span style="width: 88%"></span></span>
+				<span class="mb-goal-how">Aufrufe eines einzelnen Videos</span>
+			</li>
+			
+			
+			<li>
+				<span class="mb-goal-title"><strong><a href="/area-medals/streak">Dauerbrenner</a></strong> · Bronze</span>
+				<span class="mb-goal-count">3 / 4</span>
+				<span class="mb-goal-bar" aria-hidden="true"><span style="width: 75%"></span></span>
+				<span class="mb-goal-how">Monate in Folge mit Videos</span>
+			</li>
+			
+			
+			<li>
+				<span class="mb-goal-title"><strong><a href="/area-medals/years">Klassiker</a></strong> · Bronze</span>
+				<span class="mb-goal-count">3 / 4</span>
+				<span class="mb-goal-bar" aria-hidden="true"><span style="width: 75%"></span></span>
+				<span class="mb-goal-how">Verschiedene Jahre mit Videos</span>
+			</li>
+			
+		</ul>
+		
+
+		<details class="mb-medal-help">
+			<summary>So gewinnt man die einzelnen Medaillen</summary>
+			<div class="mb-table-wrap">
+				<table class="table mb-table">
+					<thead><tr><th scope="col">Medaille</th><th scope="col" class="mb-num">Bronze</th><th scope="col" class="mb-num">Silber</th><th scope="col" class="mb-num">Gold</th></tr></thead>
+					<tbody>
+						
+						<tr><td><strong><a href="/area-medals/videos">Beta-Bibliothek</a></strong><span class="mb-goal-how">Videos auf MadBoulder</span></td><td class="mb-num">25</td><td class="mb-num">80</td><td class="mb-num">250</td></tr>
+						
+						<tr><td><strong><a href="/area-medals/people">Treffpunkt</a></strong><span class="mb-goal-how">Verschiedene Mitwirkende</span></td><td class="mb-num">6</td><td class="mb-num">15</td><td class="mb-num">40</td></tr>
+						
+						<tr><td><strong><a href="/area-medals/views">Großes Publikum</a></strong><span class="mb-goal-how">Aufrufe aller Videos des Gebiets</span></td><td class="mb-num">20k</td><td class="mb-num">75k</td><td class="mb-num">250k</td></tr>
+						
+						<tr><td><strong><a href="/area-medals/hit">Star-Boulder</a></strong><span class="mb-goal-how">Aufrufe eines einzelnen Videos</span></td><td class="mb-num">3500</td><td class="mb-num">10k</td><td class="mb-num">40k</td></tr>
+						
+						<tr><td><strong><a href="/area-medals/sectors">Labyrinth</a></strong><span class="mb-goal-how">Verschiedene Sektoren</span></td><td class="mb-num">4</td><td class="mb-num">10</td><td class="mb-num">20</td></tr>
+						
+						<tr><td><strong><a href="/area-medals/ladder">Für jedes Niveau</a></strong><span class="mb-goal-how">Schwierigkeiten in Folge, ohne Lücke</span></td><td class="mb-num">6</td><td class="mb-num">10</td><td class="mb-num">14</td></tr>
+						
+						<tr><td><strong><a href="/area-medals/hardest">Spitzenniveau</a></strong><span class="mb-goal-how">Schwerster Boulder</span></td><td class="mb-num">8B</td><td class="mb-num">8C</td><td class="mb-num">9A</td></tr>
+						
+						<tr><td><strong><a href="/area-medals/power">Kraftwerk</a></strong><span class="mb-goal-how">Boulder ab 8A (V11)</span></td><td class="mb-num">3</td><td class="mb-num">10</td><td class="mb-num">25</td></tr>
+						
+						<tr><td><strong><a href="/area-medals/easy">Gut zum Einsteigen</a></strong><span class="mb-goal-how">Boulder bis 5+ (V2)</span></td><td class="mb-num">3</td><td class="mb-num">10</td><td class="mb-num">35</td></tr>
+						
+						<tr><td><strong><a href="/area-medals/streak">Dauerbrenner</a></strong><span class="mb-goal-how">Monate in Folge mit Videos</span></td><td class="mb-num">4</td><td class="mb-num">8</td><td class="mb-num">15</td></tr>
+						
+						<tr><td><strong><a href="/area-medals/recent">Gerade angesagt</a></strong><span class="mb-goal-how">Videos in den letzten 12 Monaten</span></td><td class="mb-num">5</td><td class="mb-num">15</td><td class="mb-num">50</td></tr>
+						
+						<tr><td><strong><a href="/area-medals/years">Klassiker</a></strong><span class="mb-goal-how">Verschiedene Jahre mit Videos</span></td><td class="mb-num">4</td><td class="mb-num">6</td><td class="mb-num">8</td></tr>
+						
+						<tr><td><strong><a href="/area-medals/altitude">Über den Wolken</a></strong><span class="mb-goal-how">Höhenmeter über dem Meer</span></td><td class="mb-num">1200 m</td><td class="mb-num">1900 m</td><td class="mb-num">2500 m</td></tr>
+						
+						<tr><td><strong><a href="/area-medals/podium">Podium des Landes</a></strong><span class="mb-goal-how">Platz im eigenen Land nach Anzahl der Videos</span></td><td class="mb-num">Platz 3</td><td class="mb-num">Platz 2</td><td class="mb-num">Platz 1</td></tr>
+						
+					</tbody>
+				</table>
+			</div>
+			<p class="mb-goal-how">Die Medaillen werden jeden Tag neu berechnet. Einen Rekord hat, wer bei MadBoulder allein auf Platz eins steht. <a href="/area-medals">Alle Medaillen ansehen</a></p>
+		</details>
+	</section>
+
+	
+	<section class="mb-climber-section" id="zoneContributors" aria-labelledby="zoneContributorsTitle">
+		<h3 class="mb-zone-title" id="zoneContributorsTitle">Mitwirkende <span class="mb-badge mb-badge-info">2</span></h3>
+		<ol class="mb-zone-people">
+			
+<li style="--share: 100.0%">
+	<span class="mb-zone-person-position">1</span>
+	<span class="mb-zone-person-name"><a href="/contributors/tpclimbing">@TPClimbing</a>
+		<small>Bis 8A · 4.68k Aufrufe</small></span>
+	<strong>6 Videos</strong>
+</li>
+<li style="--share: 33.3%">
+	<span class="mb-zone-person-position">2</span>
+	<span class="mb-zone-person-name"><a href="/contributors/timo-peltola">Timo Peltola</a>
+		<small>Bis 7B · 132 Aufrufe</small></span>
+	<strong>2 Videos</strong>
+</li>
+		</ol>
+		
+		
+	</section>
+	
+
+	
+	<section class="mb-climber-section" aria-labelledby="zoneHighlightsTitle">
+		<h3 class="mb-zone-title" id="zoneHighlightsTitle">Highlights</h3>
+		<ul class="mb-zone-highlights">
+			
+			<li>
+				<img src="https://i.ytimg.com/vi/e2A13XzrfMk/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async">
+				<span class="mb-zone-highlight-kind">Schwerster Boulder</span>
+				<a href="/problems/hyvinkaa/paha-maailma-8a">Paha maailma</a>
+				<small>8A · 1.19k Aufrufe</small>
+			</li>
+			
+			<li>
+				<img src="https://i.ytimg.com/vi/kIoFkClFpDg/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async">
+				<span class="mb-zone-highlight-kind">Meistgesehenes Video</span>
+				<a href="/problems/hyvinkaa/aarimmaisyysurheilija-7c">Äärimmäisyysurheilija</a>
+				<small>7C+ · 3.08k Aufrufe</small>
+			</li>
+			
+			<li>
+				<img src="https://i.ytimg.com/vi/lPsGVCKGKiw/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async">
+				<span class="mb-zone-highlight-kind">Neuestes Video</span>
+				<a href="/problems/hyvinkaa/trave-del-oso-grande-7b">Trave del oso grande</a>
+				<small>7B · 05/11/2026</small>
+			</li>
+			
+			<li>
+				<img src="https://i.ytimg.com/vi/uBtwv0L7Z_w/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async">
+				<span class="mb-zone-highlight-kind">Erstes Video</span>
+				<a href="/problems/hyvinkaa/lopen-uupunut-7b">Lopen uupunut</a>
+				<small>7B · 25/05/2024</small>
+			</li>
+			
+		</ul>
+	</section>
+
+	<div class="mb-climber-charts">
+		
+		<section class="mb-chart-card" aria-labelledby="zoneGradesTitle">
+			<h3 class="mb-zone-chart-title" id="zoneGradesTitle">Boulder nach Grad</h3>
+			<ol class="mb-grade-chart">
+				
+				<li title="7A: 2">
+					<span class="mb-grade-count">2</span>
+					<span class="mb-grade-bar" style="height: 66.7%"></span>
+					<span class="mb-grade-label">7A</span>
+				</li>
+				
+				<li title="7A+: 0">
+					<span class="mb-grade-count"></span>
+					<span class="mb-grade-bar" style="height: 0.0%"></span>
+					<span class="mb-grade-label mb-grade-label--plus">7A+</span>
+				</li>
+				
+				<li title="7B: 3">
+					<span class="mb-grade-count">3</span>
+					<span class="mb-grade-bar" style="height: 100.0%"></span>
+					<span class="mb-grade-label">7B</span>
+				</li>
+				
+				<li title="7B+: 0">
+					<span class="mb-grade-count"></span>
+					<span class="mb-grade-bar" style="height: 0.0%"></span>
+					<span class="mb-grade-label mb-grade-label--plus">7B+</span>
+				</li>
+				
+				<li title="7C: 1">
+					<span class="mb-grade-count">1</span>
+					<span class="mb-grade-bar" style="height: 33.3%"></span>
+					<span class="mb-grade-label">7C</span>
+				</li>
+				
+				<li title="7C+: 1">
+					<span class="mb-grade-count">1</span>
+					<span class="mb-grade-bar" style="height: 33.3%"></span>
+					<span class="mb-grade-label mb-grade-label--plus">7C+</span>
+				</li>
+				
+				<li title="8A: 1">
+					<span class="mb-grade-count">1</span>
+					<span class="mb-grade-bar" style="height: 33.3%"></span>
+					<span class="mb-grade-label">8A</span>
+				</li>
+				
+			</ol>
+			
+			
+			
+		</section>
+		
+
+		
+		<section class="mb-chart-card" aria-labelledby="zoneGrowthTitle">
+			<h3 class="mb-zone-chart-title" id="zoneGrowthTitle">Videos insgesamt, Jahr für Jahr</h3>
+			<div class="mb-zone-growth">
+				<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+					<polygon points="16.67,100 16.67,87.5 50.0,75.0 83.33,0.0 83.33,100"/>
+					<polyline points="16.67,87.5 50.0,75.0 83.33,0.0 "/>
+				</svg>
+				<ol>
+					
+					<li title="2024: +1" style="--y: 12.5%"><strong>1</strong><span>2024</span></li>
+					
+					<li title="2025: +1" style="--y: 25.0%"><strong>2</strong><span>2025</span></li>
+					
+					<li title="2026: +6" style="--y: 100.0%"><strong>8</strong><span>2026</span></li>
+					
+				</ol>
+			</div>
+		</section>
+		
+
+		<section class="mb-chart-card" aria-labelledby="zoneCalendarTitle">
+			<h3 class="mb-zone-chart-title" id="zoneCalendarTitle">Videos pro Monat</h3>
+			<table class="mb-calendar">
+				<thead><tr><td></td><th scope="col">J</th><th scope="col">F</th><th scope="col">M</th><th scope="col">A</th><th scope="col">M</th><th scope="col">J</th><th scope="col">J</th><th scope="col">A</th><th scope="col">S</th><th scope="col">O</th><th scope="col">N</th><th scope="col">D</th></tr></thead>
+				<tbody>
+					
+					<tr><th scope="row">2026</th><td></td><td></td><td></td><td></td><td></td><td class="mb-shade-2">1</td><td></td><td></td><td class="mb-shade-4">2</td><td class="mb-shade-2">1</td><td class="mb-shade-4">2</td><td></td></tr>
+					
+					<tr><th scope="row">2025</th><td></td><td></td><td></td><td></td><td></td><td></td><td class="mb-shade-2">1</td><td></td><td></td><td></td><td></td><td></td></tr>
+					
+					<tr><th scope="row">2024</th><td></td><td></td><td></td><td></td><td class="mb-shade-2">1</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+					
+				</tbody>
+			</table>
+			<p class="mb-goal-how">Nach dem Veröffentlichungsdatum der Videos.</p>
+		</section>
+
+		
+		<section class="mb-chart-card" aria-labelledby="zoneSectorsTitle">
+			<h3 class="mb-zone-chart-title" id="zoneSectorsTitle">Sektoren mit den meisten Videos</h3>
+			<ol class="mb-bars">
+				
+				<li style="--share: 100.0%"><a href="/sectors/hyvinkaa/nykio">Nykiö</a> <strong>4</strong></li>
+				
+				<li style="--share: 50.0%"><a href="/sectors/hyvinkaa/usmi">Usmi</a> <strong>2</strong></li>
+				
+				<li style="--share: 25.0%"><a href="/sectors/hyvinkaa/ketunkallio">Ketunkallio</a> <strong>1</strong></li>
+				
+				<li style="--share: 25.0%"><a href="/sectors/hyvinkaa/piilolampi">Piilolampi</a> <strong>1</strong></li>
+				
+			</ol>
+			
+		</section>
+		
+	</div>
+	
+</div>
+
+				</div>
+
+				
+			</div>
+
+			<!-- Bottom Ad (the former "mid" placement, after the tab content) -->
+			<div class="mb-ad zone-ad zone-ad-bottom" data-mobile-slot="5728767573" data-desktop-slot="4665061365"></div>
+        </div>
+	</main>
+	
+	{% include 'elements/footer.html' %}
+	
+  </body>
+</html>
